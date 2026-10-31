@@ -1,0 +1,9 @@
+{
+  "completed_requests": 131,
+  "unmeasured_requests": 0,
+  "request_header_bytes": 87586,
+  "request_body_bytes": 522,
+  "response_header_bytes": 67664,
+  "response_body_bytes": 1029485,
+  "total_http_bytes": 1185257
+}

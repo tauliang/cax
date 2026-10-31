@@ -1,0 +1,6 @@
+# Extra public demo ports only for deployments with the college simulators.
+services:
+  cax:
+    ports:
+      - '127.0.0.1:${CAX_AGENCY_C_PORT}:${CAX_AGENCY_C_PORT}'
+      - '127.0.0.1:${CAX_AGENCY_D_PORT}:${CAX_AGENCY_D_PORT}'

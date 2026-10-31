@@ -1,0 +1,269 @@
+openapi: 3.0.3
+info:
+  title: CAX citizen API
+  version: 1.0.0
+servers:
+  - url: /
+security:
+  - session: []
+paths:
+  /api/catalog:
+    get:
+      operationId: getCatalog
+      security: []
+      responses:
+        '200':
+          description: Public simulated service catalog
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Catalog'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/session:
+    get:
+      operationId: getSession
+      security: []
+      responses:
+        '200':
+          description: Sanitized browser session with CSRF token
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/login:
+    get:
+      operationId: startLogin
+      security: []
+      responses:
+        '302': {description: Redirect to the configured gateway}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/complete:
+    get:
+      operationId: completeLogin
+      security: []
+      parameters:
+        - {name: code, in: query, required: true, schema: {type: string, maxLength: 256}}
+        - {name: state, in: query, required: true, schema: {type: string, maxLength: 256}}
+      responses:
+        '303': {description: Session established and redirect to My Services}
+        default: {$ref: '#/components/responses/Error'}
+  /api/logout:
+    post:
+      operationId: logout
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '204': {description: Local sessions invalidated}
+        default: {$ref: '#/components/responses/Error'}
+  /api/consents:
+    post:
+      operationId: grantConsent
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConsentInput'}
+      responses:
+        '200':
+          description: Session-scoped explicit consent
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Consent'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/consents/{service_id}:
+    delete:
+      operationId: withdrawConsent
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '204': {description: Service disconnected and transient state cleared}
+        default: {$ref: '#/components/responses/Error'}
+  /api/my-services:
+    get:
+      operationId: getMyServices
+      responses:
+        '200':
+          description: Minimal agency status and display metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Dashboard'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/services/{service_id}/requests:
+    post:
+      operationId: createAccessRequest
+      parameters:
+        - {$ref: '#/components/parameters/ServiceID'}
+        - {$ref: '#/components/parameters/CSRF'}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransactionInput'}
+      responses:
+        '200':
+          description: Existing or newly committed logical request
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccessRequest'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/services/{service_id}/requests/{request_id}:
+    get:
+      operationId: getAccessRequest
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/RequestID'}]
+      responses:
+        '200':
+          description: The authenticated person's agency-owned request
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccessRequest'}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: cancelAccessRequest
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/RequestID'}, {$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '200':
+          description: Actual committed state after cancellation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccessRequest'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/services/{service_id}/launch:
+    post:
+      operationId: startLaunch
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransactionInput'}
+      responses:
+        '200':
+          description: Approved destination for the browser-bound launch handshake
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Launch'}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: cax_session}
+  parameters:
+    CSRF: {name: X-CSRF-Token, in: header, required: true, schema: {type: string, minLength: 32, maxLength: 256}}
+    ServiceID: {name: service_id, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]{0,63}$'}}
+    RequestID: {name: request_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+  responses:
+    Error:
+      description: Safe error; no provider response, token, or identity claim
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/APIError'}
+  schemas:
+    APIError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: {type: string, maxLength: 64}
+        message: {type: string, maxLength: 512}
+    ServiceState:
+      type: string
+      enum: [active, pending, action_required, suspended, expired, unconnected, unavailable]
+    Effect:
+      type: string
+      enum: [allow, deny, assurance_required, action_required, indeterminate]
+    Service:
+      type: object
+      additionalProperties: false
+      required: [id, name, agency, description, support_url, simulation, allowed_actions]
+      properties:
+        id: {type: string, maxLength: 64}
+        name: {type: string, maxLength: 120}
+        agency: {type: string, maxLength: 120}
+        description: {type: string, maxLength: 512}
+        support_url: {type: string, format: uri, maxLength: 2048}
+        simulation: {type: boolean}
+        allowed_actions: {type: array, maxItems: 8, items: {type: string, maxLength: 64}}
+    Bundle:
+      type: object
+      additionalProperties: false
+      required: [id, version, name, description, service_ids]
+      properties:
+        id: {type: string}
+        version: {type: string}
+        name: {type: string}
+        description: {type: string}
+        service_ids: {type: array, maxItems: 4, items: {type: string}}
+    Catalog:
+      type: object
+      additionalProperties: false
+      required: [services, bundles]
+      properties:
+        authentication_provider: {type: string, enum: [idme, logingov]}
+        services: {type: array, maxItems: 4, items: {$ref: '#/components/schemas/Service'}}
+        bundles: {type: array, maxItems: 2, items: {$ref: '#/components/schemas/Bundle'}}
+    Session:
+      type: object
+      additionalProperties: false
+      required: [authenticated, csrf_token, expires_at]
+      properties:
+        authenticated: {type: boolean}
+        csrf_token: {type: string}
+        expires_at: {type: string, format: date-time}
+    ConsentInput:
+      type: object
+      additionalProperties: false
+      required: [service_ids, purpose]
+      properties:
+        service_ids: {type: array, minItems: 1, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        purpose: {type: string, enum: [status]}
+    Consent:
+      type: object
+      additionalProperties: false
+      required: [id, service_ids, purpose, expires_at]
+      properties:
+        id: {type: string}
+        service_ids: {type: array, items: {type: string}}
+        purpose: {type: string, enum: [status]}
+        expires_at: {type: string, format: date-time}
+    ServiceStatus:
+      type: object
+      additionalProperties: false
+      required: [service_id, state, effect, allowed_actions, reason_code, policy_version, decision_ref, checked_at, valid_until]
+      properties:
+        service_id: {type: string, maxLength: 64}
+        state: {$ref: '#/components/schemas/ServiceState'}
+        effect: {$ref: '#/components/schemas/Effect'}
+        allowed_actions: {type: array, maxItems: 8, items: {type: string, maxLength: 64}}
+        reason_code: {type: string, maxLength: 64}
+        policy_version: {type: string, maxLength: 64}
+        decision_ref: {type: string, maxLength: 128}
+        checked_at: {type: string, format: date-time}
+        valid_until: {type: string, format: date-time}
+        request_ref: {type: string, maxLength: 128}
+    Dashboard:
+      type: object
+      additionalProperties: false
+      required: [statuses]
+      properties:
+        statuses: {type: array, maxItems: 4, items: {$ref: '#/components/schemas/ServiceStatus'}}
+    TransactionInput:
+      type: object
+      additionalProperties: false
+      required: [confirmed, purpose]
+      properties:
+        confirmed: {type: boolean}
+        purpose: {type: string, enum: [request_access, launch]}
+    AccessRequest:
+      type: object
+      additionalProperties: false
+      required: [id, service_id, state, created_at, updated_at]
+      properties:
+        id: {type: string, maxLength: 128}
+        service_id: {type: string, maxLength: 64}
+        state: {type: string, enum: [pending, approved, denied, cancelled]}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    Launch:
+      type: object
+      additionalProperties: false
+      required: [url]
+      properties:
+        url: {type: string, format: uri, maxLength: 2048}
