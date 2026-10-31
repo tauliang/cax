@@ -1,0 +1,222 @@
+# Citizen Access Exchange
+
+CAX is a private MVP of federated service discovery and agency-owned authorization.
+Go runs the gateway, portal backend, and four agency simulators. React/TypeScript
+provides the browser interface. The real-provider adapter accepts ID.me sandbox;
+the repeatable local demo uses an explicitly synthetic OIDC provider.
+Login.gov sandbox basic sign-in is also supported through a separate
+`private_key_jwt` adapter; ID.me remains compatible.
+
+The gateway handles identity. CAX holds opaque session context and explicit
+service consent. Agencies own accounts, OPA policy, requests, grants, and audit.
+An active dashboard tile never authorizes a protected operation by itself.
+Recommended bundles select services for review; they confer no eligibility or
+agency access. All agencies are clearly labeled simulations.
+
+## Demo service bundles
+
+Fresh deployments include **Retirement demo recommendations** (Retirement Services Demo and Health Coverage Demo) and **College Student Demo** (FAFSA Application Demo and IRS Tax Records Demo). Each bundle has independent editable recommendations and explicit status consent. FAFSA/IRS are complete synthetic workflows, with separate agency credentials, databases, requests, grants, and protected launches; no real agency calls occur.
+
+See the [college-student walkthrough](docs/college-student-demo.md). Existing two-service deployment directories remain supported; provision a fresh directory to include the new catalog without overwriting keys or records.
+
+## Login.gov sandbox integration
+
+Use `CAX_PROVIDER=logingov` with a **fresh** native or Compose state directory to
+run the local Login.gov-profile mock. It verifies signed client JWTs and makes
+no real provider calls. The gateway alone receives the client private key.
+
+```sh
+CAX_PROVIDER=logingov CAX_LOCAL_DIR="$PWD/var-logingov" \
+CAX_LOCAL_BASE_PORT=18080 CAX_PG_PORT=55433 bash scripts/dev.sh
+```
+
+Populate [the configuration sample](config/logingov-sandbox.env.example) with
+your sandbox values; the [Login.gov runbook](docs/logingov-sandbox.md#fill-in-the-configuration-sample)
+shows how to generate signed configuration and start the app.
+
+The [Login.gov runbook](docs/logingov-sandbox.md) documents required configurable
+parameters: client ID, sandbox issuer, exact callback URI, RSA private-key file,
+matching public certificate, scope and ACR values. Configure/sign these with `bin/devsetup` flags or the
+supported environment defaults. Real sandbox mode requires your registered
+certificate/key pair and uses human-operated MFA. Basic sign-in is `openid` /
+`urn:acr.login.gov:auth-only`; it does not prove identity or grant agency access.
+
+[Login.gov acceptance](docs/logingov-acceptance.md) maps all 28 existing stories
+to the explicit Login.gov criteria now included in every story and retains
+remaining live gates.
+Real sandbox login/MFA, cancellation and a consent/request/cancel/logout journey
+have passed. Repeat-login, second-account and certificate-rotation acceptance
+remain open; local mocks do not replace them. ID.me acceptance and its hold
+remain unchanged.
+
+## Start the local demo
+
+Install Go 1.26.10+, Node 24+, Python 3, curl, and Docker with Compose. From a fresh
+checkout:
+
+```sh
+git switch feat/mvp
+npm --prefix web ci
+bash scripts/compose-local.sh up
+```
+
+Open **http://cax.localhost:18080** and use the synthetic Person A/B buttons.
+This makes no real ID.me requests. The launcher generates independent local
+keys and database credentials in an ignored 0700 directory; each application
+gets only its own secrets. Public ports bind host loopback. Internal TLS and
+PostgreSQL ports stay unpublished.
+
+```sh
+bash scripts/compose-local.sh operator --agency agency-b enroll --person person-a --state active
+bash scripts/compose-local.sh operator --agency agency-a inspect --person person-a
+bash scripts/compose-local.sh down
+```
+
+See [container setup, custom ports, reset and operator access](docs/local-containers.md).
+`destroy` explicitly removes only that project's managed synthetic state/volume.
+Local metadata expires within 24 hours; generate fresh state after expiry.
+
+For native development, install PostgreSQL tools (`initdb`, `pg_ctl`, `psql`) on
+PATH, then run:
+
+```sh
+CAX_LOCAL_DIR="$PWD/var-native" CAX_LOCAL_BASE_PORT=18080 bash scripts/dev.sh
+```
+
+Choose a free port range and run one launcher at a time. Native PostgreSQL defaults
+to 55432 (`CAX_PG_PORT` overrides it). Ctrl-C stops only the launcher's own children
+and database; synthetic agency records remain in its private directory.
+
+## Walk through the authorization flow
+
+1. As operator, enroll Person A in the health demo using the command above.
+2. As citizen, sign in as Person A. Nothing is connected or preselected.
+3. Select retirement/health, review the status-query purpose/duration, and allow
+   the selected checks. Health is active; retirement requires an access request.
+4. Confirm a retirement request. Obtain its opaque ID from agency `inspect`, then
+   run `operator --agency agency-a review --request-id REQUEST_ID --decision approve --operator demo-reviewer`.
+5. Refresh statuses and confirm launch. The agency checks the current grant and
+   a short-lived handoff bound to the destination browser.
+6. Run `operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer`
+   while the active tile is still displayed. The next launch and existing agency
+   resource fail.
+7. Sign out of CAX; the other agency session also loses its parent context.
+   Durable grants remain. Sign in as Person B in another browser to verify
+   independent records.
+
+Prefix abbreviated operator commands above with `bash scripts/compose-local.sh`.
+`review --decision deny` denies a pending request; `grant --state suspended`
+suspends access; `grant --state active` resumes a suspended grant. Initial access
+comes from explicit fixture enrollment or approval. Repeated enrollment/approval
+cannot restore a revoked grant. `migrate --old-subject ... --new-subject ...`
+performs an approved agency-owned pairwise-subject change.
+
+Inspection returns private operator JSON, at most 100 requests/audit entries,
+explicit truncation flags, and a 64 KiB bound. Identity subjects/assertion claims
+are excluded. Keep captured output private. `--person` is local-fixture-only;
+staging uses a verified agency-specific subject.
+
+## Verification and coverage
+
+```sh
+make generate
+make coverage build audit
+cd web
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Go gate measures **all repository Go statements**, including command and
+generated source, and requires **>=85%**. Frontend statements, branches,
+functions, and lines each require **>=85%**. Tests include real PostgreSQL
+isolation/transactions, cryptographic assertions, HTTP/OIDC, TLS/mTLS, API
+boundaries, React flows, and browser accessibility checks. `audit` runs module
+verification, vet, npm audit, govulncheck, and a redacted secret scan. CI checks
+formatting and generated contract drift too.
+
+For full browser tests against native services, source that launcher's environment
+and run from the repository root:
+
+```sh
+set -a
+source var-native/local.env
+set +a
+CAX_FULLSTACK=1 web/node_modules/.bin/playwright test --config web/playwright.fullstack.config.ts
+```
+
+`PLAYWRIGHT_CHANNEL=chrome` uses installed Google Chrome. For containers, set
+`CAX_DEMOCTL` to the generated private operator wrapper; see the container guide.
+Use fresh synthetic databases for each full acceptance run. Browser traces are
+disabled to avoid retaining sign-in/session artifacts.
+
+Actual native and container full-stack suites passed. Local fixtures never count
+as real ID.me evidence. See [verification](docs/verification.md) and
+[footprint measurements](docs/footprint-baseline.md) for results and limitations.
+
+## Acceptance checklist
+
+Each story's exact acceptance checklist is versioned under [docs/stories](docs/stories).
+[Acceptance status](docs/acceptance.md) maps all 28 stories to implementation/tests.
+Checked boxes mean verified evidence; missing external checks remain open.
+
+The [PR #38 follow-up audit](docs/pr38-audit.md) reviews every story against its
+GitHub acceptance criteria and names the remaining actions and responsible roles.
+Its OIDC boundary fix rejects discovery, token, and JWKS responses over 64 KiB
+before decoding, including streamed responses. The [current ledger](docs/acceptance.md)
+records **218/245 verified criteria**. The earlier audit recorded 180/201 before
+Login.gov requirements were added; synthetic providers never satisfy live gates.
+
+- [x] Separate gateway/CAX/four agency Go runtimes and static TypeScript frontend.
+- [x] Strict OpenAPI contracts and generated Go/TypeScript types.
+- [x] PKCE/OIDC validation, unknown assurance handling, agency-specific subjects,
+  encrypted scoped assertions, caller binding and replay rejection.
+- [x] Signed expiring metadata, separate cookie hosts, consent, withdrawal, and
+  two independent editable recommendation bundles.
+- [x] College Student Demo with independent FAFSA/IRS simulators and full synthetic consent/request/cancel/approval/launch/revocation flows.
+- [x] Agency-owned OPA policy, durable owned requests, idempotency, atomic
+  review/cancellation, operator inspection and subject migration.
+- [x] Bounded/coalesced status routing, fresh protected checks, browser-bound
+  launch, current revocation and coordinated local logout.
+- [x] Desktop/mobile browser checks and real local/container journeys.
+- [x] Enforced >=85% backend/frontend coverage and source security checks.
+- [x] Configurable Login.gov private-key JWT basic sign-in, certificate/key
+  matching and a human-assisted real sandbox login/consent/request/cancel/logout journey.
+- [ ] Real Login.gov repeat-login/second-account/full protected-action and
+  client-certificate retirement checks, plus the provider-profile workload.
+- [ ] Real ID.me application/profile, authorized accounts and live walkthrough (on hold).
+- [ ] Human screen-reader walkthrough and deployed canary/ingress inspection.
+- [ ] Private staging deployment, key/certificate rollover/rollback, scheduled
+  shutdown and independent human handoff.
+- [ ] Hosted GitHub Actions verification: currently blocked before startup by
+  the account's payment/spending restriction. Local checks passed.
+
+All 28 story files and their GitHub issues now include Login.gov-specific
+acceptance criteria. The current ledger is **218/245 verified criteria**; open
+ID.me gates and unperformed real/deployed checks remain visible.
+
+The remaining items are release acceptance gates. Stories/epics with unchecked
+criteria stay open. The [GitHub roadmap](https://github.com/tauliang/cax/issues/1)
+retains their cross-dependencies.
+
+## Operating boundaries
+
+Sessions use bounded process-local memory: login 5 min, idle 15 min, absolute
+60 min; assertions <=60 sec, handoffs 30 sec, cache <=120 sec and never beyond
+consent/context validity. Calls are bounded at 4 concurrent, 2 sec per agency /
+3 sec composition; refresh is limited per session. There is no background poll.
+Precompressed assets avoid per-request compression work.
+
+Restart requires fresh login. A new CAX process initializes the gateway through
+an authenticated idempotent reset before sign-in becomes ready; public discovery
+remains available during retries. Failed sign-out disables private operations
+while retaining its revocation retry handle. Network partitions impose bounded
+revocation limits described in [security/privacy](docs/security-and-privacy.md).
+
+Real sandbox mode requires partner-approved scope/callback/client configuration,
+TLS identities, signed metadata and separately injected secrets. Staging rejects
+production ID.me and fixtures. See [provider readiness](docs/idme-sandbox-profile.md),
+[deployment/rollback](docs/deployment.md), and [architecture](docs/implementation-plan.md).
+
+This MVP has no live federal agency integration, eligibility determination,
+delegation, notifications, shared-signal bus, high availability or production
+compliance assertion. Resource measurements are proxies, not carbon estimates.

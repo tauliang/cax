@@ -1,0 +1,17 @@
+.git
+.superpowers
+.env
+var
+var-*
+bin
+coverage
+web/node_modules
+web/coverage
+web/dist
+web/test-results
+web/playwright-report
+**/*.log
+**/*.pem
+**/*.key
+**/local.env
+**/database.env

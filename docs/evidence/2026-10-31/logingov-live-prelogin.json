@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-31",
+  "environment": "local CAX with real Login.gov sandbox",
+  "issuer": "https://idp.int.identitysandbox.gov/",
+  "private_key_certificate_match": true,
+  "configuration_contains_no_private_key_material": true,
+  "tests": {
+    "public_catalog_and_anonymous_boundaries": "passed",
+    "exact_authorization_parameters": "passed",
+    "forged_and_inactive_callback_rejection": "passed",
+    "real_signin_page_and_cancellation_replay": "passed"
+  },
+  "results": {
+    "passed": 4,
+    "failed": 0
+  },
+  "authenticated_token_exchange": "passed; user completed real sandbox credentials/MFA; CAX returned to /my-services with authenticated session",
+  "artifacts": "no credentials, tokens, authorization URLs, login/MFA screenshots, browser storage or provider subjects retained in repository; signed-out public CAX proof remains only in ignored local storage",
+  "human_assisted_journey": {
+    "explicit_consent": "passed",
+    "both_agency_status_checks": "passed",
+    "simulated_access_request": "passed",
+    "request_cancellation": "passed",
+    "logout_and_clear_selections": "passed"
+  },
+  "remaining": [
+    "second-account isolation with actual sandbox identities",
+    "repeat-login continuity",
+    "client certificate rollover",
+    "human accessibility and deployed staging checks"
+  ]
+}

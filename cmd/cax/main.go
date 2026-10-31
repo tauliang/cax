@@ -1,0 +1,77 @@
+package main
+
+import (
+	"context"
+	"crypto/ecdsa"
+	"errors"
+	"fmt"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+
+	"github.com/tauliang/cax/internal/portal"
+	"github.com/tauliang/cax/internal/runtimeapp"
+	"github.com/tauliang/cax/internal/transport"
+	"github.com/tauliang/cax/internal/trust"
+)
+
+func build(s runtimeapp.Settings, getenv func(string) string) ([]runtimeapp.Listener, error) {
+	keys, err := trust.LoadKeys(filepath.Join(s.KeysDir, "cax"))
+	if err != nil {
+		return nil, errors.New("CAX signing keys unavailable")
+	}
+	pinned, ok := s.Manifest.CAXSigning.Key.(*ecdsa.PublicKey)
+	if !ok || !keys.Signing.PublicKey.Equal(pinned) {
+		return nil, errors.New("CAX signing identity mismatch")
+	}
+	identity, err := transport.LoadIdentity(s.KeysDir, "cax")
+	if err != nil {
+		return nil, errors.New("CAX service identity unavailable")
+	}
+	routes := map[string]portal.Agency{}
+	for _, a := range s.Manifest.Agencies {
+		key, ok := a.Signing.Key.(*ecdsa.PublicKey)
+		if !ok {
+			return nil, errors.New("invalid agency signing identity")
+		}
+		routes[a.ServiceID] = portal.Agency{ID: a.ID, ServiceID: a.ServiceID, PublicURL: a.PublicURL, InternalURL: a.InternalURL, Signing: key}
+	}
+	web := getenv("CAX_WEB_DIR")
+	if web == "" {
+		web = "web/dist"
+	}
+	p, err := portal.New(portal.Options{CSPID: s.Manifest.CSPID, Keys: keys, Identity: identity, GatewayURL: s.Manifest.GatewayInternalURL, GatewayPublicURL: s.Manifest.GatewayPublicURL, PortalURL: s.Manifest.PortalURL, Agencies: routes, Catalog: s.Manifest.Catalog, WebDir: web, ValidUntil: s.Manifest.ExpiresAt})
+	if err != nil {
+		return nil, errors.New("CAX routing configuration unavailable")
+	}
+	addr, err := runtimeapp.Address(s.Manifest.PortalURL, s.Manifest.Mode)
+	if err != nil {
+		return nil, err
+	}
+	listener := runtimeapp.Listener{Addr: addr, Handler: runtimeapp.Fresh(p.Handler(), s.Manifest.ExpiresAt, nil), Start: p.Bootstrap}
+	if strings.HasPrefix(s.Manifest.PortalURL, "https://") {
+		listener.TLS = identity.ServerTLS()
+	}
+	return []runtimeapp.Listener{listener}, nil
+}
+func run(ctx context.Context, getenv func(string) string) error {
+	s, err := runtimeapp.Load(getenv)
+	if err != nil {
+		return err
+	}
+	listeners, err := build(s, getenv)
+	if err != nil {
+		return err
+	}
+	return runtimeapp.Run(ctx, listeners)
+}
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, os.Getenv); err != nil {
+		fmt.Fprintln(os.Stderr, "CAX stopped:", err)
+		os.Exit(1)
+	}
+}

@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: CAX private federation API
+  version: 1.0.0
+security:
+  - mutualTLS: []
+paths:
+  /internal/v1/reset-contexts:
+    post:
+      operationId: resetCAXInstanceContexts
+      description: CAX mTLS only. A new process instance invalidates all prior ephemeral contexts and login flows. Repeating the current instance ID is an idempotent no-op; multiple active CAX instances are unsupported.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResetContextsRequest'}
+      responses:
+        '204': {description: Current process initialized; no identity data returned}
+        default: {description: Safe error; sign-in remains unavailable}
+  /internal/v1/assertions:
+    post:
+      operationId: issueAssertion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssertionRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe error without identity or token details}
+  /federation/v1/access-status:batch:
+    post:
+      operationId: agencyStatus
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v1/authorize:
+    post:
+      operationId: agencyAuthorize
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v1/access-requests:
+    post:
+      operationId: agencyCreateRequest
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v1/access-requests/{opaque_id}:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyReadRequest
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v1/access-requests/{opaque_id}/cancel:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyCancelRequest
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v1/launch-intents:
+    post:
+      operationId: agencyLaunchIntent
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+components:
+  securitySchemes:
+    mutualTLS:
+      type: http
+      scheme: bearer
+      description: Transport MUST enforce client certificates; bearer identity assertions alone never authenticate the internal caller. OpenAPI 3.0 describes the additional encrypted request envelope.
+  requestBodies:
+    AgencyOperation:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/AgencyRequest'}
+  responses:
+    Envelope:
+      description: Signed reply or agency-encrypted signed identity assertion
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}
+  schemas:
+    ResetContextsRequest:
+      type: object
+      additionalProperties: false
+      required: [instance_id]
+      properties:
+        instance_id: {type: string, minLength: 32, maxLength: 128, pattern: '^[A-Za-z0-9._~-]+$'}
+    Envelope:
+      type: object
+      additionalProperties: false
+      required: [payload]
+      properties:
+        payload: {type: string, maxLength: 60000}
+    AssertionRequest:
+      type: object
+      additionalProperties: false
+      required: [context_handle, agency_id, service_id, action, purpose, nonce, consent_manifest]
+      properties:
+        context_handle: {type: string, minLength: 32, maxLength: 128}
+        agency_id: {type: string, maxLength: 64}
+        service_id: {type: string, maxLength: 64}
+        action: {type: string, maxLength: 64}
+        purpose: {type: string, maxLength: 64}
+        nonce: {type: string, minLength: 32, maxLength: 128}
+        consent_manifest: {type: string, maxLength: 16000}
+    AgencyRequest:
+      type: object
+      additionalProperties: false
+      required: [assertion, nonce, service_id, action]
+      properties:
+        assertion: {type: string, maxLength: 60000}
+        nonce: {type: string, minLength: 32, maxLength: 128}
+        service_id: {type: string, maxLength: 64}
+        action: {type: string, maxLength: 64}
+        request_id: {type: string, maxLength: 128}
+        idempotency_key: {type: string, minLength: 16, maxLength: 128}
+        confirmed: {type: boolean}
+        browser_challenge: {type: string, minLength: 32, maxLength: 128}
+    SignedReply:
+      type: object
+      additionalProperties: false
+      required: [iss, aud, nonce, service_id, issued_at, expires_at, data]
+      properties:
+        iss: {type: string}
+        aud: {type: string}
+        nonce: {type: string}
+        service_id: {type: string}
+        issued_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        data: {type: string, format: byte, maxLength: 60000}
+    LaunchIntent:
+      type: object
+      additionalProperties: false
+      required: [intent, expires_at]
+      properties:
+        intent: {type: string, minLength: 32, maxLength: 128}
+        expires_at: {type: string, format: date-time}

@@ -1,0 +1,14 @@
+.superpowers/
+.env
+var/
+/var-*/
+coverage/
+web/node_modules/
+web/dist/
+web/coverage/
+web/test-results/
+web/playwright-report/
+bin/
+*.prof
+*.test
+.DS_Store
