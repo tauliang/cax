@@ -13,6 +13,7 @@ x-runtime: &runtime
     CAX_KEYS_DIR: /run/cax
     CAX_CONFIG_FILE: /run/config/config.jws
     CAX_CONFIG_SIGNER: /run/cax/public/config-signing.jwk
+    CAX_REVIEWER_WEB_DIR: /app/agency-web/dist
 services:
   cax:
     <<: *runtime

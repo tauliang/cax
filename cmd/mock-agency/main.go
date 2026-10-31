@@ -6,6 +6,7 @@ import (
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/tls"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -82,7 +83,7 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, agency.Options{PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL})
+	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, agency.Options{AgencyID: id, PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL})
 	if err != nil {
 		return nil, nil, errConfig
 	}
@@ -102,7 +103,53 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if strings.HasPrefix(metadata.PublicURL, "https://") {
 		publicTLS = identity.ServerTLS()
 	}
-	return []runtimeapp.Listener{{Addr: publicAddr, Handler: handler, TLS: publicTLS}, {Addr: internalAddr, Handler: handler, TLS: identity.ServerTLS()}}, store.Close, nil
+	listeners := []runtimeapp.Listener{{Addr: publicAddr, Handler: handler, TLS: publicTLS}, {Addr: internalAddr, Handler: handler, TLS: identity.ServerTLS()}}
+	if metadata.ReviewerURL != "" {
+		reviewerAddr, e := runtimeapp.Address(metadata.ReviewerURL, settings.Manifest.Mode)
+		if e != nil {
+			store.Close()
+			return nil, nil, errConfig
+		}
+		for _, item := range []struct{ file, role string }{{"reviewer.json", "reviewer"}, {"reviewer-admin.json", "agency-admin"}} {
+			credentialPath := filepath.Join(settings.KeysDir, id, item.file)
+			info, e := os.Lstat(credentialPath)
+			if e != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Size() > 4096 {
+				store.Close()
+				return nil, nil, errConfig
+			}
+			data, e := os.ReadFile(credentialPath)
+			if e != nil {
+				store.Close()
+				return nil, nil, errConfig
+			}
+			var credential struct {
+				ID       string `json:"id"`
+				Password string `json:"password"`
+				Source   string `json:"source"`
+			}
+			if json.Unmarshal(data, &credential) != nil || (credential.Source != "seeded-local" && credential.Source != "agency") || (settings.Manifest.Mode == "staging" && credential.Source != "agency") {
+				store.Close()
+				return nil, nil, errConfig
+			}
+			if e = store.ProvisionReviewer(context.Background(), agency.ReviewerPrincipal{ID: credential.ID, AgencyID: id, Roles: []string{item.role}}, credential.Password, credential.Source == "seeded-local"); e != nil {
+				store.Close()
+				return nil, nil, errConfig
+			}
+		}
+		reviewerMux := http.NewServeMux()
+		reviewerMux.Handle("/api/reviewer/", agencyhttp.NewReviewerHandler(store, metadata.ReviewerURL, settings.Manifest.Mode == "staging", time.Now))
+		webDir := getenv("CAX_REVIEWER_WEB_DIR")
+		if webDir == "" {
+			webDir = "agency-web/dist"
+		}
+		reviewerMux.Handle("/", http.FileServer(http.Dir(webDir)))
+		var reviewerTLS *tls.Config
+		if strings.HasPrefix(metadata.ReviewerURL, "https://") {
+			reviewerTLS = identity.ServerTLS()
+		}
+		listeners = append(listeners, runtimeapp.Listener{Addr: reviewerAddr, Handler: transport.Secure(runtimeapp.Fresh(reviewerMux, settings.Manifest.ExpiresAt, time.Now)), TLS: reviewerTLS})
+	}
+	return listeners, store.Close, nil
 }
 
 func run(ctx context.Context, args []string, getenv func(string) string, out, errOut io.Writer) int {

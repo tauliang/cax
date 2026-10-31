@@ -55,6 +55,7 @@ type Agency struct {
 	ID          string          `json:"id"`
 	ServiceID   string          `json:"service_id"`
 	PublicURL   string          `json:"public_url"`
+	ReviewerURL string          `json:"reviewer_url,omitempty"`
 	InternalURL string          `json:"internal_url"`
 	Signing     jose.JSONWebKey `json:"signing"`
 	Encryption  jose.JSONWebKey `json:"encryption"`
@@ -178,11 +179,11 @@ func origin(raw, mode string, internal bool) (string, bool) {
 }
 
 func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bool {
-	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
+	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
 		return false
 	}
 	if m.CSPID == "logingov" {
-		if m.Version != "2.0.0" || m.IDMEIssuer != "" || m.Upstream == nil {
+		if (m.Version != "2.0.0" && m.Version != "3.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
 			return false
 		}
 		u := m.Upstream
@@ -192,7 +193,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		if u.RedirectURI != m.GatewayPublicURL+"/auth/logingov/callback" || logingov.Validate(logingov.Config{Mode: mode, Issuer: u.Issuer, ClientID: u.ClientID, RedirectURI: u.RedirectURI, Scope: u.Scope, ACRValues: u.ACRValues, AllowFixture: mode == "local" && u.Issuer != logingov.SandboxIssuer}) != nil {
 			return false
 		}
-	} else if m.Version != "1.0.0" || m.Upstream != nil {
+	} else if (m.Version != "1.0.0" && m.Version != "3.0.0") || m.Upstream != nil {
 		return false
 	} else if m.IDMEIssuer != "https://api.idmelabs.com/oidc" {
 		u, ok := parsedURL(m.IDMEIssuer)
@@ -258,6 +259,13 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 	ids := map[string]bool{}
 	for _, a := range m.Agencies {
 		if !identifier(a.ID) || !identifier(a.ServiceID) || len(a.ID) > 64 || len(a.ServiceID) > 64 || ids[a.ID] || agencies[a.ServiceID].ID != "" || !checkOrigin(a.PublicURL, false) || !checkOrigin(a.InternalURL, true) || !checkKey(a.Signing, true) || !checkKey(a.Encryption, false) {
+			return false
+		}
+		if m.Version == "3.0.0" {
+			if !checkOrigin(a.ReviewerURL, false) {
+				return false
+			}
+		} else if a.ReviewerURL != "" {
 			return false
 		}
 		for _, level := range []int{a.MinIAL, a.MinAAL, a.MinFAL} {

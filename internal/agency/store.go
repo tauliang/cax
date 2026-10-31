@@ -25,6 +25,9 @@ import (
 //go:embed schema.sql
 var schema string
 
+//go:embed migrations/001_reviewers.sql
+var reviewerMigration string
+
 type Store struct {
 	pool      *pgxpool.Pool
 	serviceID string
@@ -41,6 +44,9 @@ func NewStore(ctx context.Context, dsn, serviceID string) (*Store, error) {
 func NewStoreWithOptions(ctx context.Context, dsn, serviceID string, opts Options) (*Store, error) {
 	if !validText(serviceID, 64) {
 		return nil, ErrConflict
+	}
+	if opts.AgencyID == "" {
+		opts.AgencyID = serviceID
 	}
 	if opts.PolicyVersion == "" {
 		opts.PolicyVersion = "demo-policy-v1"
@@ -79,6 +85,25 @@ func (s *Store) migrate(ctx context.Context) error {
 	}
 	if _, err = tx.Exec(ctx, schema); err != nil {
 		return ErrUnavailable
+	}
+	if _, err = tx.Exec(ctx, "CREATE TABLE IF NOT EXISTS agency_schema_version (version integer NOT NULL)"); err != nil {
+		return ErrUnavailable
+	}
+	var version int
+	err = tx.QueryRow(ctx, "SELECT COALESCE(MAX(version),0) FROM agency_schema_version").Scan(&version)
+	if err != nil {
+		return ErrUnavailable
+	}
+	if version < 0 || version > 1 {
+		return ErrConflict
+	}
+	if version == 0 {
+		if _, err = tx.Exec(ctx, reviewerMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(1)"); err != nil {
+			return ErrUnavailable
+		}
 	}
 	if _, err = tx.Exec(ctx, "INSERT INTO agency_metadata(singleton,service_id) VALUES(true,$1) ON CONFLICT DO NOTHING", s.serviceID); err != nil {
 		return ErrUnavailable
@@ -378,10 +403,17 @@ func (s *Store) Review(ctx context.Context, operator, requestID, decision string
 	default:
 		return ErrConflict
 	}
+	return s.review(ctx, operator, requestID, target, decision, "")
+}
+
+func (s *Store) review(ctx context.Context, operator, requestID, target, decision, applicantAccountID string) error {
 	return s.transaction(ctx, func(tx pgx.Tx) error {
 		var account string
 		if err := tx.QueryRow(ctx, "SELECT account_id FROM requests WHERE id=$1 AND service_id=$2", requestID, s.serviceID).Scan(&account); err != nil {
 			return dbError(err)
+		}
+		if applicantAccountID != "" && applicantAccountID == account {
+			return ErrDenied
 		}
 		if err := tx.QueryRow(ctx, "SELECT id FROM accounts WHERE id=$1 FOR UPDATE", account).Scan(&account); err != nil {
 			return dbError(err)

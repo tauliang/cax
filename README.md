@@ -220,3 +220,34 @@ production ID.me and fixtures. See [provider readiness](docs/idme-sandbox-profil
 This MVP has no live federal agency integration, eligibility determination,
 delegation, notifications, shared-signal bus, high availability or production
 compliance assertion. Resource measurements are proxies, not carbon estimates.
+
+### Agency reviewer demo
+
+Fresh local setup signs distinct reviewer origins into the v3 deployment manifest. For the default base port, agency A is at `http://review-agency-a.localhost:8100` (B–D use base + 21–23). The separate `agency-web` build is served only by each agency's reviewer listener. Existing v1/v2 manifests continue to load without a reviewer listener. `scripts/dev.sh` builds both frontends; Compose builds and publishes the reviewer ports as well.
+
+Each fresh setup writes independent local reviewer and administrator credentials to `keys/agency-a/reviewer.json` and `keys/agency-a/reviewer-admin.json` (and the corresponding B–D directories), mode 0600. The administrator can create additional viewer, reviewer, or administrator identities through the CSRF-protected agency API; existing identities are never overwritten. Read the file privately to sign in; do not put it in source control, CAX, or shared logs. The identity is inserted only if absent, so restarting cannot replace an existing reviewer or agency record. For staging, provide an agency-controlled credential file with `source` set to `agency`; startup rejects `seeded-local`, and authentication also rejects previously seeded identities. Agency administrators should manage that file and database outside CAX. The reviewer session is host-only, HttpOnly, CSRF-protected, idle-limited to 15 minutes and absolutely limited to 60 minutes. The private operator CLI remains separate.
+
+The API boundary is documented in `api/reviewer.yaml`. Request summaries contain an agency-local account reference, status, creation time, and permitted actions; they contain no upstream subject, provider token or identity claim. The synthetic local browser test and real Login.gov sandbox acceptance are separate: live MFA and the real-provider request visibility check require a human-operated authorized sandbox session and remain pending.
+
+
+## Enrichment story delivery
+
+Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 plan](docs/superpowers/plans/2026-10-31-demo-v2-e9-e13.md), [169-criterion source matrix](docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv), and [acceptance/evidence ledger](docs/enrichment-acceptance.md) distinguish automated implementation from actual-provider/manual/private-release acceptance. A checked implementation item below does not close pending live criteria.
+
+- [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
+- [ ] **E9.2** — additional-information workflow and versioned concurrent decisions.
+- [ ] **E9.3** — scheduled grants and access reviews.
+- [ ] **E10.1** — five reviewed signed recommendation bundles.
+- [ ] **E10.2** — per-service consent and overlap-safe bundle review.
+- [ ] **E10.3** — accessible expanded citizen/reviewer journeys.
+- [ ] **E11.1** — verified capabilities and action-specific assurance.
+- [ ] **E11.2** — bounded verification continuations.
+- [ ] **E11.3** — clearly synthetic stronger-assurance scenarios.
+- [ ] **E12.1** — agency subscriptions and transactional outbox.
+- [ ] **E12.2** — bounded event delivery and cache invalidation.
+- [ ] **E12.3** — loss/replay/partition/recovery evidence.
+- [ ] **E13.1** — executable agency adapter conformance kit.
+- [ ] **E13.2** — isolated named scenarios and safe reset.
+- [ ] **E13.3** — integrated verification and independent handoff.
+
+E9.1 verification: Go87.41% aggregate statement coverage; citizen frontend93.43/91.10/95.83/98.71%; reviewer frontend92.23/86.76/100/100%. Native and container synthetic reviewer journeys passed. ID.me live work remains on hold. Actual Login.gov MFA/two-account/certificate, manual accessibility, hosted/private and independent gates need separate evidence.

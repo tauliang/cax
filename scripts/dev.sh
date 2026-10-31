@@ -13,6 +13,7 @@ for service in devsetup fixture-idp gateway cax mock-agency democtl; do
   go build -trimpath -o "bin/$service" "./cmd/$service"
 done
 npm --prefix web run build
+npm --prefix agency-web run build
 if [ ! -e "$CAX_LOCAL_DIR/config.jws" ]; then
   bin/devsetup --local-fixture --provider "${CAX_PROVIDER:-idme}" --base-port "${CAX_LOCAL_BASE_PORT:-8080}" --keys-dir "$CAX_LOCAL_DIR/keys" --manifest-file "$CAX_LOCAL_DIR/config.jws"
 fi
@@ -33,6 +34,7 @@ source "$CAX_LOCAL_DIR/local.env"
 source "$CAX_LOCAL_DIR/database.env"
 set +a
 export CAX_WEB_DIR="$PWD/web/dist"
+export CAX_REVIEWER_WEB_DIR="$PWD/agency-web/dist"
 common=("PATH=$PATH" "CAX_MODE=$CAX_MODE" "CAX_KEYS_DIR=$CAX_KEYS_DIR" "CAX_CONFIG_FILE=$CAX_CONFIG_FILE" "CAX_CONFIG_SIGNER=$CAX_CONFIG_SIGNER")
 # Log names are fixed; process output never includes request bodies or tokens.
 if [ "$CAX_ALLOW_FIXTURE" = true ]; then
@@ -49,7 +51,7 @@ for suffix in A B C D; do
   token_name="CAX_OPERATOR_TOKEN_${suffix}"
   if [ -z "${!dsn_name:-}" ]; then continue; fi
   agency_id="agency-$(printf '%s' "$suffix" | tr 'A-Z' 'a-z')"
-  env -i "${common[@]}" "CAX_AGENCY_ID=$agency_id" "$dsn_name=${!dsn_name}" "$token_name=${!token_name}" bin/mock-agency >"$CAX_LOCAL_DIR/$agency_id.log" 2>&1 &
+  env -i "${common[@]}" "CAX_REVIEWER_WEB_DIR=$CAX_REVIEWER_WEB_DIR" "CAX_AGENCY_ID=$agency_id" "$dsn_name=${!dsn_name}" "$token_name=${!token_name}" bin/mock-agency >"$CAX_LOCAL_DIR/$agency_id.log" 2>&1 &
   pids+=("$!"); agency_pids+=("$!")
 done
 env -i "${common[@]}" "CAX_WEB_DIR=$CAX_WEB_DIR" bin/cax >"$CAX_LOCAL_DIR/cax.log" 2>&1 & pids+=("$!"); portal_pid=$!

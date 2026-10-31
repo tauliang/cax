@@ -47,3 +47,21 @@ func TestInvalidBasePortCreatesNoFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestReviewerOriginsAreDistinctAndSigned(t *testing.T) {
+	dir := t.TempDir()
+	m, err := SetupLocalWithBasePort(filepath.Join(dir, "keys"), filepath.Join(dir, "config.jws"), 18080)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "keys", "agency-a", "reviewer-admin.json")); err != nil {
+		t.Fatalf("missing private admin credential: %v", err)
+	}
+	if m.Version != "3.0.0" || m.Agencies[0].ReviewerURL != "http://review-agency-a.localhost:18100" {
+		t.Fatalf("reviewer origin: %+v", m.Agencies[0])
+	}
+	loaded, err := Load(filepath.Join(dir, "config.jws"), filepath.Join(dir, "keys", "public", "config-signing.jwk"), "local", time.Now())
+	if err != nil || loaded.Agencies[0].ReviewerURL != m.Agencies[0].ReviewerURL {
+		t.Fatalf("signed origin: %+v %v", loaded, err)
+	}
+}

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"time"
 
 	"github.com/tauliang/cax/internal/deployment"
 )
@@ -14,6 +16,7 @@ import (
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("devsetup", flag.ContinueOnError)
 	flags.SetOutput(errOut)
+	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
 	root := flags.String("keys-dir", "var/keys", "directory for local private keys")
 	manifest := flags.String("manifest-file", "var/config.jws", "signed local routing metadata")
@@ -35,6 +38,23 @@ func run(args []string, out, errOut io.Writer) int {
 	if flags.NArg() != 0 {
 		fmt.Fprintln(errOut, "Unexpected positional arguments.")
 		return 2
+	}
+	if *inspect {
+		if *local {
+			fmt.Fprintln(errOut, "Inspection cannot provision a deployment.")
+			return 2
+		}
+		m, err := deployment.Load(*manifest, filepath.Join(*root, "public", "config-signing.jwk"), "local", time.Now())
+		if err != nil {
+			fmt.Fprintln(errOut, "Signed deployment inspection failed.")
+			return 1
+		}
+		if m.Version == "3.0.0" {
+			fmt.Fprintln(out, "enabled")
+		} else {
+			fmt.Fprintln(out, "disabled")
+		}
+		return 0
 	}
 	if !*local {
 		fmt.Fprintln(errOut, "Explicit --local-fixture is required. This command provisions local synthetic fixtures only.")

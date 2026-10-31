@@ -15,6 +15,7 @@ import (
 // assurance minimum requires verified provenance and a versioned mapping.
 type Options struct {
 	PolicyVersion          string
+	AgencyID               string
 	MinIAL, MinAAL, MinFAL int
 	MaxAuthAge             time.Duration
 	DecisionTTL            time.Duration

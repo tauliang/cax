@@ -6,7 +6,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo"
 action=${1:-up}
 if [ "$#" -gt 0 ]; then shift; fi
-case "$action" in setup|build|up|down|destroy|status|smoke|operator) ;; *) echo 'Use setup, build, up, down, destroy, status, smoke, or operator.' >&2; exit 2 ;; esac
+case "$action" in setup|build|up|down|destroy|status|smoke|operator|config) ;; *) echo 'Use setup, build, up, down, destroy, status, smoke, operator, or config.' >&2; exit 2 ;; esac
 if [ "$action" != operator ] && [ "$#" -ne 0 ]; then echo 'Unexpected arguments.' >&2; exit 2; fi
 export CAX_COMPOSE_BASE_PORT=${CAX_COMPOSE_BASE_PORT:-18080}
 export CAX_COMPOSE_PROJECT=${CAX_COMPOSE_PROJECT:-cax-local}
@@ -35,11 +35,22 @@ export CAX_AGENCY_A_PORT=$((CAX_COMPOSE_BASE_PORT+2))
 export CAX_AGENCY_B_PORT=$((CAX_COMPOSE_BASE_PORT+3))
 export CAX_AGENCY_C_PORT=$((CAX_COMPOSE_BASE_PORT+4))
 export CAX_AGENCY_D_PORT=$((CAX_COMPOSE_BASE_PORT+5))
+export CAX_REVIEWER_A_PORT=$((CAX_COMPOSE_BASE_PORT+20))
+export CAX_REVIEWER_B_PORT=$((CAX_COMPOSE_BASE_PORT+21))
+export CAX_REVIEWER_C_PORT=$((CAX_COMPOSE_BASE_PORT+22))
+export CAX_REVIEWER_D_PORT=$((CAX_COMPOSE_BASE_PORT+23))
 export CAX_FIXTURE_PORT=$((CAX_COMPOSE_BASE_PORT+9))
 compose() {
   local profiles=() overrides=()
   if [ -f "$CAX_COMPOSE_DIR/env/agency-c.env" ]; then profiles=(--profile college); overrides=(--file "$repo/deploy/compose.college.yaml"); fi
-  docker compose "${profiles[@]}" --parallel 1 --env-file /dev/null --project-directory "$repo" --project-name "$CAX_COMPOSE_PROJECT" --file "$repo/deploy/compose.local.yaml" "${overrides[@]}" "$@"; }
+  # Only commands which resolve or create published ports need current signed
+  # metadata. Cleanup and inspection must still work after metadata expires.
+  if [ "$action" = config ] || [ "$action" = build ] || [ "$action" = up ]; then
+    local reviewer
+    reviewer=$(go run ./cmd/devsetup --inspect-reviewer --keys-dir "$CAX_COMPOSE_DIR/keys" --manifest-file "$CAX_COMPOSE_DIR/config/config.jws") || return 1
+    if [ "$reviewer" = enabled ]; then overrides+=(--file "$repo/deploy/compose.reviewer.yaml"); elif [ "$reviewer" != disabled ]; then echo 'Invalid signed reviewer capability.' >&2; return 1; fi
+  fi
+  docker compose ${profiles[@]+"${profiles[@]}"} --parallel 1 --env-file /dev/null --project-directory "$repo" --project-name "$CAX_COMPOSE_PROJECT" --file "$repo/deploy/compose.local.yaml" ${overrides[@]+"${overrides[@]}"} "$@"; }
 check_state() {
   python3 - "$CAX_COMPOSE_DIR" "$CAX_COMPOSE_BASE_PORT" "$CAX_COMPOSE_PROJECT" <<'PY'
 from pathlib import Path
@@ -196,6 +207,7 @@ shutil.rmtree(root)
 PY
     ;;
   status) check_state; check_project; compose ps ;;
+  config) check_state; compose config --format json ;;
   smoke) check_state; check_project; smoke ;;
   operator) check_state; check_project; compose run --rm --no-deps operator "$@" ;;
 esac

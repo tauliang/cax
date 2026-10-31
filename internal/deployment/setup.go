@@ -127,7 +127,7 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 		}
 	}
 	for _, agencyID := range []string{"agency-a", "agency-b", "agency-c", "agency-d"} {
-		paths = append(paths, filepath.Join(root, "gateway", agencyID+".derivation"))
+		paths = append(paths, filepath.Join(root, "gateway", agencyID+".derivation"), filepath.Join(root, agencyID, "reviewer.json"), filepath.Join(root, agencyID, "reviewer-admin.json"))
 	}
 	if mock {
 		paths = append(paths, keyFile, filepath.Join(root, "public", "login-gov-client.pub.pem"))
@@ -182,14 +182,16 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	encryption := func(role string) jose.JSONWebKey {
 		return jose.JSONWebKey{Key: &keys[role].Encryption.PublicKey, KeyID: role + "-encryption-v1", Algorithm: "RSA-OAEP-256", Use: "enc"}
 	}
-	m := Manifest{Version: "1.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
+	m := Manifest{Version: "3.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
 		{ID: "agency-a", ServiceID: "retirement", PublicURL: origin("http", "agency-a.localhost", 2), InternalURL: origin("https", "agency-a.localhost", 1362), Signing: signing("agency-a"), Encryption: encryption("agency-a")},
 		{ID: "agency-b", ServiceID: "health", PublicURL: origin("http", "agency-b.localhost", 3), InternalURL: origin("https", "agency-b.localhost", 1363), Signing: signing("agency-b"), Encryption: encryption("agency-b")},
 		{ID: "agency-c", ServiceID: "fafsa", PublicURL: origin("http", "agency-c.localhost", 4), InternalURL: origin("https", "agency-c.localhost", 1364), Signing: signing("agency-c"), Encryption: encryption("agency-c")},
 		{ID: "agency-d", ServiceID: "irs-tax", PublicURL: origin("http", "agency-d.localhost", 5), InternalURL: origin("https", "agency-d.localhost", 1365), Signing: signing("agency-d"), Encryption: encryption("agency-d")},
 	}}
+	for i := range m.Agencies {
+		m.Agencies[i].ReviewerURL = origin("http", "review-"+m.Agencies[i].ID+".localhost", 20+i)
+	}
 	if upstream != nil {
-		m.Version = "2.0.0"
 		m.CSPID = "logingov"
 		m.IDMEIssuer = ""
 		m.Upstream = upstream
@@ -205,6 +207,21 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 		rand.Read(rootKey)
 		if err = writeNew(filepath.Join(root, "gateway", agencyID+".derivation"), rootKey, 0600); err != nil {
 			return Manifest{}, ErrInvalid
+		}
+	}
+	for _, a := range m.Agencies {
+		for _, c := range []struct{ file, id string }{{"reviewer.json", "local-reviewer"}, {"reviewer-admin.json", "local-admin"}} {
+			secret := make([]byte, 32)
+			if _, err = rand.Read(secret); err != nil {
+				return Manifest{}, ErrInvalid
+			}
+			credential, err := json.Marshal(map[string]string{"id": c.id, "password": base64.RawURLEncoding.EncodeToString(secret), "source": "seeded-local"})
+			if err != nil {
+				return Manifest{}, ErrInvalid
+			}
+			if err = writeNew(filepath.Join(root, a.ID, c.file), credential, 0600); err != nil {
+				return Manifest{}, ErrInvalid
+			}
 		}
 	}
 	pub, err := json.Marshal(signer)

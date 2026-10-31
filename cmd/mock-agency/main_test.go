@@ -125,7 +125,7 @@ func TestBuildLoadsOwnAgencyAndSeparatesTLSListeners(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer close()
-	if len(listeners) != 2 || listeners[0].Addr != "127.0.0.1:8082" || listeners[0].TLS != nil || listeners[1].Addr != "127.0.0.1:9442" || listeners[1].TLS == nil {
+	if len(listeners) != 3 || listeners[2].Addr != "127.0.0.1:8100" || listeners[0].Addr != "127.0.0.1:8082" || listeners[0].TLS != nil || listeners[1].Addr != "127.0.0.1:9442" || listeners[1].TLS == nil {
 		t.Fatalf("incorrect listeners: %+v", listeners)
 	}
 	for _, path := range []string{"/healthz", "/readyz", "/support"} {
@@ -162,7 +162,25 @@ func TestBuildSecondAgencyAndStagingTLS(t *testing.T) {
 	m.GatewayPublicURL = "https://gateway.localhost:8081"
 	for i := range m.Agencies {
 		m.Agencies[i].PublicURL = strings.Replace(m.Agencies[i].PublicURL, "http:", "https:", 1)
+		m.Agencies[i].ReviewerURL = strings.Replace(m.Agencies[i].ReviewerURL, "http:", "https:", 1)
 		m.Catalog.Services[i].SupportUrl = m.Agencies[i].PublicURL + "/support"
+	}
+	f.write(t)
+	if _, close, err := build(f.get); err == nil {
+		if close != nil {
+			close()
+		}
+		t.Fatal("staging accepted seeded-local credential")
+	}
+	for _, file := range []string{"reviewer.json", "reviewer-admin.json"} {
+		credentialPath := filepath.Join(f.env["CAX_KEYS_DIR"], "agency-b", file)
+		credential, err := os.ReadFile(credentialPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(credentialPath, bytes.ReplaceAll(credential, []byte("seeded-local"), []byte("agency")), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	f.write(t)
 	listeners, close, err := build(f.get)

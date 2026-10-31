@@ -1,0 +1,245 @@
+# Enrichment acceptance evidence
+
+Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 stories and 169 new criteria. Implementation is underway on `feat/enrichment`. This map distinguishes automated implementation evidence from real/manual/external acceptance. A checkbox is checked only after its named evidence exists.
+
+## Story delivery
+
+| Story | Task | Implementation/automated evidence | Real/manual/external evidence |
+| --- | --- | --- | --- |
+| [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Login.gov criteria pending |
+| [E9.2](stories/E9.2.md) | T04 | Pending | Pending applicable criteria |
+| [E9.3](stories/E9.3.md) | T06 | Pending | Pending applicable criteria |
+| [E10.1](stories/E10.1.md) | T02 | Pending | Pending applicable criteria |
+| [E10.2](stories/E10.2.md) | T05 | Pending | Pending applicable criteria |
+| [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
+| [E11.1](stories/E11.1.md) | T03 | Pending | Pending applicable criteria |
+| [E11.2](stories/E11.2.md) | T08 | Pending | Pending applicable criteria |
+| [E11.3](stories/E11.3.md) | T09 | Pending | Pending applicable criteria |
+| [E12.1](stories/E12.1.md) | T10 | Pending | Pending applicable criteria |
+| [E12.2](stories/E12.2.md) | T11 | Pending | Pending applicable criteria |
+| [E12.3](stories/E12.3.md) | T12 | Pending | Pending applicable criteria |
+| [E13.1](stories/E13.1.md) | T13 | Pending | Pending applicable criteria |
+| [E13.2](stories/E13.2.md) | T14 | Pending | Pending applicable criteria |
+| [E13.3](stories/E13.3.md) | T15 | Pending | Pending applicable criteria |
+
+## Criterion evidence
+
+The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retains exact criterion text and proposed verification. The entries below remain pending until implementation results are recorded.
+
+### E9.1
+
+- [x] **E9.1.AC01** — Reviewer origin/API/asset separation contract test. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC02** — Viewer/reviewer/admin server role matrix and private seeded-credential staging rejection. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC03** — Citizen cookie/header/role substitution mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC04** — Cross-agency queue/record enumeration and mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC05** — Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC06** — Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC07** — Unknown-login audit plus privileged success/denial attribution tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC08** — Fresh/populated native and Compose reviewer provisioning/environment tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [ ] **E9.1.LG01** — Human real-citizen request visible only in owning reviewer queue. Evidence: pending.
+- [ ] **E9.1.LG02** — Real citizen attempting every privileged route is denied. Evidence: pending.
+- [ ] **E9.1.LG03** — Reviewer/CAX payload and key/subject/token canary inspection. Evidence: pending.
+
+### E9.2
+
+- [ ] **E9.2.AC01** — Request state transition table and v1/v2 compatibility cases. Evidence: pending.
+- [ ] **E9.2.AC02** — Owner response/cancel versus reviewer decision role matrix. Evidence: pending.
+- [ ] **E9.2.AC03** — Decision+grant+audit transaction/idempotency/version rollback tests. Evidence: pending.
+- [ ] **E9.2.AC04** — Approval/cancellation and competing-reviewer one-winner PostgreSQL races. Evidence: pending.
+- [ ] **E9.2.AC05** — Mapped applicant/reviewer self-approval denial test. Evidence: pending.
+- [ ] **E9.2.AC06** — Prompt/response size/schema bounds; agency-page ownership; CAX body/attachment rejection. Evidence: pending.
+- [ ] **E9.2.AC07** — Public progress schema/copy privacy and denial/unavailable/assurance distinction. Evidence: pending.
+- [ ] **E9.2.AC08** — Logout/reconnect rediscovery; withdrawal and stale-response race cases. Evidence: pending.
+- [ ] **E9.2.LG01** — Human real-user request/reviewer approval/current launch journey. Evidence: pending.
+- [ ] **E9.2.LG02** — Human real-provider denial/information/cancel journey. Evidence: pending.
+- [ ] **E9.2.LG03** — Two real-account request/key isolation and repeat-login continuity. Evidence: pending.
+
+### E9.3
+
+- [ ] **E9.3.AC01** — UTC schedule interval and exact start/expiry boundary tests. Evidence: pending.
+- [ ] **E9.3.AC02** — Cached tile and existing resource session current-policy denial cases. Evidence: pending.
+- [ ] **E9.3.AC03** — Suspend/resume rules and terminal-grant fresh-approval test. Evidence: pending.
+- [ ] **E9.3.AC04** — Due-review item uniqueness; keep/no-extension and explicit reapproval cases. Evidence: pending.
+- [ ] **E9.3.AC05** — Grant/review/expiry version/idempotency and concurrent mutation tests. Evidence: pending.
+- [ ] **E9.3.AC06** — Sanitized deadline schema; next-boundary cache-validity cases. Evidence: pending.
+- [ ] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: pending.
+- [ ] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: pending.
+- [ ] **E9.3.LG01** — Human real-provider scheduled/active/suspend/resume/expiry/revoke demo. Evidence: pending.
+- [ ] **E9.3.LG02** — Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending.
+- [ ] **E9.3.LG03** — Real repeat-login continuity and no terminal revival without approval. Evidence: pending.
+
+### E10.1
+
+- [ ] **E10.1.AC01** — Anonymous browser/API displays five stable versioned editable bundles. Evidence: pending.
+- [ ] **E10.1.AC02** — Four working simulator contract runs and reviewed bundle-service matrix. Evidence: pending.
+- [ ] **E10.1.AC03** — Owner/purpose/actions/assurance/support/signed metadata contract cases. Evidence: pending.
+- [ ] **E10.1.AC04** — Duplicate/missing owner/reference/cyclic prerequisite/URL/signature/expiry rejection. Evidence: pending.
+- [ ] **E10.1.AC05** — Anonymous discovery zero provider/gateway/agency call assertions. Evidence: pending.
+- [ ] **E10.1.AC06** — Bundle copy/content review; no role/grant/inferred-demographic side effects. Evidence: pending.
+- [ ] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: pending.
+- [ ] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: pending.
+- [ ] **E10.1.LG01** — Inspect actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: pending.
+- [ ] **E10.1.LG02** — Actual auth-only capability matrix versus each action requirement. Evidence: pending.
+- [ ] **E10.1.LG03** — Public catalog/config payload secret/identity canary scan; ID.me hold. Evidence: pending.
+
+### E10.2
+
+- [ ] **E10.2.AC01** — Per-bundle review/count/edit isolation browser tests. Evidence: pending.
+- [ ] **E10.2.AC02** — Per-service purpose/status operation/duration/data-boundary review test. Evidence: pending.
+- [ ] **E10.2.AC03** — Removed/unselected service zero gateway assertion/agency call cases. Evidence: pending.
+- [ ] **E10.2.AC04** — Separate status consent/request/launch confirmation and fresh decision tests. Evidence: pending.
+- [ ] **E10.2.AC05** — Per-service generation/cache/in-flight withdrawal race preserving unrelated services. Evidence: pending.
+- [ ] **E10.2.AC06** — Unknown-outcome same-key and newly confirmed terminal fresh-key tests. Evidence: pending.
+- [ ] **E10.2.AC07** — Logout/expiry/restart/back-navigation private clearing and fresh reconnection. Evidence: pending.
+- [ ] **E10.2.AC08** — Overlapping bundle deduplication/ownership/consent duration tests. Evidence: pending.
+- [ ] **E10.2.LG01** — Real-user five-bundle edit/consent with sanitized service-call counters. Evidence: pending.
+- [ ] **E10.2.LG02** — Real Login.gov cancel/callback-failure/expiry/account-switch private clearing. Evidence: pending.
+- [ ] **E10.2.LG03** — Two authorized real accounts consent/status/request/grant isolation. Evidence: pending.
+
+### E10.3
+
+- [ ] **E10.3.AC01** — Citizen/reviewer full state-to-copy interaction matrix. Evidence: pending.
+- [ ] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: pending.
+- [ ] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: pending.
+- [ ] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: pending.
+- [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: pending.
+- [ ] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: pending.
+- [ ] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: pending.
+- [ ] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: pending.
+- [ ] **E10.3.LG01** — Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending.
+- [ ] **E10.3.LG02** — Actual Login.gov redirect/return/cancel focus and safe recovery. Evidence: pending.
+- [ ] **E10.3.LG03** — Real repeat-login/second-account accessibility/history privacy record. Evidence: pending.
+
+### E11.1
+
+- [ ] **E11.1.AC01** — Versioned real/fixture/held-ID.me provider capability matrix review. Evidence: pending.
+- [ ] **E11.1.AC02** — Signed per-action CSP/assurance/freshness/verification schema and unknown-value tests. Evidence: pending.
+- [ ] **E11.1.AC03** — Evidence provenance/mapping/authentication-time validation matrix. Evidence: pending.
+- [ ] **E11.1.AC04** — Requested-only/MFA/login-success cannot create verified proof test. Evidence: pending.
+- [ ] **E11.1.AC05** — Finite sanitized requirements/next-step schema and invalid-policy denial. Evidence: pending.
+- [ ] **E11.1.AC06** — Encrypted assertion/pairwise identity and public-hint privacy tests. Evidence: pending.
+- [ ] **E11.1.AC07** — Basic action and ID.me offline regression plus generation drift checks. Evidence: pending.
+- [ ] **E11.1.AC08** — Official-doc/registered-profile capability gap review. Evidence: pending.
+- [ ] **E11.1.LG01** — Approved actual profile and sanitized observed claim-presence record. Evidence: pending.
+- [ ] **E11.1.LG02** — Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending.
+- [ ] **E11.1.LG03** — Evidence provenance review: fixture/unapproved proofing does not close live gate. Evidence: pending.
+
+### E11.2
+
+- [ ] **E11.2.AC01** — Continuation browser/context/agency/service/action/consent/intent binding matrix. Evidence: pending.
+- [ ] **E11.2.AC02** — Single-use TTL/capacity test; opaque-URL/storage privacy scan. Evidence: pending.
+- [ ] **E11.2.AC03** — Capability gate blocks unsupported real-profile redirect/parameter changes. Evidence: pending.
+- [ ] **E11.2.AC04** — Validated evidence then fresh agency decision; no auto-mutation test. Evidence: pending.
+- [ ] **E11.2.AC05** — Original scoped key and reconfirmation duplicate-return cases. Evidence: pending.
+- [ ] **E11.2.AC06** — Cross-browser/account/action/expiry/logout/withdrawal/restart/replay matrix. Evidence: pending.
+- [ ] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: pending.
+- [ ] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: pending.
+- [ ] **E11.2.LG01** — Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending.
+- [ ] **E11.2.LG02** — Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending.
+- [ ] **E11.2.LG03** — Real repeat-login/different-account/replay continuation isolation and pairwise continuity. Evidence: pending.
+
+### E11.3
+
+- [ ] **E11.3.AC01** — Sufficient/unknown/insufficient/stale/step-up/cancel/error fixture scenario matrix. Evidence: pending.
+- [ ] **E11.3.AC02** — Separate fixture issuer/config/UI/report labels and real-profile rejection. Evidence: pending.
+- [ ] **E11.3.AC03** — Per-action synthetic stronger-policy evidence/privacy tests. Evidence: pending.
+- [ ] **E11.3.AC04** — Grant x evidence table proves auth cannot activate denied/pending/revoked grant. Evidence: pending.
+- [ ] **E11.3.AC05** — Fixture evidence/freshness controls preserve cryptographic/security time. Evidence: pending.
+- [ ] **E11.3.AC06** — Every fixture toggle rejected in real-provider and staging config/API tests. Evidence: pending.
+- [ ] **E11.3.AC07** — Continuation browser/user/action/TTL/consume/consent abuse matrix. Evidence: pending.
+- [ ] **E11.3.AC08** — Reviewed side-by-side real-basic/fixture-strong/future-capability report. Evidence: pending.
+- [ ] **E11.3.LG01** — Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: pending.
+- [ ] **E11.3.LG02** — Real basic action allowed only with grant; strong-only action remains blocked. Evidence: pending.
+- [ ] **E11.3.LG03** — Separate live/fixture reports and no live ID.me/CLEAR/linking traffic. Evidence: pending.
+
+### E12.1
+
+- [ ] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: pending.
+- [ ] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: pending.
+- [ ] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: pending.
+- [ ] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: pending.
+- [ ] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: pending.
+- [ ] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: pending.
+- [ ] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: pending.
+- [ ] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: pending.
+- [ ] **E12.1.LG01** — Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending.
+- [ ] **E12.1.LG02** — Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending.
+- [ ] **E12.1.LG03** — Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending.
+
+### E12.2
+
+- [ ] **E12.2.AC01** — Injected-clock worker/deadline/exponential backoff/jitter/expiry/dead-letter tests. Evidence: pending.
+- [ ] **E12.2.AC02** — Outbox/dedup/worker saturation and idle-no-busy-loop checks. Evidence: pending.
+- [ ] **E12.2.AC03** — Matching service/generation/version invalidation plus next-interaction fresh decision. Evidence: pending.
+- [ ] **E12.2.AC04** — Forged event cannot set status/grant/authorization test. Evidence: pending.
+- [ ] **E12.2.AC05** — Duplicate/reordered/older event monotonicity and safe acknowledgment tests. Evidence: pending.
+- [ ] **E12.2.AC06** — Logout/withdrawal/restart old-generation and in-flight-result race cases. Evidence: pending.
+- [ ] **E12.2.AC07** — Deadline/circuit-breaker/4-call/cache fallback regression cases. Evidence: pending.
+- [ ] **E12.2.AC08** — Metrics canaries, citizen idle-clock invariant and no polling call counts. Evidence: pending.
+- [ ] **E12.2.LG01** — Real reviewer approval/revocation then next-interaction current service status. Evidence: pending.
+- [ ] **E12.2.LG02** — Real logout/different-account plus old queued-event isolation. Evidence: pending.
+- [ ] **E12.2.LG03** — Document and demonstrate local revocation only, no upstream/global logout claim. Evidence: pending.
+
+### E12.3
+
+- [ ] **E12.3.AC01** — Versioned drop/delay/duplicate/reorder/corrupt/scope/expiry/capacity adversarial scenarios. Evidence: pending.
+- [ ] **E12.3.AC02** — Lost-event cached-active and already-open-resource expiry/revocation denial. Evidence: pending.
+- [ ] **E12.3.AC03** — One-agency outage preserves healthy agency and indeterminate-not-denied status. Evidence: pending.
+- [ ] **E12.3.AC04** — Portal/gateway/agency restart and introspection partition revocation-bound cases. Evidence: pending.
+- [ ] **E12.3.AC05** — Bounded reconnect/drain/stale discard/no event storm/no idle extension tests. Evidence: pending.
+- [ ] **E12.3.AC06** — Canary scan of application/browser/test/common logs and actual ingress if provided. Evidence: pending.
+- [ ] **E12.3.AC07** — Fixed fixture workload reports lag/recovery/CPU/RSS/depth/calls and boundaries. Evidence: pending.
+- [ ] **E12.3.AC08** — Local-only fault gating; provider crypto/TLS/policy remains intact. Evidence: pending.
+- [ ] **E12.3.LG01** — Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: pending.
+- [ ] **E12.3.LG02** — Real logout/late delivery/second-account isolation. Evidence: pending.
+- [ ] **E12.3.LG03** — Real-versus-fixture report labeling and no shared-provider load/fault test. Evidence: pending.
+
+### E13.1
+
+- [ ] **E13.1.AC01** — Language-neutral schema and Go adapter executable operation coverage. Evidence: pending.
+- [ ] **E13.1.AC02** — Required/optional/unknown capability version-negotiation conformance. Evidence: pending.
+- [ ] **E13.1.AC03** — Independent agency identity/key/data and intended assertion audience/action/caller/replay cases. Evidence: pending.
+- [ ] **E13.1.AC04** — Ownership/idempotency/race/expiry/revocation/assurance/minimal-response conformance. Evidence: pending.
+- [ ] **E13.1.AC05** — Malformed/oversize/unknown/key-rollover/cert/URL/timeout/withdrawal conformance negatives. Evidence: pending.
+- [ ] **E13.1.AC06** — Per-test generated keys/synthetic IDs; external-provider network-denial test. Evidence: pending.
+- [ ] **E13.1.AC07** — Same executable suite passes reference plus all four service profiles. Evidence: pending.
+- [ ] **E13.1.AC08** — Enrollment/account-continuity docs review; no email or cross-provider matching. Evidence: pending.
+- [ ] **E13.1.LG01** — Adapter assertion-versus-upstream-ID-token docs and policy conformance. Evidence: pending.
+- [ ] **E13.1.LG02** — Offline Login.gov-profile conformance plus ID.me compatibility regressions. Evidence: pending.
+- [ ] **E13.1.LG03** — Human real-user request on conformant basic-policy agency and continuity evidence. Evidence: pending.
+
+### E13.2
+
+- [ ] **E13.2.AC01** — Named versioned full scenario inventory and reproducible runner reports. Evidence: pending.
+- [ ] **E13.2.AC02** — Local marker/operator gate; staging/citizen route rejection. Evidence: pending.
+- [ ] **E13.2.AC03** — Real mode allows explicit agency-only actions but rejects fixture identity/evidence/time. Evidence: pending.
+- [ ] **E13.2.AC04** — Business/security/fixture clock separation and immutable trust tests. Evidence: pending.
+- [ ] **E13.2.AC05** — Per-run private keys/origins/credentials and role-environment leak tests. Evidence: pending.
+- [ ] **E13.2.AC06** — Fixture seeding isolated; real grant comes from owned request and reviewer approval. Evidence: pending.
+- [ ] **E13.2.AC07** — Dry-run/reset ownership/path/running-project/unrelated-volume sentinel tests. Evidence: pending.
+- [ ] **E13.2.AC08** — Sanitized inspect/status plus no-overwrite/owned-process stop checks. Evidence: pending.
+- [ ] **E13.2.AC09** — Unattended fixture versus human-assisted live run with separate evidence. Evidence: pending.
+- [ ] **E13.2.LG01** — Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending.
+- [ ] **E13.2.LG02** — Human MFA/no provider account manipulation/no secret artifacts. Evidence: pending.
+- [ ] **E13.2.LG03** — Real relogin/second-account isolation after only permitted owned-agency reset. Evidence: pending.
+
+### E13.3
+
+- [ ] **E13.3.AC01** — Single full-journey script case inventory and native/Compose execution. Evidence: pending.
+- [ ] **E13.3.AC02** — 169-criterion plus baseline-gate evidence completeness/schema review. Evidence: pending.
+- [ ] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: pending.
+- [ ] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Evidence: pending.
+- [ ] **E13.3.AC05** — Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending.
+- [ ] **E13.3.AC06** — Local privacy canaries plus actual deployed ingress/telemetry when supplied. Evidence: pending.
+- [ ] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: pending.
+- [ ] **E13.3.AC08** — Measured RSS/assets/warm-p95 budgets and reviewer assets; no silent exceptions. Evidence: pending.
+- [ ] **E13.3.AC09** — Fresh independent-engineer setup/full walkthrough and updated runbooks. Evidence: pending.
+- [ ] **E13.3.AC10** — Release-scope/ID.me-hold/private-hosting/production limitation review. Evidence: pending.
+- [ ] **E13.3.LG01** — Human actual MFA/relogin/second-account/approval/launch/revoke/logout journey. Evidence: pending.
+- [ ] **E13.3.LG02** — Actual registered Login.gov client-certificate overlap/retirement continuity. Evidence: pending.
+- [ ] **E13.3.LG03** — Opt-in human live scripts; fixture-only load/fault; token/key/subject/PII exclusion. Evidence: pending.
+- [ ] **E13.3.LG04** — Baseline scoped-gate accounting preserves held mixed-provider issues. Evidence: pending.
+
+## Evidence handling
+
+Records identify commit, date, environment, provider profile and automated/manual scope. Do not publish credentials, subjects, tokens, raw request/consent bodies or evidence documents. Live Login.gov MFA/two-account/client-certificate, manual screen-reader, hosted verification, private ingress/deployment and independent handoff checks stay open until performed. Held ID.me criteria remain unchanged.

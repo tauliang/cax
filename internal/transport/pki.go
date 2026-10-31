@@ -92,7 +92,11 @@ func Provision(root string) error {
 			return err
 		}
 		uri, _ := url.Parse("spiffe://cax/local/" + role)
-		cert := &x509.Certificate{SerialNumber: serial(), Subject: pkix.Name{CommonName: role}, DNSNames: []string{"localhost", role + ".localhost"}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")}, URIs: []*url.URL{uri}, NotBefore: now.Add(-time.Minute), NotAfter: now.Add(48 * time.Hour), BasicConstraintsValid: true, KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth}}
+		dnsNames := []string{"localhost", role + ".localhost"}
+		if AgencySuffix(role) != "" {
+			dnsNames = append(dnsNames, "review-"+role+".localhost")
+		}
+		cert := &x509.Certificate{SerialNumber: serial(), Subject: pkix.Name{CommonName: role}, DNSNames: dnsNames, IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")}, URIs: []*url.URL{uri}, NotBefore: now.Add(-time.Minute), NotAfter: now.Add(48 * time.Hour), BasicConstraintsValid: true, KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth}}
 		der, err := x509.CreateCertificate(rand.Reader, cert, ca, &key.PublicKey, caKey)
 		if err != nil {
 			return err

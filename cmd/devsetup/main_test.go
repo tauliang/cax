@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/tauliang/cax/internal/deployment"
+	"github.com/tauliang/cax/internal/trust"
 )
 
 func TestRequiresExplicitFixtureFlagBeforeWriting(t *testing.T) {
@@ -72,5 +73,51 @@ func TestExplicitCustomBasePort(t *testing.T) {
 	}
 	if m.PortalURL != "http://cax.localhost:18080" || m.IDMEIssuer != "http://127.0.0.1:18089" {
 		t.Fatal("custom base ignored")
+	}
+}
+
+func TestInspectReviewerCapabilityRequiresValidSignedMetadata(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "keys")
+	manifest := filepath.Join(dir, "config.jws")
+	m, err := deployment.SetupLocal(root, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inspect := func() (int, string) {
+		var out, errs bytes.Buffer
+		code := run([]string{"--inspect-reviewer", "--keys-dir", root, "--manifest-file", manifest}, &out, &errs)
+		return code, out.String()
+	}
+	if code, out := inspect(); code != 0 || out != "enabled\n" {
+		t.Fatalf("v3: %d %q", code, out)
+	}
+	signer, err := trust.LoadKeys(filepath.Join(root, "authority", "signing"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Version = "1.0.0"
+	for i := range m.Agencies {
+		m.Agencies[i].ReviewerURL = ""
+	}
+	token, err := trust.Sign(m, signer.Signing, "cax-config+jws")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(manifest, []byte(token), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := inspect(); code != 0 || out != "disabled\n" {
+		t.Fatalf("v1: %d %q", code, out)
+	}
+	if err = os.WriteFile(manifest, []byte("tampered"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := inspect(); code == 0 {
+		t.Fatal("tampered signed metadata accepted")
+	}
+	var out, errs bytes.Buffer
+	if code := run([]string{"--inspect-reviewer", "--local-fixture"}, &out, &errs); code != 2 {
+		t.Fatalf("conflicting modes %d", code)
 	}
 }
