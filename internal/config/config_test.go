@@ -72,6 +72,7 @@ func TestApprovedSandboxProfileAndExplicitLocalFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Issuer = "https://api.idmelabs.com/oidc"
+	c.AllowFixture = false
 	if err := Validate(c); err != nil {
 		t.Fatal(err)
 	}
@@ -88,5 +89,32 @@ func TestLocalApplicationOriginsAreCookieIsolated(t *testing.T) {
 	c.PublicURL = "http://cax.localhost.evil.test:8080"
 	if err := Validate(c); err == nil {
 		t.Fatal("external lookalike accepted as local")
+	}
+}
+
+func TestRealIssuerRejectsFixtureOptInEvenLocally(t *testing.T) {
+	c := sandbox()
+	c.Mode = "local"
+	c.AllowFixture = true
+	if Validate(c) == nil {
+		t.Fatal("real issuer accepted synthetic opt-in")
+	}
+}
+
+func TestSyntheticProfileRequiresExactLocalNamespace(t *testing.T) {
+	c := sandbox()
+	c.Mode = "local"
+	c.AllowFixture = true
+	c.Issuer = "http://127.0.0.1:8089/synthetic"
+	c.SyntheticProfile = "synthetic-validated-v1"
+	if err := Validate(c); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "staging" }, func(c *Config) { c.AllowFixture = false }, func(c *Config) { c.SyntheticProfile = "unknown" }, func(c *Config) { c.Issuer = "https://api.idmelabs.com/oidc" }, func(c *Config) { c.Issuer = "https://idp.int.identitysandbox.gov/" }, func(c *Config) { c.Issuer = "http://127.0.0.1:8089" }, func(c *Config) { c.Issuer = "http://evil.test/synthetic" }, func(c *Config) { c.Issuer = "http://127.0.0.1:8089/synthetic?" }, func(c *Config) { c.Issuer = "http://127.0.0.1:8089/%73ynthetic" }} {
+		bad := c
+		mutate(&bad)
+		if Validate(bad) == nil {
+			t.Fatal("unsafe synthetic config accepted")
+		}
 	}
 }

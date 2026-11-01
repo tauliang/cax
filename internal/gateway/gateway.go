@@ -107,7 +107,7 @@ func New(opts Options) (*Gateway, error) {
 	if opts.CSPID == "" {
 		opts.CSPID = "idme"
 	}
-	if opts.CSPID != "idme" && opts.CSPID != "logingov" {
+	if opts.CSPID != "idme" && opts.CSPID != "logingov" && opts.CSPID != "synthetic" {
 		return nil, errors.New("gateway: invalid provider")
 	}
 

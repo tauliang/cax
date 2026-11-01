@@ -14,7 +14,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
 | [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
-| [E11.3](stories/E11.3.md) | T09 | Pending | Pending applicable criteria |
+| [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
 | [E12.1](stories/E12.1.md) | T10 | Pending | Pending applicable criteria |
 | [E12.2](stories/E12.2.md) | T11 | Pending | Pending applicable criteria |
 | [E12.3](stories/E12.3.md) | T12 | Pending | Pending applicable criteria |
@@ -141,17 +141,17 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E11.3
 
-- [ ] **E11.3.AC01** — Sufficient/unknown/insufficient/stale/step-up/cancel/error fixture scenario matrix. Evidence: pending.
-- [ ] **E11.3.AC02** — Separate fixture issuer/config/UI/report labels and real-profile rejection. Evidence: pending.
-- [ ] **E11.3.AC03** — Per-action synthetic stronger-policy evidence/privacy tests. Evidence: pending.
-- [ ] **E11.3.AC04** — Grant x evidence table proves auth cannot activate denied/pending/revoked grant. Evidence: pending.
-- [ ] **E11.3.AC05** — Fixture evidence/freshness controls preserve cryptographic/security time. Evidence: pending.
-- [ ] **E11.3.AC06** — Every fixture toggle rejected in real-provider and staging config/API tests. Evidence: pending.
-- [ ] **E11.3.AC07** — Continuation browser/user/action/TTL/consume/consent abuse matrix. Evidence: pending.
-- [ ] **E11.3.AC08** — Reviewed side-by-side real-basic/fixture-strong/future-capability report. Evidence: pending.
-- [ ] **E11.3.LG01** — Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: pending.
-- [ ] **E11.3.LG02** — Real basic action allowed only with grant; strong-only action remains blocked. Evidence: pending.
-- [ ] **E11.3.LG03** — Separate live/fixture reports and no live ID.me/CLEAR/linking traffic. Evidence: pending.
+- [x] **E11.3.AC01** — Sufficient/unknown/insufficient/stale/step-up/cancel/error fixture scenario matrix. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC02** — Separate fixture issuer/config/UI/report labels and real-profile rejection. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC03** — Per-action synthetic stronger-policy evidence/privacy tests. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC04** — Grant x evidence table proves auth cannot activate denied/pending/revoked grant. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC05** — Fixture evidence/freshness controls preserve cryptographic/security time. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC06** — Every fixture toggle rejected in real-provider and staging config/API tests. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC07** — Continuation browser/user/action/TTL/consume/consent abuse matrix. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC08** — Reviewed side-by-side real-basic/fixture-strong/future-capability report. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [ ] **E11.3.LG01** — Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
+- [ ] **E11.3.LG02** — Real basic action allowed only with grant; strong-only action remains blocked. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
+- [x] **E11.3.LG03** — Separate live/fixture reports and no live ID.me/CLEAR/linking traffic. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
 
 ### E12.1
 

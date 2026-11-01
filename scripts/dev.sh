@@ -15,7 +15,7 @@ done
 npm --prefix web run build
 npm --prefix agency-web run build
 if [ ! -e "$CAX_LOCAL_DIR/config.jws" ]; then
-  bin/devsetup --local-fixture --provider "${CAX_PROVIDER:-idme}" --base-port "${CAX_LOCAL_BASE_PORT:-8080}" --keys-dir "$CAX_LOCAL_DIR/keys" --manifest-file "$CAX_LOCAL_DIR/config.jws"
+  bin/devsetup --local-fixture --provider "${CAX_PROVIDER:-idme}" --synthetic-profile "${CAX_SYNTHETIC_PROFILE:-}" --base-port "${CAX_LOCAL_BASE_PORT:-8080}" --keys-dir "$CAX_LOCAL_DIR/keys" --manifest-file "$CAX_LOCAL_DIR/config.jws"
 fi
 pids=()
 db_started=false
@@ -35,10 +35,10 @@ source "$CAX_LOCAL_DIR/database.env"
 set +a
 export CAX_WEB_DIR="$PWD/web/dist"
 export CAX_REVIEWER_WEB_DIR="$PWD/agency-web/dist"
-common=("PATH=$PATH" "CAX_MODE=$CAX_MODE" "CAX_KEYS_DIR=$CAX_KEYS_DIR" "CAX_CONFIG_FILE=$CAX_CONFIG_FILE" "CAX_CONFIG_SIGNER=$CAX_CONFIG_SIGNER")
+common=("PATH=$PATH" "CAX_MODE=$CAX_MODE" "CAX_SYNTHETIC_PROFILE=${CAX_SYNTHETIC_PROFILE:-}" "CAX_KEYS_DIR=$CAX_KEYS_DIR" "CAX_CONFIG_FILE=$CAX_CONFIG_FILE" "CAX_CONFIG_SIGNER=$CAX_CONFIG_SIGNER")
 # Log names are fixed; process output never includes request bodies or tokens.
 if [ "$CAX_ALLOW_FIXTURE" = true ]; then
-  env -i "${common[@]}" "IDME_CLIENT_ID=${IDME_CLIENT_ID:-}" "IDME_CLIENT_SECRET=${IDME_CLIENT_SECRET:-}" "LOGIN_GOV_CLIENT_ID=${LOGIN_GOV_CLIENT_ID:-}" "FIXTURE_CLIENT_PUBLIC_KEY_FILE=${FIXTURE_CLIENT_PUBLIC_KEY_FILE:-}" "FIXTURE_ISSUER=$FIXTURE_ISSUER" "FIXTURE_REDIRECT_URI=$FIXTURE_REDIRECT_URI" "CAX_FULLSTACK_URL=$CAX_FULLSTACK_URL" bin/fixture-idp >"$CAX_LOCAL_DIR/fixture-idp.log" 2>&1 & pids+=("$!")
+  env -i "${common[@]}" "CAX_ALLOW_FIXTURE=$CAX_ALLOW_FIXTURE" "IDME_CLIENT_ID=${IDME_CLIENT_ID:-}" "IDME_CLIENT_SECRET=${IDME_CLIENT_SECRET:-}" "LOGIN_GOV_CLIENT_ID=${LOGIN_GOV_CLIENT_ID:-}" "FIXTURE_CLIENT_PUBLIC_KEY_FILE=${FIXTURE_CLIENT_PUBLIC_KEY_FILE:-}" "FIXTURE_ISSUER=$FIXTURE_ISSUER" "FIXTURE_REDIRECT_URI=$FIXTURE_REDIRECT_URI" "CAX_FULLSTACK_URL=$CAX_FULLSTACK_URL" bin/fixture-idp >"$CAX_LOCAL_DIR/fixture-idp.log" 2>&1 & pids+=("$!")
   for attempt in {1..50}; do
     if curl -fsS "$FIXTURE_ISSUER/healthz" >/dev/null 2>&1; then break; fi
     sleep 0.1

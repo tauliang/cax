@@ -21,6 +21,7 @@ import (
 
 	jose "github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/jwt"
+	"github.com/tauliang/cax/internal/config"
 	"github.com/tauliang/cax/internal/logingov"
 	"github.com/tauliang/cax/internal/transient"
 )
@@ -32,12 +33,14 @@ const (
 )
 
 type Options struct {
+	SyntheticProfile                            string
 	ClientPublicKey                             *rsa.PublicKey
 	Issuer, ClientID, ClientSecret, RedirectURI string
 	PortalOrigin                                string
 	Now                                         func() time.Time
 }
 type authorization struct {
+	Scenario                                         string
 	Subject, Nonce, Challenge, ClientID, RedirectURI string
 	AuthTime                                         time.Time
 }
@@ -76,7 +79,7 @@ func New(opts Options) (*Provider, error) {
 		return nil, errors.New("invalid fixture client public key")
 	}
 	issuer, err := safeLocalURL(opts.Issuer)
-	if err != nil || issuer.Scheme != "http" || (issuer.Path != "" && issuer.Path != "/") {
+	if err != nil || issuer.Scheme != "http" || (opts.SyntheticProfile == "" && issuer.Path != "" && issuer.Path != "/") || (opts.SyntheticProfile != "" && (!config.ValidSynthetic("local", opts.Issuer, opts.SyntheticProfile, true) || opts.ClientPublicKey != nil)) {
 		return nil, errors.New("fixture issuer must be an HTTP loopback origin")
 	}
 	opts.Issuer = strings.TrimRight(opts.Issuer, "/")
@@ -143,13 +146,17 @@ func canonicalChallenge(value string) bool {
 // endpoints. It does not log request URLs, credentials, or codes.
 func (p *Provider) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /.well-known/openid-configuration", p.discovery)
-	mux.HandleFunc("GET /keys", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, p.public) })
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	prefix := ""
+	if p.opts.SyntheticProfile != "" {
+		prefix = "/synthetic"
+	}
+	mux.HandleFunc("GET "+prefix+"/.well-known/openid-configuration", p.discovery)
+	mux.HandleFunc("GET "+prefix+"/keys", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, p.public) })
+	mux.HandleFunc("GET "+prefix+"/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "mode": "local-fixture"})
 	})
-	mux.HandleFunc("/authorize", p.authorize)
-	mux.HandleFunc("/token", p.token)
+	mux.HandleFunc(prefix+"/authorize", p.authorize)
+	mux.HandleFunc(prefix+"/token", p.token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Pragma", "no-cache")
@@ -212,6 +219,13 @@ func (p *Provider) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	values, err := url.ParseQuery(r.URL.RawQuery)
 	allowed := authAllowed
+	if p.opts.SyntheticProfile != "" {
+		allowed = make(map[string]bool, len(authAllowed)+1)
+		for k, v := range authAllowed {
+			allowed[k] = v
+		}
+		allowed["scenario"] = true
+	}
 	validBinding := values.Get("code_challenge_method") == "S256" && canonicalChallenge(values.Get("code_challenge"))
 	if p.opts.ClientPublicKey != nil {
 		allowed = jwtAuthAllowed
@@ -230,6 +244,18 @@ func (p *Provider) authorize(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "invalid_scope")
 		return
 	}
+	scenario := values.Get("scenario")
+	if p.opts.SyntheticProfile != "" {
+		if scenario == "" {
+			scenario = "unknown"
+		}
+		switch scenario {
+		case "unknown", "insufficient", "stale", "sufficient", "stepup", "cancel", "error":
+		default:
+			failure(w, 400, "invalid_request")
+			return
+		}
+	}
 	person, cancel := values.Get("person_id"), values.Get("cancel")
 	if (person != "" && person != "person-a" && person != "person-b") || (cancel != "" && cancel != "true") || (cancel != "" && person != "") {
 		failure(w, 400, "invalid_request")
@@ -237,15 +263,21 @@ func (p *Provider) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	callback, _ := url.Parse(p.opts.RedirectURI)
 	result := url.Values{"state": {values.Get("state")}}
-	if cancel == "true" {
+	if cancel == "true" || scenario == "cancel" || scenario == "error" {
 		result.Set("error", "access_denied")
+		if scenario == "error" {
+			result.Set("error", "temporarily_unavailable")
+		}
 		callback.RawQuery = result.Encode()
 		http.Redirect(w, r, callback.String(), 302)
 		return
 	}
 	if person == "" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		if p.opts.ClientPublicKey != nil {
+		if p.opts.SyntheticProfile != "" {
+			delete(values, "scenario")
+			_ = syntheticSelection.Execute(w, values)
+		} else if p.opts.ClientPublicKey != nil {
 			_ = jwtSelection.Execute(w, values)
 		} else {
 			_ = selection.Execute(w, values)
@@ -253,7 +285,7 @@ func (p *Provider) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	code := random()
-	if err := p.codes.Put(code, authorization{Subject: person, Nonce: values.Get("nonce"), Challenge: values.Get("code_challenge"), ClientID: p.opts.ClientID, RedirectURI: p.opts.RedirectURI, AuthTime: p.opts.Now()}); err != nil {
+	if err := p.codes.Put(code, authorization{Scenario: scenario, Subject: person, Nonce: values.Get("nonce"), Challenge: values.Get("code_challenge"), ClientID: p.opts.ClientID, RedirectURI: p.opts.RedirectURI, AuthTime: p.opts.Now()}); err != nil {
 		failure(w, 503, "temporarily_unavailable")
 		return
 	}
@@ -319,6 +351,13 @@ func (p *Provider) token(w http.ResponseWriter, r *http.Request) {
 	}
 	now := p.opts.Now()
 	claims := map[string]any{"iss": p.opts.Issuer, "sub": code.Subject, "aud": code.ClientID, "iat": now.Unix(), "exp": now.Add(codeLifetime).Unix(), "nonce": code.Nonce, "auth_time": code.AuthTime.Unix()}
+	if p.opts.SyntheticProfile != "" {
+		claims["fixture_profile"] = p.opts.SyntheticProfile
+		claims["fixture_scenario"] = code.Scenario
+		if code.Scenario == "stale" {
+			claims["auth_time"] = code.AuthTime.Add(-2 * time.Minute).Unix()
+		}
+	}
 	if p.opts.ClientPublicKey != nil {
 		delete(claims, "auth_time")
 		claims["acr"] = logingov.AuthOnly
@@ -349,3 +388,5 @@ func (p *Provider) verifyClientAssertion(values url.Values) bool {
 	}
 	return p.clientAssertions.Put(claims.ID, true) == nil
 }
+
+var syntheticSelection = template.Must(template.New("synthetic-selection").Parse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Local stronger assurance simulation</title></head><body><main><h1>Local stronger assurance simulation</h1><p>Synthetic fixture only. No real identity proofing. Profile synthetic-validated-v1; evidence provenance synthetic:fixture. Agency grants remain required.</p><form action="/synthetic/authorize" method="get">{{range $name,$values:=.}}<input type="hidden" name="{{$name}}" value="{{index $values 0}}">{{end}}<label for="scenario">Simulation scenario</label><select id="scenario" name="scenario"><option value="unknown">Unknown evidence</option><option value="insufficient">Insufficient assurance</option><option value="stale">Stale authentication</option><option value="sufficient">Sufficient evidence</option><option value="stepup">Successful step-up</option><option value="cancel">Cancellation</option><option value="error">Provider failure</option></select><button name="person_id" value="person-a">Sign in as Person A</button><button name="person_id" value="person-b">Sign in as Person B</button><button name="cancel" value="true">Cancel</button></form></main></body></html>`))

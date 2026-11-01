@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
+	"github.com/tauliang/cax/internal/config"
 	"github.com/tauliang/cax/internal/contracts"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/logingov"
@@ -36,6 +37,8 @@ type Upstream struct {
 }
 
 type Manifest struct {
+	SyntheticProfile       string            `json:"synthetic_profile,omitempty"`
+	SyntheticIssuer        string            `json:"synthetic_issuer,omitempty"`
 	FederationCapabilities []string          `json:"federation_capabilities,omitempty"`
 	Upstream               *Upstream         `json:"upstream,omitempty"`
 	Version                string            `json:"version"`
@@ -181,10 +184,17 @@ func origin(raw, mode string, internal bool) (string, bool) {
 }
 
 func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bool {
-	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
+	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov" && m.CSPID != "synthetic") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
 		return false
 	}
-	if m.CSPID == "logingov" {
+	if m.CSPID != "synthetic" && (m.SyntheticProfile != "" || m.SyntheticIssuer != "") {
+		return false
+	}
+	if m.CSPID == "synthetic" {
+		if m.Version != "5.0.0" || m.IDMEIssuer != "" || m.Upstream != nil || !config.ValidSynthetic(mode, m.SyntheticIssuer, m.SyntheticProfile, true) {
+			return false
+		}
+	} else if m.CSPID == "logingov" {
 		if (m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
 			return false
 		}

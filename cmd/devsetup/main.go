@@ -16,12 +16,13 @@ import (
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("devsetup", flag.ContinueOnError)
 	flags.SetOutput(errOut)
+	syntheticProfile := flags.String("synthetic-profile", "", "explicit local synthetic-validated-v1 evidence profile")
 	verification := flags.Bool("verification-continuation", false, "negotiate bounded verification support; does not upgrade provider evidence")
 	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
 	root := flags.String("keys-dir", "var/keys", "directory for local private keys")
 	manifest := flags.String("manifest-file", "var/config.jws", "signed local routing metadata")
-	provider := flags.String("provider", "idme", "idme or logingov")
+	provider := flags.String("provider", "idme", "idme, logingov, or explicit local synthetic")
 	lgIssuer := flags.String("login-gov-issuer", os.Getenv("LOGIN_GOV_ISSUER"), "Login.gov sandbox issuer; empty selects a local mock")
 	lgClient := flags.String("login-gov-client-id", os.Getenv("LOGIN_GOV_CLIENT_ID"), "registered Login.gov client ID")
 	lgRedirect := flags.String("login-gov-redirect-uri", os.Getenv("LOGIN_GOV_REDIRECT_URI"), "exact registered local gateway callback")
@@ -61,7 +62,7 @@ func run(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "Explicit --local-fixture is required. This command provisions local synthetic fixtures only.")
 		return 2
 	}
-	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{VerificationContinuation: *verification, LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
+	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{SyntheticProfile: *syntheticProfile, VerificationContinuation: *verification, LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
 		fmt.Fprintln(errOut, "Local setup failed. Existing keys or configuration are preserved.")
 		return 1
 	}

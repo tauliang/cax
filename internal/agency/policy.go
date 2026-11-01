@@ -58,7 +58,7 @@ func newPolicy(ctx context.Context, opts Options) (*policy, error) {
 	}
 	seen := map[string]bool{}
 	for _, r := range opts.ActionRequirements {
-		if !r.Valid() || seen[r.Action] || (opts.CSPID != "idme" && opts.CSPID != "logingov") {
+		if !r.Valid() || seen[r.Action] || (opts.CSPID != "idme" && opts.CSPID != "logingov" && opts.CSPID != "synthetic") {
 			return nil, ErrUnavailable
 		}
 		seen[r.Action] = true

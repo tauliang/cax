@@ -307,7 +307,7 @@ export interface components {
             version: "1.0.0" | "2.0.0";
             /** @enum {string} */
             action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
-            accepted_csps: ("idme" | "logingov")[];
+            accepted_csps: ("idme" | "logingov" | "synthetic")[];
             ial: number;
             aal: number;
             fal: number;

@@ -84,7 +84,7 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, agency.Options{AgencyID: id, PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL, CSPID: settings.Manifest.CSPID, ActionRequirements: metadata.ActionRequirements})
+	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, agency.Options{AllowSyntheticEvidence: settings.Manifest.Mode == "local" && settings.Manifest.CSPID == "synthetic" && settings.Manifest.SyntheticProfile == "synthetic-validated-v1", AgencyID: id, PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL, CSPID: settings.Manifest.CSPID, ActionRequirements: metadata.ActionRequirements})
 	if err != nil {
 		return nil, nil, errConfig
 	}

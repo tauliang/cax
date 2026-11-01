@@ -137,12 +137,12 @@ func New(opts Options) (*Server, error) {
 	if opts.CSPID == "" {
 		opts.CSPID = "idme"
 	}
-	if opts.CSPID != "idme" && opts.CSPID != "logingov" {
+	if opts.CSPID != "idme" && opts.CSPID != "logingov" && opts.CSPID != "synthetic" {
 		return nil, errors.New("portal: invalid provider")
 	}
 	opts.Catalog.AuthenticationProvider = nil
-	if opts.CSPID == "logingov" {
-		value := contracts.CatalogAuthenticationProvider("logingov")
+	if opts.CSPID == "logingov" || opts.CSPID == "synthetic" {
+		value := contracts.CatalogAuthenticationProvider(opts.CSPID)
 		opts.Catalog.AuthenticationProvider = &value
 	}
 

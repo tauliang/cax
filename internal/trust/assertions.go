@@ -124,7 +124,7 @@ func Open(token string, decryption *rsa.PrivateKey, issuerSigning *ecdsa.PublicK
 }
 
 func validateAssertionShape(a Assertion) error {
-	if a.Issuer == "" || a.Subject == "" || a.ID == "" || a.SessionID == "" || (a.CSPID != "idme" && a.CSPID != "logingov") || a.AgencyID == "" || len(a.Audience) != 1 || a.Audience[0] != a.AgencyID || a.ServiceID == "" || a.Action == "" || a.Purpose == "" || a.Nonce == "" || !validThumbprint(a.Confirmation.Thumbprint) {
+	if a.Issuer == "" || a.Subject == "" || a.ID == "" || a.SessionID == "" || (a.CSPID != "idme" && a.CSPID != "logingov" && a.CSPID != "synthetic") || a.AgencyID == "" || len(a.Audience) != 1 || a.Audience[0] != a.AgencyID || a.ServiceID == "" || a.Action == "" || a.Purpose == "" || a.Nonce == "" || !validThumbprint(a.Confirmation.Thumbprint) {
 		return errors.New("trust: incomplete assertion claims")
 	}
 	if a.IssuedAt == nil || a.NotBefore == nil || a.Expiry == nil || int64(*a.IssuedAt) <= 0 || int64(*a.NotBefore) <= 0 || int64(*a.Expiry) <= 0 {

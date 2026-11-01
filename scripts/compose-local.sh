@@ -102,7 +102,7 @@ prepare() {
   mkdir -p "$CAX_COMPOSE_DIR" bin
   chmod 700 "$CAX_COMPOSE_DIR"
   go build -trimpath -o bin/devsetup ./cmd/devsetup
-  bin/devsetup --local-fixture --provider "${CAX_PROVIDER:-idme}" --base-port "$CAX_COMPOSE_BASE_PORT" --keys-dir "$CAX_COMPOSE_DIR/keys" --manifest-file "$CAX_COMPOSE_DIR/config.jws"
+  bin/devsetup --local-fixture --provider "${CAX_PROVIDER:-idme}" --synthetic-profile "${CAX_SYNTHETIC_PROFILE:-}" --base-port "$CAX_COMPOSE_BASE_PORT" --keys-dir "$CAX_COMPOSE_DIR/keys" --manifest-file "$CAX_COMPOSE_DIR/config.jws"
   python3 - "$CAX_COMPOSE_DIR" "$CAX_COMPOSE_BASE_PORT" "$CAX_COMPOSE_PROJECT" <<'PY'
 from pathlib import Path
 import json, os, secrets, shlex, shutil, sys
@@ -128,7 +128,10 @@ for role in ('cax','gateway','agency-a','agency-b','agency-c','agency-d','operat
         directory(layout/'gateway')
         for agency in ('agency-a','agency-b','agency-c','agency-d'):
             shutil.copy2(root/'keys/gateway'/f'{agency}.derivation',layout/'gateway'/f'{agency}.derivation')
-def env(role, entries): private(root/'env'/f'{role}.env', ''.join(f'{key}={value}\n' for key,value in entries))
+def env(role, entries):
+    if role in ('gateway','fixture') and 'CAX_SYNTHETIC_PROFILE' in values: entries += [('CAX_SYNTHETIC_PROFILE',values['CAX_SYNTHETIC_PROFILE'])]
+    if role == 'fixture' and 'CAX_SYNTHETIC_PROFILE' in values: entries += [('CAX_ALLOW_FIXTURE','true')]
+    private(root/'env'/f'{role}.env', ''.join(f'{key}={value}\n' for key,value in entries))
 if 'LOGIN_GOV_PRIVATE_KEY_FILE' in values:
     env('gateway',[('CAX_ALLOW_FIXTURE','true'),('LOGIN_GOV_PRIVATE_KEY_FILE','/run/cax/gateway/login-gov-client.pem')])
     env('fixture',[(key,values[key]) for key in ('LOGIN_GOV_CLIENT_ID','FIXTURE_ISSUER','FIXTURE_REDIRECT_URI','CAX_FULLSTACK_URL')]+[('FIXTURE_CLIENT_PUBLIC_KEY_FILE','/run/fixture-public/login-gov-client.pub.pem')])
@@ -158,6 +161,13 @@ wait_http() {
   echo "Local endpoint failed readiness: $host:$port$path" >&2
   return 1
 }
+fixture_health() {
+  if grep -qx 'CAX_SYNTHETIC_PROFILE=synthetic-validated-v1' "$CAX_COMPOSE_DIR/env/fixture.env"; then
+    wait_http 127.0.0.1 "$CAX_FIXTURE_PORT" /synthetic/healthz
+  else
+    wait_http 127.0.0.1 "$CAX_FIXTURE_PORT" /healthz
+  fi
+}
 smoke() {
   wait_http cax.localhost "$CAX_PORTAL_PORT" /healthz
   wait_http gateway.localhost "$CAX_GATEWAY_PORT" /readyz
@@ -167,7 +177,7 @@ smoke() {
     wait_http agency-c.localhost "$CAX_AGENCY_C_PORT" /readyz
     wait_http agency-d.localhost "$CAX_AGENCY_D_PORT" /readyz
   fi
-  wait_http 127.0.0.1 "$CAX_FIXTURE_PORT" /healthz
+  fixture_health
   curl --noproxy '*' --resolve "cax.localhost:$CAX_PORTAL_PORT:127.0.0.1" -fsS "http://cax.localhost:$CAX_PORTAL_PORT/api/catalog" >/dev/null
   # Exercise real table permissions in both directions after agency migrations.
   local pairs=('a b' 'b a')
@@ -187,7 +197,7 @@ case "$action" in
     prepare; check_project; compose config --quiet
     compose --profile tools build cax fixture gateway agency-a operator
     compose up -d cax postgres fixture
-    wait_http 127.0.0.1 "$CAX_FIXTURE_PORT" /healthz
+    fixture_health
     if [ -f "$CAX_COMPOSE_DIR/env/agency-c.env" ]; then
       compose up -d gateway agency-a agency-b agency-c agency-d
     else

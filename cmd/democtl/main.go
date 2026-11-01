@@ -31,6 +31,9 @@ func subject(settings runtimeapp.Settings, agencyID, explicit, person string) (s
 	}
 	if person != "" {
 		issuer := settings.Manifest.IDMEIssuer
+		if settings.Manifest.CSPID == "synthetic" {
+			issuer = settings.Manifest.SyntheticIssuer
+		}
 		if settings.Manifest.Upstream != nil {
 			issuer = settings.Manifest.Upstream.Issuer
 		}

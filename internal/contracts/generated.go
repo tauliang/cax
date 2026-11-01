@@ -135,8 +135,9 @@ func (e ActionRequirementPrerequisites) Valid() bool {
 
 // Defines values for CatalogAuthenticationProvider.
 const (
-	Idme     CatalogAuthenticationProvider = "idme"
-	Logingov CatalogAuthenticationProvider = "logingov"
+	Idme      CatalogAuthenticationProvider = "idme"
+	Logingov  CatalogAuthenticationProvider = "logingov"
+	Synthetic CatalogAuthenticationProvider = "synthetic"
 )
 
 // Valid indicates whether the value is a known member of the CatalogAuthenticationProvider enum.
@@ -145,6 +146,8 @@ func (e CatalogAuthenticationProvider) Valid() bool {
 	case Idme:
 		return true
 	case Logingov:
+		return true
+	case Synthetic:
 		return true
 	default:
 		return false

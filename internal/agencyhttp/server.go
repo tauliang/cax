@@ -81,7 +81,7 @@ func New(opts Options) (*Server, error) {
 	if opts.CSPID == "" {
 		opts.CSPID = "idme"
 	}
-	if opts.CSPID != "idme" && opts.CSPID != "logingov" {
+	if opts.CSPID != "idme" && opts.CSPID != "logingov" && opts.CSPID != "synthetic" {
 		return nil, errConfig
 	}
 	if opts.Store == nil || !opaqueText(opts.ID, 1, 64) || !opaqueText(opts.ServiceID, 1, 64) || len(opts.OperatorToken) < 32 || len(opts.OperatorToken) > 256 || strings.TrimSpace(opts.OperatorToken) != opts.OperatorToken || opts.GatewayClient == nil {
@@ -593,7 +593,11 @@ func (s *Server) resource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	io.WriteString(w, "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Simulated agency resource</title><main><h1>Demonstration resource</h1><p>This is a simulated agency service containing synthetic data only.</p></main></html>")
+	io.WriteString(w, "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Simulated agency resource</title><main><h1>Demonstration resource</h1><p>This is a simulated agency service containing synthetic data only.</p>")
+	if s.opts.CSPID == "synthetic" && session.Proof.Provenance == "synthetic:fixture" && session.Proof.MappingVersion == "synthetic-validated-v1" && session.Proof.VerifiedAt != nil {
+		io.WriteString(w, "<p>Agency policy decision: allow. Local simulation only. Evidence provenance: synthetic:fixture. Mapping: synthetic-validated-v1. This is not real identity proofing; the agency grant remains required.</p>")
+	}
+	io.WriteString(w, "</main></html>")
 }
 
 type operatorInput struct {

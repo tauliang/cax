@@ -34,6 +34,7 @@ func SetupLocalWithBasePort(rootDir, manifestPath string, base int) (Manifest, e
 }
 
 type SetupOptions struct {
+	SyntheticProfile                                                                                                string
 	VerificationContinuation                                                                                        bool
 	LoginGovCertificateFile                                                                                         string
 	BasePort                                                                                                        int
@@ -43,10 +44,16 @@ type SetupOptions struct {
 
 func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Manifest, error) {
 	base := opts.BasePort
+	if (opts.Provider == "synthetic" && (opts.SyntheticProfile != "synthetic-validated-v1" || opts.LoginGovIssuer != "" || opts.LoginGovClientID != "" || opts.LoginGovPrivateKeyFile != "" || opts.LoginGovCertificateFile != "" || opts.LoginGovRedirectURI != "")) || (opts.Provider != "synthetic" && opts.SyntheticProfile != "") {
+		return Manifest{}, ErrInvalid
+	}
+	if opts.Provider == "synthetic" {
+		opts.VerificationContinuation = true
+	}
 	if opts.Provider == "" {
 		opts.Provider = "idme"
 	}
-	if opts.Provider != "idme" && opts.Provider != "logingov" {
+	if opts.Provider != "idme" && opts.Provider != "logingov" && opts.Provider != "synthetic" {
 		return Manifest{}, ErrInvalid
 	}
 	if base < 1024 || base > 65535-1365 {
@@ -202,6 +209,12 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 		m.IDMEIssuer = ""
 		m.Upstream = upstream
 	}
+	if opts.Provider == "synthetic" {
+		m.CSPID = "synthetic"
+		m.SyntheticProfile = opts.SyntheticProfile
+		m.SyntheticIssuer = m.IDMEIssuer + "/synthetic"
+		m.IDMEIssuer = ""
+	}
 	m.Catalog = contracts.Catalog{Services: []contracts.Service{
 		{Id: "retirement", Agency: "agency-a", Name: "Retirement Services Demo", Description: "Simulated retirement services using synthetic records. Connect to view status or request access.", Simulation: true, SupportUrl: m.Agencies[0].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
 		{Id: "health", Agency: "agency-b", Name: "Health Coverage Demo", Description: "Simulated health coverage using synthetic records. Connect to view status or request access.", Simulation: true, SupportUrl: m.Agencies[1].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
@@ -230,6 +243,27 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	for i := range m.Agencies {
 		for _, action := range m.Catalog.Services[i].AllowedActions {
 			m.Agencies[i].ActionRequirements = append(m.Agencies[i].ActionRequirements, federation.ActionRequirement{Version: "1.0.0", Action: action, AcceptedCSPs: []string{m.CSPID}, VerificationCapability: "none"})
+		}
+	}
+
+	if m.CSPID == "synthetic" {
+		hint := contracts.ServiceAssuranceHint("stronger_required")
+		m.Catalog.Services[0].AssuranceHint = &hint
+		for i := range m.Agencies[0].ActionRequirements {
+			r := &m.Agencies[0].ActionRequirements[i]
+			if r.Action == "launch" {
+				r.Version = "2.0.0"
+				r.AAL = 2
+				r.MaxAuthAgeSeconds = 60
+				r.VerificationCapability = "provider_continuation"
+			}
+		}
+		for i := range *m.Catalog.Services[0].ActionRequirements {
+			r := &(*m.Catalog.Services[0].ActionRequirements)[i]
+			if r.Action == "launch" {
+				r.AssuranceHint = contracts.ActionRequirementAssuranceHint("stronger_required")
+				r.Display = "Local simulation: fresh synthetic evidence is required; the agency grant remains authoritative."
+			}
 		}
 	}
 
@@ -272,6 +306,19 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	}
 	token := func() string { b := make([]byte, 32); rand.Read(b); return base64.RawURLEncoding.EncodeToString(b) }
 	env := [][2]string{{"CAX_MODE", "local"}, {"CAX_ALLOW_FIXTURE", "true"}, {"CAX_KEYS_DIR", root}, {"CAX_CONFIG_FILE", manifest}, {"CAX_CONFIG_SIGNER", signerPath}, {"IDME_CLIENT_ID", "fixture-client"}, {"IDME_CLIENT_SECRET", "fixture-secret"}, {"IDME_ISSUER", m.IDMEIssuer}, {"IDME_SCOPE", "openid fixture"}, {"FIXTURE_ISSUER", m.IDMEIssuer}, {"FIXTURE_REDIRECT_URI", m.GatewayPublicURL + "/auth/idme/callback"}, {"CAX_FULLSTACK_URL", m.PortalURL}, {"CAX_AGENCY_A_PUBLIC_URL", m.Agencies[0].PublicURL}, {"CAX_AGENCY_B_PUBLIC_URL", m.Agencies[1].PublicURL}, {"CAX_OPERATOR_TOKEN_A", token()}, {"CAX_OPERATOR_TOKEN_B", token()}}
+	if m.CSPID == "synthetic" {
+		for i := range env {
+			switch env[i][0] {
+			case "IDME_CLIENT_SECRET":
+				env[i][1] = token()
+			case "FIXTURE_ISSUER":
+				env[i][1] = m.SyntheticIssuer
+			case "FIXTURE_REDIRECT_URI":
+				env[i][1] = m.GatewayPublicURL + "/auth/synthetic/callback"
+			}
+		}
+		env = append(env, [2]string{"CAX_SYNTHETIC_PROFILE", m.SyntheticProfile})
+	}
 	if upstream != nil {
 		if mock {
 			key, err := rsa.GenerateKey(rand.Reader, 3072)

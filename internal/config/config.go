@@ -9,14 +9,15 @@ import (
 
 // Config is the deployment's upstream authentication configuration.
 type Config struct {
-	Mode         string
-	PublicURL    string
-	GatewayURL   string
-	Issuer       string
-	ClientID     string
-	ClientSecret string
-	Scope        string
-	AllowFixture bool
+	SyntheticProfile string
+	Mode             string
+	PublicURL        string
+	GatewayURL       string
+	Issuer           string
+	ClientID         string
+	ClientSecret     string
+	Scope            string
+	AllowFixture     bool
 }
 
 func Validate(c Config) error {
@@ -49,10 +50,13 @@ func Validate(c Config) error {
 	if strings.TrimRight(c.PublicURL, "/") == strings.TrimRight(c.GatewayURL, "/") {
 		return errors.New("portal and gateway must have separate origins")
 	}
+	if c.SyntheticProfile != "" && !ValidSynthetic(c.Mode, c.Issuer, c.SyntheticProfile, c.AllowFixture) {
+		return errors.New("synthetic profile requires explicit local fixture issuer")
+	}
 	if c.Mode == "staging" && c.AllowFixture {
 		return errors.New("fixture mode is forbidden in staging")
 	}
-	if c.Issuer == "https://api.idmelabs.com/oidc" {
+	if c.Issuer == "https://api.idmelabs.com/oidc" && !c.AllowFixture {
 		return nil
 	}
 	if c.Mode == "local" && c.AllowFixture {
@@ -77,4 +81,10 @@ func loopback(host string) bool {
 		return true
 	}
 	return net.ParseIP(host).IsLoopback()
+}
+
+// ValidSynthetic pins the separate synthetic issuer namespace and mapping version.
+func ValidSynthetic(mode, issuer, profile string, allow bool) bool {
+	u, err := safeURL(issuer)
+	return mode == "local" && allow && profile == "synthetic-validated-v1" && err == nil && u.Scheme == "http" && loopback(u.Hostname()) && u.Path == "/synthetic" && u.RawPath == "" && !u.ForceQuery
 }

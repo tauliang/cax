@@ -209,7 +209,7 @@ components:
       properties:
         version: {type: string, enum: ["1.0.0", "2.0.0"], x-go-type: string}
         action: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff], x-go-type: string}
-        accepted_csps: {type: array, x-go-name: AcceptedCSPs, minItems: 1, maxItems: 2, uniqueItems: true, items: {type: string, enum: [idme, logingov], x-go-type: string}}
+        accepted_csps: {type: array, x-go-name: AcceptedCSPs, minItems: 1, maxItems: 2, uniqueItems: true, items: {type: string, enum: [idme, logingov, synthetic], x-go-type: string}}
         ial: {type: integer, x-go-name: IAL, minimum: 0, maximum: 3}
         aal: {type: integer, x-go-name: AAL, minimum: 0, maximum: 3}
         fal: {type: integer, x-go-name: FAL, minimum: 0, maximum: 3}

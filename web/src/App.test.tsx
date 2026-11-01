@@ -808,3 +808,10 @@ it('rejects an off-origin verification destination without submitting an operati
  await connect(user);await user.click(screen.getByRole('button',{name:'Open Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm launch'}));await user.click(await screen.findByRole('button',{name:'Continue verification'}));
  expect(await screen.findByRole('alert')).toHaveTextContent(/could not be completed/);expect(calls.filter(c=>c.url.endsWith('/launch'))).toHaveLength(1);
 });
+
+it('labels synthetic assurance distinctly without exposing private evidence', async () => {
+ const {calls}=await start({authenticated:false,services:{...catalog,authentication_provider:'synthetic'} as Schema['Catalog']});
+ expect(await screen.findByRole('link',{name:'Sign in with Local stronger assurance simulation'})).toHaveAttribute('href','/auth/login');
+ expect(screen.queryByText(/synthetic-validated-v1|synthetic:fixture/)).not.toBeInTheDocument();
+ expect(calls.map(call=>call.url).sort()).toEqual(['/api/catalog','/api/session']);
+});

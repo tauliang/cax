@@ -355,7 +355,7 @@ export interface components {
         };
         Catalog: {
             /** @enum {string} */
-            authentication_provider?: "idme" | "logingov";
+            authentication_provider?: "idme" | "logingov" | "synthetic";
             services: components["schemas"]["Service"][];
             bundles: components["schemas"]["Bundle"][];
         };

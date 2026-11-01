@@ -15,7 +15,7 @@ const toggle = (items: string[], id: string) => items.includes(id) ? items.filte
 export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [verification,setVerification]=useState<S['VerificationState']>({state:'none'});
   const [catalog, setCatalog] = useState<S['Catalog'] | null>(null);
-  const providerLabel = catalog?.authentication_provider === 'logingov' ? 'Login.gov sandbox' : 'ID.me sandbox';
+  const providerLabel = catalog?.authentication_provider === 'synthetic' ? 'Local stronger assurance simulation' : catalog?.authentication_provider === 'logingov' ? 'Login.gov sandbox' : 'ID.me sandbox';
   const [catalogError, setCatalogError] = useState(false);
   const [session, setSession] = useState<S['Session'] | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);

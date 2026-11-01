@@ -108,3 +108,10 @@ func TestSigningKeySpecialFileRejectedWithoutBlocking(t *testing.T) {
 		<-done
 	}
 }
+
+func TestRealIssuerRejectsFixtureOptInEvenLocally(t *testing.T) {
+ c := validConfig()
+ c.Mode = "local"
+ c.AllowFixture = true
+ if Validate(c) == nil { t.Fatal("real issuer accepted synthetic opt-in") }
+}

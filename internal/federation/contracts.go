@@ -31,7 +31,7 @@ func (r ActionRequirement) Valid() bool {
 	}
 	seen := map[string]bool{}
 	for _, csp := range r.AcceptedCSPs {
-		if (csp != "idme" && csp != "logingov") || seen[csp] {
+		if (csp != "idme" && csp != "logingov" && csp != "synthetic") || seen[csp] {
 			return false
 		}
 		seen[csp] = true

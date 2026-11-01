@@ -19,57 +19,30 @@ import (
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/fixtureidp"
 	"github.com/tauliang/cax/internal/gateway"
-	"github.com/tauliang/cax/internal/identity"
-	"github.com/tauliang/cax/internal/idme"
+	"github.com/tauliang/cax/internal/synthetic"
 	"github.com/tauliang/cax/internal/trust"
 )
 
-// This mapping exists only in a test. It validates the actual fixture-issued
-// auth_time via the normal OIDC adapter; no runtime provider receives this map.
-type validatedFixture struct {
-	*idme.Client
-	issuer string
-	strong bool
-}
-
-func (c *validatedFixture) SupportsVerification(r federation.ActionRequirement) bool {
-	return r.AAL <= 2 && r.IAL == 0 && r.FAL == 0
-}
-func (c *validatedFixture) Complete(ctx context.Context, code, nonce, verifier string) (identity.Identity, error) {
-	i, err := c.Client.Complete(ctx, code, nonce, verifier)
-	if err == nil && c.strong && i.Issuer == c.issuer && i.Assurance.AuthTime != nil {
-		now := time.Now()
-		i.Assurance.AAL = 2
-		i.Assurance.Provenance = "synthetic:fixture"
-		i.Assurance.MappingVersion = "synthetic-validated-v1"
-		i.Assurance.VerifiedAt = &now
-	}
-	return i, err
-}
-func (c *validatedFixture) VerifiedEvidence(i identity.Identity, r federation.ActionRequirement, now time.Time) bool {
-	return i.Issuer == c.issuer && i.Assurance.AAL >= r.AAL && i.Assurance.AuthTime != nil && now.Before(i.Assurance.AuthTime.Add(time.Minute)) && i.Assurance.MappingVersion == "synthetic-validated-v1"
-}
 func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 	ctx := context.Background()
-	rule := federation.ActionRequirement{Version: "2.0.0", Action: "request_access", AcceptedCSPs: []string{"idme"}, AAL: 2, MaxAuthAgeSeconds: 60, VerificationCapability: "provider_continuation"}
-	st := store(t, "demo-a", Options{CSPID: "idme", AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{rule}})
+	rule := federation.ActionRequirement{Version: "2.0.0", Action: "request_access", AcceptedCSPs: []string{"synthetic"}, AAL: 2, MaxAuthAgeSeconds: 60, VerificationCapability: "provider_continuation"}
+	st := store(t, "demo-a", Options{CSPID: "synthetic", AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{rule}})
 	providerServer := httptest.NewServer(http.NotFoundHandler())
 	defer providerServer.Close()
 	secret := rand.Text() + rand.Text()
-	provider, err := fixtureidp.New(fixtureidp.Options{Issuer: providerServer.URL, ClientID: "verification-fixture", ClientSecret: secret, RedirectURI: "http://gateway.localhost:8081/auth/idme/callback"})
+	provider, err := fixtureidp.New(fixtureidp.Options{Issuer: providerServer.URL + "/synthetic", SyntheticProfile: "synthetic-validated-v1", ClientID: "verification-fixture", ClientSecret: secret, RedirectURI: "http://gateway.localhost:8081/auth/synthetic/callback"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	providerServer.Config.Handler = provider.Handler()
-	adapter, err := idme.New(ctx, config.Config{Mode: "local", AllowFixture: true, Issuer: providerServer.URL, ClientID: "verification-fixture", ClientSecret: secret, Scope: "openid fixture", GatewayURL: "http://gateway.localhost:8081", PublicURL: "http://cax.localhost:8080"})
+	client, err := synthetic.New(ctx, config.Config{Mode: "local", AllowFixture: true, Issuer: providerServer.URL + "/synthetic", SyntheticProfile: "synthetic-validated-v1", ClientID: "verification-fixture", ClientSecret: secret, Scope: "openid fixture", GatewayURL: "http://gateway.localhost:8081", PublicURL: "http://cax.localhost:8080"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	client := &validatedFixture{Client: adapter, issuer: providerServer.URL}
 	gwKeys, _ := trust.NewKeys()
 	caxKeys, _ := trust.NewKeys()
 	agencyKeys, _ := trust.NewKeys()
-	gw, err := gateway.New(gateway.Options{VerificationContinuation: true, Client: client, Keys: gwKeys, CAXSigning: &caxKeys.Signing.PublicKey, Agencies: map[string]gateway.Agency{"agency-a": {ServiceID: "demo-a", Encryption: &agencyKeys.Encryption.PublicKey, Derivation: agencyKeys.Derivation, ActionRequirements: []federation.ActionRequirement{rule}}}, PortalURL: "http://cax.localhost:8080", PublicURL: "http://gateway.localhost:8081"})
+	gw, err := gateway.New(gateway.Options{CSPID: "synthetic", VerificationContinuation: true, Client: client, Keys: gwKeys, CAXSigning: &caxKeys.Signing.PublicKey, Agencies: map[string]gateway.Agency{"agency-a": {ServiceID: "demo-a", Encryption: &agencyKeys.Encryption.PublicKey, Derivation: agencyKeys.Derivation, ActionRequirements: []federation.ActionRequirement{rule}}}, PortalURL: "http://cax.localhost:8080", PublicURL: "http://gateway.localhost:8081"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +76,7 @@ func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 			t.Fatalf("status %d want %d: %s", w.Code, want, w.Body.String())
 		}
 	}
-	exchange := func(transaction, person string) string {
+	exchange := func(transaction, person, scenario string) string {
 		t.Helper()
 		w := call("/auth/start?transaction="+transaction, nil, nil)
 		checkStatus(w, 303)
@@ -111,6 +84,7 @@ func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 		auth, _ := url.Parse(w.Header().Get("Location"))
 		q := auth.Query()
 		q.Set("person_id", person)
+		q.Set("scenario", scenario)
 		auth.RawQuery = q.Encode()
 		browser := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 		response, err := browser.Get(auth.String())
@@ -133,7 +107,7 @@ func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 	checkStatus(w, 200)
 	var login federation.LoginStart
 	_ = json.Unmarshal(w.Body.Bytes(), &login)
-	code := exchange(login.Transaction, "person-a")
+	code := exchange(login.Transaction, "person-a", "unknown")
 	w = call("/internal/v1/redeem", federation.RedeemRequest{Code: code, State: "initial", Binding: "browser-initial"}, nil)
 	checkStatus(w, 200)
 	var old federation.GatewaySession
@@ -149,7 +123,7 @@ func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 		checkStatus(w, 200)
 		var envelope federation.Envelope
 		_ = json.Unmarshal(w.Body.Bytes(), &envelope)
-		claims, err := trust.Open(envelope.Payload, agencyKeys.Encryption, &gwKeys.Signing.PublicKey, trust.Expect{CSPID: "idme", Issuer: federation.GatewayIssuer, Audience: "agency-a", ServiceID: "demo-a", Action: "request_access", Purpose: "request_access", Nonce: "private-agency-nonce", CallerThumbprint: trust.Thumbprint(cert), Now: time.Now()})
+		claims, err := trust.Open(envelope.Payload, agencyKeys.Encryption, &gwKeys.Signing.PublicKey, trust.Expect{CSPID: "synthetic", Issuer: federation.GatewayIssuer, Audience: "agency-a", ServiceID: "demo-a", Action: "request_access", Purpose: "request_access", Nonce: "private-agency-nonce", CallerThumbprint: trust.Thumbprint(cert), Now: time.Now()})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -166,8 +140,7 @@ func TestBoundVerificationOIDCReturnRequiresFreshAgencyDecision(t *testing.T) {
 	checkStatus(w, 200)
 	var start federation.VerificationStart
 	_ = json.Unmarshal(w.Body.Bytes(), &start)
-	client.strong = true
-	code = exchange(start.Transaction, "person-a")
+	code = exchange(start.Transaction, "person-a", "stepup")
 	w = call("/internal/v2/verifications/complete", federation.VerificationComplete{Handle: start.Handle, Code: code, State: "continuation", Binding: "browser-continuation"}, nil)
 	checkStatus(w, 200)
 	var next federation.GatewaySession

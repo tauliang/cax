@@ -4,7 +4,9 @@ package identity
 import "github.com/tauliang/cax/internal/federation"
 
 type Identity struct {
-	Issuer    string
-	Subject   string
-	Assurance federation.Assurance
+	// SyntheticScenario is a validated signed claim, consumed only by the local synthetic adapter.
+	SyntheticScenario string
+	Issuer            string
+	Subject           string
+	Assurance         federation.Assurance
 }

@@ -359,7 +359,7 @@ components:
       additionalProperties: false
       required: [services, bundles]
       properties:
-        authentication_provider: {type: string, enum: [idme, logingov]}
+        authentication_provider: {type: string, enum: [idme, logingov, synthetic]}
         services: {type: array, maxItems: 4, items: {$ref: '#/components/schemas/Service'}}
         bundles: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/Bundle'}}
     Session:

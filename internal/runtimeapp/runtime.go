@@ -41,6 +41,9 @@ func Load(getenv func(string) string) (Settings, error) {
 	if err != nil {
 		return Settings{}, errors.New("runtime: invalid signed deployment")
 	}
+	if profile := getenv("CAX_SYNTHETIC_PROFILE"); profile != "" && (m.Mode != "local" || m.CSPID != "synthetic" || profile != m.SyntheticProfile) {
+		return Settings{}, errors.New("runtime: synthetic controls forbidden for selected deployment")
+	}
 	return Settings{Manifest: m, KeysDir: root}, nil
 }
 
