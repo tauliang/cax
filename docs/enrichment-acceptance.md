@@ -9,7 +9,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Login.gov criteria pending |
 | [E9.2](stories/E9.2.md) | T04 | Pending | Pending applicable criteria |
 | [E9.3](stories/E9.3.md) | T06 | Pending | Pending applicable criteria |
-| [E10.1](stories/E10.1.md) | T02 | Pending | Pending applicable criteria |
+| [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
 | [E10.2](stories/E10.2.md) | T05 | Pending | Pending applicable criteria |
 | [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
 | [E11.1](stories/E11.1.md) | T03 | Pending | Pending applicable criteria |
@@ -70,14 +70,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E10.1
 
-- [ ] **E10.1.AC01** — Anonymous browser/API displays five stable versioned editable bundles. Evidence: pending.
-- [ ] **E10.1.AC02** — Four working simulator contract runs and reviewed bundle-service matrix. Evidence: pending.
-- [ ] **E10.1.AC03** — Owner/purpose/actions/assurance/support/signed metadata contract cases. Evidence: pending.
-- [ ] **E10.1.AC04** — Duplicate/missing owner/reference/cyclic prerequisite/URL/signature/expiry rejection. Evidence: pending.
-- [ ] **E10.1.AC05** — Anonymous discovery zero provider/gateway/agency call assertions. Evidence: pending.
-- [ ] **E10.1.AC06** — Bundle copy/content review; no role/grant/inferred-demographic side effects. Evidence: pending.
-- [ ] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: pending.
-- [ ] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: pending.
+- [x] **E10.1.AC01** — Anonymous browser/API displays five stable versioned editable bundles. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC02** — Four working simulator contract runs and reviewed bundle-service matrix. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC03** — Owner/purpose/actions/assurance/support/signed metadata contract cases. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC04** — Duplicate/missing owner/reference/cyclic prerequisite/URL/signature/expiry rejection. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC05** — Anonymous discovery zero provider/gateway/agency call assertions. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC06** — Bundle copy/content review; no role/grant/inferred-demographic side effects. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
 - [ ] **E10.1.LG01** — Inspect actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: pending.
 - [ ] **E10.1.LG02** — Actual auth-only capability matrix versus each action requirement. Evidence: pending.
 - [ ] **E10.1.LG03** — Public catalog/config payload secret/identity canary scan; ID.me hold. Evidence: pending.

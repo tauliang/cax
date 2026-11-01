@@ -36,20 +36,21 @@ type Upstream struct {
 }
 
 type Manifest struct {
-	Upstream           *Upstream         `json:"upstream,omitempty"`
-	Version            string            `json:"version"`
-	Mode               string            `json:"mode"`
-	ExpiresAt          time.Time         `json:"expires_at"`
-	CSPID              string            `json:"csp_id"`
-	IDMEIssuer         string            `json:"idme_issuer,omitempty"`
-	GatewayIssuer      string            `json:"gateway_issuer"`
-	PortalURL          string            `json:"portal_url"`
-	GatewayPublicURL   string            `json:"gateway_public_url"`
-	GatewayInternalURL string            `json:"gateway_internal_url"`
-	CAXSigning         jose.JSONWebKey   `json:"cax_signing"`
-	GatewaySigning     jose.JSONWebKey   `json:"gateway_signing"`
-	Agencies           []Agency          `json:"agencies"`
-	Catalog            contracts.Catalog `json:"catalog"`
+	FederationCapabilities []string          `json:"federation_capabilities,omitempty"`
+	Upstream               *Upstream         `json:"upstream,omitempty"`
+	Version                string            `json:"version"`
+	Mode                   string            `json:"mode"`
+	ExpiresAt              time.Time         `json:"expires_at"`
+	CSPID                  string            `json:"csp_id"`
+	IDMEIssuer             string            `json:"idme_issuer,omitempty"`
+	GatewayIssuer          string            `json:"gateway_issuer"`
+	PortalURL              string            `json:"portal_url"`
+	GatewayPublicURL       string            `json:"gateway_public_url"`
+	GatewayInternalURL     string            `json:"gateway_internal_url"`
+	CAXSigning             jose.JSONWebKey   `json:"cax_signing"`
+	GatewaySigning         jose.JSONWebKey   `json:"gateway_signing"`
+	Agencies               []Agency          `json:"agencies"`
+	Catalog                contracts.Catalog `json:"catalog"`
 }
 type Agency struct {
 	ID          string          `json:"id"`
@@ -179,11 +180,11 @@ func origin(raw, mode string, internal bool) (string, bool) {
 }
 
 func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bool {
-	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
+	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
 		return false
 	}
 	if m.CSPID == "logingov" {
-		if (m.Version != "2.0.0" && m.Version != "3.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
+		if (m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
 			return false
 		}
 		u := m.Upstream
@@ -193,7 +194,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		if u.RedirectURI != m.GatewayPublicURL+"/auth/logingov/callback" || logingov.Validate(logingov.Config{Mode: mode, Issuer: u.Issuer, ClientID: u.ClientID, RedirectURI: u.RedirectURI, Scope: u.Scope, ACRValues: u.ACRValues, AllowFixture: mode == "local" && u.Issuer != logingov.SandboxIssuer}) != nil {
 			return false
 		}
-	} else if (m.Version != "1.0.0" && m.Version != "3.0.0") || m.Upstream != nil {
+	} else if (m.Version != "1.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || m.Upstream != nil {
 		return false
 	} else if m.IDMEIssuer != "https://api.idmelabs.com/oidc" {
 		u, ok := parsedURL(m.IDMEIssuer)
@@ -261,7 +262,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		if !identifier(a.ID) || !identifier(a.ServiceID) || len(a.ID) > 64 || len(a.ServiceID) > 64 || ids[a.ID] || agencies[a.ServiceID].ID != "" || !checkOrigin(a.PublicURL, false) || !checkOrigin(a.InternalURL, true) || !checkKey(a.Signing, true) || !checkKey(a.Encryption, false) {
 			return false
 		}
-		if m.Version == "3.0.0" {
+		if m.Version == "3.0.0" || m.Version == "4.0.0" {
 			if !checkOrigin(a.ReviewerURL, false) {
 				return false
 			}
@@ -276,7 +277,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		ids[a.ID] = true
 		agencies[a.ServiceID] = a
 	}
-	return validateCatalog(m.Catalog, agencies, mode)
+	return validateCatalog(m.Catalog, agencies, mode) && (m.Version != "4.0.0" || (len(m.FederationCapabilities) == 1 && m.FederationCapabilities[0] == "v1" && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies)))
 }
 
 // Restrict public names to conventional ASCII DNS labels. Browsers normalize
@@ -305,7 +306,7 @@ func canonicalDNSHost(host string) bool {
 }
 
 func validateCatalog(c contracts.Catalog, agencies map[string]Agency, mode string) bool {
-	if len(c.Services) != len(agencies) || len(c.Services) < 2 || len(c.Services) > 4 || len(c.Bundles) < 1 || len(c.Bundles) > 2 {
+	if len(c.Services) != len(agencies) || len(c.Services) < 2 || len(c.Services) > 4 || len(c.Bundles) < 1 || len(c.Bundles) > 5 {
 		return false
 	}
 	seen := map[string]bool{}
@@ -343,7 +344,7 @@ func validateCatalog(c contracts.Catalog, agencies map[string]Agency, mode strin
 
 	bundleIDs := map[string]bool{}
 	for _, bundle := range c.Bundles {
-		if (bundle.Id != "retirement-demo" && bundle.Id != "college-student-demo") || bundleIDs[bundle.Id] || !identifier(bundle.Version) || strings.TrimSpace(bundle.Name) == "" || strings.TrimSpace(bundle.Description) == "" || len(bundle.ServiceIds) < 1 || len(bundle.ServiceIds) > 4 {
+		if (bundle.Id != "retirement-demo" && bundle.Id != "college-student-demo" && bundle.Id != "veteran-demo" && bundle.Id != "parent-caregiver-demo" && bundle.Id != "job-transition-demo") || bundleIDs[bundle.Id] || !identifier(bundle.Version) || strings.TrimSpace(bundle.Name) == "" || strings.TrimSpace(bundle.Description) == "" || len(bundle.ServiceIds) < 1 || len(bundle.ServiceIds) > 4 {
 			return false
 		}
 		bundleIDs[bundle.Id] = true
@@ -353,6 +354,97 @@ func validateCatalog(c contracts.Catalog, agencies map[string]Agency, mode strin
 				return false
 			}
 			bundled[id] = true
+		}
+	}
+	return true
+}
+
+// validateMetadata checks signed v4 declarations; these hints do not authorize actions.
+func validateMetadata(c contracts.Catalog) bool {
+	for _, b := range c.Bundles {
+		if len(b.Name) > 120 || len(b.Description) > 512 {
+			return false
+		}
+	}
+	for _, s := range c.Services {
+		if len(s.Name) > 120 || len(s.Description) > 512 || len(s.SupportUrl) > 2048 {
+			return false
+		}
+		if s.Purpose == nil || strings.TrimSpace(*s.Purpose) == "" || len(*s.Purpose) > 512 || s.AssuranceHint == nil || !s.AssuranceHint.Valid() || s.Capabilities == nil || len(*s.Capabilities) == 0 || len(*s.Capabilities) > 3 || s.ActionRequirements == nil || len(*s.ActionRequirements) != len(s.AllowedActions) {
+			return false
+		}
+		caps := map[contracts.ServiceCapabilities]bool{}
+		for _, cap := range *s.Capabilities {
+			if !cap.Valid() || caps[cap] {
+				return false
+			}
+			caps[cap] = true
+		}
+		actions := map[string]bool{}
+		for _, action := range s.AllowedActions {
+			actions[action] = true
+		}
+		graph := map[string][]string{}
+		for _, req := range *s.ActionRequirements {
+			action := string(req.Action)
+			if !actions[action] || graph[action] != nil || !req.AssuranceHint.Valid() || strings.TrimSpace(req.Display) == "" || len(req.Display) > 512 || len(req.Prerequisites) > 4 {
+				return false
+			}
+			graph[action] = []string{}
+			seen := map[string]bool{}
+			for _, p := range req.Prerequisites {
+				id := string(p)
+				if !actions[id] || seen[id] {
+					return false
+				}
+				seen[id] = true
+				graph[action] = append(graph[action], id)
+			}
+		}
+		visiting, done := map[string]bool{}, map[string]bool{}
+		var visit func(string) bool
+		visit = func(id string) bool {
+			if visiting[id] {
+				return false
+			}
+			if done[id] {
+				return true
+			}
+			visiting[id] = true
+			for _, dep := range graph[id] {
+				if !visit(dep) {
+					return false
+				}
+			}
+			visiting[id] = false
+			done[id] = true
+			return true
+		}
+		for id := range graph {
+			if !visit(id) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// A declared auth-only-compatible policy cannot require proven assurance levels.
+func compatibleHints(c contracts.Catalog, agencies map[string]Agency) bool {
+	for _, s := range c.Services {
+		a := agencies[s.Id]
+		if a.MinIAL == 0 && a.MinAAL == 0 && a.MinFAL == 0 {
+			continue
+		}
+		if s.AssuranceHint != nil && *s.AssuranceHint == contracts.ServiceAssuranceHintAuthOnlySufficient {
+			return false
+		}
+		if s.ActionRequirements != nil {
+			for _, r := range *s.ActionRequirements {
+				if r.AssuranceHint == contracts.ActionRequirementAssuranceHintAuthOnlySufficient {
+					return false
+				}
+			}
 		}
 	}
 	return true

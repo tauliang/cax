@@ -25,7 +25,7 @@ async function fixture(page: Page, college = false) {
     const json = async (value: unknown) => route.fulfill({ json: value, headers: { 'Cache-Control': 'no-store' } });
     const expiry = new Date(Date.now() + 3_600_000).toISOString();
     const access = () => ({ id: 'request-one', service_id: 'retirement', state: requestState, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
-    if (path === '/api/catalog') return json({ services, bundles: [{ id: 'planning', version: '1', name: 'Retirement Planning Demo', description: 'The same public suggestions for everyone.', service_ids: ['retirement', 'health'] }, ...(college ? [{ id: 'college-student-demo', version: '1', name: 'College Student Demo', description: 'Explore simulated student aid and tax records.', service_ids: ['fafsa', 'irs-tax'] }] : [])] });
+    if (path === '/api/catalog') return json({ services, bundles: [{ id: 'planning', version: '1', name: 'Retirement Planning Demo', description: 'The same public suggestions for everyone.', service_ids: ['retirement', 'health'] }, ...(college ? [{ id: 'college-student-demo', version: '1', name: 'College Student Demo', description: 'Explore simulated student aid and tax records.', service_ids: ['fafsa', 'irs-tax'] }, { id: 'veteran-demo', version: '1', name: 'Veteran Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'parent-caregiver-demo', version: '1', name: 'Parent/Caregiver Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'job-transition-demo', version: '1', name: 'Job Transition Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax', 'retirement'] }] : [])] });
     if (path === '/api/session') return json({ authenticated, csrf_token: authenticated ? 'fixture-csrf' : '', expires_at: expiry });
     if (!authenticated) return route.fulfill({ status: 401, json: { code: 'unauthenticated', message: 'Sign in' } });
     if (path === '/api/consents') { for (const id of body.service_ids) selected.add(id); return json({ id: 'consent-one', purpose: 'status', service_ids: body.service_ids, expires_at: expiry }); }
@@ -140,4 +140,14 @@ test('HTTP fixture: independent college bundle at desktop and mobile widths', as
   await axe(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('college-bundle.png'), fullPage: true });
+});
+
+
+test('HTTP fixture: anonymous discovery shows all five bundles without protected calls', async ({ page }) => {
+  const app = await fixture(page, true);
+  await page.goto('/');
+  for (const name of ['Retirement Planning Demo', 'College Student Demo', 'Veteran Demo', 'Parent/Caregiver Demo', 'Job Transition Demo']) {
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  }
+  expect([...new Set(app.calls.map(call => call.path))].sort()).toEqual(['/api/catalog', '/api/session']);
 });

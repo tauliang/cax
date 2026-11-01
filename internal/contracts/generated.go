@@ -31,6 +31,75 @@ func (e AccessRequestState) Valid() bool {
 	}
 }
 
+// Defines values for ActionRequirementAction.
+const (
+	ActionRequirementActionCancelRequest ActionRequirementAction = "cancel_request"
+	ActionRequirementActionLaunch        ActionRequirementAction = "launch"
+	ActionRequirementActionRequestAccess ActionRequirementAction = "request_access"
+	ActionRequirementActionViewStatus    ActionRequirementAction = "view_status"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementAction enum.
+func (e ActionRequirementAction) Valid() bool {
+	switch e {
+	case ActionRequirementActionCancelRequest:
+		return true
+	case ActionRequirementActionLaunch:
+		return true
+	case ActionRequirementActionRequestAccess:
+		return true
+	case ActionRequirementActionViewStatus:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionRequirementAssuranceHint.
+const (
+	ActionRequirementAssuranceHintAuthOnlySufficient ActionRequirementAssuranceHint = "auth_only_sufficient"
+	ActionRequirementAssuranceHintStrongerRequired   ActionRequirementAssuranceHint = "stronger_required"
+	ActionRequirementAssuranceHintUnknown            ActionRequirementAssuranceHint = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementAssuranceHint enum.
+func (e ActionRequirementAssuranceHint) Valid() bool {
+	switch e {
+	case ActionRequirementAssuranceHintAuthOnlySufficient:
+		return true
+	case ActionRequirementAssuranceHintStrongerRequired:
+		return true
+	case ActionRequirementAssuranceHintUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionRequirementPrerequisites.
+const (
+	ActionRequirementPrerequisitesCancelRequest ActionRequirementPrerequisites = "cancel_request"
+	ActionRequirementPrerequisitesLaunch        ActionRequirementPrerequisites = "launch"
+	ActionRequirementPrerequisitesRequestAccess ActionRequirementPrerequisites = "request_access"
+	ActionRequirementPrerequisitesViewStatus    ActionRequirementPrerequisites = "view_status"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementPrerequisites enum.
+func (e ActionRequirementPrerequisites) Valid() bool {
+	switch e {
+	case ActionRequirementPrerequisitesCancelRequest:
+		return true
+	case ActionRequirementPrerequisitesLaunch:
+		return true
+	case ActionRequirementPrerequisitesRequestAccess:
+		return true
+	case ActionRequirementPrerequisitesViewStatus:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CatalogAuthenticationProvider.
 const (
 	Idme     CatalogAuthenticationProvider = "idme"
@@ -106,6 +175,48 @@ func (e Effect) Valid() bool {
 	}
 }
 
+// Defines values for ServiceAssuranceHint.
+const (
+	ServiceAssuranceHintAuthOnlySufficient ServiceAssuranceHint = "auth_only_sufficient"
+	ServiceAssuranceHintStrongerRequired   ServiceAssuranceHint = "stronger_required"
+	ServiceAssuranceHintUnknown            ServiceAssuranceHint = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ServiceAssuranceHint enum.
+func (e ServiceAssuranceHint) Valid() bool {
+	switch e {
+	case ServiceAssuranceHintAuthOnlySufficient:
+		return true
+	case ServiceAssuranceHintStrongerRequired:
+		return true
+	case ServiceAssuranceHintUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceCapabilities.
+const (
+	ServiceCapabilitiesLaunch  ServiceCapabilities = "launch"
+	ServiceCapabilitiesRequest ServiceCapabilities = "request"
+	ServiceCapabilitiesStatus  ServiceCapabilities = "status"
+)
+
+// Valid indicates whether the value is a known member of the ServiceCapabilities enum.
+func (e ServiceCapabilities) Valid() bool {
+	switch e {
+	case ServiceCapabilitiesLaunch:
+		return true
+	case ServiceCapabilitiesRequest:
+		return true
+	case ServiceCapabilitiesStatus:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ServiceState.
 const (
 	ServiceStateActionRequired ServiceState = "action_required"
@@ -175,6 +286,23 @@ type AccessRequest struct {
 // AccessRequestState defines model for AccessRequest.State.
 type AccessRequestState string
 
+// ActionRequirement defines model for ActionRequirement.
+type ActionRequirement struct {
+	Action        ActionRequirementAction          `json:"action"`
+	AssuranceHint ActionRequirementAssuranceHint   `json:"assurance_hint"`
+	Display       string                           `json:"display"`
+	Prerequisites []ActionRequirementPrerequisites `json:"prerequisites"`
+}
+
+// ActionRequirementAction defines model for ActionRequirement.Action.
+type ActionRequirementAction string
+
+// ActionRequirementAssuranceHint defines model for ActionRequirement.AssuranceHint.
+type ActionRequirementAssuranceHint string
+
+// ActionRequirementPrerequisites defines model for ActionRequirement.Prerequisites.
+type ActionRequirementPrerequisites string
+
 // Bundle defines model for Bundle.
 type Bundle struct {
 	Description string   `json:"description"`
@@ -229,14 +357,24 @@ type Launch struct {
 
 // Service defines model for Service.
 type Service struct {
-	Agency         string   `json:"agency"`
-	AllowedActions []string `json:"allowed_actions"`
-	Description    string   `json:"description"`
-	Id             string   `json:"id"`
-	Name           string   `json:"name"`
-	Simulation     bool     `json:"simulation"`
-	SupportUrl     string   `json:"support_url"`
+	ActionRequirements *[]ActionRequirement   `json:"action_requirements,omitempty"`
+	Agency             string                 `json:"agency"`
+	AllowedActions     []string               `json:"allowed_actions"`
+	AssuranceHint      *ServiceAssuranceHint  `json:"assurance_hint,omitempty"`
+	Capabilities       *[]ServiceCapabilities `json:"capabilities,omitempty"`
+	Description        string                 `json:"description"`
+	Id                 string                 `json:"id"`
+	Name               string                 `json:"name"`
+	Purpose            *string                `json:"purpose,omitempty"`
+	Simulation         bool                   `json:"simulation"`
+	SupportUrl         string                 `json:"support_url"`
 }
+
+// ServiceAssuranceHint defines model for Service.AssuranceHint.
+type ServiceAssuranceHint string
+
+// ServiceCapabilities defines model for Service.Capabilities.
+type ServiceCapabilities string
 
 // ServiceState defines model for ServiceState.
 type ServiceState string

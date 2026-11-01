@@ -49,7 +49,7 @@ func run(args []string, out, errOut io.Writer) int {
 			fmt.Fprintln(errOut, "Signed deployment inspection failed.")
 			return 1
 		}
-		if m.Version == "3.0.0" {
+		if m.Version == "3.0.0" || m.Version == "4.0.0" {
 			fmt.Fprintln(out, "enabled")
 		} else {
 			fmt.Fprintln(out, "disabled")

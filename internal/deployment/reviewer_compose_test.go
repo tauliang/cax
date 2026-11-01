@@ -1,11 +1,13 @@
 package deployment
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -148,6 +150,33 @@ func TestFreshComposeProvisioningPublishesReviewerPortsAndPrivateCredentials(t *
 		if !ports[port] {
 			t.Errorf("missing port %s", port)
 		}
+	}
+	snapshot := func() map[string][32]byte {
+		t.Helper()
+		files := map[string][32]byte{}
+		err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+			if err != nil {
+				return err
+			}
+			if !info.Mode().IsRegular() {
+				return nil
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			files[path] = sha256.Sum256(data)
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return files
+	}
+	before := snapshot()
+	run("setup")
+	if after := snapshot(); !reflect.DeepEqual(before, after) {
+		t.Fatal("repeated Compose setup changed existing state")
 	}
 	for _, name := range []string{"agency-a", "agency-b", "agency-c", "agency-d"} {
 		for _, file := range []string{"reviewer.json", "reviewer-admin.json"} {

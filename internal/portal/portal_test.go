@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -19,6 +20,7 @@ import (
 	"time"
 
 	"github.com/tauliang/cax/internal/contracts"
+	"github.com/tauliang/cax/internal/deployment"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
@@ -369,4 +371,22 @@ func status(t *testing.T, w *httptest.ResponseRecorder, want int) {
 func decode(t *testing.T, w *httptest.ResponseRecorder, value any) {
 	t.Helper()
 	must(t, json.Unmarshal(w.Body.Bytes(), value))
+}
+
+func TestFiveBundleCatalogAnonymousZeroCalls(t *testing.T) {
+	dir := t.TempDir()
+	manifest, err := deployment.SetupLocal(filepath.Join(dir, "keys"), filepath.Join(dir, "manifest.jws"))
+	must(t, err)
+	f := newFixture(t)
+	f.s.opts.Catalog = manifest.Catalog
+	w := f.call(t, "GET", "/api/catalog", nil, nil, "")
+	status(t, w, http.StatusOK)
+	var catalog contracts.Catalog
+	decode(t, w, &catalog)
+	if len(catalog.Bundles) != 5 {
+		t.Fatalf("got %d bundles", len(catalog.Bundles))
+	}
+	if len(f.gatewayCalls) != 0 || len(f.agencyCalls) != 0 {
+		t.Fatal("anonymous discovery contacted a private service")
+	}
 }

@@ -201,6 +201,19 @@ export interface components {
             support_url: string;
             simulation: boolean;
             allowed_actions: string[];
+            purpose?: string;
+            capabilities?: ("status" | "request" | "launch")[];
+            /** @enum {string} */
+            assurance_hint?: "unknown" | "auth_only_sufficient" | "stronger_required";
+            action_requirements?: components["schemas"]["ActionRequirement"][];
+        };
+        ActionRequirement: {
+            /** @enum {string} */
+            action: "view_status" | "request_access" | "cancel_request" | "launch";
+            /** @enum {string} */
+            assurance_hint: "unknown" | "auth_only_sufficient" | "stronger_required";
+            display: string;
+            prerequisites: ("view_status" | "request_access" | "cancel_request" | "launch")[];
         };
         Bundle: {
             id: string;

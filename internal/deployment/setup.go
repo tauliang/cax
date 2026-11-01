@@ -182,7 +182,7 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	encryption := func(role string) jose.JSONWebKey {
 		return jose.JSONWebKey{Key: &keys[role].Encryption.PublicKey, KeyID: role + "-encryption-v1", Algorithm: "RSA-OAEP-256", Use: "enc"}
 	}
-	m := Manifest{Version: "3.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
+	m := Manifest{FederationCapabilities: []string{"v1"}, Version: "4.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
 		{ID: "agency-a", ServiceID: "retirement", PublicURL: origin("http", "agency-a.localhost", 2), InternalURL: origin("https", "agency-a.localhost", 1362), Signing: signing("agency-a"), Encryption: encryption("agency-a")},
 		{ID: "agency-b", ServiceID: "health", PublicURL: origin("http", "agency-b.localhost", 3), InternalURL: origin("https", "agency-b.localhost", 1363), Signing: signing("agency-b"), Encryption: encryption("agency-b")},
 		{ID: "agency-c", ServiceID: "fafsa", PublicURL: origin("http", "agency-c.localhost", 4), InternalURL: origin("https", "agency-c.localhost", 1364), Signing: signing("agency-c"), Encryption: encryption("agency-c")},
@@ -200,8 +200,26 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 		{Id: "retirement", Agency: "agency-a", Name: "Retirement Services Demo", Description: "Simulated retirement services using synthetic records. Connect to view status or request access.", Simulation: true, SupportUrl: m.Agencies[0].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
 		{Id: "health", Agency: "agency-b", Name: "Health Coverage Demo", Description: "Simulated health coverage using synthetic records. Connect to view status or request access.", Simulation: true, SupportUrl: m.Agencies[1].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
 		{Id: "fafsa", Agency: "agency-c", Name: "FAFSA Application Demo", Description: "Explore a simulated student aid application status and access request using synthetic records. No real FAFSA application is submitted.", Simulation: true, SupportUrl: m.Agencies[2].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
-		{Id: "irs-tax", Agency: "agency-d", Name: "IRS Tax Records Demo", Description: "Explore simulated tax record access for a college student using synthetic records. No real IRS records are retrieved.", Simulation: true, SupportUrl: m.Agencies[3].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
-	}, Bundles: []contracts.Bundle{{Id: "retirement-demo", Name: "Retirement demo recommendations", Description: "Start with these recommended services, then edit your selection. Recommendations grant no access or entitlement.", Version: "1.0.0", ServiceIds: []string{"retirement", "health"}}, {Id: "college-student-demo", Name: "College Student Demo", Description: "Getting ready for college? Explore student aid and tax records, then choose the demo services you want to connect. This public bundle does not determine eligibility.", Version: "1.0.0", ServiceIds: []string{"fafsa", "irs-tax"}}}}
+		{Id: "irs-tax", Agency: "agency-d", Name: "IRS Tax Records Demo", Description: "Explore simulated tax record access for your own account using synthetic records. No real IRS records are retrieved.", Simulation: true, SupportUrl: m.Agencies[3].PublicURL + "/support", AllowedActions: []string{"view_status", "request_access", "cancel_request", "launch"}},
+	}, Bundles: []contracts.Bundle{{Id: "retirement-demo", Name: "Retirement demo recommendations", Description: "Edit these synthetic recommendations for your own account. Selection grants no access or eligibility; agency prerequisites apply.", Version: "1.0.0", ServiceIds: []string{"retirement", "health"}}, {Id: "college-student-demo", Name: "College Student Demo", Description: "Explore synthetic student aid and tax records for your own account. Selection grants no access or eligibility; agency prerequisites apply.", Version: "1.0.0", ServiceIds: []string{"fafsa", "irs-tax"}}}}
+
+	m.Catalog.Bundles = append(m.Catalog.Bundles,
+		contracts.Bundle{Id: "veteran-demo", Name: "Veteran Demo", Version: "1.0.0", Description: "Explore synthetic recommendations for your own account. Selection does not establish veteran status or eligibility; agency prerequisites apply.", ServiceIds: []string{"health", "irs-tax"}},
+		contracts.Bundle{Id: "parent-caregiver-demo", Name: "Parent/Caregiver Demo", Version: "1.0.0", Description: "Explore synthetic recommendations for your own account. Selection grants no household or caregiver delegation; agency prerequisites apply.", ServiceIds: []string{"health", "irs-tax"}},
+		contracts.Bundle{Id: "job-transition-demo", Name: "Job Transition Demo", Version: "1.0.0", Description: "Explore synthetic recommendations for your own account. Selection grants no access or eligibility; agency prerequisites apply.", ServiceIds: []string{"health", "irs-tax", "retirement"}},
+	)
+	for i := range m.Catalog.Services {
+		service := &m.Catalog.Services[i]
+		purpose := "Explore synthetic status and access for your own account; the agency controls prerequisites."
+		hint := contracts.ServiceAssuranceHintAuthOnlySufficient
+		capabilities := []contracts.ServiceCapabilities{contracts.ServiceCapabilitiesStatus, contracts.ServiceCapabilitiesRequest, contracts.ServiceCapabilitiesLaunch}
+		requirements := make([]contracts.ActionRequirement, 0, len(service.AllowedActions))
+		for _, action := range service.AllowedActions {
+			requirements = append(requirements, contracts.ActionRequirement{Action: contracts.ActionRequirementAction(action), AssuranceHint: contracts.ActionRequirementAssuranceHintAuthOnlySufficient, Display: "Synthetic action for your own account; agency prerequisites apply. Auth-only meets this demo policy; returned assurance evidence is not inferred.", Prerequisites: []contracts.ActionRequirementPrerequisites{}})
+		}
+		service.Purpose, service.AssuranceHint, service.Capabilities, service.ActionRequirements = &purpose, &hint, &capabilities, &requirements
+	}
+
 	for _, agencyID := range []string{"agency-a", "agency-b", "agency-c", "agency-d"} {
 		rootKey := make([]byte, 32)
 		rand.Read(rootKey)

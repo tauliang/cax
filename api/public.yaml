@@ -181,6 +181,22 @@ components:
         support_url: {type: string, format: uri, maxLength: 2048}
         simulation: {type: boolean}
         allowed_actions: {type: array, maxItems: 8, items: {type: string, maxLength: 64}}
+        purpose: {type: string, maxLength: 512}
+        capabilities: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, enum: [status, request, launch]}}
+        assurance_hint: {type: string, enum: [unknown, auth_only_sufficient, stronger_required]}
+        action_requirements:
+          type: array
+          maxItems: 8
+          items: {$ref: '#/components/schemas/ActionRequirement'}
+    ActionRequirement:
+      type: object
+      additionalProperties: false
+      required: [action, assurance_hint, display, prerequisites]
+      properties:
+        action: {type: string, enum: [view_status, request_access, cancel_request, launch]}
+        assurance_hint: {type: string, enum: [unknown, auth_only_sufficient, stronger_required]}
+        display: {type: string, maxLength: 512}
+        prerequisites: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, enum: [view_status, request_access, cancel_request, launch]}}
     Bundle:
       type: object
       additionalProperties: false
@@ -198,7 +214,7 @@ components:
       properties:
         authentication_provider: {type: string, enum: [idme, logingov]}
         services: {type: array, maxItems: 4, items: {$ref: '#/components/schemas/Service'}}
-        bundles: {type: array, maxItems: 2, items: {$ref: '#/components/schemas/Bundle'}}
+        bundles: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/Bundle'}}
     Session:
       type: object
       additionalProperties: false

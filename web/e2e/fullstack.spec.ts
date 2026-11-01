@@ -138,6 +138,32 @@ async function axe(page: Page) {
   expect(result.violations.filter(item => item.impact === 'serious' || item.impact === 'critical')).toEqual([]);
 }
 
+test('real local stack: anonymous five-bundle discovery', async ({ page }) => {
+  const origins = new Set<string>();
+  page.on('request', request => origins.add(new URL(request.url()).origin));
+  const response = await page.goto(portal + '/');
+  expect(response?.status()).toBe(200);
+  for (const name of ['Retirement demo recommendations', 'College Student Demo', 'Veteran Demo', 'Parent/Caregiver Demo', 'Job Transition Demo']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  const catalogResponse = await page.request.get(portal + '/api/catalog');
+  expect(catalogResponse.status()).toBe(200);
+  const catalog: Schema['Catalog'] = await catalogResponse.json();
+  expect(catalog.bundles.map(bundle => bundle.id).sort()).toEqual(['college-student-demo', 'job-transition-demo', 'parent-caregiver-demo', 'retirement-demo', 'veteran-demo']);
+  expect([...origins]).toEqual([portal]);
+});
+
+test('real local stack: legacy v3 catalog after restart', async ({ page }) => {
+  test.skip(process.env.CAX_EXPECT_LEGACY_V3 !== '1', 'Requires an owned populated v3 deployment.');
+  await page.goto(portal + '/');
+  await expect(page.getByRole('heading', { name: 'College Student Demo', exact: true })).toBeVisible();
+  const response = await page.request.get(portal + '/api/catalog');
+  expect(response.status()).toBe(200);
+  const catalog: Schema['Catalog'] = await response.json();
+  expect(catalog.bundles.map(bundle => bundle.id)).toEqual(['retirement-demo', 'college-student-demo']);
+  expect(catalog.services.map(service => service.id)).toEqual(['retirement', 'health', 'fafsa', 'irs-tax']);
+});
+
 test('real local stack: public catalog and cancelled OIDC sign-in remain private', async ({ page }) => {
   measure(page);
   const privateQueries: string[] = [];
@@ -293,7 +319,6 @@ test('college student bundle: isolated consent, requests, approval, launch and r
   await expect(page.getByRole('button', { name: 'Disconnect IRS Tax Records Demo' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Disconnect Health Coverage Demo' })).toBeVisible();
   await axe(page);
-  await page.screenshot({ path: test.info().outputPath('college-dashboard.png'), fullPage: true });
   await activate(page.getByRole('button', { name: 'Sign out' }));
   await expect(page.getByRole('link', { name: signInLabel })).toBeVisible();
 });

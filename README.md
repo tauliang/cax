@@ -15,9 +15,7 @@ agency access. All agencies are clearly labeled simulations.
 
 ## Demo service bundles
 
-Fresh deployments include **Retirement demo recommendations** (Retirement Services Demo and Health Coverage Demo) and **College Student Demo** (FAFSA Application Demo and IRS Tax Records Demo). Each bundle has independent editable recommendations and explicit status consent. FAFSA/IRS are complete synthetic workflows, with separate agency credentials, databases, requests, grants, and protected launches; no real agency calls occur.
-
-See the [college-student walkthrough](docs/college-student-demo.md). Existing two-service deployment directories remain supported; provision a fresh directory to include the new catalog without overwriting keys or records.
+Fresh deployments include five editable bundles: Retirement, College Student, Veteran, Parent/Caregiver and Job Transition. They reuse four synthetic services; selecting recommendations grants no access or eligibility. See the [catalog matrix and fresh-state guide](docs/demo-v2-catalog.md). Existing signed deployments retain their catalog and private state.
 
 ## Login.gov sandbox integration
 
@@ -237,7 +235,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
 - [ ] **E9.2** — additional-information workflow and versioned concurrent decisions.
 - [ ] **E9.3** — scheduled grants and access reviews.
-- [ ] **E10.1** — five reviewed signed recommendation bundles.
+- [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
 - [ ] **E10.2** — per-service consent and overlap-safe bundle review.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys.
 - [ ] **E11.1** — verified capabilities and action-specific assurance.

@@ -18,7 +18,7 @@ func TestCollegeDemoProvisioning(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(m.Agencies) != 4 || len(m.Catalog.Services) != 4 || len(m.Catalog.Bundles) != 2 {
+	if len(m.Agencies) != 4 || len(m.Catalog.Services) != 4 || len(m.Catalog.Bundles) != 5 {
 		t.Fatalf("college services missing: %d agencies, %d services, %d bundles", len(m.Agencies), len(m.Catalog.Services), len(m.Catalog.Bundles))
 	}
 	loaded, err := Load(manifest, filepath.Join(root, "public/config-signing.jwk"), "local", time.Now())
