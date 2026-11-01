@@ -7,6 +7,52 @@ servers:
 security:
   - session: []
 paths:
+  /api/v2/services/{service_id}/requests/{request_id}/information:
+    post:
+      operationId: startInformationResponse
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/RequestID'}, {$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InformationStartInput'}
+      responses:
+        '200':
+          description: Browser handoff to the agency
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Launch'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v2/services/{service_id}/requests/{request_id}:
+    get:
+      operationId: getVersionedAccessRequest
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/RequestID'}]
+      responses:
+        '200':
+          description: Sanitized agency request state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccessRequestV2'}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: cancelVersionedAccessRequest
+      parameters:
+        - {$ref: '#/components/parameters/ServiceID'}
+        - {$ref: '#/components/parameters/RequestID'}
+        - {$ref: '#/components/parameters/CSRF'}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VersionPrecondition'}
+      responses:
+        '200':
+          description: Committed cancellation or exact retry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AccessRequestV2'}
+        default: {$ref: '#/components/responses/Error'}
   /api/catalog:
     get:
       operationId: getCatalog
@@ -195,10 +241,10 @@ components:
       additionalProperties: false
       required: [action, assurance_hint, display, prerequisites]
       properties:
-        action: {type: string, enum: [view_status, request_access, cancel_request, launch]}
+        action: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff]}
         assurance_hint: {type: string, enum: [unknown, auth_only_sufficient, stronger_required]}
         display: {type: string, maxLength: 512}
-        prerequisites: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, enum: [view_status, request_access, cancel_request, launch]}}
+        prerequisites: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff]}}
     Bundle:
       type: object
       additionalProperties: false
@@ -293,6 +339,28 @@ components:
         state: {type: string, enum: [pending, approved, denied, cancelled]}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
+    AccessRequestV2:
+      type: object
+      additionalProperties: false
+      required: [id, state, version, prompt_version]
+      properties:
+        id: {type: string, minLength: 16, maxLength: 128}
+        state: {type: string, enum: [pending, information_required, approved, denied, cancelled]}
+        version: {type: integer, format: int64, minimum: 1}
+        prompt_version: {type: integer, format: int64, minimum: 0}
+    InformationStartInput:
+      type: object
+      additionalProperties: false
+      required: [confirmed, expected_version]
+      properties:
+        confirmed: {type: boolean}
+        expected_version: {type: integer, format: int64, minimum: 1}
+    VersionPrecondition:
+      type: object
+      additionalProperties: false
+      required: [expected_version]
+      properties:
+        expected_version: {type: integer, format: int64, minimum: 1}
     Launch:
       type: object
       additionalProperties: false

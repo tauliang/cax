@@ -35,6 +35,7 @@ type Agency struct {
 type Options struct {
 	CSPID                                   string
 	FederationV2                            bool
+	InformationResponse                     bool
 	Keys                                    trust.Keys
 	Identity                                transport.Identity
 	GatewayURL, GatewayPublicURL, PortalURL string
@@ -73,6 +74,13 @@ type launch struct {
 	ExpiresAt        time.Time
 	Started          bool
 }
+type informationHandoff struct {
+	Session, Service, Request string
+	Version                   int64
+	Generation                uint64
+	ExpiresAt                 time.Time
+	Started                   bool
+}
 type route struct {
 	Agency
 	client    *http.Client
@@ -88,6 +96,7 @@ type Server struct {
 	sessions                     *transient.Store[session]
 	flows                        *transient.Store[flow]
 	launches                     *transient.Store[launch]
+	informationHandoffs          *transient.Store[informationHandoff]
 	group                        singleflight.Group
 	semaphore                    chan struct{}
 	handler                      http.Handler
@@ -99,6 +108,9 @@ type Server struct {
 var servicePattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
 
 func New(opts Options) (*Server, error) {
+	if opts.InformationResponse && !opts.FederationV2 {
+		return nil, errors.New("portal: information response requires federation v2")
+	}
 	if opts.CSPID == "" {
 		opts.CSPID = "idme"
 	}
@@ -181,6 +193,7 @@ func New(opts Options) (*Server, error) {
 	}
 	opts.Agencies = approved
 	s := &Server{opts: opts, validator: validator, internalValidator: internal, gateway: opts.Identity.Client("gateway"), agencies: agencies, sessions: transient.New[session](transient.Options{Capacity: 10000, Idle: 15 * time.Minute, Lifetime: time.Hour, Now: opts.Now}), flows: transient.New[flow](transient.Options{Capacity: 10000, Lifetime: 5 * time.Minute, Now: opts.Now}), launches: transient.New[launch](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now}), semaphore: make(chan struct{}, 4)}
+	s.informationHandoffs = transient.New[informationHandoff](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
 	s.instanceID = random()
 	s.handler = s.routes()
 	return s, nil
@@ -249,6 +262,11 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/services/{service}/requests", s.createRequest)
 	mux.HandleFunc("GET /api/services/{service}/requests/{request}", s.readRequest)
 	mux.HandleFunc("DELETE /api/services/{service}/requests/{request}", s.cancelRequest)
+	mux.HandleFunc("POST /api/v2/services/{service}/requests/{request}/information", composition(s.startInformation))
+	mux.HandleFunc("GET /api/v2/services/{service}/requests/{request}", composition(s.readVersionedRequest))
+	mux.HandleFunc("DELETE /api/v2/services/{service}/requests/{request}", composition(s.cancelVersionedRequest))
+	mux.HandleFunc("GET /information/complete", composition(s.completeInformation))
+	mux.HandleFunc("GET /information/{service}", s.redirectInformation)
 	mux.HandleFunc("POST /api/services/{service}/launch", s.startLaunch)
 	mux.HandleFunc("GET /launch/complete", s.completeLaunch)
 	mux.HandleFunc("GET /launch/{service}", s.redirectLaunch)

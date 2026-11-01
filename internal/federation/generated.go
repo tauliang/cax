@@ -25,6 +25,7 @@ type AgencyRequest struct {
 	Assertion        string  `json:"assertion"`
 	BrowserChallenge *string `json:"browser_challenge,omitempty"`
 	Confirmed        *bool   `json:"confirmed,omitempty"`
+	ExpectedVersion  *int64  `json:"expected_version,omitempty"`
 	IdempotencyKey   *string `json:"idempotency_key,omitempty"`
 	Nonce            string  `json:"nonce"`
 	RequestId        *string `json:"request_id,omitempty"`
@@ -90,11 +91,20 @@ type AgencyAuthorizeJSONRequestBody = AgencyRequest
 // AgencyLaunchIntentJSONRequestBody defines body for AgencyLaunchIntent for application/json ContentType.
 type AgencyLaunchIntentJSONRequestBody = AgencyRequest
 
+// AgencyReadRequestV2JSONRequestBody defines body for AgencyReadRequestV2 for application/json ContentType.
+type AgencyReadRequestV2JSONRequestBody = AgencyRequest
+
+// AgencyCancelRequestV2JSONRequestBody defines body for AgencyCancelRequestV2 for application/json ContentType.
+type AgencyCancelRequestV2JSONRequestBody = AgencyRequest
+
 // AgencyStatusV2JSONRequestBody defines body for AgencyStatusV2 for application/json ContentType.
 type AgencyStatusV2JSONRequestBody = AgencyRequest
 
 // AgencyAuthorizeV2JSONRequestBody defines body for AgencyAuthorizeV2 for application/json ContentType.
 type AgencyAuthorizeV2JSONRequestBody = AgencyRequest
+
+// AgencyInformationIntentJSONRequestBody defines body for AgencyInformationIntent for application/json ContentType.
+type AgencyInformationIntentJSONRequestBody = AgencyRequest
 
 // IssueAssertionJSONRequestBody defines body for IssueAssertion for application/json ContentType.
 type IssueAssertionJSONRequestBody = AssertionRequest

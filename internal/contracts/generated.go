@@ -31,18 +31,48 @@ func (e AccessRequestState) Valid() bool {
 	}
 }
 
+// Defines values for AccessRequestV2State.
+const (
+	AccessRequestV2StateApproved            AccessRequestV2State = "approved"
+	AccessRequestV2StateCancelled           AccessRequestV2State = "cancelled"
+	AccessRequestV2StateDenied              AccessRequestV2State = "denied"
+	AccessRequestV2StateInformationRequired AccessRequestV2State = "information_required"
+	AccessRequestV2StatePending             AccessRequestV2State = "pending"
+)
+
+// Valid indicates whether the value is a known member of the AccessRequestV2State enum.
+func (e AccessRequestV2State) Valid() bool {
+	switch e {
+	case AccessRequestV2StateApproved:
+		return true
+	case AccessRequestV2StateCancelled:
+		return true
+	case AccessRequestV2StateDenied:
+		return true
+	case AccessRequestV2StateInformationRequired:
+		return true
+	case AccessRequestV2StatePending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ActionRequirementAction.
 const (
-	ActionRequirementActionCancelRequest ActionRequirementAction = "cancel_request"
-	ActionRequirementActionLaunch        ActionRequirementAction = "launch"
-	ActionRequirementActionRequestAccess ActionRequirementAction = "request_access"
-	ActionRequirementActionViewStatus    ActionRequirementAction = "view_status"
+	ActionRequirementActionCancelRequest      ActionRequirementAction = "cancel_request"
+	ActionRequirementActionInformationHandoff ActionRequirementAction = "information_handoff"
+	ActionRequirementActionLaunch             ActionRequirementAction = "launch"
+	ActionRequirementActionRequestAccess      ActionRequirementAction = "request_access"
+	ActionRequirementActionViewStatus         ActionRequirementAction = "view_status"
 )
 
 // Valid indicates whether the value is a known member of the ActionRequirementAction enum.
 func (e ActionRequirementAction) Valid() bool {
 	switch e {
 	case ActionRequirementActionCancelRequest:
+		return true
+	case ActionRequirementActionInformationHandoff:
 		return true
 	case ActionRequirementActionLaunch:
 		return true
@@ -78,16 +108,19 @@ func (e ActionRequirementAssuranceHint) Valid() bool {
 
 // Defines values for ActionRequirementPrerequisites.
 const (
-	ActionRequirementPrerequisitesCancelRequest ActionRequirementPrerequisites = "cancel_request"
-	ActionRequirementPrerequisitesLaunch        ActionRequirementPrerequisites = "launch"
-	ActionRequirementPrerequisitesRequestAccess ActionRequirementPrerequisites = "request_access"
-	ActionRequirementPrerequisitesViewStatus    ActionRequirementPrerequisites = "view_status"
+	ActionRequirementPrerequisitesCancelRequest      ActionRequirementPrerequisites = "cancel_request"
+	ActionRequirementPrerequisitesInformationHandoff ActionRequirementPrerequisites = "information_handoff"
+	ActionRequirementPrerequisitesLaunch             ActionRequirementPrerequisites = "launch"
+	ActionRequirementPrerequisitesRequestAccess      ActionRequirementPrerequisites = "request_access"
+	ActionRequirementPrerequisitesViewStatus         ActionRequirementPrerequisites = "view_status"
 )
 
 // Valid indicates whether the value is a known member of the ActionRequirementPrerequisites enum.
 func (e ActionRequirementPrerequisites) Valid() bool {
 	switch e {
 	case ActionRequirementPrerequisitesCancelRequest:
+		return true
+	case ActionRequirementPrerequisitesInformationHandoff:
 		return true
 	case ActionRequirementPrerequisitesLaunch:
 		return true
@@ -330,6 +363,17 @@ type AccessRequest struct {
 // AccessRequestState defines model for AccessRequest.State.
 type AccessRequestState string
 
+// AccessRequestV2 defines model for AccessRequestV2.
+type AccessRequestV2 struct {
+	Id            string               `json:"id"`
+	PromptVersion int64                `json:"prompt_version"`
+	State         AccessRequestV2State `json:"state"`
+	Version       int64                `json:"version"`
+}
+
+// AccessRequestV2State defines model for AccessRequestV2.State.
+type AccessRequestV2State string
+
 // ActionRequirement defines model for ActionRequirement.
 type ActionRequirement struct {
 	Action        ActionRequirementAction          `json:"action"`
@@ -393,6 +437,12 @@ type Dashboard struct {
 
 // Effect defines model for Effect.
 type Effect string
+
+// InformationStartInput defines model for InformationStartInput.
+type InformationStartInput struct {
+	Confirmed       bool  `json:"confirmed"`
+	ExpectedVersion int64 `json:"expected_version"`
+}
 
 // Launch defines model for Launch.
 type Launch struct {
@@ -471,6 +521,11 @@ type VerificationRequirement struct {
 // VerificationRequirementKind defines model for VerificationRequirement.Kind.
 type VerificationRequirementKind string
 
+// VersionPrecondition defines model for VersionPrecondition.
+type VersionPrecondition struct {
+	ExpectedVersion int64 `json:"expected_version"`
+}
+
 // CSRF defines model for CSRF.
 type CSRF = string
 
@@ -514,6 +569,17 @@ type CancelAccessRequestParams struct {
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
+// CancelVersionedAccessRequestParams defines parameters for CancelVersionedAccessRequest.
+type CancelVersionedAccessRequestParams struct {
+	XCSRFToken     CSRF   `json:"X-CSRF-Token"`
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// StartInformationResponseParams defines parameters for StartInformationResponse.
+type StartInformationResponseParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
 // CompleteLoginParams defines parameters for CompleteLogin.
 type CompleteLoginParams struct {
 	Code  string `form:"code" json:"code"`
@@ -528,3 +594,9 @@ type StartLaunchJSONRequestBody = TransactionInput
 
 // CreateAccessRequestJSONRequestBody defines body for CreateAccessRequest for application/json ContentType.
 type CreateAccessRequestJSONRequestBody = TransactionInput
+
+// CancelVersionedAccessRequestJSONRequestBody defines body for CancelVersionedAccessRequest for application/json ContentType.
+type CancelVersionedAccessRequestJSONRequestBody = VersionPrecondition
+
+// StartInformationResponseJSONRequestBody defines body for StartInformationResponse for application/json ContentType.
+type StartInformationResponseJSONRequestBody = InformationStartInput

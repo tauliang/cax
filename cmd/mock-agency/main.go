@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -87,7 +88,7 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	server, err := agencyhttp.New(agencyhttp.Options{CSPID: settings.Manifest.CSPID, Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
+	server, err := agencyhttp.New(agencyhttp.Options{CSPID: settings.Manifest.CSPID, InformationResponse: slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1"), Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
 	if err != nil {
 		store.Close()
 		return nil, nil, errConfig
@@ -137,7 +138,7 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 			}
 		}
 		reviewerMux := http.NewServeMux()
-		reviewerMux.Handle("/api/reviewer/", agencyhttp.NewReviewerHandler(store, metadata.ReviewerURL, settings.Manifest.Mode == "staging", time.Now))
+		reviewerMux.Handle("/api/reviewer/", agencyhttp.NewReviewerHandler(store, metadata.ReviewerURL, settings.Manifest.Mode == "staging", time.Now, slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1")))
 		webDir := getenv("CAX_REVIEWER_WEB_DIR")
 		if webDir == "" {
 			webDir = "agency-web/dist"

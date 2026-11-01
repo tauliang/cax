@@ -29,9 +29,11 @@ Internal TLS remains private. Run the operator CLI inside this stack:
 
 ```sh
 ./scripts/compose-local.sh operator --agency agency-b enroll --person person-a --state active
-./scripts/compose-local.sh operator --agency agency-a review --request-id REQUEST_ID --decision approve --operator demo-reviewer
+./scripts/compose-local.sh operator --agency agency-a review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer
 ./scripts/compose-local.sh operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer
 ```
+
+Review decisions require the current version shown in the agency reviewer queue and a stable 16–128 character idempotency key; reuse both for an exact retry. `--operator` is an agency audit label, not an identity selector. The authenticated operator service principal and any applicant-account mapping remain agency-owned.
 
 `--person` accepts only the two local synthetic identities, `person-a` and `person-b`. A fresh account otherwise starts unconnected. Selecting a tile or bundle creates no grant. Existing grants change through explicit agency operator operations; repeated enrollment never replaces one.
 

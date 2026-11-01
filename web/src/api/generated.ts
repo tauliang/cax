@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v2/services/{service_id}/requests/{request_id}/information": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startInformationResponse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/services/{service_id}/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getVersionedAccessRequest"];
+        put?: never;
+        post?: never;
+        delete: operations["cancelVersionedAccessRequest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -211,11 +243,11 @@ export interface components {
         };
         ActionRequirement: {
             /** @enum {string} */
-            action: "view_status" | "request_access" | "cancel_request" | "launch";
+            action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
             /** @enum {string} */
             assurance_hint: "unknown" | "auth_only_sufficient" | "stronger_required";
             display: string;
-            prerequisites: ("view_status" | "request_access" | "cancel_request" | "launch")[];
+            prerequisites: ("view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff")[];
         };
         Bundle: {
             id: string;
@@ -291,6 +323,24 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        AccessRequestV2: {
+            id: string;
+            /** @enum {string} */
+            state: "pending" | "information_required" | "approved" | "denied" | "cancelled";
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            prompt_version: number;
+        };
+        InformationStartInput: {
+            confirmed: boolean;
+            /** Format: int64 */
+            expected_version: number;
+        };
+        VersionPrecondition: {
+            /** Format: int64 */
+            expected_version: number;
+        };
         Launch: {
             /** Format: uri */
             url: string;
@@ -318,6 +368,91 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    startInformationResponse: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InformationStartInput"];
+            };
+        };
+        responses: {
+            /** @description Browser handoff to the agency */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Launch"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getVersionedAccessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sanitized agency request state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestV2"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelVersionedAccessRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+                "Idempotency-Key": string;
+            };
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionPrecondition"];
+            };
+        };
+        responses: {
+            /** @description Committed cancellation or exact retry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestV2"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getCatalog: {
         parameters: {
             query?: never;

@@ -370,17 +370,25 @@ func TestOperatorRequiresBothAgencyTokenAndRole(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if w := invoke("/operator/review", map[string]any{"request_id": r.Id, "decision": "approve", "operator": "reviewer-a"}, "operator", f.opts.OperatorToken); w.Code != http.StatusConflict {
+		t.Fatalf("review without preconditions: %d %s", w.Code, w.Body)
+	}
 	for _, tc := range []struct {
 		path  string
 		value any
 	}{
-		{"/operator/review", map[string]string{"request_id": r.Id, "decision": "approve", "operator": "reviewer-a"}},
+		{"/operator/review", map[string]any{"request_id": r.Id, "decision": "approve", "operator": "reviewer-a", "expected_version": 1, "idempotency_key": "review-key-123456"}},
 		{"/operator/grant", map[string]string{"subject": "bob", "state": "suspended", "operator": "reviewer-a"}},
 		{"/operator/migrate", map[string]string{"old_subject": "bob", "new_subject": "bob-v2", "operator": "reviewer-a"}},
 	} {
 		if w := invoke(tc.path, tc.value, "operator", f.opts.OperatorToken); w.Code != 200 {
 			t.Fatalf("%s: %d %s", tc.path, w.Code, w.Body)
 		}
+	}
+	w := invoke("/operator/review", map[string]any{"request_id": r.Id, "decision": "deny", "operator": "other-label", "expected_version": 1, "idempotency_key": "review-key-other-123"}, "operator", f.opts.OperatorToken)
+	var current agency.VersionedRequest
+	if w.Code != http.StatusConflict || json.Unmarshal(w.Body.Bytes(), &current) != nil || current.State != "approved" || current.Version != 2 {
+		t.Fatalf("conflict lacks authoritative state: %d %s", w.Code, w.Body)
 	}
 }
 
@@ -912,5 +920,418 @@ func TestFederationAssuranceResultIsVersionedAndSanitized(t *testing.T) {
 		if bytes.Contains(body, []byte("alice-secret")) || bytes.Contains(body, []byte("provenance")) {
 			t.Fatalf("private evidence leaked: %s", body)
 		}
+	}
+}
+
+func TestInformationHandoffStartsWithDistinctBrowserChallenge(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, httptest.NewRequest("GET", f.opts.PublicURL+"/information/start?state="+strings.Repeat("s", 43), nil))
+	if w.Code != http.StatusFound {
+		t.Fatalf("start: %d %s", w.Code, w.Body)
+	}
+	loc, err := url.Parse(w.Header().Get("Location"))
+	if err != nil || loc.Path != "/information/complete" || loc.Host != "portal.example" {
+		t.Fatalf("location: %s %v", w.Header().Get("Location"), err)
+	}
+	cookies := w.Result().Cookies()
+	if len(cookies) != 1 || !cookies[0].HttpOnly || cookies[0].Name == f.server.challengeCookie {
+		t.Fatalf("challenge cookie: %+v", cookies)
+	}
+}
+
+func TestInformationIntentRequiresCurrentOwnedRequest(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	in := f.assertion(t, "carol-secret", "information_handoff", nil)
+	in.RequestId = &req.Id
+	v := int64(2)
+	in.ExpectedVersion = &v
+	challenge := challengeHash(randomToken())
+	in.BrowserChallenge = &challenge
+	in.Confirmed = ptr(true)
+	w := f.post(t, "/federation/v2/information-intents", in, f.caller)
+	if w.Code != 200 {
+		t.Fatalf("intent: %d %s", w.Code, w.Body)
+	}
+	var result federation.LaunchResult
+	f.reply(t, w, in.Nonce, &result)
+	if !opaqueText(result.Intent, 32, 128) {
+		t.Fatalf("intent %+v", result)
+	}
+	in = f.assertion(t, "bob-secret", "information_handoff", nil)
+	in.RequestId = &req.Id
+	in.ExpectedVersion = &v
+	in.BrowserChallenge = &challenge
+	in.Confirmed = ptr(true)
+	if w = f.post(t, "/federation/v2/information-intents", in, f.caller); w.Code != 404 {
+		t.Fatalf("cross owner: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestInformationCompletionIsBrowserBoundAndResponseOwned(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	start := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(start, httptest.NewRequest("GET", f.opts.PublicURL+"/information/start?state="+strings.Repeat("s", 43), nil))
+	loc, _ := url.Parse(start.Header().Get("Location"))
+	challenge := loc.Query().Get("challenge")
+	in := f.assertion(t, "carol-secret", "information_handoff", nil)
+	in.RequestId = &req.Id
+	v := int64(2)
+	in.ExpectedVersion = &v
+	in.BrowserChallenge = &challenge
+	in.Confirmed = ptr(true)
+	w := f.post(t, "/federation/v2/information-intents", in, f.caller)
+	var intent federation.LaunchResult
+	f.reply(t, w, in.Nonce, &intent)
+	path := f.opts.PublicURL + "/information/complete?code=" + url.QueryEscape(intent.Intent)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+	if w.Code != 403 {
+		t.Fatalf("cross browser: %d", w.Code)
+	}
+	complete := httptest.NewRequest("GET", path, nil)
+	complete.AddCookie(start.Result().Cookies()[0])
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, complete)
+	if w.Code != 303 {
+		t.Fatalf("completion: %d %s", w.Code, w.Body)
+	}
+	var cookie *http.Cookie
+	for _, c := range w.Result().Cookies() {
+		if strings.HasSuffix(c.Name, "_information_session") {
+			cookie = c
+		}
+	}
+	if cookie == nil || !cookie.HttpOnly {
+		t.Fatalf("session: %+v", w.Result().Cookies())
+	}
+	session, ok := f.server.informationSessions.Get(cookie.Value)
+	if !ok {
+		t.Fatal("missing response session")
+	}
+	post := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(url.Values{"csrf": {session.CSRF}, "answer": {"yes"}, "key": {"response-key-123456"}}.Encode()))
+	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	post.Header.Set("Origin", f.opts.PublicURL)
+	post.AddCookie(cookie)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, post)
+	if w.Code != 200 {
+		t.Fatalf("response: %d %s", w.Code, w.Body)
+	}
+	got, err := f.store.GetVersionedRequest(context.Background(), "carol-secret", req.Id)
+	if err != nil || got.State != "pending" || got.Version != 3 {
+		t.Fatalf("state: %+v %v", got, err)
+	}
+	retry := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(url.Values{"csrf": {session.CSRF}, "answer": {"yes"}, "key": {"response-key-123456"}}.Encode()))
+	retry.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	retry.Header.Set("Origin", "null")
+	retry.Header.Set("Sec-Fetch-Site", "same-origin")
+	retry.Header.Set("Sec-Fetch-Mode", "navigate")
+	retry.Header.Set("Sec-Fetch-Dest", "document")
+	retry.AddCookie(cookie)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, retry)
+	if w.Code != 200 {
+		t.Fatalf("exact response retry: %d %s", w.Code, w.Body)
+	}
+	for _, tc := range []struct {
+		name, site, csrf string
+		withCookie       bool
+		want             int
+	}{
+		{"cross site", "cross-site", session.CSRF, true, 403},
+		{"missing metadata", "", session.CSRF, true, 403},
+		{"wrong csrf", "same-origin", "wrong", true, 400},
+		{"missing cookie", "same-origin", session.CSRF, false, 403},
+	} {
+		r := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(url.Values{"csrf": {tc.csrf}, "answer": {"yes"}, "key": {"response-key-123456"}}.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Origin", "null")
+		r.Header.Set("Sec-Fetch-Site", tc.site)
+		r.Header.Set("Sec-Fetch-Mode", "navigate")
+		r.Header.Set("Sec-Fetch-Dest", "document")
+		if tc.withCookie {
+			r.AddCookie(cookie)
+		}
+		result := httptest.NewRecorder()
+		f.server.Handler().ServeHTTP(result, r)
+		if result.Code != tc.want {
+			t.Errorf("%s: %d", tc.name, result.Code)
+		}
+	}
+	changed := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(url.Values{"csrf": {session.CSRF}, "answer": {"no"}, "key": {"response-key-123456"}}.Encode()))
+	changed.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	changed.Header.Set("Origin", f.opts.PublicURL)
+	changed.AddCookie(cookie)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, changed)
+	if w.Code != 409 {
+		t.Fatalf("changed response retry: %d %s", w.Code, w.Body)
+	}
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, complete)
+	if w.Code != 403 {
+		t.Fatalf("replay: %d", w.Code)
+	}
+}
+
+func TestFederationV2RequestReadReturnsOwnedVersion(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	in := f.assertion(t, "carol-secret", "read_request", nil)
+	in.RequestId = &req.Id
+	w := f.post(t, "/federation/v2/access-requests/"+req.Id, in, f.caller)
+	var got agency.VersionedRequest
+	f.reply(t, w, in.Nonce, &got)
+	if got.State != "information_required" || got.Version != 2 {
+		t.Fatalf("v2 request: %+v", got)
+	}
+}
+
+func TestFederationV2CancellationUsesVersionAndKey(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := f.assertion(t, "carol-secret", "cancel_request", nil)
+	in.RequestId = &req.Id
+	v := int64(1)
+	in.ExpectedVersion = &v
+	key := "cancellation-key-123456"
+	in.IdempotencyKey = &key
+	w := f.post(t, "/federation/v2/access-requests/"+req.Id+"/cancel", in, f.caller)
+	var got agency.VersionedRequest
+	f.reply(t, w, in.Nonce, &got)
+	if got.State != "cancelled" || got.Version != 2 {
+		t.Fatalf("cancel: %+v", got)
+	}
+}
+
+func TestFederationV2StatusRediscoverTerminalRequest(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "approve"}); err != nil {
+		t.Fatal(err)
+	}
+	in := f.assertion(t, "carol-secret", "status", nil)
+	w := f.post(t, "/federation/v2/access-status:batch", in, f.caller)
+	var got contracts.ServiceStatus
+	f.reply(t, w, in.Nonce, &got)
+	if got.RequestRef == nil || *got.RequestRef != req.Id {
+		t.Fatalf("terminal request not rediscovered: %+v", got)
+	}
+}
+
+func TestTerminalRediscoveryRespectsAssuranceAndOwnership(t *testing.T) {
+	f := fixtureFor(t, agency.Options{MaxAuthAge: 5 * time.Minute})
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "approve"}); err != nil {
+		t.Fatal(err)
+	}
+	stale := f.opts.Now().Add(-6 * time.Minute)
+	in := f.assertion(t, "carol-secret", "status", func(a *trust.Assertion) { a.Assurance.AuthTime = &stale })
+	w := f.post(t, "/federation/v2/access-status:batch", in, f.caller)
+	var got contracts.ServiceStatus
+	f.reply(t, w, in.Nonce, &got)
+	if got.Effect != contracts.EffectAssuranceRequired || got.RequestRef != nil || len(got.AllowedActions) != 0 {
+		t.Fatalf("stale disclosure: %+v", got)
+	}
+	in = f.assertion(t, "other-secret", "status", nil)
+	w = f.post(t, "/federation/v2/access-status:batch", in, f.caller)
+	f.reply(t, w, in.Nonce, &got)
+	if got.RequestRef != nil {
+		t.Fatalf("other owner disclosure: %+v", got)
+	}
+}
+
+func TestInformationPageRejectsMalformedAndExpiredOperations(t *testing.T) {
+	f := fixtureFor(t)
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	token := randomToken()
+	csrf := randomToken()
+	if err = f.server.informationSessions.Put(token, informationSession{Subject: "carol-secret", SessionID: "session-opaque", RequestID: req.Id, CSRF: csrf, Version: 2, PromptVersion: 1}); err != nil {
+		t.Fatal(err)
+	}
+	cookie := &http.Cookie{Name: "cax_agency-a_information_session", Value: token}
+	get := httptest.NewRequest("GET", f.opts.PublicURL+"/information", nil)
+	get.AddCookie(cookie)
+	w := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, get)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Confirm synthetic eligibility") {
+		t.Fatalf("page: %d", w.Code)
+	}
+	for _, body := range []string{"csrf=" + csrf + "&answer=yes&key=valid-key-123456&extra=secret", "csrf=" + csrf + "&answer=" + strings.Repeat("x", 4096) + "&key=valid-key-123456", "csrf=" + csrf + "&answer=yes&answer=no&key=valid-key-123456"} {
+		r := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(body))
+		r.AddCookie(cookie)
+		r.Header.Set("Origin", f.opts.PublicURL)
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		result := httptest.NewRecorder()
+		f.server.Handler().ServeHTTP(result, r)
+		if result.Code != 400 {
+			t.Errorf("malformed form: %d", result.Code)
+		}
+	}
+	f.active.Store(false)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, get)
+	if w.Code != 403 {
+		t.Fatalf("logged-out context: %d", w.Code)
+	}
+	f.active.Store(true)
+	f.clock.Add(301)
+	w = httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, get)
+	if w.Code != 403 {
+		t.Fatalf("expired session: %d", w.Code)
+	}
+}
+
+func TestInformationIntentExpiryDoesNotOutliveDecision(t *testing.T) {
+	f := fixtureFor(t, agency.Options{DecisionTTL: 5 * time.Second})
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	in := f.assertion(t, "carol-secret", "information_handoff", nil)
+	in.RequestId = &req.Id
+	v := int64(2)
+	in.ExpectedVersion = &v
+	challenge := challengeHash(randomToken())
+	in.BrowserChallenge = &challenge
+	in.Confirmed = ptr(true)
+	w := f.post(t, "/federation/v2/information-intents", in, f.caller)
+	var result federation.LaunchResult
+	f.reply(t, w, in.Nonce, &result)
+	if result.ExpiresAt.After(time.Now().Add(6 * time.Second)) {
+		t.Fatalf("intent outlives decision: %v", result.ExpiresAt)
+	}
+}
+
+func TestInformationPageRechecksCurrentAssurance(t *testing.T) {
+	f := fixtureFor(t, agency.Options{MaxAuthAge: time.Minute, AllowSyntheticEvidence: true})
+	f.opts.InformationResponse = true
+	var err error
+	f.server, err = New(f.opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := f.store.CreateRequest(context.Background(), "carol-secret", "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := agency.ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = f.store.TransitionRequest(context.Background(), p, req.Id, 1, "review", agency.ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-2 * time.Minute)
+	token := randomToken()
+	csrf := randomToken()
+	proof := federation.Assurance{AuthTime: &old, VerifiedAt: &old, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1"}
+	if err = f.server.informationSessions.Put(token, informationSession{Subject: "carol-secret", SessionID: "session-opaque", RequestID: req.Id, CSRF: csrf, Version: 2, PromptVersion: 1, Proof: proof}); err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest("GET", f.opts.PublicURL+"/information", nil)
+	r.AddCookie(&http.Cookie{Name: "cax_agency-a_information_session", Value: token})
+	w := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(w, r)
+	if w.Code != 403 {
+		t.Fatalf("stale assurance: %d", w.Code)
 	}
 }

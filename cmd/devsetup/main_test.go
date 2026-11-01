@@ -97,8 +97,12 @@ func TestInspectReviewerCapabilityRequiresValidSignedMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.Version = "1.0.0"
+	m.FederationCapabilities = nil
 	for i := range m.Agencies {
 		m.Agencies[i].ReviewerURL = ""
+		m.Agencies[i].ActionRequirements = nil
+		service := &m.Catalog.Services[i]
+		service.AllowedActions = service.AllowedActions[:len(service.AllowedActions)-1]
 	}
 	token, err := trust.Sign(m, signer.Signing, "cax-config+jws")
 	if err != nil {

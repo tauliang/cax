@@ -191,3 +191,18 @@ func rawConsentOtherKey(t *testing.T, f *fixture) string {
 	check(t, err)
 	return token
 }
+
+func TestInformationHandoffHasFiniteAssertionAction(t *testing.T) {
+	if !allowedAction("information_handoff") || allowedAction("information_handoff_arbitrary") {
+		t.Fatal("information handoff action allowlist")
+	}
+}
+
+func TestInformationAssertionRequiresSignedCapability(t *testing.T) {
+	if agencyAllowsAction(Agency{}, "information_handoff") {
+		t.Fatal("legacy agency permitted information action")
+	}
+	if !agencyAllowsAction(Agency{InformationResponse: true}, "information_handoff") {
+		t.Fatal("capable agency denied information action")
+	}
+}

@@ -204,13 +204,13 @@ func TestOperatorLifecycleAndNextDecision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatalf("repeat approve: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "deny"); !errors.Is(err, ErrConflict) {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "deny"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("approved -> denied: %v", err)
 	}
 	status, err := s.Authorize(ctx, "alice", "launch", federation.Assurance{})
@@ -239,20 +239,20 @@ func TestOperatorLifecycleAndNextDecision(t *testing.T) {
 	if err = s.SetGrant(ctx, "", "alice", "active"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("missing operator: %v", err)
 	}
-	if err = s.Review(ctx, "", req.Id, "approve"); !errors.Is(err, ErrDenied) {
+	if err = reviewForTest(ctx, s, "", req.Id, "approve"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("missing reviewer: %v", err)
 	}
 	if err = s.SetGrant(ctx, "operator-a", "alice", "imaginary"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("invalid grant: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "imaginary"); !errors.Is(err, ErrConflict) {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "imaginary"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("invalid decision: %v", err)
 	}
 	deny, err := s.CreateRequest(ctx, "bob", "deny-key")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", deny.Id, "deny"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", deny.Id, "deny"); err != nil {
 		t.Fatal(err)
 	}
 	status, err = s.Status(ctx, "bob", federation.Assurance{})
@@ -300,7 +300,7 @@ func TestConcurrentRequestsAndApprovalCancellation(t *testing.T) {
 		var cancelErr, approveErr error
 		var result contracts.AccessRequest
 		wg.Go(func() { <-start; result, cancelErr = s.CancelRequest(ctx, subject, r.Id) })
-		wg.Go(func() { <-start; approveErr = s.Review(ctx, "operator-a", r.Id, "approve") })
+		wg.Go(func() { <-start; approveErr = reviewForTest(ctx, s, "operator-a", r.Id, "approve") })
 		close(start)
 		wg.Wait()
 		actual, err := s.GetRequest(ctx, subject, r.Id)
@@ -350,7 +350,7 @@ func TestSubjectMigrationPreservesContinuityAndRejectsMerge(t *testing.T) {
 	if _, err = s.CreateRequest(ctx, "old-subject", "new-key"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("retired alias reenrolled: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	status, err := s.Authorize(ctx, "new-subject", "launch", federation.Assurance{})
@@ -390,7 +390,7 @@ func TestAgencyDatabasesAndCredentialsAreIsolated(t *testing.T) {
 	if _, err = b.GetRequest(ctx, "same-subject", r.Id); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross agency read: %v", err)
 	}
-	if err = b.Review(ctx, "operator-a", r.Id, "approve"); !errors.Is(err, ErrNotFound) {
+	if err = reviewForTest(ctx, b, "operator-a", r.Id, "approve"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross agency review: %v", err)
 	}
 	if wrong, err := NewStore(ctx, dsnA, "demo-b"); !errors.Is(err, ErrConflict) {
@@ -650,7 +650,7 @@ func TestStorageFailuresRollbackBusinessChanges(t *testing.T) {
 	if _, err = s.pool.Exec(ctx, "DROP TABLE audit"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator", r.Id, "approve"); !errors.Is(err, ErrUnavailable) {
+	if err = reviewForTest(ctx, s, "operator", r.Id, "approve"); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("unaudited approval: %v", err)
 	}
 	got, err := s.GetRequest(ctx, "alice", r.Id)
@@ -683,7 +683,7 @@ func TestApprovalAuditsGrantTransitionAndRepeatCannotRestoreRevocation(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", r.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", r.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	var grantTransitions int
@@ -693,7 +693,7 @@ func TestApprovalAuditsGrantTransitionAndRepeatCannotRestoreRevocation(t *testin
 	if err = s.SetGrant(ctx, "operator-a", "alice", "revoked"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", r.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", r.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	status, err := s.Authorize(ctx, "alice", "launch", federation.Assurance{})

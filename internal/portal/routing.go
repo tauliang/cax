@@ -21,7 +21,19 @@ import (
 type operation struct {
 	action, purpose, path, schema, requestID, idempotencyKey, challenge string
 	confirmed                                                           bool
+	expectedVersion                                                     int64
+	versioned                                                           bool
 }
+
+// composition bounds all sequential agency calls made by one browser request.
+func composition(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		handler(w, r.WithContext(ctx))
+	}
+}
+
 type upstreamError struct{ status int }
 
 func (e upstreamError) Error() string { return "upstream operation failed" }
@@ -186,9 +198,12 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if op.challenge != "" {
 		input.BrowserChallenge = &op.challenge
 	}
+	if op.expectedVersion > 0 {
+		input.ExpectedVersion = &op.expectedVersion
+	}
 	var envelope federation.Envelope
 	version := "v1"
-	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize") {
+	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize" || op.path == "/information-intents" || op.versioned) {
 		version = "v2"
 	}
 	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, input, &envelope); err != nil {

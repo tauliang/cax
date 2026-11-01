@@ -1,6 +1,7 @@
 package portal
 
 import (
+	"context"
 	"encoding/base64"
 	"net/http"
 	"net/url"
@@ -78,6 +79,9 @@ func (s *Server) ownedRequest(w http.ResponseWriter, r *http.Request, cancel boo
 }
 
 func (s *Server) requestOperation(w http.ResponseWriter, r *http.Request, id string, state session, agency *route, op operation) {
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+	defer cancel()
+	r = r.WithContext(ctx)
 	if s.opts.FederationV2 {
 		var decision contracts.ServiceStatus
 		_, err := s.invoke(r.Context(), id, state, agency.ServiceID, operation{action: op.action, purpose: op.purpose, path: "/authorize", schema: "ServiceStatus", requestID: op.requestID}, &decision)

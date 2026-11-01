@@ -27,7 +27,7 @@ type cliFixture struct {
 	path      string
 	signer    trust.Keys
 	mu        sync.Mutex
-	requests  []map[string]string
+	requests  []map[string]any
 	paths     []string
 	status    atomic.Int64
 	replyBody atomic.Value
@@ -68,7 +68,7 @@ func cliFixtureFor(t *testing.T) *cliFixture {
 				w.WriteHeader(403)
 				return
 			}
-			var input map[string]string
+			var input map[string]any
 			if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 				t.Error(err)
 				w.WriteHeader(400)
@@ -115,7 +115,7 @@ func TestOperatorCLIUsesSignedDestinationsAndRealMutualTLS(t *testing.T) {
 	f := cliFixtureFor(t)
 	for _, args := range [][]string{
 		{"--agency", "agency-a", "enroll", "--person", "person-a", "--state", "active"},
-		{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--operator", "e2e"},
+		{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--expected-version", "1", "--idempotency-key", "review-key-123456", "--operator", "e2e"},
 		{"--agency", "agency-a", "grant", "--person", "person-a", "--state", "revoked", "--operator", "e2e"},
 		{"--agency", "agency-b", "enroll", "--person", "person-b", "--state", "unconnected"},
 		{"--agency", "agency-b", "migrate", "--old-subject", "old-opaque", "--new-subject", "new-opaque", "--operator", "e2e"},
@@ -204,5 +204,25 @@ func TestOperatorCLIRejectsWrongTokensOutagesAndStagingPersonHelper(t *testing.T
 	f.env["CAX_MODE"] = "staging"
 	if code := run(context.Background(), []string{"--agency", "agency-a", "subject", "--person", "person-a"}, f.get, &out, &errs); code == 0 {
 		t.Fatal("staging fixture person derivation admitted")
+	}
+}
+
+func TestReviewRequiresExplicitVersionAndKey(t *testing.T) {
+	f := cliFixtureFor(t)
+	var out, errs bytes.Buffer
+	code := run(context.Background(), []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve"}, f.get, &out, &errs)
+	if code != 2 || !strings.Contains(errs.String(), "expected-version") || !strings.Contains(errs.String(), "idempotency-key") {
+		t.Fatalf("missing preconditions code=%d error=%q", code, errs.String())
+	}
+}
+
+func TestReviewConflictReportsAuthoritativeState(t *testing.T) {
+	f := cliFixtureFor(t)
+	f.status.Store(409)
+	f.replyBody.Store(`{"id":"req_1234567890123456","state":"approved","version":2,"prompt_version":0}`)
+	var out, errs bytes.Buffer
+	code := run(context.Background(), []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "deny", "--expected-version", "1", "--idempotency-key", "review-key-123456"}, f.get, &out, &errs)
+	if code != 1 || !strings.Contains(errs.String(), "approved") || !strings.Contains(errs.String(), "2") {
+		t.Fatalf("conflict code=%d output=%q", code, errs.String())
 	}
 }

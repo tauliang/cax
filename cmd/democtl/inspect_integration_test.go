@@ -74,7 +74,7 @@ func TestInspectCLIReadsActualAgencyPostgresThroughMutualTLS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = store.Review(ctx, "actual-reviewer", request.Id, "approve"); err != nil {
+	if _, err = store.TransitionRequest(ctx, agency.ReviewerPrincipal{ID: "actual-reviewer", AgencyID: metadata.ServiceID, Roles: []string{"reviewer"}}, request.Id, 1, "review-key", agency.ReviewDecision{Action: "approve"}); err != nil {
 		t.Fatal(err)
 	}
 	keys, err := trust.LoadKeys(filepath.Join(root, metadata.ID))

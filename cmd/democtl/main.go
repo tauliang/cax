@@ -88,6 +88,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	flags := flag.NewFlagSet(operation, flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	var explicit, person, state, requestID, decision, oldSubject, newSubject string
+	var idempotencyKey string
+	var expectedVersion int64
 	operator := flags.String("operator", "demo-operator", "operator audit label")
 	switch operation {
 	case "enroll", "grant", "subject", "inspect":
@@ -103,6 +105,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	case "review":
 		flags.StringVar(&requestID, "request-id", "", "opaque agency request ID")
 		flags.StringVar(&decision, "decision", "", "approve or deny")
+		flags.Int64Var(&expectedVersion, "expected-version", 0, "current request version (required)")
+		flags.StringVar(&idempotencyKey, "idempotency-key", "", "stable retry key (required)")
 	case "migrate":
 		flags.StringVar(&oldSubject, "old-subject", "", "current verified agency subject")
 		flags.StringVar(&newSubject, "new-subject", "", "replacement verified agency subject")
@@ -144,7 +148,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		fmt.Fprintln(errOut, "Operator credentials are unavailable.")
 		return 1
 	}
-	body := map[string]string{}
+	body := map[string]any{}
 	switch operation {
 	case "enroll", "grant", "subject", "inspect":
 		value, err := subject(settings, *agencyID, explicit, person)
@@ -178,12 +182,14 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 			body["operator"] = *operator
 		}
 	case "review":
-		if !opaque(requestID, 16, 128) || (decision != "approve" && decision != "deny") {
-			fmt.Fprintln(errOut, "A valid request ID and approve or deny decision are required.")
+		if !opaque(requestID, 16, 128) || (decision != "approve" && decision != "deny") || expectedVersion < 1 || !opaque(idempotencyKey, 16, 128) {
+			fmt.Fprintln(errOut, "A valid request ID, approve or deny decision, --expected-version and --idempotency-key are required.")
 			return 2
 		}
 		body["request_id"] = requestID
 		body["decision"] = decision
+		body["expected_version"] = expectedVersion
+		body["idempotency_key"] = idempotencyKey
 		body["operator"] = *operator
 	case "migrate":
 		old, errOld := subject(settings, *agencyID, oldSubject, "")
@@ -217,7 +223,14 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		case 404:
 			fmt.Fprintln(errOut, "Agency record was not found.")
 		case 409:
-			fmt.Fprintln(errOut, "Operation conflicts with the agency's current state.")
+			var current agency.VersionedRequest
+			decoder := json.NewDecoder(io.LimitReader(response.Body, 4097))
+			decoder.DisallowUnknownFields()
+			if operation == "review" && decoder.Decode(&current) == nil && current.ID == requestID && current.Version > 0 && (current.State == "pending" || current.State == "information_required" || current.State == "approved" || current.State == "denied" || current.State == "cancelled") && decoder.Decode(new(any)) == io.EOF {
+				fmt.Fprintf(errOut, "Operation conflicts with the agency's current state: %s, version %d.\n", current.State, current.Version)
+			} else {
+				fmt.Fprintln(errOut, "Operation conflicts with the agency's current state.")
+			}
 		default:
 			fmt.Fprintln(errOut, "Agency operator operation failed.")
 		}

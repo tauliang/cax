@@ -39,6 +39,7 @@ type ReviewSummary struct {
 	ID         string    `json:"id"`
 	AccountID  string    `json:"account_id"`
 	Status     string    `json:"status"`
+	Version    int64     `json:"version"`
 	CreatedAt  time.Time `json:"created_at"`
 	AgeSeconds int64     `json:"age_seconds"`
 	Actions    []string  `json:"actions"`
@@ -53,17 +54,17 @@ func (s *Store) ListReviewRequests(ctx context.Context, p ReviewerPrincipal, cur
 	if p.AgencyID != s.opts.AgencyID || !p.Can("list") {
 		return page, ErrDenied
 	}
-	if limit < 1 || limit > 100 || len(cursor) > 128 || (status != "" && status != "pending" && status != "approved" && status != "denied" && status != "cancelled") {
+	if limit < 1 || limit > 100 || len(cursor) > 128 || (status != "" && status != "pending" && status != "information_required" && status != "approved" && status != "denied" && status != "cancelled") {
 		return page, ErrConflict
 	}
-	rows, err := s.pool.Query(ctx, `SELECT id,account_id,state,created_at FROM requests WHERE service_id=$1 AND id>$2 AND ($3='' OR state=$3) ORDER BY id LIMIT $4`, s.serviceID, cursor, status, limit+1)
+	rows, err := s.pool.Query(ctx, `SELECT id,account_id,state,created_at,version FROM requests WHERE service_id=$1 AND id>$2 AND ($3='' OR state=$3) ORDER BY id LIMIT $4`, s.serviceID, cursor, status, limit+1)
 	if err != nil {
 		return page, ErrUnavailable
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var r ReviewSummary
-		if rows.Scan(&r.ID, &r.AccountID, &r.Status, &r.CreatedAt) != nil {
+		if rows.Scan(&r.ID, &r.AccountID, &r.Status, &r.CreatedAt, &r.Version) != nil {
 			return page, ErrUnavailable
 		}
 		if len(page.Items) == limit {
@@ -73,7 +74,7 @@ func (s *Store) ListReviewRequests(ctx context.Context, p ReviewerPrincipal, cur
 		r.AgeSeconds = max(0, int64(time.Since(r.CreatedAt).Seconds()))
 		r.Actions = []string{}
 		if r.Status == "pending" && p.Can("review") && (p.ApplicantAccountID == "" || p.ApplicantAccountID != r.AccountID) {
-			r.Actions = []string{"approve", "deny"}
+			r.Actions = []string{"approve", "deny", "request_information"}
 		}
 		page.Items = append(page.Items, r)
 	}
@@ -81,24 +82,6 @@ func (s *Store) ListReviewRequests(ctx context.Context, p ReviewerPrincipal, cur
 		return page, ErrUnavailable
 	}
 	return page, nil
-}
-func (s *Store) ReviewRequest(ctx context.Context, p ReviewerPrincipal, id, decision string) error {
-	if p.AgencyID != s.opts.AgencyID {
-		return ErrNotFound
-	}
-	if !p.Can("review") || !validText(p.ID, 256) {
-		return ErrDenied
-	}
-	target := ""
-	switch decision {
-	case "approve":
-		target = "approved"
-	case "deny":
-		target = "denied"
-	default:
-		return ErrConflict
-	}
-	return s.review(ctx, p.ID, id, target, decision, p.ApplicantAccountID)
 }
 
 // reviewerPasswordHash validates an identity before a transaction begins.
@@ -176,4 +159,48 @@ func (s *Store) SecurityAudit(ctx context.Context, principal, operation, outcome
 		principal = principal[:128]
 	}
 	_, _ = s.pool.Exec(ctx, `INSERT INTO reviewer_security_audit(principal,operation,outcome) VALUES($1,$2,$3)`, principal, operation, outcome)
+}
+
+// OperatorServicePrincipal derives the service identity from the authenticated
+// transport, never from the operator's caller-supplied audit label.
+func (s *Store) OperatorServicePrincipal(ctx context.Context) (ReviewerPrincipal, error) {
+	p := ReviewerPrincipal{ID: "operator-service", AgencyID: s.opts.AgencyID, Roles: []string{"reviewer"}}
+	err := s.pool.QueryRow(ctx, `SELECT COALESCE(applicant_account_id,'') FROM reviewer_identities WHERE id='operator-service'`).Scan(&p.ApplicantAccountID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return p, nil
+	}
+	if err != nil {
+		return ReviewerPrincipal{}, ErrUnavailable
+	}
+	return p, nil
+}
+
+// ReviewDetail contains only the current bounded synthetic prompt and answer.
+type ReviewDetail struct {
+	ID            string `json:"id"`
+	State         string `json:"state"`
+	Version       int64  `json:"version"`
+	PromptVersion int64  `json:"prompt_version"`
+	Prompt        string `json:"prompt"`
+	Response      string `json:"response"`
+}
+
+func (s *Store) GetReviewDetail(ctx context.Context, p ReviewerPrincipal, id string) (out ReviewDetail, err error) {
+	if p.AgencyID != s.opts.AgencyID {
+		return out, ErrNotFound
+	}
+	if !p.Can("review") || !validText(p.ID, 128) {
+		return out, ErrDenied
+	}
+	if !validText(id, 128) {
+		return out, ErrNotFound
+	}
+	err = s.pool.QueryRow(ctx, `SELECT id,state,version,prompt_version,prompt,response FROM requests WHERE id=$1 AND service_id=$2`, id, s.serviceID).Scan(&out.ID, &out.State, &out.Version, &out.PromptVersion, &out.Prompt, &out.Response)
+	if err != nil {
+		return ReviewDetail{}, dbError(err)
+	}
+	if out.Version < 1 || out.PromptVersion < 0 || (out.PromptVersion == 0 && (out.Prompt != "" || out.Response != "")) || (out.PromptVersion > 0 && out.Prompt != "confirm_synthetic_eligibility") || (out.Response != "" && out.Response != "yes" && out.Response != "no") {
+		return ReviewDetail{}, ErrUnavailable
+	}
+	return out, nil
 }

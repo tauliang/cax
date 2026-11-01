@@ -474,3 +474,25 @@ describe('independent persona bundles', () => {
     expect(calls.some(c => c.url === '/api/consents/fafsa')).toBe(false);
   });
 });
+
+it('shows an agency information action from a versioned owned request', async () => {
+ const services: Schema['Catalog']={...catalog,services:catalog.services.map(s=>s.id==='retirement'?{...s,allowed_actions:[...s.allowed_actions,'information_handoff']}:s)};
+ const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'};
+ const {user,calls}=await start({services,statuses:[pending],handle:c=>c.url==='/api/v2/services/retirement/requests/request-one'?response({id:'request-one',state:'information_required',version:2,prompt_version:1}):undefined});
+ await connect(user); await user.click(screen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
+ expect(await screen.findByRole('button',{name:'Respond at Retirement Services Demo'})).toBeVisible();
+ expect(calls.some(c=>c.url==='/api/v2/services/retirement/requests/request-one')).toBe(true);
+});
+
+it('retries an unknown versioned cancellation with its original version and key', async () => {
+ const services: Schema['Catalog']={...catalog,services:catalog.services.map(s=>s.id==='retirement'?{...s,allowed_actions:[...s.allowed_actions,'information_handoff']}:s)};
+ const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'}; let deletes=0;
+ const {user,calls}=await start({services,statuses:[pending],handle:c=>{
+  if(c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='GET') return response({id:'request-one',state:deletes?'cancelled':'information_required',version:deletes?3:2,prompt_version:1});
+  if(c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='DELETE') { deletes++; return deletes===1 ? response({code:'unavailable',message:'unknown'},503) : response({id:'request-one',state:'cancelled',version:3,prompt_version:1}); }
+ }});
+ await connect(user); await user.click(screen.getByRole('button',{name:'Cancel request for Retirement Services Demo'}));
+ await waitFor(()=>expect(deletes).toBe(1)); await user.click(screen.getByRole('button',{name:'Cancel request for Retirement Services Demo'})); await waitFor(()=>expect(deletes).toBe(2));
+ const mutations=calls.filter(c=>c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='DELETE');
+ expect(mutations[1].body).toEqual(mutations[0].body); expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));
+});

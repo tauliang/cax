@@ -15,7 +15,7 @@ func TestInspectionReturnsOnlyTheCurrentAgencyAccountAndAudit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "reviewer-a", request.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "reviewer-a", request.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	if err = s.SetGrant(ctx, "reviewer-a", "alice", "suspended"); err != nil {

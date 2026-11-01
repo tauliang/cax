@@ -2,7 +2,9 @@ package agency
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -42,7 +44,7 @@ func TestReviewerCrossAgencyEnumeration(t *testing.T) {
 	if _, err = s.ListReviewRequests(ctx, other, "", "", 10); !errors.Is(err, ErrDenied) {
 		t.Fatalf("cross agency: %v", err)
 	}
-	if err = s.ReviewRequest(ctx, other, req.Id, "approve"); !errors.Is(err, ErrNotFound) {
+	if err = reviewPrincipalForTest(ctx, s, other, req.Id, "approve"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross agency review: %v", err)
 	}
 }
@@ -97,11 +99,11 @@ func TestReviewerSelfApprovalAndPagination(t *testing.T) {
 		t.Fatal(err)
 	}
 	p.ApplicantAccountID = account
-	if err = s.ReviewRequest(ctx, p, first.Id, "approve"); !errors.Is(err, ErrDenied) {
+	if err = reviewPrincipalForTest(ctx, s, p, first.Id, "approve"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("self approval: %v", err)
 	}
 	p.Roles = []string{"viewer"}
-	if err = s.ReviewRequest(ctx, p, first.Id, "approve"); !errors.Is(err, ErrDenied) {
+	if err = reviewPrincipalForTest(ctx, s, p, first.Id, "approve"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("viewer: %v", err)
 	}
 }
@@ -197,4 +199,43 @@ func TestReviewerConfigurationAndAuditAreAtomic(t *testing.T) {
 	if err := s.pool.QueryRow(ctx, "SELECT count(*) FROM reviewer_identities WHERE id=$1", target.ID).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("cancelled identity persisted: %d %v", count, err)
 	}
+}
+
+func TestReviewerDetailIsScopedAndContainsCurrentAnswer(t *testing.T) {
+	ctx := context.Background()
+	s := store(t, "demo-a", Options{})
+	req, err := s.CreateRequest(ctx, "alice", "detail-first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	reviewer := ReviewerPrincipal{ID: "reviewer", AgencyID: "demo-a", Roles: []string{"reviewer"}}
+	if _, err = s.TransitionRequest(ctx, reviewer, req.Id, 1, "detail-review", ReviewDecision{Action: "request_information", Prompt: "confirm_synthetic_eligibility"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.RespondToInformation(ctx, "alice", req.Id, 1, 2, "detail-response", "yes"); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []ReviewerPrincipal{reviewer, {ID: "admin", AgencyID: "demo-a", Roles: []string{"agency-admin"}}} {
+		detail, err := s.GetReviewDetail(ctx, p, req.Id)
+		if err != nil || detail.ID != req.Id || detail.State != "pending" || detail.Version != 3 || detail.PromptVersion != 1 || detail.Prompt != "confirm_synthetic_eligibility" || detail.Response != "yes" {
+			t.Fatalf("detail: %+v %v", detail, err)
+		}
+	}
+	for _, tc := range []struct {
+		p    ReviewerPrincipal
+		want error
+	}{{ReviewerPrincipal{ID: "viewer", AgencyID: "demo-a", Roles: []string{"viewer"}}, ErrDenied}, {ReviewerPrincipal{ID: "other", AgencyID: "demo-b", Roles: []string{"reviewer"}}, ErrNotFound}, {ReviewerPrincipal{ID: "citizen", AgencyID: "demo-a"}, ErrDenied}} {
+		if _, err = s.GetReviewDetail(ctx, tc.p, req.Id); err != tc.want {
+			t.Fatalf("denied: %v want %v", err, tc.want)
+		}
+	}
+	if _, err = s.GetReviewDetail(ctx, reviewer, "other-request"); err != ErrNotFound {
+		t.Fatalf("missing: %v", err)
+	}
+	page, err := s.ListReviewRequests(ctx, reviewer, "", "", 10)
+	if err != nil { t.Fatal(err) }
+	encoded, err := json.Marshal(page)
+	if err != nil || strings.Contains(string(encoded), "confirm_synthetic_eligibility") || strings.Contains(string(encoded), `"response"`) { t.Fatalf("queue exposed detail: %s %v",encoded,err) }
+	if _, err = s.pool.Exec(ctx, `UPDATE requests SET response=$2 WHERE id=$1`, req.Id, strings.Repeat("private",1024)); err != nil { t.Fatal(err) }
+	if _, err = s.GetReviewDetail(ctx, reviewer, req.Id); err != ErrUnavailable { t.Fatalf("unbounded response: %v",err) }
 }

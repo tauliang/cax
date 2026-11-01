@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/tauliang/cax/internal/contracts"
 	"github.com/tauliang/cax/internal/federation"
+	"github.com/tauliang/cax/internal/trust"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,7 +35,7 @@ func TestFiveBundleSignedCatalog(t *testing.T) {
 			}
 		}
 	}
-	if len(m.FederationCapabilities) != 2 || m.FederationCapabilities[0] != "v1" || m.FederationCapabilities[1] != "v2" {
+	if len(m.FederationCapabilities) != 3 || m.FederationCapabilities[0] != "v1" || m.FederationCapabilities[1] != "v2" || m.FederationCapabilities[2] != "information_response_v1" {
 		t.Fatal("missing baseline federation capability")
 	}
 	loaded, err := Load(path, filepath.Join(root, "public/config-signing.jwk"), "local", time.Now())
@@ -156,5 +157,91 @@ func TestLegacyV3TwoBundleSignedCatalogStillLoads(t *testing.T) {
 	got, err := Load(f.manifestPath, f.signerPath, "local", f.now)
 	if err != nil || len(got.Catalog.Bundles) != 2 {
 		t.Fatalf("legacy v3 catalog: %v", err)
+	}
+}
+
+func TestInformationCapabilityRequiresV2AndSignedAction(t *testing.T) {
+	dir := t.TempDir()
+	m, err := SetupLocal(filepath.Join(dir, "keys"), filepath.Join(dir, "manifest.jws"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	agencies := map[string]Agency{}
+	for _, a := range m.Agencies {
+		a.ActionRequirements = a.ActionRequirements[:len(a.ActionRequirements)-1]
+		agencies[a.ServiceID] = a
+	}
+	for i := range m.Catalog.Services {
+		service := &m.Catalog.Services[i]
+		service.AllowedActions = service.AllowedActions[:len(service.AllowedActions)-1]
+	}
+	if !validInformationFeature([]string{"v1", "v2"}, m.Catalog, agencies) {
+		t.Fatal("prior v2 profile should remain valid")
+	}
+	if validInformationFeature([]string{"v1", "information_response_v1"}, m.Catalog, agencies) {
+		t.Fatal("capability without v2")
+	}
+	if validInformationFeature([]string{"v1", "v2", "information_response_v1"}, m.Catalog, agencies) {
+		t.Fatal("capability without signed action")
+	}
+	for i := range m.Catalog.Services {
+		service := &m.Catalog.Services[i]
+		service.AllowedActions = append(service.AllowedActions, "information_handoff")
+		a := agencies[service.Id]
+		a.ActionRequirements = append(a.ActionRequirements, federation.ActionRequirement{Version: "1.0.0", Action: "information_handoff", AcceptedCSPs: []string{m.CSPID}, VerificationCapability: "none"})
+		agencies[service.Id] = a
+	}
+	if !validInformationFeature([]string{"v1", "v2", "information_response_v1"}, m.Catalog, agencies) {
+		t.Fatal("implemented signed capability rejected")
+	}
+	if validInformationFeature([]string{"v1", "v2"}, m.Catalog, agencies) {
+		t.Fatal("unadvertised action accepted")
+	}
+}
+
+func TestLegacyManifestCannotClaimUnnegotiatedInformationAction(t *testing.T) {
+	f := validFixture(t)
+	f.write(t, func(m *Manifest) {
+		m.Version = "3.0.0"
+		for i := range m.Agencies {
+			m.Agencies[i].ReviewerURL = fmt.Sprintf("http://review-%s.localhost:%d", m.Agencies[i].ID, 8100+i)
+		}
+		m.Catalog.Services[0].AllowedActions = append(m.Catalog.Services[0].AllowedActions, "information_handoff")
+	}, "cax-config+jws")
+	if _, err := Load(f.manifestPath, f.signerPath, "local", f.now); err == nil {
+		t.Fatal("unnegotiated information action accepted on v3")
+	}
+}
+
+func TestPreviouslySignedV4V2ProfileStillLoads(t *testing.T) {
+	dir := t.TempDir()
+	root, path := filepath.Join(dir, "keys"), filepath.Join(dir, "manifest.jws")
+	m, err := SetupLocal(root, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.FederationCapabilities = []string{"v1", "v2"}
+	for i := range m.Catalog.Services {
+		service := &m.Catalog.Services[i]
+		service.AllowedActions = service.AllowedActions[:len(service.AllowedActions)-1]
+		reqs := *service.ActionRequirements
+		reqs = reqs[:len(reqs)-1]
+		service.ActionRequirements = &reqs
+		m.Agencies[i].ActionRequirements = m.Agencies[i].ActionRequirements[:len(m.Agencies[i].ActionRequirements)-1]
+	}
+	keys, err := trust.LoadKeys(filepath.Join(root, "authority", "signing"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	signed, err := trust.Sign(m, keys.Signing, "cax-config+jws")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(path, []byte(signed), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Load(path, filepath.Join(root, "public/config-signing.jwk"), "local", time.Now())
+	if err != nil || len(got.FederationCapabilities) != 2 {
+		t.Fatalf("prior signed v4: %v", err)
 	}
 }

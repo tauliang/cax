@@ -28,6 +28,9 @@ var schema string
 //go:embed migrations/001_reviewers.sql
 var reviewerMigration string
 
+//go:embed migrations/002_request_workflow.sql
+var workflowMigration string
+
 type Store struct {
 	pool      *pgxpool.Pool
 	serviceID string
@@ -94,7 +97,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return ErrUnavailable
 	}
-	if version < 0 || version > 1 {
+	if version < 0 || version > 2 {
 		return ErrConflict
 	}
 	if version == 0 {
@@ -102,6 +105,15 @@ func (s *Store) migrate(ctx context.Context) error {
 			return ErrUnavailable
 		}
 		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(1)"); err != nil {
+			return ErrUnavailable
+		}
+		version = 1
+	}
+	if version == 1 {
+		if _, err = tx.Exec(ctx, workflowMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(2)"); err != nil {
 			return ErrUnavailable
 		}
 	}
@@ -299,6 +311,9 @@ func (s *Store) readRequest(ctx context.Context, q rowQuerier, account, id strin
 		query += " FOR UPDATE"
 	}
 	err = q.QueryRow(ctx, query, account, s.serviceID, id).Scan(&out.Id, &out.ServiceId, &out.State, &out.CreatedAt, &out.UpdatedAt)
+	if out.State == "information_required" {
+		out.State = contracts.AccessRequestStatePending
+	}
 	return out, dbError(err)
 }
 
@@ -325,6 +340,9 @@ func (s *Store) ListRequests(ctx context.Context, subject string) ([]contracts.A
 		var r contracts.AccessRequest
 		if err = rows.Scan(&r.Id, &r.ServiceId, &r.State, &r.CreatedAt, &r.UpdatedAt); err != nil {
 			return nil, ErrUnavailable
+		}
+		if r.State == "information_required" {
+			r.State = contracts.AccessRequestStatePending
 		}
 		out = append(out, r)
 	}
@@ -378,76 +396,18 @@ func (s *Store) cancel(ctx context.Context, subject, id, key string) (out contra
 		if out.State == contracts.AccessRequestStateCancelled {
 			return nil
 		}
-		err = tx.QueryRow(ctx, "UPDATE requests SET state='cancelled',updated_at=clock_timestamp() WHERE id=$1 RETURNING updated_at", id).Scan(&out.UpdatedAt)
+		var prior string
+		if err = tx.QueryRow(ctx, "SELECT state FROM requests WHERE id=$1", id).Scan(&prior); err != nil {
+			return dbError(err)
+		}
+		err = tx.QueryRow(ctx, "UPDATE requests SET state='cancelled',version=version+1,updated_at=clock_timestamp() WHERE id=$1 RETURNING updated_at", id).Scan(&out.UpdatedAt)
 		if err != nil {
 			return dbError(err)
 		}
 		out.State = contracts.AccessRequestStateCancelled
-		return s.audit(ctx, tx, account, "verified-citizen", "cancel_request", "pending", "cancelled", opaque("dec_"))
+		return s.audit(ctx, tx, account, "verified-citizen", "cancel_request", prior, "cancelled", opaque("dec_"))
 	})
 	return out, err
-}
-
-// Review is an operator-only hook. Authentication and agency-scoped operator
-// credentials must be enforced by its private CLI/transport, never citizen APIs.
-func (s *Store) Review(ctx context.Context, operator, requestID, decision string) error {
-	if !validText(operator, 256) {
-		return ErrDenied
-	}
-	target := ""
-	switch decision {
-	case "approve", "approved":
-		target = "approved"
-	case "deny", "denied":
-		target = "denied"
-	default:
-		return ErrConflict
-	}
-	return s.review(ctx, operator, requestID, target, decision, "")
-}
-
-func (s *Store) review(ctx context.Context, operator, requestID, target, decision, applicantAccountID string) error {
-	return s.transaction(ctx, func(tx pgx.Tx) error {
-		var account string
-		if err := tx.QueryRow(ctx, "SELECT account_id FROM requests WHERE id=$1 AND service_id=$2", requestID, s.serviceID).Scan(&account); err != nil {
-			return dbError(err)
-		}
-		if applicantAccountID != "" && applicantAccountID == account {
-			return ErrDenied
-		}
-		if err := tx.QueryRow(ctx, "SELECT id FROM accounts WHERE id=$1 FOR UPDATE", account).Scan(&account); err != nil {
-			return dbError(err)
-		}
-		req, err := s.readRequest(ctx, tx, account, requestID, true)
-		if err != nil {
-			return err
-		}
-		if string(req.State) == target {
-			return nil
-		}
-		if req.State != contracts.AccessRequestStatePending {
-			return ErrConflict
-		}
-		ref := opaque("dec_")
-		if _, err = tx.Exec(ctx, "UPDATE requests SET state=$2,updated_at=clock_timestamp(),policy_version=$3,decision_ref=$4 WHERE id=$1", requestID, target, s.opts.PolicyVersion, ref); err != nil {
-			return dbError(err)
-		}
-		grant := "denied"
-		if target == "approved" {
-			grant = "active"
-		}
-		var priorGrant string
-		if err = tx.QueryRow(ctx, "SELECT state FROM grants WHERE account_id=$1", account).Scan(&priorGrant); err != nil {
-			return dbError(err)
-		}
-		if _, err = tx.Exec(ctx, "UPDATE grants SET state=$2,expires_at=NULL,updated_at=clock_timestamp() WHERE account_id=$1", account, grant); err != nil {
-			return dbError(err)
-		}
-		if err = s.audit(ctx, tx, account, operator, "grant_"+decision, priorGrant, grant, ref); err != nil {
-			return err
-		}
-		return s.audit(ctx, tx, account, operator, "review_"+decision, "pending", target, ref)
-	})
 }
 
 func (s *Store) SetGrant(ctx context.Context, operator, subject, state string) error {
@@ -494,7 +454,7 @@ func (s *Store) authorizeAt(ctx context.Context, subject, action string, proof f
 	var expires *time.Time
 	var current bool
 	var pending *string
-	err := s.pool.QueryRow(ctx, "SELECT g.state,g.expires_at,a.current,(SELECT r.id FROM requests r WHERE r.account_id=a.account_id AND r.service_id=$2 AND r.state='pending' LIMIT 1) FROM subject_aliases a JOIN grants g ON g.account_id=a.account_id WHERE a.subject=$1", subject, s.serviceID).Scan(&grant, &expires, &current, &pending)
+	err := s.pool.QueryRow(ctx, "SELECT g.state,g.expires_at,a.current,(SELECT r.id FROM requests r WHERE r.account_id=a.account_id AND r.service_id=$2 AND r.state IN ('pending','information_required') LIMIT 1) FROM subject_aliases a JOIN grants g ON g.account_id=a.account_id WHERE a.subject=$1", subject, s.serviceID).Scan(&grant, &expires, &current, &pending)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return out, ErrUnavailable
 	}

@@ -14,11 +14,14 @@ import (
 
 func allowedAction(action string) bool {
 	switch action {
-	case "status", "request_access", "read_request", "cancel_request", "launch", "view_resource", "logout":
+	case "status", "request_access", "read_request", "cancel_request", "information_handoff", "launch", "view_resource", "logout":
 		return true
 	default:
 		return false
 	}
+}
+func agencyAllowsAction(agency Agency, action string) bool {
+	return allowedAction(action) && (action != "information_handoff" || agency.InformationResponse)
 }
 
 func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +34,7 @@ func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	agency, ok := g.opts.Agencies[request.AgencyId]
-	if !ok || request.ServiceId != agency.ServiceID || !allowedAction(request.Action) || !bounded(request.Purpose) || !bounded(request.Nonce) || !bounded(request.ContextHandle) {
+	if !ok || request.ServiceId != agency.ServiceID || !agencyAllowsAction(agency, request.Action) || !bounded(request.Purpose) || !bounded(request.Nonce) || !bounded(request.ContextHandle) {
 		invalidConsent(w)
 		return
 	}

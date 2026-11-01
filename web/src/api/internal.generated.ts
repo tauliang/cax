@@ -153,6 +153,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/federation/v2/access-requests/{opaque_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opaque_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agencyReadRequestV2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/federation/v2/access-requests/{opaque_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opaque_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agencyCancelRequestV2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/federation/v1/launch-intents": {
         parameters: {
             query?: never;
@@ -169,6 +205,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/federation/v2/information-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["agencyInformationIntent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -177,7 +229,7 @@ export interface components {
             /** @enum {string} */
             version: "1.0.0";
             /** @enum {string} */
-            action: "view_status" | "request_access" | "cancel_request" | "launch";
+            action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
             accepted_csps: ("idme" | "logingov")[];
             ial: number;
             aal: number;
@@ -210,6 +262,8 @@ export interface components {
             idempotency_key?: string;
             confirmed?: boolean;
             browser_challenge?: string;
+            /** Format: int64 */
+            expected_version?: number;
         };
         SignedReply: {
             iss: string;
@@ -442,7 +496,68 @@ export interface operations {
             };
         };
     };
+    agencyReadRequestV2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opaque_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["AgencyOperation"];
+        responses: {
+            200: components["responses"]["Envelope"];
+            /** @description Safe agency error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agencyCancelRequestV2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opaque_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["AgencyOperation"];
+        responses: {
+            200: components["responses"]["Envelope"];
+            /** @description Safe agency error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     agencyLaunchIntent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["AgencyOperation"];
+        responses: {
+            200: components["responses"]["Envelope"];
+            /** @description Safe agency error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    agencyInformationIntent: {
         parameters: {
             query?: never;
             header?: never;

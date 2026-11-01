@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { components } from './api/generated';
 import { api, APIError, type Fetcher } from './api/client';
-import { approvedLaunchURL, describeStatus, formatTime, type Group } from './display';
+import { approvedInformationURL, approvedLaunchURL, describeStatus, formatTime, type Group } from './display';
 import Confirmation from './Confirmation';
 import caxLogo from './assets/cax-logo.svg';
 
@@ -38,6 +38,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const logoutToken = useRef<string | null>(null);
   const [logoutUnconfirmed, setLogoutUnconfirmed] = useState(false);
   const [requests, setRequests] = useState<Record<string, S['AccessRequest']>>({});
+  const [versionedRequests, setVersionedRequests] = useState<Record<string, S['AccessRequestV2']>>({});
+  const cancellationKeys = useRef(new Map<string,{version:number; key:string}>());
   const [unknownRequests, setUnknownRequests] = useState<string[]>([]);
   const requestKeys = useRef(new Map<string, string>());
   const [confirmation, setConfirmation] = useState<{ service: S['Service']; action: 'request_access' | 'launch' } | null>(null);
@@ -47,7 +49,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     connectedRef.current = [];
     setSession(null); setConnected([]); setStatuses([]); setSelected([]);
     setRecommendations({}); setActiveBundles({}); setNotice(''); setError(message);
-    setRequests({}); setUnknownRequests([]); requestKeys.current.clear(); setConfirmation(null);
+    setRequests({}); setVersionedRequests({}); cancellationKeys.current.clear(); setUnknownRequests([]); requestKeys.current.clear(); setConfirmation(null);
     setWithdrawals([]); bundleConnections.current.clear(); serviceVersions.current.clear();
     setMasked(false); setList(false); setFilter('all');
     idleDeadline.current = 0;
@@ -170,6 +172,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       setConnected(connectedRef.current); setStatuses(items => items.filter(item => item.service_id !== id));
       setSelected(items => items.filter(value => value !== id));
       setRequests(items => Object.fromEntries(Object.entries(items).filter(([key]) => key !== id)));
+      setVersionedRequests(items => Object.fromEntries(Object.entries(items).filter(([key]) => key !== id)));
+      cancellationKeys.current.clear();
       requestKeys.current.delete(id); setUnknownRequests(items => items.filter(value => value !== id));
       await api(fetcher, '/api/consents/' + encodeURIComponent(id), { method: 'DELETE', csrf: session!.csrf_token });
       if (generation === epoch.current) {
@@ -181,9 +185,10 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   function submitRequest(service: S['Service'], fresh = false) {
     void run('request/' + service.id, async generation => {
       const version = serviceVersions.current.get(service.id);
-      if (fresh && requests[service.id] && requests[service.id].state !== 'pending') {
+      if (fresh && ((versionedRequests[service.id] && !['pending','information_required'].includes(versionedRequests[service.id].state)) || (requests[service.id] && requests[service.id].state !== 'pending'))) {
         requestKeys.current.delete(service.id);
         setRequests(items => Object.fromEntries(Object.entries(items).filter(([id]) => id !== service.id)));
+        setVersionedRequests(items => Object.fromEntries(Object.entries(items).filter(([id]) => id !== service.id)));
       }
       const key = requestKeys.current.get(service.id) ?? crypto.randomUUID();
       requestKeys.current.set(service.id, key);
@@ -204,11 +209,34 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   function checkRequest(service: S['Service'], id: string, cancel = false) {
     void run('request/' + service.id, async generation => {
       const version = serviceVersions.current.get(service.id);
+      if (service.allowed_actions.includes('information_handoff')) {
+        const path = '/api/v2/services/' + encodeURIComponent(service.id) + '/requests/' + encodeURIComponent(id);
+        const retry = cancel ? cancellationKeys.current.get(id) : undefined;
+        let value = retry ? versionedRequests[service.id] : await api<S['AccessRequestV2']>(fetcher, path);
+        if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
+        if (cancel) {
+          const attempt = retry ?? {version:value!.version,key:crypto.randomUUID()}; cancellationKeys.current.set(id,attempt);
+          try { value = await api<S['AccessRequestV2']>(fetcher,path,{method:'DELETE',csrf:session!.csrf_token,key:attempt.key,body:{expected_version:attempt.version}}); }
+          catch (cause) { if (cause instanceof APIError && cause.status === 409) { cancellationKeys.current.delete(id); const current=await api<S['AccessRequestV2']>(fetcher,path); if (generation===epoch.current && connectedRef.current.includes(service.id) && serviceVersions.current.get(service.id)===version) setVersionedRequests(items=>({...items,[service.id]:current})); } throw cause; }
+          cancellationKeys.current.delete(id);
+        }
+        if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
+        if (!value) throw new Error('Request state unavailable');
+        setVersionedRequests(items => ({...items,[service.id]:value})); setUnknownRequests(items => items.filter(item => item !== service.id)); setNotice('Agency request ' + value.state.replace('_',' ') + '.'); return;
+      }
       const value = await api<S['AccessRequest']>(fetcher, '/api/services/' + encodeURIComponent(service.id) + '/requests/' + encodeURIComponent(id), cancel ? { method: 'DELETE', csrf: session!.csrf_token } : {});
       if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
       setRequests(items => ({ ...items, [service.id]: value }));
       setUnknownRequests(items => items.filter(item => item !== service.id));
       setNotice('Agency request ' + value.state + '.');
+    });
+  }
+  function respondInformation(service: S['Service'], request: S['AccessRequestV2']) {
+    void run('request/' + service.id, async generation => {
+      const version=serviceVersions.current.get(service.id);
+      const result=await api<S['Launch']>(fetcher,'/api/v2/services/'+encodeURIComponent(service.id)+'/requests/'+encodeURIComponent(request.id)+'/information',{method:'POST',csrf:session!.csrf_token,body:{confirmed:true,expected_version:request.version}});
+      if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id)!==version) return;
+      window.location.assign(approvedInformationURL(result.url,window.location.origin));
     });
   }
   function confirmTransaction() {
@@ -234,7 +262,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     if (!service) return null;
     const summary = describeStatus(status);
     const request = requests[service.id];
-    const requestID = request?.id ?? status.request_ref;
+    const versioned = versionedRequests[service.id];
+    const requestID = versioned?.id ?? request?.id ?? status.request_ref;
     const transactionBusy = busy.includes('request/' + service.id) || busy.includes('launch/' + service.id);
     const fresh = Date.parse(status.valid_until) > Date.now();
     return <article className="service-card" key={service.id}>
@@ -244,12 +273,14 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       <details><summary>Why am I seeing this status?</summary><p>You allowed a status check with {service.agency}. Agency reason: {status.reason_code}. This is a simulated agency decision, not proof of eligibility.</p></details>
       <a href={service.support_url} rel="noreferrer">Agency support for {service.name}</a>
       {summary.group === 'ready' && status.allowed_actions.includes('launch') && <button type="button" className="primary" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'launch' })}>Open {service.name}</button>}
-      {fresh && status.allowed_actions.includes('request_access') && (!request || request.state !== 'pending') && !unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'request_access' })}>Request access to {service.name}</button>}
+      {fresh && status.allowed_actions.includes('request_access') && (versioned ? !['pending','information_required'].includes(versioned.state) : !request || request.state !== 'pending') && !unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'request_access' })}>Request access to {service.name}</button>}
       {unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => submitRequest(service)}>Retry same request for {service.name}</button>}
-      {request && <p className="request-state">Request {request.state}</p>}
+      {request && !versioned && <p className="request-state">Request {request.state}</p>}
+      {versioned && <p className="request-state">Request {versioned.state.replace('_',' ')}</p>}
+      {versioned?.state === 'information_required' && <button type="button" disabled={transactionBusy} onClick={() => respondInformation(service,versioned)}>Respond at {service.name}</button>}
       {request && <p>Agency updated: {formatTime(request.updated_at)}</p>}
       {requestID && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID)}>Check request for {service.name}</button>}
-      {(request?.state === 'pending' || (!request && status.state === 'pending' && requestID)) && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID!, true)}>Cancel request for {service.name}</button>}
+      {(versioned ? versioned.state === 'pending' || versioned.state === 'information_required' : request?.state === 'pending' || (!request && status.state === 'pending' && requestID)) && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID!, true)}>Cancel request for {service.name}</button>}
       <button type="button" className="subtle" disabled={busy.includes('withdraw/' + service.id)} onClick={() => withdraw(service.id)}>Disconnect {service.name}</button>
     </article>;
   }

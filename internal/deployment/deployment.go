@@ -278,7 +278,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		ids[a.ID] = true
 		agencies[a.ServiceID] = a
 	}
-	return validateCatalog(m.Catalog, agencies, mode) && (m.Version != "4.0.0" || (validFederationCapabilities(m.FederationCapabilities) && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies) && validateActionPolicies(m.Catalog, agencies, m.CSPID)))
+	return validateCatalog(m.Catalog, agencies, mode) && ((m.Version != "4.0.0" && legacyNoInformationFeature(m)) || (m.Version == "4.0.0" && validFederationCapabilities(m.FederationCapabilities) && validInformationFeature(m.FederationCapabilities, m.Catalog, agencies) && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies) && validateActionPolicies(m.Catalog, agencies, m.CSPID)))
 }
 
 // Restrict public names to conventional ASCII DNS labels. Browsers normalize
@@ -331,7 +331,7 @@ func validateCatalog(c contracts.Catalog, agencies map[string]Agency, mode strin
 		actions := map[string]bool{}
 		for _, action := range s.AllowedActions {
 			switch action {
-			case "view_status", "request_access", "cancel_request", "launch":
+			case "view_status", "request_access", "cancel_request", "launch", "information_handoff":
 			default:
 				return false
 			}
@@ -501,5 +501,51 @@ func validateActionPolicies(c contracts.Catalog, agencies map[string]Agency, csp
 }
 
 func validFederationCapabilities(c []string) bool {
-	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2"
+	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2" || len(c) == 3 && c[0] == "v1" && c[1] == "v2" && c[2] == "information_response_v1"
+}
+func legacyNoInformationFeature(m Manifest) bool {
+	for _, cap := range m.FederationCapabilities {
+		if cap == "information_response_v1" {
+			return false
+		}
+	}
+	for _, service := range m.Catalog.Services {
+		for _, action := range service.AllowedActions {
+			if action == "information_handoff" {
+				return false
+			}
+		}
+	}
+	for _, agency := range m.Agencies {
+		for _, rule := range agency.ActionRequirements {
+			if rule.Action == "information_handoff" {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func validInformationFeature(c []string, catalog contracts.Catalog, agencies map[string]Agency) bool {
+	if !validFederationCapabilities(c) {
+		return false
+	}
+	feature := len(c) == 3
+	for _, service := range catalog.Services {
+		allowed, rule := false, false
+		for _, action := range service.AllowedActions {
+			if action == "information_handoff" {
+				allowed = true
+			}
+		}
+		for _, requirement := range agencies[service.Id].ActionRequirements {
+			if requirement.Action == "information_handoff" {
+				rule = true
+			}
+		}
+		if allowed != feature || rule != feature {
+			return false
+		}
+	}
+	return true
 }

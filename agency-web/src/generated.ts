@@ -53,6 +53,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviewer/v2/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Agency reviewer or administrator only. Current bounded synthetic prompt and response remain on the agency origin. */
+        get: operations["getReviewDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviewer/v2/requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideVersionedReviewRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviewer/requests/{id}/decision": {
         parameters: {
             query?: never;
@@ -73,6 +106,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        VersionedReviewResult: {
+            id: string;
+            /** @enum {string} */
+            state: "pending" | "information_required" | "approved" | "denied" | "cancelled";
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            prompt_version: number;
+        };
+        ReviewDetail: {
+            id: string;
+            /** @enum {string} */
+            state: "pending" | "information_required" | "approved" | "denied" | "cancelled";
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            prompt_version: number;
+            /** @enum {string} */
+            prompt: "" | "confirm_synthetic_eligibility";
+            /** @enum {string} */
+            response: "" | "yes" | "no";
+        };
         ReviewerSession: {
             id: string;
             roles: ("viewer" | "reviewer" | "agency-admin")[];
@@ -82,6 +137,8 @@ export interface components {
             id: string;
             account_id: string;
             status: string;
+            /** Format: int64 */
+            version: number;
             /** Format: date-time */
             created_at: string;
             /** Format: int64 */
@@ -220,7 +277,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: string;
-                status?: "pending" | "approved" | "denied" | "cancelled";
+                status?: "pending" | "information_required" | "approved" | "denied" | "cancelled";
                 limit?: number;
             };
             header?: never;
@@ -239,6 +296,101 @@ export interface operations {
                         items: components["schemas"]["ReviewSummary"][];
                         next_cursor?: string;
                     };
+                };
+            };
+        };
+    };
+    getReviewDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current request detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetail"];
+                };
+            };
+            /** @description Reviewer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decideVersionedReviewRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "deny" | "request_information";
+                    /** @enum {string} */
+                    prompt: "" | "confirm_synthetic_eligibility";
+                    /** Format: int64 */
+                    expected_version: number;
+                    idempotency_key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Decision recorded or exact retry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionedReviewResult"];
+                };
+            };
+            /** @description Denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict with authoritative request state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionedReviewResult"];
                 };
             };
         };
@@ -263,22 +415,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Decision recorded */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Denied */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Request not found */
-            404: {
+            /** @description Retired; use the versioned decision endpoint with expected version and idempotency key */
+            428: {
                 headers: {
                     [name: string]: unknown;
                 };

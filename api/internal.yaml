@@ -81,9 +81,34 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/Envelope'}
         default: {description: Safe agency error}
+  /federation/v2/access-requests/{opaque_id}:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyReadRequestV2
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/access-requests/{opaque_id}/cancel:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyCancelRequestV2
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
   /federation/v1/launch-intents:
     post:
       operationId: agencyLaunchIntent
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/information-intents:
+    post:
+      operationId: agencyInformationIntent
       requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
       responses:
         '200': {$ref: '#/components/responses/Envelope'}
@@ -113,7 +138,7 @@ components:
       required: [version, action, accepted_csps, ial, aal, fal, max_auth_age_seconds, verification_capability]
       properties:
         version: {type: string, enum: ["1.0.0"], x-go-type: string}
-        action: {type: string, enum: [view_status, request_access, cancel_request, launch], x-go-type: string}
+        action: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff], x-go-type: string}
         accepted_csps: {type: array, x-go-name: AcceptedCSPs, minItems: 1, maxItems: 2, uniqueItems: true, items: {type: string, enum: [idme, logingov], x-go-type: string}}
         ial: {type: integer, x-go-name: IAL, minimum: 0, maximum: 3}
         aal: {type: integer, x-go-name: AAL, minimum: 0, maximum: 3}
@@ -157,6 +182,7 @@ components:
         idempotency_key: {type: string, minLength: 16, maxLength: 128}
         confirmed: {type: boolean}
         browser_challenge: {type: string, minLength: 32, maxLength: 128}
+        expected_version: {type: integer, format: int64, minimum: 1}
     SignedReply:
       type: object
       additionalProperties: false

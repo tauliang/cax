@@ -38,9 +38,10 @@ type Client interface {
 }
 
 type Agency struct {
-	ServiceID  string
-	Encryption *rsa.PublicKey
-	Derivation []byte
+	ServiceID           string
+	InformationResponse bool
+	Encryption          *rsa.PublicKey
+	Derivation          []byte
 }
 type Options struct {
 	CSPID                string

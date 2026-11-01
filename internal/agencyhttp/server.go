@@ -30,6 +30,7 @@ import (
 
 type Options struct {
 	CSPID                                           string
+	InformationResponse                             bool
 	Store                                           *agency.Store
 	ID, ServiceID, PublicURL, PortalURL, GatewayURL string
 	Keys                                            trust.Keys
@@ -48,6 +49,17 @@ type browserSession struct {
 	Subject, SessionID string
 	Proof              federation.Assurance
 }
+type informationIntent struct {
+	Subject, SessionID, RequestID, Challenge string
+	Version, PromptVersion                   int64
+	ExpiresAt                                time.Time
+	Proof                                    federation.Assurance
+}
+type informationSession struct {
+	Subject, SessionID, RequestID, CSRF string
+	Version, PromptVersion              int64
+	Proof                               federation.Assurance
+}
 type Server struct {
 	opts                           Options
 	handler                        http.Handler
@@ -57,6 +69,9 @@ type Server struct {
 	challenges                     *transient.Store[string]
 	intents                        *transient.Store[launchIntent]
 	sessions                       *transient.Store[browserSession]
+	informationChallenges          *transient.Store[string]
+	informationIntents             *transient.Store[informationIntent]
+	informationSessions            *transient.Store[informationSession]
 }
 
 var errConfig = errors.New("agencyhttp: invalid configuration")
@@ -103,6 +118,9 @@ func New(opts Options) (*Server, error) {
 	s.challenges = transient.New[string](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
 	s.intents = transient.New[launchIntent](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
 	s.sessions = transient.New[browserSession](transient.Options{Capacity: 10000, Idle: 15 * time.Minute, Lifetime: time.Hour, Now: opts.Now})
+	s.informationChallenges = transient.New[string](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
+	s.informationIntents = transient.New[informationIntent](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
+	s.informationSessions = transient.New[informationSession](transient.Options{Capacity: 10000, Lifetime: 5 * time.Minute, Now: opts.Now})
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /readyz", s.health)
@@ -117,6 +135,15 @@ func New(opts Options) (*Server, error) {
 	mux.HandleFunc("GET /launch/start", s.launchStart)
 	mux.HandleFunc("GET /launch/complete", s.launchComplete)
 	mux.HandleFunc("GET /resource", s.resource)
+	if opts.InformationResponse {
+		mux.HandleFunc("GET /information/start", s.informationStart)
+		mux.HandleFunc("GET /information/complete", s.informationComplete)
+		mux.HandleFunc("GET /information", s.informationPage)
+		mux.HandleFunc("POST /information", s.informationPage)
+		mux.HandleFunc("POST /federation/v2/information-intents", s.federation("information_handoff"))
+		mux.HandleFunc("POST /federation/v2/access-requests/{requestID}", s.federation("read_request"))
+		mux.HandleFunc("POST /federation/v2/access-requests/{requestID}/cancel", s.federation("cancel_request"))
+	}
 	for _, operation := range []string{"enroll", "review", "grant", "migrate", "inspect"} {
 		mux.HandleFunc("POST /operator/"+operation, s.operator(operation))
 	}
@@ -176,7 +203,7 @@ func purpose(action string) string {
 }
 func actionAllowed(action string) bool {
 	switch action {
-	case "status", "view_status", "request_access", "read_request", "cancel_request", "launch", "view_resource", "logout":
+	case "status", "view_status", "request_access", "read_request", "cancel_request", "information_handoff", "launch", "view_resource", "logout":
 		return true
 	}
 	return false
@@ -310,7 +337,7 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 				return
 			}
 		}
-		if endpoint == "authorize" && (action == "read_request" || action == "cancel_request") {
+		if endpoint == "authorize" && (action == "read_request" || action == "cancel_request" || action == "information_handoff") {
 			if in.RequestId == nil || !opaqueText(*in.RequestId, 16, 128) {
 				invalid(w)
 				return
@@ -325,9 +352,20 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 			invalid(w)
 			return
 		}
+		if endpoint == "cancel_request" && strings.HasPrefix(r.URL.Path, "/federation/v2/") && (in.IdempotencyKey == nil || in.ExpectedVersion == nil || *in.ExpectedVersion < 1) {
+			invalid(w)
+			return
+		}
 		if endpoint == "launch" && (in.Confirmed == nil || !*in.Confirmed || in.BrowserChallenge == nil || !canonicalHash(*in.BrowserChallenge)) {
 			invalid(w)
 			return
+		}
+		if endpoint == "information_handoff" {
+			if in.Confirmed == nil || !*in.Confirmed || in.BrowserChallenge == nil || !canonicalHash(*in.BrowserChallenge) || in.RequestId == nil || !opaqueText(*in.RequestId, 16, 128) || in.ExpectedVersion == nil || *in.ExpectedVersion < 1 {
+				invalid(w)
+				return
+			}
+			requestID = *in.RequestId
 		}
 		claims, ok := s.authenticated(w, r, action, in, thumb)
 		if !ok {
@@ -348,6 +386,12 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 			if strings.HasPrefix(r.URL.Path, "/federation/v1/") {
 				status.VerificationRequirements = nil
 				status.NextSteps = nil
+			} else if err == nil && s.opts.InformationResponse && endpoint == "status" && status.Effect != contracts.EffectAssuranceRequired && status.State != contracts.ServiceStateUnavailable && len(status.AllowedActions) > 0 && s.opts.Now().Before(status.ValidUntil) && status.RequestRef == nil {
+				status.RequestRef, err = s.opts.Store.LatestRequestRef(r.Context(), claims.Subject)
+				if err != nil {
+					unavailable(w)
+					return
+				}
 			}
 			s.signed(w, in.Nonce, status, status.ValidUntil)
 			return
@@ -370,6 +414,15 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 			}
 			s.signed(w, in.Nonce, result, time.Time{})
 		case "read_request":
+			if strings.HasPrefix(r.URL.Path, "/federation/v2/") {
+				result, err := s.opts.Store.GetVersionedRequest(r.Context(), claims.Subject, requestID)
+				if err != nil {
+					operationError(w, err)
+					return
+				}
+				s.signed(w, in.Nonce, result, time.Time{})
+				return
+			}
 			result, err := s.opts.Store.GetRequest(r.Context(), claims.Subject, requestID)
 			if err != nil {
 				operationError(w, err)
@@ -377,6 +430,15 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 			}
 			s.signed(w, in.Nonce, result, time.Time{})
 		case "cancel_request":
+			if strings.HasPrefix(r.URL.Path, "/federation/v2/") {
+				result, err := s.opts.Store.CancelRequestVersioned(r.Context(), claims.Subject, requestID, *in.ExpectedVersion, *in.IdempotencyKey)
+				if err != nil {
+					operationError(w, err)
+					return
+				}
+				s.signed(w, in.Nonce, result, time.Time{})
+				return
+			}
 			var result contracts.AccessRequest
 			if in.IdempotencyKey != nil {
 				result, err = s.opts.Store.CancelRequestWithKey(r.Context(), claims.Subject, requestID, *in.IdempotencyKey)
@@ -395,6 +457,29 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 				expires = claims.Expiry.Time()
 			}
 			if err = s.intents.Put(intent, launchIntent{Subject: claims.Subject, SessionID: claims.SessionID, Proof: claims.Assurance, Challenge: *in.BrowserChallenge, ExpiresAt: expires}); err != nil {
+				unavailable(w)
+				return
+			}
+			s.signed(w, in.Nonce, federation.LaunchResult{Intent: intent, ExpiresAt: expires}, expires)
+		case "information_handoff":
+			request, err := s.opts.Store.GetVersionedRequest(r.Context(), claims.Subject, requestID)
+			if err != nil {
+				operationError(w, err)
+				return
+			}
+			if request.State != "information_required" || request.Version != *in.ExpectedVersion {
+				operationError(w, agency.ErrConflict)
+				return
+			}
+			intent := randomToken()
+			expires := s.opts.Now().Add(30 * time.Second)
+			if claims.Expiry.Time().Before(expires) {
+				expires = claims.Expiry.Time()
+			}
+			if decision.ValidUntil.Before(expires) {
+				expires = decision.ValidUntil
+			}
+			if err = s.informationIntents.Put(intent, informationIntent{Subject: claims.Subject, SessionID: claims.SessionID, RequestID: requestID, Challenge: *in.BrowserChallenge, Version: request.Version, PromptVersion: request.PromptVersion, ExpiresAt: expires, Proof: claims.Assurance}); err != nil {
 				unavailable(w)
 				return
 			}
@@ -506,13 +591,15 @@ func (s *Server) resource(w http.ResponseWriter, r *http.Request) {
 }
 
 type operatorInput struct {
-	Subject    string `json:"subject"`
-	State      string `json:"state"`
-	RequestID  string `json:"request_id"`
-	Decision   string `json:"decision"`
-	Operator   string `json:"operator"`
-	OldSubject string `json:"old_subject"`
-	NewSubject string `json:"new_subject"`
+	Subject         string `json:"subject"`
+	State           string `json:"state"`
+	RequestID       string `json:"request_id"`
+	Decision        string `json:"decision"`
+	Operator        string `json:"operator"`
+	OldSubject      string `json:"old_subject"`
+	NewSubject      string `json:"new_subject"`
+	ExpectedVersion int64  `json:"expected_version"`
+	IdempotencyKey  string `json:"idempotency_key"`
 }
 
 func (s *Server) operator(operation string) http.HandlerFunc {
@@ -550,7 +637,16 @@ func (s *Server) operator(operation string) http.HandlerFunc {
 		case "enroll":
 			err = s.opts.Store.Enroll(r.Context(), input.Subject, input.State)
 		case "review":
-			err = s.opts.Store.Review(r.Context(), input.Operator, input.RequestID, input.Decision)
+			var principal agency.ReviewerPrincipal
+			principal, err = s.opts.Store.OperatorServicePrincipal(r.Context())
+			if err == nil {
+				var result agency.VersionedRequest
+				result, err = s.opts.Store.TransitionRequest(r.Context(), principal, input.RequestID, input.ExpectedVersion, input.IdempotencyKey, agency.ReviewDecision{Action: input.Decision, AuditLabel: input.Operator})
+				if errors.Is(err, agency.ErrConflict) && result.ID != "" {
+					transport.JSON(w, http.StatusConflict, result)
+					return
+				}
+			}
 		case "grant":
 			err = s.opts.Store.SetGrant(r.Context(), input.Operator, input.Subject, input.State)
 		case "migrate":

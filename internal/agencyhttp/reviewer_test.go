@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -87,7 +88,7 @@ func TestReviewerSessionCSRFLogoutAndExpiry(t *testing.T) {
 	r.Header.Set("X-CSRF-Token", body.CSRF)
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	if w.Code != 204 {
+	if w.Code != http.StatusPreconditionRequired {
 		t.Fatalf("decision %d", w.Code)
 	}
 	now = now.Add(16 * time.Minute)
@@ -190,6 +191,12 @@ func TestReviewerCitizenNegativeRouteMatrix(t *testing.T) {
 			r.Header.Set("X-Agency-ID", "agency-b")
 			w = httptest.NewRecorder()
 			h.ServeHTTP(w, r)
+			if strings.Contains(tc.path, "/decision") {
+				if w.Code != http.StatusPreconditionRequired {
+					t.Errorf("%s %s: %d", id, tc.path, w.Code)
+				}
+				continue
+			}
 			if id == "viewer" && w.Code != 403 {
 				t.Errorf("viewer %s: %d", tc.path, w.Code)
 			}
@@ -362,5 +369,198 @@ func TestReviewerConfigurationAuditFailureReturnsUnavailableWithoutIdentity(t *t
 	var count int
 	if err = conn.QueryRow(ctx, "SELECT count(*) FROM reviewer_identities WHERE id='new-admin'").Scan(&count); err != nil || count != 0 {
 		t.Fatalf("unaudited identity: %d %v", count, err)
+	}
+}
+
+type versionedReviewerTestStore struct{ reviewerTestStore }
+
+func (versionedReviewerTestStore) TransitionRequest(_ context.Context, p agency.ReviewerPrincipal, id string, version int64, key string, decision agency.ReviewDecision) (agency.VersionedRequest, error) {
+	if !p.Can("review") {
+		return agency.VersionedRequest{}, agency.ErrDenied
+	}
+	if version != 1 || key != "test-key" || decision.Action != "request_information" || decision.Prompt != "confirm_synthetic_eligibility" {
+		return agency.VersionedRequest{}, agency.ErrConflict
+	}
+	return agency.VersionedRequest{ID: id, State: "information_required", Version: 2, PromptVersion: 1}, nil
+}
+func TestReviewerVersionedDecision(t *testing.T) {
+	origin := "http://review-agency-a.localhost"
+	h := NewReviewerHandler(versionedReviewerTestStore{}, origin, false, time.Now, true)
+	login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+	login.Header.Set("Origin", origin)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, login)
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	if json.Unmarshal(w.Body.Bytes(), &session) != nil {
+		t.Fatal("session")
+	}
+	req := httptest.NewRequest("POST", origin+"/api/reviewer/v2/requests/req/decision", strings.NewReader(`{"decision":"request_information","prompt":"confirm_synthetic_eligibility","expected_version":1,"idempotency_key":"test-key"}`))
+	req.AddCookie(w.Result().Cookies()[0])
+	req.Header.Set("Origin", origin)
+	req.Header.Set("X-CSRF-Token", session.CSRF)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("decision: %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestUnversionedReviewerDecisionRequiresUpgrade(t *testing.T) {
+	origin := "http://review-agency-a.localhost"
+	h := NewReviewerHandler(reviewerTestStore{}, origin, false, time.Now)
+	login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+	login.Header.Set("Origin", origin)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, login)
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &session)
+	req := httptest.NewRequest("POST", origin+"/api/reviewer/requests/req/decision", strings.NewReader(`{"decision":"approve"}`))
+	req.AddCookie(w.Result().Cookies()[0])
+	req.Header.Set("Origin", origin)
+	req.Header.Set("X-CSRF-Token", session.CSRF)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != http.StatusPreconditionRequired {
+		t.Fatalf("unversioned decision: %d", w.Code)
+	}
+}
+
+func TestReviewerInformationActionRequiresSignedFeature(t *testing.T) {
+	origin := "http://review-agency-a.localhost"
+	h := NewReviewerHandler(versionedReviewerTestStore{}, origin, false, time.Now)
+	login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+	login.Header.Set("Origin", origin)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, login)
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &session)
+	req := httptest.NewRequest("POST", origin+"/api/reviewer/v2/requests/req/decision", strings.NewReader(`{"decision":"request_information","prompt":"confirm_synthetic_eligibility","expected_version":1,"idempotency_key":"test-key"}`))
+	req.AddCookie(w.Result().Cookies()[0])
+	req.Header.Set("Origin", origin)
+	req.Header.Set("X-CSRF-Token", session.CSRF)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 404 {
+		t.Fatalf("unadvertised feature: %d", w.Code)
+	}
+}
+
+type detailReviewerTestStore struct{ reviewerTestStore }
+
+func (detailReviewerTestStore) GetReviewDetail(_ context.Context, p agency.ReviewerPrincipal, id string) (agency.ReviewDetail, error) {
+	if !p.Can("review") {
+		return agency.ReviewDetail{}, agency.ErrDenied
+	}
+	if id != "owned" {
+		return agency.ReviewDetail{}, agency.ErrNotFound
+	}
+	return agency.ReviewDetail{ID: id, State: "pending", Version: 3, PromptVersion: 1, Prompt: "confirm_synthetic_eligibility", Response: "yes"}, nil
+}
+func TestReviewerDetailRouteRequiresReviewerSession(t *testing.T) {
+	origin := "http://review-agency-a.localhost"
+	h := NewReviewerHandler(detailReviewerTestStore{}, origin, false, time.Now, true)
+	request := httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/owned", nil)
+	request.AddCookie(&http.Cookie{Name: "cax_session", Value: "citizen"})
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, request)
+	if w.Code != 401 {
+		t.Fatalf("citizen: %d", w.Code)
+	}
+	for _, tc := range []struct {
+		id   string
+		want int
+	}{{"viewer", 403}, {"reviewer", 200}, {"admin", 200}} {
+		login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"`+tc.id+`","password":"secret"}`))
+		login.Header.Set("Origin", origin)
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, login)
+		request = httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/owned", nil)
+		request.AddCookie(w.Result().Cookies()[0])
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, request)
+		if w.Code != tc.want {
+			t.Fatalf("%s: %d %s", tc.id, w.Code, w.Body)
+		}
+		if tc.want == 200 && (!strings.Contains(w.Body.String(), `"response":"yes"`) || w.Header().Get("Cache-Control") != "no-store") {
+			t.Fatalf("detail: %s", w.Body)
+		}
+		if tc.id == "reviewer" {
+			other := NewReviewerHandler(detailReviewerTestStore{}, "http://review-agency-b.localhost", false, time.Now, true)
+			cross := httptest.NewRequest("GET", "http://review-agency-b.localhost/api/reviewer/v2/requests/owned", nil)
+			cross.AddCookie(request.Cookies()[0])
+			denied := httptest.NewRecorder()
+			other.ServeHTTP(denied, cross)
+			if denied.Code != 401 {
+				t.Fatalf("cross-agency cookie: %d", denied.Code)
+			}
+			missing := httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/unknown", nil)
+			missing.AddCookie(request.Cookies()[0])
+			denied = httptest.NewRecorder()
+			h.ServeHTTP(denied, missing)
+			if denied.Code != 404 {
+				t.Fatalf("missing request: %d", denied.Code)
+			}
+		}
+	}
+}
+
+type blockedReviewerDetailStore struct {
+	detailReviewerTestStore
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (s blockedReviewerDetailStore) GetReviewDetail(ctx context.Context, p agency.ReviewerPrincipal, id string) (agency.ReviewDetail, error) {
+	close(s.entered)
+	select {
+	case <-s.release:
+	case <-ctx.Done():
+		return agency.ReviewDetail{}, agency.ErrUnavailable
+	}
+	return s.detailReviewerTestStore.GetReviewDetail(ctx, p, id)
+}
+func TestReviewerDetailFinishingAfterLogoutIsNotDelivered(t *testing.T) {
+	origin := "http://review-agency-a.localhost"
+	store := blockedReviewerDetailStore{entered: make(chan struct{}), release: make(chan struct{})}
+	release := sync.OnceFunc(func() { close(store.release) })
+	defer release()
+	h := NewReviewerHandler(store, origin, false, time.Now, true)
+	login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+	login.Header.Set("Origin", origin)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, login)
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &session)
+	cookie := w.Result().Cookies()[0]
+	get := httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/owned", nil)
+	get.AddCookie(cookie)
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { result := httptest.NewRecorder(); h.ServeHTTP(result, get); done <- result }()
+	select {
+	case <-store.entered:
+	case <-time.After(time.Second):
+		t.Fatal("detail not entered")
+	}
+	logout := httptest.NewRequest("DELETE", origin+"/api/reviewer/session", nil)
+	logout.AddCookie(cookie)
+	logout.Header.Set("Origin", origin)
+	logout.Header.Set("X-CSRF-Token", session.CSRF)
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, logout)
+	if w.Code != 204 {
+		t.Fatalf("logout: %d", w.Code)
+	}
+	release()
+	result := <-done
+	if result.Code != 401 || strings.Contains(result.Body.String(), "yes") {
+		t.Fatalf("late detail: %d %s", result.Code, result.Body)
 	}
 }

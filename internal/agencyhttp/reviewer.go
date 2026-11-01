@@ -21,8 +21,13 @@ type ReviewerStore interface {
 	AuthenticateReviewer(context.Context, string, string, bool) (agency.ReviewerPrincipal, error)
 	ConfigureReviewer(context.Context, agency.ReviewerPrincipal, agency.ReviewerPrincipal, string) error
 	ListReviewRequests(context.Context, agency.ReviewerPrincipal, string, string, int) (agency.ReviewPage, error)
-	ReviewRequest(context.Context, agency.ReviewerPrincipal, string, string) error
 	SecurityAudit(context.Context, string, string, string)
+}
+type versionedReviewerStore interface {
+	TransitionRequest(context.Context, agency.ReviewerPrincipal, string, int64, string, agency.ReviewDecision) (agency.VersionedRequest, error)
+}
+type reviewerDetailStore interface {
+	GetReviewDetail(context.Context, agency.ReviewerPrincipal, string) (agency.ReviewDetail, error)
 }
 type reviewerSession struct {
 	principal     agency.ReviewerPrincipal
@@ -30,17 +35,19 @@ type reviewerSession struct {
 	created, last time.Time
 }
 type reviewerHandler struct {
-	store    ReviewerStore
-	origin   string
-	staging  bool
-	now      func() time.Time
-	mu       sync.Mutex
-	sessions map[string]reviewerSession
-	attempts map[string][]time.Time
+	store               ReviewerStore
+	origin              string
+	staging             bool
+	informationResponse bool
+	now                 func() time.Time
+	mu                  sync.Mutex
+	sessions            map[string]reviewerSession
+	attempts            map[string][]time.Time
 }
 
-func NewReviewerHandler(s ReviewerStore, origin string, staging bool, now func() time.Time) http.Handler {
-	return &reviewerHandler{store: s, origin: origin, staging: staging, now: now, sessions: map[string]reviewerSession{}, attempts: map[string][]time.Time{}}
+func NewReviewerHandler(s ReviewerStore, origin string, staging bool, now func() time.Time, information ...bool) http.Handler {
+	enabled := len(information) == 1 && information[0]
+	return &reviewerHandler{store: s, origin: origin, staging: staging, informationResponse: enabled, now: now, sessions: map[string]reviewerSession{}, attempts: map[string][]time.Time{}}
 }
 func reviewerToken() string {
 	b := make([]byte, 32)
@@ -139,30 +146,98 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.replyError(w, r, session.principal.ID, "list", err)
 			return
 		}
+		if !h.informationResponse {
+			for i := range page.Items {
+				actions := page.Items[i].Actions[:0]
+				for _, action := range page.Items[i].Actions {
+					if action != "request_information" {
+						actions = append(actions, action)
+					}
+				}
+				page.Items[i].Actions = actions
+			}
+		}
 		writeReviewerJSON(w, page)
 		return
 	}
-	if strings.HasPrefix(r.URL.Path, "/api/reviewer/requests/") && strings.HasSuffix(r.URL.Path, "/decision") && r.Method == http.MethodPost {
-		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/reviewer/requests/"), "/decision")
+	if strings.HasPrefix(r.URL.Path, "/api/reviewer/v2/requests/") && r.Method == http.MethodGet {
+		id := strings.TrimPrefix(r.URL.Path, "/api/reviewer/v2/requests/")
+		if id == "" || strings.Contains(id, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		if !session.principal.Can("review") {
+			h.replyError(w, r, session.principal.ID, "detail", agency.ErrDenied)
+			return
+		}
+		store, ok := h.store.(reviewerDetailStore)
+		if !ok {
+			http.Error(w, "Unavailable", 503)
+			return
+		}
+		detail, err := store.GetReviewDetail(r.Context(), session.principal, id)
+		if err != nil {
+			h.replyError(w, r, session.principal.ID, "detail", err)
+			return
+		}
+		// Serialize delivery with logout so a completed revocation cannot release
+		// a previously in-flight private response.
+		h.mu.Lock()
+		current, ok := h.sessions[cookie.Value]
+		now = h.now()
+		if !ok || now.Before(current.last) || now.Sub(current.last) >= 15*time.Minute || now.Sub(current.created) >= time.Hour {
+			h.mu.Unlock()
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+		writeReviewerJSON(w, detail)
+		h.mu.Unlock()
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/api/reviewer/v2/requests/") && strings.HasSuffix(r.URL.Path, "/decision") && r.Method == http.MethodPost {
+		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/reviewer/v2/requests/"), "/decision")
 		if id == "" || strings.Contains(id, "/") {
 			http.NotFound(w, r)
 			return
 		}
 		var in struct {
-			Decision string `json:"decision"`
+			Decision        string `json:"decision"`
+			Prompt          string `json:"prompt"`
+			ExpectedVersion int64  `json:"expected_version"`
+			IdempotencyKey  string `json:"idempotency_key"`
 		}
 		if !reviewerDecode(w, r, &in) {
 			return
 		}
-		err := h.store.ReviewRequest(r.Context(), session.principal, id, in.Decision)
+		if in.Decision == "request_information" && !h.informationResponse {
+			http.NotFound(w, r)
+			return
+		}
+		store, ok := h.store.(versionedReviewerStore)
+		if !ok {
+			http.Error(w, "Unavailable", 503)
+			return
+		}
+		result, err := store.TransitionRequest(r.Context(), session.principal, id, in.ExpectedVersion, in.IdempotencyKey, agency.ReviewDecision{Action: in.Decision, Prompt: in.Prompt})
+		if errors.Is(err, agency.ErrConflict) && result.ID != "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			writeReviewerJSON(w, result)
+			return
+		}
 		if err != nil {
 			h.replyError(w, r, session.principal.ID, "review", err)
 			return
 		}
 		h.store.SecurityAudit(r.Context(), session.principal.ID, "review", "success")
-		w.WriteHeader(204)
+		writeReviewerJSON(w, result)
 		return
 	}
+	if strings.HasPrefix(r.URL.Path, "/api/reviewer/requests/") && strings.HasSuffix(r.URL.Path, "/decision") && r.Method == http.MethodPost {
+		http.Error(w, "Use the versioned decision API with expected version and idempotency key.", http.StatusPreconditionRequired)
+		return
+	}
+
 	http.NotFound(w, r)
 }
 func (h *reviewerHandler) login(w http.ResponseWriter, r *http.Request) {

@@ -32,8 +32,8 @@ assurance_ok if {
  fresh
 }
 
-supported := {"status", "view_status", "request_access", "read_request", "cancel_request", "launch", "view_resource", "logout"}
-owner_actions := {"read_request", "cancel_request", "logout"}
+supported := {"status", "view_status", "request_access", "read_request", "cancel_request", "information_handoff", "launch", "view_resource", "logout"}
+owner_actions := {"read_request", "cancel_request", "information_handoff", "logout"}
 status_actions := {"status", "view_status"}
 
 expired if { input.grant == "expired" }

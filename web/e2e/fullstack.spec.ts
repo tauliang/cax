@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -60,6 +60,21 @@ async function operator(agency: 'agency-a' | 'agency-b' | 'agency-c' | 'agency-d
   } catch {
     throw new Error('Local operator ' + operation + ' failed for ' + agency + '. Build democtl and source the dedicated deployment environment.');
   }
+}
+async function approve(page: Page, agency: 'agency-a'|'agency-b'|'agency-c'|'agency-d', service: Service, id: string, label: string) {
+  const response = await page.request.get(portal + '/api/v2/services/' + service + '/requests/' + id);
+  expect(response.status()).toBe(200);
+  const current: Schema['AccessRequestV2'] = await response.json();
+  await operator(agency, 'review', ['--request-id',id,'--decision','approve','--expected-version',String(current.version),'--idempotency-key',crypto.randomUUID(),'--operator',label]);
+}
+async function reviewerPage(page: Page, agency: 'agency-a'|'agency-b'|'agency-c'|'agency-d') {
+  const url = new URL(portal); url.hostname = 'review-' + agency + '.localhost'; url.port = String(Number(url.port) + 20 + ['agency-a','agency-b','agency-c','agency-d'].indexOf(agency));
+  const credentials = JSON.parse(await readFile(`${process.env.CAX_KEYS_DIR}/${agency}/reviewer.json`, 'utf8'));
+  await page.goto(url.origin);
+  try { await page.getByLabel('Reviewer ID').fill(credentials.id); await page.getByLabel('Password').fill(credentials.password); }
+  catch { throw new Error('Reviewer credential entry failed.'); }
+  await activate(page.getByRole('button', {name:'Sign in'}));
+  await expect(page.getByText(/Signed in as/)).toBeVisible();
 }
 async function signin(page: Page, person: 'A' | 'B') {
   await page.goto(portal + '/');
@@ -207,11 +222,11 @@ test('real local stack: isolated people, pending request rediscovery, cancellati
     await signin(a, 'A');
     const rediscovered = await connect(a, ['retirement', 'health']);
     expect(rediscovered.statuses.find(status => status.service_id === 'retirement')?.request_ref).toBe(created.id);
-    const checkedPending = a.waitForResponse(response => matches(response, '/api/services/retirement/requests/' + created.id));
+    const checkedPending = a.waitForResponse(response => matches(response, '/api/v2/services/retirement/requests/' + created.id));
     await activate(a.getByRole('button', { name: 'Check request for Retirement Services Demo' }));
     const persisted = await checkedPending;
     expect(persisted.status()).toBe(200);
-    expect(await persisted.json()).toMatchObject({ id: created.id, service_id: 'retirement', state: 'pending', created_at: created.created_at });
+    expect(await persisted.json()).toMatchObject({ id: created.id, state: 'pending', version: 1 });
     await expect(a.getByText('Request pending', { exact: true })).toBeVisible();
     await signin(b, 'B'); await connect(b, ['retirement', 'health']);
     await expect(b.getByRole('button', { name: 'Open Health Coverage Demo' })).toHaveCount(0);
@@ -228,7 +243,7 @@ test('real local stack: isolated people, pending request rediscovery, cancellati
     expect(replacement.id).not.toBe(cancelled.id);
     await activate(b.getByRole('button', { name: 'Cancel request for Health Coverage Demo' }));
     await expect(b.getByText('Request cancelled', { exact: true })).toBeVisible();
-    await operator('agency-a', 'review', ['--request-id', created.id, '--decision', 'approve', '--operator', 'e2e']);
+    await approve(a,'agency-a','retirement',created.id,'e2e');
     await refresh(a);
     await expect(a.getByRole('button', { name: 'Open Retirement Services Demo' })).toBeVisible();
     await activate(a.getByRole('button', { name: 'Check request for Retirement Services Demo' }));
@@ -287,7 +302,7 @@ test('college student bundle: isolated consent, requests, approval, launch and r
   expect(statuses.statuses.map(status => status.service_id).sort()).toEqual(['fafsa', 'health', 'irs-tax', 'retirement']);
   for (const [service, agency] of [['fafsa','agency-c'],['irs-tax','agency-d']] as const) {
     const pending = await submit(page, service);
-    const cancel = page.waitForResponse(response => matches(response, '/api/services/' + service + '/requests/' + pending.id, 'DELETE'));
+    const cancel = page.waitForResponse(response => matches(response, '/api/v2/services/' + service + '/requests/' + pending.id, 'DELETE'));
     await activate(page.getByRole('button', { name: 'Cancel request for ' + names[service] }));
     expect((await cancel).status()).toBe(200);
     await expect(page.getByText('Request cancelled', { exact: true })).toBeVisible();
@@ -295,7 +310,7 @@ test('college student bundle: isolated consent, requests, approval, launch and r
     const resubmitted = page.waitForResponse(response => matches(response, '/api/services/' + service + '/requests', 'POST'));
     await activate(page.getByRole('button', { name: 'Confirm request access' }));
     const request: Schema['AccessRequest'] = await (await resubmitted).json();
-    await operator(agency, 'review', ['--request-id', request.id, '--decision', 'approve', '--operator', 'college-e2e']);
+    await approve(page,agency,service,request.id,'college-e2e');
     await refresh(page);
     const agencyURL = new URL(portal); agencyURL.hostname = agency + '.localhost'; agencyURL.port = String(Number(new URL(portal).port) + (agency === 'agency-c' ? 4 : 5));
     await launch(page, service, agencyURL.origin);
@@ -321,4 +336,43 @@ test('college student bundle: isolated consent, requests, approval, launch and r
   await axe(page);
   await activate(page.getByRole('button', { name: 'Sign out' }));
   await expect(page.getByRole('link', { name: signInLabel })).toBeVisible();
+});
+
+test('synthetic lifecycle: information response, approval and rediscovery', async ({browser}) => {
+ const context=await browser.newContext(); const citizen=await context.newPage(); const reviewer=await context.newPage();
+ try {
+  await signin(citizen,'A'); await connect(citizen,['retirement']); const request=await submit(citizen,'retirement');
+  await reviewerPage(reviewer,'agency-a'); const row=reviewer.locator('li').filter({hasText:request.id});
+  await activate(row.getByRole('button',{name:'Request information'})); await expect(row).toContainText('Information required');
+  await activate(citizen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
+  await expect(citizen.getByText('Request information required',{exact:true})).toBeVisible();
+  const handoff=citizen.waitForResponse(r=>matches(r,'/api/v2/services/retirement/requests/'+request.id+'/information','POST'));
+  await activate(citizen.getByRole('button',{name:'Respond at Retirement Services Demo'})); const started=await handoff;
+  expect(started.status()).toBe(200); expect(started.request().postDataJSON()).toEqual({confirmed:true,expected_version:2});
+  await expect(citizen).toHaveURL(retirementAgency+'/information'); await citizen.getByLabel('Yes').check(); const submitted = citizen.waitForResponse(r=>new URL(r.url()).pathname==='/information' && r.request().method()==='POST'); await activate(citizen.getByRole('button',{name:'Submit response'}));
+  const response = await submitted; const metadata = await response.request().allHeaders(); expect(metadata['origin']).toBe('null'); expect(metadata['sec-fetch-site']).toBe('same-origin'); expect(metadata['sec-fetch-mode']).toBe('navigate'); expect(metadata['sec-fetch-dest']).toBe('document'); expect(response.status()).toBe(200);
+  await expect(citizen.getByRole('heading',{name:'Response received'})).toBeVisible();
+  await reviewer.reload(); const refreshed=reviewer.locator('li').filter({hasText:request.id}); await expect(refreshed).toContainText('pending');
+  await activate(refreshed.getByRole('button',{name:'View information for '+request.id})); await expect(refreshed.getByText('Answer: Yes')).toBeVisible(); await expect(refreshed.getByText('Prompt version: 1')).toBeVisible(); await expect(refreshed.getByText('Request version: 3')).toBeVisible();
+  await activate(refreshed.getByRole('button',{name:'approve'})); await expect(refreshed).toContainText('approved');
+  await citizen.goto(portal+'/my-services'); await connect(citizen,['retirement']); await activate(citizen.getByRole('button',{name:'Check request for Retirement Services Demo'})); await expect(citizen.getByText('Request approved',{exact:true})).toBeVisible();
+  await activate(citizen.getByRole('button',{name:'Sign out'})); await signin(citizen,'A'); await connect(citizen,['retirement']); await expect(citizen.getByRole('button',{name:'Open Retirement Services Demo'})).toBeVisible(); await launch(citizen,'retirement',retirementAgency);
+ } finally { await context.close(); }
+});
+
+test('synthetic lifecycle: denial and information cancellation block late responses', async ({browser}) => {
+ const context=await browser.newContext(); const citizen=await context.newPage(); const reviewer=await context.newPage();
+ try {
+  await signin(citizen,'A'); await connect(citizen,['fafsa','irs-tax']);
+  const denied=await submit(citizen,'fafsa'); await reviewerPage(reviewer,'agency-c');
+  const denialRow=reviewer.locator('li').filter({hasText:denied.id}); await activate(denialRow.getByRole('button',{name:'deny'})); await expect(denialRow).toContainText('denied');
+  await activate(citizen.getByRole('button',{name:'Check request for FAFSA Application Demo'})); await expect(citizen.getByText('Request denied',{exact:true})).toBeVisible();
+  await reviewer.getByRole('button',{name:'Sign out'}).click(); await reviewerPage(reviewer,'agency-d');
+  const request=await submit(citizen,'irs-tax'); await reviewer.reload(); const infoRow=reviewer.locator('li').filter({hasText:request.id}); await activate(infoRow.getByRole('button',{name:'Request information'})); await expect(infoRow).toContainText('Information required');
+  await activate(citizen.getByRole('button',{name:'Check request for IRS Tax Records Demo'})); await activate(citizen.getByRole('button',{name:'Respond at IRS Tax Records Demo'}));
+  const irsAgency=new URL(portal); irsAgency.hostname='agency-d.localhost'; irsAgency.port=String(Number(irsAgency.port)+5); await expect(citizen).toHaveURL(irsAgency.origin+'/information');
+  const portalTab=await context.newPage(); await portalTab.goto(portal+'/my-services'); await connect(portalTab,['irs-tax']);
+  await activate(portalTab.getByRole('button',{name:'Check request for IRS Tax Records Demo'})); await activate(portalTab.getByRole('button',{name:'Cancel request for IRS Tax Records Demo'})); await expect(portalTab.getByText('Request cancelled',{exact:true})).toBeVisible();
+  await citizen.getByLabel('Yes').check(); const late=citizen.waitForResponse(r=>new URL(r.url()).pathname==='/information' && r.request().method()==='POST'); await activate(citizen.getByRole('button',{name:'Submit response'})); expect((await late).status()).toBe(409);
+ } finally { await context.close(); }
 });

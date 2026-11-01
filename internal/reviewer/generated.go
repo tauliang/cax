@@ -7,6 +7,72 @@ import (
 	"time"
 )
 
+// Defines values for ReviewDetailPrompt.
+const (
+	ReviewDetailPromptConfirmSyntheticEligibility ReviewDetailPrompt = "confirm_synthetic_eligibility"
+	ReviewDetailPromptEmpty                       ReviewDetailPrompt = ""
+)
+
+// Valid indicates whether the value is a known member of the ReviewDetailPrompt enum.
+func (e ReviewDetailPrompt) Valid() bool {
+	switch e {
+	case ReviewDetailPromptConfirmSyntheticEligibility:
+		return true
+	case ReviewDetailPromptEmpty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewDetailResponse.
+const (
+	ReviewDetailResponseEmpty ReviewDetailResponse = ""
+	ReviewDetailResponseNo    ReviewDetailResponse = "no"
+	ReviewDetailResponseYes   ReviewDetailResponse = "yes"
+)
+
+// Valid indicates whether the value is a known member of the ReviewDetailResponse enum.
+func (e ReviewDetailResponse) Valid() bool {
+	switch e {
+	case ReviewDetailResponseEmpty:
+		return true
+	case ReviewDetailResponseNo:
+		return true
+	case ReviewDetailResponseYes:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewDetailState.
+const (
+	ReviewDetailStateApproved            ReviewDetailState = "approved"
+	ReviewDetailStateCancelled           ReviewDetailState = "cancelled"
+	ReviewDetailStateDenied              ReviewDetailState = "denied"
+	ReviewDetailStateInformationRequired ReviewDetailState = "information_required"
+	ReviewDetailStatePending             ReviewDetailState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the ReviewDetailState enum.
+func (e ReviewDetailState) Valid() bool {
+	switch e {
+	case ReviewDetailStateApproved:
+		return true
+	case ReviewDetailStateCancelled:
+		return true
+	case ReviewDetailStateDenied:
+		return true
+	case ReviewDetailStateInformationRequired:
+		return true
+	case ReviewDetailStatePending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewerSessionRoles.
 const (
 	ReviewerSessionRolesAgencyAdmin ReviewerSessionRoles = "agency-admin"
@@ -22,6 +88,33 @@ func (e ReviewerSessionRoles) Valid() bool {
 	case ReviewerSessionRolesReviewer:
 		return true
 	case ReviewerSessionRolesViewer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VersionedReviewResultState.
+const (
+	VersionedReviewResultStateApproved            VersionedReviewResultState = "approved"
+	VersionedReviewResultStateCancelled           VersionedReviewResultState = "cancelled"
+	VersionedReviewResultStateDenied              VersionedReviewResultState = "denied"
+	VersionedReviewResultStateInformationRequired VersionedReviewResultState = "information_required"
+	VersionedReviewResultStatePending             VersionedReviewResultState = "pending"
+)
+
+// Valid indicates whether the value is a known member of the VersionedReviewResultState enum.
+func (e VersionedReviewResultState) Valid() bool {
+	switch e {
+	case VersionedReviewResultStateApproved:
+		return true
+	case VersionedReviewResultStateCancelled:
+		return true
+	case VersionedReviewResultStateDenied:
+		return true
+	case VersionedReviewResultStateInformationRequired:
+		return true
+	case VersionedReviewResultStatePending:
 		return true
 	default:
 		return false
@@ -51,22 +144,25 @@ func (e CreateReviewerIdentityJSONBodyRoles) Valid() bool {
 
 // Defines values for ListReviewRequestsParamsStatus.
 const (
-	Approved  ListReviewRequestsParamsStatus = "approved"
-	Cancelled ListReviewRequestsParamsStatus = "cancelled"
-	Denied    ListReviewRequestsParamsStatus = "denied"
-	Pending   ListReviewRequestsParamsStatus = "pending"
+	ListReviewRequestsParamsStatusApproved            ListReviewRequestsParamsStatus = "approved"
+	ListReviewRequestsParamsStatusCancelled           ListReviewRequestsParamsStatus = "cancelled"
+	ListReviewRequestsParamsStatusDenied              ListReviewRequestsParamsStatus = "denied"
+	ListReviewRequestsParamsStatusInformationRequired ListReviewRequestsParamsStatus = "information_required"
+	ListReviewRequestsParamsStatusPending             ListReviewRequestsParamsStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the ListReviewRequestsParamsStatus enum.
 func (e ListReviewRequestsParamsStatus) Valid() bool {
 	switch e {
-	case Approved:
+	case ListReviewRequestsParamsStatusApproved:
 		return true
-	case Cancelled:
+	case ListReviewRequestsParamsStatusCancelled:
 		return true
-	case Denied:
+	case ListReviewRequestsParamsStatusDenied:
 		return true
-	case Pending:
+	case ListReviewRequestsParamsStatusInformationRequired:
+		return true
+	case ListReviewRequestsParamsStatusPending:
 		return true
 	default:
 		return false
@@ -75,21 +171,79 @@ func (e ListReviewRequestsParamsStatus) Valid() bool {
 
 // Defines values for DecideReviewRequestJSONBodyDecision.
 const (
-	Approve DecideReviewRequestJSONBodyDecision = "approve"
-	Deny    DecideReviewRequestJSONBodyDecision = "deny"
+	DecideReviewRequestJSONBodyDecisionApprove DecideReviewRequestJSONBodyDecision = "approve"
+	DecideReviewRequestJSONBodyDecisionDeny    DecideReviewRequestJSONBodyDecision = "deny"
 )
 
 // Valid indicates whether the value is a known member of the DecideReviewRequestJSONBodyDecision enum.
 func (e DecideReviewRequestJSONBodyDecision) Valid() bool {
 	switch e {
-	case Approve:
+	case DecideReviewRequestJSONBodyDecisionApprove:
 		return true
-	case Deny:
+	case DecideReviewRequestJSONBodyDecisionDeny:
 		return true
 	default:
 		return false
 	}
 }
+
+// Defines values for DecideVersionedReviewRequestJSONBodyDecision.
+const (
+	DecideVersionedReviewRequestJSONBodyDecisionApprove            DecideVersionedReviewRequestJSONBodyDecision = "approve"
+	DecideVersionedReviewRequestJSONBodyDecisionDeny               DecideVersionedReviewRequestJSONBodyDecision = "deny"
+	DecideVersionedReviewRequestJSONBodyDecisionRequestInformation DecideVersionedReviewRequestJSONBodyDecision = "request_information"
+)
+
+// Valid indicates whether the value is a known member of the DecideVersionedReviewRequestJSONBodyDecision enum.
+func (e DecideVersionedReviewRequestJSONBodyDecision) Valid() bool {
+	switch e {
+	case DecideVersionedReviewRequestJSONBodyDecisionApprove:
+		return true
+	case DecideVersionedReviewRequestJSONBodyDecisionDeny:
+		return true
+	case DecideVersionedReviewRequestJSONBodyDecisionRequestInformation:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecideVersionedReviewRequestJSONBodyPrompt.
+const (
+	DecideVersionedReviewRequestJSONBodyPromptConfirmSyntheticEligibility DecideVersionedReviewRequestJSONBodyPrompt = "confirm_synthetic_eligibility"
+	DecideVersionedReviewRequestJSONBodyPromptEmpty                       DecideVersionedReviewRequestJSONBodyPrompt = ""
+)
+
+// Valid indicates whether the value is a known member of the DecideVersionedReviewRequestJSONBodyPrompt enum.
+func (e DecideVersionedReviewRequestJSONBodyPrompt) Valid() bool {
+	switch e {
+	case DecideVersionedReviewRequestJSONBodyPromptConfirmSyntheticEligibility:
+		return true
+	case DecideVersionedReviewRequestJSONBodyPromptEmpty:
+		return true
+	default:
+		return false
+	}
+}
+
+// ReviewDetail defines model for ReviewDetail.
+type ReviewDetail struct {
+	Id            string               `json:"id"`
+	Prompt        ReviewDetailPrompt   `json:"prompt"`
+	PromptVersion int64                `json:"prompt_version"`
+	Response      ReviewDetailResponse `json:"response"`
+	State         ReviewDetailState    `json:"state"`
+	Version       int64                `json:"version"`
+}
+
+// ReviewDetailPrompt defines model for ReviewDetail.Prompt.
+type ReviewDetailPrompt string
+
+// ReviewDetailResponse defines model for ReviewDetail.Response.
+type ReviewDetailResponse string
+
+// ReviewDetailState defines model for ReviewDetail.State.
+type ReviewDetailState string
 
 // ReviewSummary defines model for ReviewSummary.
 type ReviewSummary struct {
@@ -99,6 +253,7 @@ type ReviewSummary struct {
 	CreatedAt  time.Time `json:"created_at"`
 	Id         string    `json:"id"`
 	Status     string    `json:"status"`
+	Version    int64     `json:"version"`
 }
 
 // ReviewerSession defines model for ReviewerSession.
@@ -110,6 +265,17 @@ type ReviewerSession struct {
 
 // ReviewerSessionRoles defines model for ReviewerSession.Roles.
 type ReviewerSessionRoles string
+
+// VersionedReviewResult defines model for VersionedReviewResult.
+type VersionedReviewResult struct {
+	Id            string                     `json:"id"`
+	PromptVersion int64                      `json:"prompt_version"`
+	State         VersionedReviewResultState `json:"state"`
+	Version       int64                      `json:"version"`
+}
+
+// VersionedReviewResultState defines model for VersionedReviewResult.State.
+type VersionedReviewResultState string
 
 // CSRF defines model for CSRF.
 type CSRF = string
@@ -164,6 +330,25 @@ type AuthenticateReviewerJSONBody struct {
 	Password string `json:"password"`
 }
 
+// DecideVersionedReviewRequestJSONBody defines parameters for DecideVersionedReviewRequest.
+type DecideVersionedReviewRequestJSONBody struct {
+	Decision        DecideVersionedReviewRequestJSONBodyDecision `json:"decision"`
+	ExpectedVersion int64                                        `json:"expected_version"`
+	IdempotencyKey  string                                       `json:"idempotency_key"`
+	Prompt          DecideVersionedReviewRequestJSONBodyPrompt   `json:"prompt"`
+}
+
+// DecideVersionedReviewRequestParams defines parameters for DecideVersionedReviewRequest.
+type DecideVersionedReviewRequestParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// DecideVersionedReviewRequestJSONBodyDecision defines parameters for DecideVersionedReviewRequest.
+type DecideVersionedReviewRequestJSONBodyDecision string
+
+// DecideVersionedReviewRequestJSONBodyPrompt defines parameters for DecideVersionedReviewRequest.
+type DecideVersionedReviewRequestJSONBodyPrompt string
+
 // CreateReviewerIdentityJSONRequestBody defines body for CreateReviewerIdentity for application/json ContentType.
 type CreateReviewerIdentityJSONRequestBody CreateReviewerIdentityJSONBody
 
@@ -172,3 +357,6 @@ type DecideReviewRequestJSONRequestBody DecideReviewRequestJSONBody
 
 // AuthenticateReviewerJSONRequestBody defines body for AuthenticateReviewer for application/json ContentType.
 type AuthenticateReviewerJSONRequestBody AuthenticateReviewerJSONBody
+
+// DecideVersionedReviewRequestJSONRequestBody defines body for DecideVersionedReviewRequest for application/json ContentType.
+type DecideVersionedReviewRequestJSONRequestBody DecideVersionedReviewRequestJSONBody

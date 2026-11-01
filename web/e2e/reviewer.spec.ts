@@ -35,7 +35,7 @@ test('citizen and reviewer have independent origins and sessions',async ({page,c
   const create=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},body:JSON.stringify({id:viewerID,password:viewerPassword,roles:['viewer']})});
   await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':session.csrf}});
   const viewer=await fetch('/api/reviewer/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:viewerID,password:viewerPassword})});const v=await viewer.json();
-  const decision=await fetch('/api/reviewer/requests/unknown/decision',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':v.csrf,'X-Role':'agency-admin'},body:'{"decision":"approve"}'});
+  const decision=await fetch('/api/reviewer/v2/requests/unknown/decision',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':v.csrf,'X-Role':'agency-admin'},body:'{"decision":"approve","prompt":"","expected_version":1,"idempotency_key":"viewer-key-123456"}'});
   const configure=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':v.csrf,'X-Role':'agency-admin'},body:'{"id":"fake","password":"a sufficiently long password","roles":["reviewer"]}'});
   await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':v.csrf}});return [login.status,create.status,viewer.status,decision.status,configure.status];
  },{admin,viewerPassword,viewerID}); } catch { throw new Error('Reviewer administration matrix failed.'); }

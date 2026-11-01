@@ -54,3 +54,10 @@ func TestGeneratedActionPolicyContractMatchesRuntime(t *testing.T) {
 		}
 	}
 }
+
+func TestInformationHandoffIsFiniteActionRequirement(t *testing.T) {
+	r := ActionRequirement{Version: "1.0.0", Action: "information_handoff", AcceptedCSPs: []string{"logingov"}, VerificationCapability: "none"}
+	if !r.Valid() {
+		t.Fatal("information handoff rule rejected")
+	}
+}

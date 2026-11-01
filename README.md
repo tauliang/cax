@@ -91,8 +91,8 @@ and database; synthetic agency records remain in its private directory.
 2. As citizen, sign in as Person A. Nothing is connected or preselected.
 3. Select retirement/health, review the status-query purpose/duration, and allow
    the selected checks. Health is active; retirement requires an access request.
-4. Confirm a retirement request. Obtain its opaque ID from agency `inspect`, then
-   run `operator --agency agency-a review --request-id REQUEST_ID --decision approve --operator demo-reviewer`.
+4. Confirm a retirement request. Obtain its opaque ID and current version from the agency reviewer queue, then
+   run `operator --agency agency-a review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer`.
 5. Refresh statuses and confirm launch. The agency checks the current grant and
    a short-lived handoff bound to the destination browser.
 6. Run `operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer`
@@ -233,7 +233,7 @@ The API boundary is documented in `api/reviewer.yaml`. Request summaries contain
 Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 plan](docs/superpowers/plans/2026-10-31-demo-v2-e9-e13.md), [169-criterion source matrix](docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv), and [acceptance/evidence ledger](docs/enrichment-acceptance.md) distinguish automated implementation from actual-provider/manual/private-release acceptance. A checked implementation item below does not close pending live criteria.
 
 - [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
-- [ ] **E9.2** — additional-information workflow and versioned concurrent decisions.
+- [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); actual Login.gov criteria remain open.
 - [ ] **E9.3** — scheduled grants and access reviews.
 - [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
 - [ ] **E10.2** — per-service consent and overlap-safe bundle review.

@@ -124,7 +124,7 @@ func (f *fixture) transport(r *http.Request) (*http.Response, error) {
 	status := f.status
 	block, entered := f.block, f.entered
 	f.mu.Unlock()
-	if block != nil && r.URL.Path == "/federation/v1/access-status:batch" {
+	if block != nil && (r.URL.Path == "/federation/v1/access-status:batch" || r.URL.Path == "/federation/v2/information-intents") {
 		if entered != nil {
 			select {
 			case entered <- struct{}{}:
@@ -143,6 +143,12 @@ func (f *fixture) transport(r *http.Request) (*http.Response, error) {
 	status.ServiceId = in.ServiceId
 	var value any = status
 	switch {
+	case strings.HasPrefix(r.URL.Path, "/federation/v2/access-requests/"):
+		if strings.HasSuffix(r.URL.Path, "/cancel") {
+			value = contracts.AccessRequestV2{Id: *in.RequestId, State: "cancelled", Version: 3, PromptVersion: 1}
+		} else {
+			value = contracts.AccessRequestV2{Id: *in.RequestId, State: "information_required", Version: 2, PromptVersion: 1}
+		}
 	case strings.Contains(r.URL.Path, "/access-requests"):
 		state := contracts.AccessRequestStatePending
 		if strings.HasSuffix(r.URL.Path, "/cancel") {
@@ -153,7 +159,7 @@ func (f *fixture) transport(r *http.Request) (*http.Response, error) {
 			id = *in.RequestId
 		}
 		value = contracts.AccessRequest{Id: id, ServiceId: in.ServiceId, State: state, CreatedAt: f.now(), UpdatedAt: f.now()}
-	case r.URL.Path == "/federation/v1/launch-intents":
+	case r.URL.Path == "/federation/v1/launch-intents" || r.URL.Path == "/federation/v2/information-intents":
 		value = federation.LaunchResult{Intent: strings.Repeat("i", 43), ExpiresAt: f.now().Add(30 * time.Second)}
 	}
 	data, _ := json.Marshal(value)

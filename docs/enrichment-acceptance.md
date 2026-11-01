@@ -7,7 +7,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | Story | Task | Implementation/automated evidence | Real/manual/external evidence |
 | --- | --- | --- | --- |
 | [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Login.gov criteria pending |
-| [E9.2](stories/E9.2.md) | T04 | Pending | Pending applicable criteria |
+| [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Login.gov criteria pending |
 | [E9.3](stories/E9.3.md) | T06 | Pending | Pending applicable criteria |
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
 | [E10.2](stories/E10.2.md) | T05 | Pending | Pending applicable criteria |
@@ -42,14 +42,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E9.2
 
-- [ ] **E9.2.AC01** — Request state transition table and v1/v2 compatibility cases. Evidence: pending.
-- [ ] **E9.2.AC02** — Owner response/cancel versus reviewer decision role matrix. Evidence: pending.
-- [ ] **E9.2.AC03** — Decision+grant+audit transaction/idempotency/version rollback tests. Evidence: pending.
-- [ ] **E9.2.AC04** — Approval/cancellation and competing-reviewer one-winner PostgreSQL races. Evidence: pending.
-- [ ] **E9.2.AC05** — Mapped applicant/reviewer self-approval denial test. Evidence: pending.
-- [ ] **E9.2.AC06** — Prompt/response size/schema bounds; agency-page ownership; CAX body/attachment rejection. Evidence: pending.
-- [ ] **E9.2.AC07** — Public progress schema/copy privacy and denial/unavailable/assurance distinction. Evidence: pending.
-- [ ] **E9.2.AC08** — Logout/reconnect rediscovery; withdrawal and stale-response race cases. Evidence: pending.
+- [x] **E9.2.AC01** — Request state transition table and v1/v2 compatibility cases. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC02** — Owner response/cancel versus reviewer decision role matrix. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC03** — Decision+grant+audit transaction/idempotency/version rollback tests. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC04** — Approval/cancellation and competing-reviewer one-winner PostgreSQL races. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC05** — Mapped applicant/reviewer self-approval denial test. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC06** — Prompt/response size/schema bounds; agency-page ownership; CAX body/attachment rejection. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC07** — Public progress schema/copy privacy and denial/unavailable/assurance distinction. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC08** — Logout/reconnect rediscovery; withdrawal and stale-response race cases. Evidence: [E9.2](evidence/enrichment/E9.2.md).
 - [ ] **E9.2.LG01** — Human real-user request/reviewer approval/current launch journey. Evidence: pending.
 - [ ] **E9.2.LG02** — Human real-provider denial/information/cancel journey. Evidence: pending.
 - [ ] **E9.2.LG03** — Two real-account request/key isolation and repeat-login continuity. Evidence: pending.

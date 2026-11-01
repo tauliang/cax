@@ -36,10 +36,10 @@ bin/democtl --agency agency-d enroll --person person-a --state unconnected
 2. Find **College Student Demo**, select one or both recommendations, and choose **Use selected recommendations**. No agency query occurs yet.
 3. Review status permission and choose **Allow selected status checks**.
 4. Confirm an access request for either student service. You can inspect or cancel it in CAX.
-5. As operator, obtain the opaque request ID from `bin/democtl --agency agency-c inspect --person person-a`, then approve it:
+5. As operator, obtain the opaque request ID and current version from the agency reviewer queue, then approve it with a stable retry key:
 
    ```sh
-   bin/democtl --agency agency-c review --request-id REQUEST_ID --decision approve --operator demo-reviewer
+   bin/democtl --agency agency-c review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer
    ```
 
 6. Refresh statuses and confirm **Open FAFSA Application Demo**. The agency checks its persisted grant before displaying the simulated resource.

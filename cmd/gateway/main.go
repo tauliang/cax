@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"time"
 
@@ -59,7 +60,7 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 		if err != nil {
 			return nil, errors.New("gateway runtime: agency derivation key unavailable")
 		}
-		agencies[agency.ID] = gateway.Agency{ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation}
+		agencies[agency.ID] = gateway.Agency{ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation, InformationResponse: slices.Contains(m.FederationCapabilities, "information_response_v1")}
 	}
 	allow := getenv("CAX_ALLOW_FIXTURE")
 	if allow != "" && allow != "true" && allow != "false" {
