@@ -34,6 +34,7 @@ type Agency struct {
 }
 type Options struct {
 	CSPID                                   string
+	VerificationContinuation                bool
 	FederationV2                            bool
 	TimedGrants                             bool
 	InformationResponse                     bool
@@ -62,22 +63,24 @@ type cachedStatus struct {
 	ExpiresAt time.Time
 }
 type session struct {
-	OperationGenerations map[string]uint64
-	Attempts             map[string]pendingAttempt
-	SelectionRevision    uint64
-	Bundles              map[string][]string
-	ManualServices       []string
-	Context, CSRF        string
-	ExpiresAt            time.Time
-	Generation           uint64
-	RefreshWindow        time.Time
-	RefreshCount         int
-	Closing              bool
-	Consents             map[string]consent
-	Bindings             map[string]ConsentBinding
-	PendingConsents      map[string]bool
-	Revisions            map[string]uint64
-	Cache                map[string]cachedStatus
+	Verification           string
+	UnresolvedVerification verificationRecovery
+	OperationGenerations   map[string]uint64
+	Attempts               map[string]pendingAttempt
+	SelectionRevision      uint64
+	Bundles                map[string][]string
+	ManualServices         []string
+	Context, CSRF          string
+	ExpiresAt              time.Time
+	Generation             uint64
+	RefreshWindow          time.Time
+	RefreshCount           int
+	Closing                bool
+	Consents               map[string]consent
+	Bindings               map[string]ConsentBinding
+	PendingConsents        map[string]bool
+	Revisions              map[string]uint64
+	Cache                  map[string]cachedStatus
 }
 type flow struct {
 	Binding   string
@@ -116,6 +119,7 @@ type Server struct {
 	flows                        *transient.Store[flow]
 	launches                     *transient.Store[launch]
 	informationHandoffs          *transient.Store[informationHandoff]
+	verifications                *transient.Store[verification]
 	group                        singleflight.Group
 	semaphore                    chan struct{}
 	handler                      http.Handler
@@ -127,7 +131,7 @@ type Server struct {
 var servicePattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
 
 func New(opts Options) (*Server, error) {
-	if opts.InformationResponse && !opts.FederationV2 {
+	if (opts.InformationResponse || opts.VerificationContinuation) && !opts.FederationV2 {
 		return nil, errors.New("portal: information response requires federation v2")
 	}
 	if opts.CSPID == "" {
@@ -213,6 +217,7 @@ func New(opts Options) (*Server, error) {
 	opts.Agencies = approved
 	s := &Server{opts: opts, validator: validator, internalValidator: internal, gateway: opts.Identity.Client("gateway"), agencies: agencies, sessions: transient.New[session](transient.Options{Capacity: 10000, Idle: 15 * time.Minute, Lifetime: time.Hour, Now: opts.Now}), flows: transient.New[flow](transient.Options{Capacity: 10000, Lifetime: 5 * time.Minute, Now: opts.Now}), launches: transient.New[launch](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now}), semaphore: make(chan struct{}, 4)}
 	s.informationHandoffs = transient.New[informationHandoff](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
+	s.verifications = transient.New[verification](transient.Options{Capacity: 10000, Lifetime: 5 * time.Minute, Now: opts.Now})
 	s.instanceID = random()
 	s.handler = s.routes()
 	return s, nil
@@ -274,6 +279,13 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/session", s.sessionInfo)
 	mux.HandleFunc("GET /api/selections", s.selections)
 	mux.HandleFunc("PUT /api/selections", s.selections)
+	mux.HandleFunc("POST /api/v2/verifications/{handle}/begin", composition(s.beginVerification))
+	mux.HandleFunc("POST /api/v2/verifications/recover", composition(s.recoverVerification))
+	mux.HandleFunc("GET /api/v2/verifications", s.verificationState)
+	mux.HandleFunc("POST /api/v2/services/{service}/verification", composition(s.verifyStatus))
+	mux.HandleFunc("GET /verification/start", s.redirectVerification)
+	mux.HandleFunc("POST /api/v2/verifications/cancel", s.cancelVerification)
+	mux.HandleFunc("GET /verification/complete", composition(s.completeVerification))
 	mux.HandleFunc("GET /auth/login", s.login)
 	mux.HandleFunc("GET /auth/complete", s.complete)
 	mux.HandleFunc("POST /api/logout", s.logout)
@@ -339,6 +351,10 @@ func (s *Server) authenticate(w http.ResponseWriter, r *http.Request, mutation b
 		forbidden(w)
 		return "", session{}, false
 	}
+	if state.UnresolvedVerification != (verificationRecovery{}) && r.URL.Path != "/api/v2/verifications" && r.URL.Path != "/api/v2/verifications/recover" && r.URL.Path != "/api/logout" && !(r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/api/consents/")) {
+		transport.Error(w, 409, "verification_recovery_required", "Verification return needs recovery. Retry verification recovery before viewing private details.")
+		return "", session{}, false
+	}
 	return id, state, true
 }
 func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
@@ -347,7 +363,16 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 		transport.JSON(w, 200, contracts.Session{})
 		return
 	}
-	transport.JSON(w, 200, contracts.Session{Authenticated: true, CsrfToken: state.CSRF, ExpiresAt: state.ExpiresAt})
+	result := contracts.Session{Authenticated: true, CsrfToken: state.CSRF, ExpiresAt: state.ExpiresAt}
+	if s.opts.VerificationContinuation {
+		available := true
+		result.VerificationAvailable = &available
+	}
+	if s.opts.VerificationContinuation && state.Verification != "" {
+		pending := true
+		result.VerificationPending = &pending
+	}
+	transport.JSON(w, 200, result)
 }
 func clone(state session) session {
 	generations := make(map[string]uint64, len(state.OperationGenerations))

@@ -4,6 +4,7 @@ import type { components } from './api/generated';
 import { api, APIError, type Fetcher } from './api/client';
 import { approvedInformationURL, approvedLaunchURL, describeStatus, formatTime, type Group } from './display';
 import Confirmation from './Confirmation';
+import Verification from './Verification';
 import caxLogo from './assets/cax-logo.svg';
 
 type S = components['schemas'];
@@ -12,6 +13,7 @@ const groups: [Group, string][] = [['ready', 'Ready to use'], ['attention', 'Nee
 const toggle = (items: string[], id: string) => items.includes(id) ? items.filter(item => item !== id) : [...items, id];
 
 export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
+  const [verification,setVerification]=useState<S['VerificationState']>({state:'none'});
   const [catalog, setCatalog] = useState<S['Catalog'] | null>(null);
   const providerLabel = catalog?.authentication_provider === 'logingov' ? 'Login.gov sandbox' : 'ID.me sandbox';
   const [catalogError, setCatalogError] = useState(false);
@@ -51,6 +53,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [confirmation, setConfirmation] = useState<{ service: S['Service']; action: 'request_access' | 'launch' } | null>(null);
 
   function resetSessionRefs() {
+    setVerification({state:'none'});
     connectedRef.current = []; manualSelections.current.clear(); selectionRevision.current = 0;
     localWithdrawals.current.clear(); serviceVersions.current.clear(); cancellationKeys.current.clear();
     requestKeys.current.clear(); requestProtocols.current.clear(); running.current.clear(); setBusy([]);
@@ -84,7 +87,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   useEffect(() => {
     let live = true; const captured=epoch.current;
     void loadCatalog();
-    void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live && captured===epoch.current) { if (value.authenticated) { bindSession(value); rememberServerActivity(); setSession(value); const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live && captured===epoch.current) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live && captured===epoch.current) setCheckingSession(false); });
+    void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live && captured===epoch.current) { if (value.authenticated) { bindSession(value); rememberServerActivity(); setSession(value); if(value.verification_pending){ const v=await api<S['VerificationState']>(fetcher,'/api/v2/verifications'); if(!live||captured!==epoch.current)return; setVerification(v);if((v.state==='recovery_required'||v.state==='expired'))return;} const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live && captured===epoch.current) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live && captured===epoch.current) setCheckingSession(false); });
     return () => { live = false; epoch.current++; };
   }, [fetcher]);
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     function hide(event: PageTransitionEvent) {
       if (!event.persisted) return;
       epoch.current++;
-      flushSync(() => { setSession(null); setConnected([]); setStatuses([]); setSelected([]); setRecommendations({}); setActiveBundles({}); setRequests({}); setVersionedRequests({}); setUnknownRequests([]); setWithdrawals([]); setConfirmation(null); setNotice(''); setError(''); setCheckingSession(true); });
+      flushSync(() => { setSession(null); setConnected([]); setStatuses([]); setSelected([]); setRecommendations({}); setActiveBundles({}); setRequests({}); setVersionedRequests({}); setUnknownRequests([]); setWithdrawals([]); setConfirmation(null); setVerification({state:'none'}); setNotice(''); setError(''); setCheckingSession(true); });
     }
     function restored(event: PageTransitionEvent) {
       if (!event.persisted || logoutToken.current) return;
@@ -117,6 +120,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
         if (generation!==epoch.current) return;
         if (!value.authenticated) { clearPrivate('Your session ended. Sign in again and choose your services.'); setCheckingSession(false); return; }
         bindSession(value);
+        if(value.verification_pending){const v=await api<S['VerificationState']>(fetcher,'/api/v2/verifications');if(generation!==epoch.current)return;setVerification(v);if((v.state==='recovery_required'||v.state==='expired')){setSession(value);return;}}
         const choices=await api<S['SelectionState']>(fetcher,'/api/selections');
         if (generation!==epoch.current) return;
         rememberServerActivity(); setSession(value); installSelections(choices,true);
@@ -136,7 +140,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     try { await action(generation); }
     catch (cause) {
       if (generation !== epoch.current) return;
-      if (cause instanceof APIError && cause.status === 401) clearPrivate('Your session ended. Sign in again and choose your services.');
+      if(cause instanceof APIError && cause.verificationHandle){setVerification({state:'offered',handle:cause.verificationHandle});setError('');}
+      else if (cause instanceof APIError && cause.status === 401) clearPrivate('Your session ended. Sign in again and choose your services.');
       else setError('This operation could not be completed. Try again manually or contact the agency support route.');
     } finally { if (scope===sessionScope.current) { running.current.delete(key); setBusy([...running.current]); } }
   }
@@ -268,7 +273,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
         setUnknownRequests(items => items.filter(id => id !== service.id));
         setNotice('Agency request ' + value.state + '. Check manually for the next decision.');
       } catch (cause) {
-        if (cause instanceof APIError && cause.status === 401) throw cause;
+        if (cause instanceof APIError && (cause.status === 401 || cause.verificationHandle)) throw cause;
         if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
         setUnknownRequests(items => [...new Set([...items, service.id])]);
         setError('The request outcome is unknown. Check statuses or retry the same request safely; no new logical request will be created.');
@@ -338,10 +343,36 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
         window.location.assign(approvedLaunchURL(result.url, window.location.origin));
       } catch (cause) {
         if (generation !== epoch.current || serviceVersions.current.get(chosen.service.id) !== version) return;
+        if(cause instanceof APIError && cause.verificationHandle)throw cause;
         const denied = cause instanceof APIError && cause.status === 403;
         setStatuses(items => items.map(item => item.service_id === chosen.service.id ? { ...item, effect: denied ? 'deny' : 'indeterminate', allowed_actions: [], reason_code: denied ? 'launch_not_authorized' : 'launch_outcome_unknown' } : item));
         throw cause;
       }
+    });
+  }
+  function beginVerification() {
+    void run('verification',async generation=>{
+      try {
+        const result=await api<S['Launch']>(fetcher,'/api/v2/verifications/'+encodeURIComponent(verification.handle!)+'/begin',{method:'POST',csrf:session!.csrf_token});
+        if(generation!==epoch.current)return;
+        const target=new URL(result.url,window.location.origin);
+        if(target.origin!==window.location.origin || target.pathname!=='/verification/start' || !/^[A-Za-z0-9._~-]{32,128}$/.test(target.searchParams.get('handle')??''))throw new Error('Invalid verification destination');
+        setVerification(value=>({...value,state:'started'}));window.location.assign(target.href);
+      } catch(cause) {if(generation!==epoch.current)return; if(cause instanceof APIError && cause.status===403){setVerification(value=>({...value,state:'blocked'}));return;}setVerification(value=>({...value,state:'failed'}));throw cause;}
+    });
+  }
+  function recoverVerification() {
+    void run('verification',async generation=>{
+      const value=await api<S['VerificationState']>(fetcher,'/api/v2/verifications/recover',{method:'POST',csrf:session!.csrf_token});
+      if(generation!==epoch.current)return;
+      setVerification(value);
+      if(value.state!=='recovery_required'){await recoverSelections(generation);await refresh(generation);}
+    });
+  }
+  function cancelVerification() {
+    void run('verification',async generation=>{
+      await api(fetcher,'/api/v2/verifications/cancel',{method:'POST',csrf:session!.csrf_token});
+      if(generation===epoch.current)setVerification({state:'cancelled'});
     });
   }
   function consentDetails(service: S['Service']) {
@@ -362,6 +393,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       <p>Last checked: {formatTime(status.checked_at)}</p>{status.grant_deadline && <p>Agency access deadline: {formatTime(status.grant_deadline)}</p>}{status.grant_next_action && <p>{status.grant_next_action === "wait_for_activation" ? "Wait for activation." : status.grant_next_action === "request_access" ? "A new approved request is required." : "Contact the agency about access changes."}</p>}
       <details><summary>Why am I seeing this status?</summary><p>You allowed a status check with {service.agency}. Agency reason: {status.reason_code}. This is a simulated agency decision, not proof of eligibility.</p></details>
       <a href={service.support_url} rel="noreferrer">Agency support for {service.name}</a>
+      {session?.verification_available && status.effect==='assurance_required' && <button type="button" disabled={transactionBusy} onClick={()=>void run('request/'+service.id,async generation=>{await api(fetcher,'/api/v2/services/'+encodeURIComponent(service.id)+'/verification',{method:'POST',csrf:session!.csrf_token});if(generation===epoch.current)await refresh(generation);})}>Review verification options for {service.name}</button>}
       {summary.group === 'ready' && status.allowed_actions.includes('launch') && <button type="button" className="primary" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'launch' })}>Open {service.name}</button>}
       {fresh && status.allowed_actions.includes('request_access') && (versioned ? !['pending','information_required'].includes(versioned.state) : !request || request.state !== 'pending') && !unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'request_access' })}>Request access to {service.name}</button>}
       {unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => submitRequest(service)}>Retry same request for {service.name}</button>}
@@ -381,11 +413,12 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     <main id="main">
       <div className="intro"><p className="eyebrow">PRIVATE BY CHOICE · SANDBOX DEMONSTRATION</p><h1>Your services.<br />Your permission.</h1><p>Explore demo services for different stages of life, choose what to connect, and stay in control of every next step.</p><p className="simulation">All agencies and their services are simulated. {providerLabel} sign-in does not establish eligibility or grant access.</p></div>
       <div className="announcements"><p role="status" aria-live="polite" aria-atomic="true">{notice}</p>{error && <p className="error" role="alert">{error}</p>}</div>
+      {session && <Verification value={verification} busy={busy.includes('verification')} onBegin={beginVerification} onRecover={recoverVerification} onCancel={cancelVerification} />}
       <section id="my-services" aria-labelledby="my-heading"><div className="section-heading"><div><p className="eyebrow">YOUR SESSION</p><h2 id="my-heading">My Services</h2></div>{session && <div className="controls"><button type="button" onClick={() => setMasked(value => !value)}>{masked ? 'Show private details' : 'Hide private details'}</button><button type="button" onClick={() => setList(value => !value)}>{list ? 'Card view' : 'List view'}</button><button type="button" disabled={!connected.length || busy.includes('refresh')} onClick={() => void run('refresh', refresh)}>Refresh statuses</button></div>}</div>
       {!session ? <p>Sign in, choose your services, and allow status checks to build your dashboard.</p> : <>
         <p>Session ends by {formatTime(session.expires_at)} and after 15 minutes without checking or updating a service. Service choices stay only in this session.</p>
         <p className="quiet">Disconnecting removes the portal connection and does not cancel an agency account, grant, or pending request.</p>
-        {!connected.length ? <p>No services connected. Explore below and choose what to check.</p> : masked ? <p>Private service details hidden. Show details when you are ready.</p> : <>
+        {(verification.state==='recovery_required'||verification.state==='expired') ? <p>Private details are paused until verification recovery.</p> : !connected.length ? <p>No services connected. Explore below and choose what to check.</p> : masked ? <p>Private service details hidden. Show details when you are ready.</p> : <>
           <label className="filter">Filter services <select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All connected services</option><option value="ready">Ready to use</option><option value="attention">Needs attention</option><option value="progress">In progress</option></select></label>
           {groups.filter(([id]) => filter === 'all' || filter === id).map(([id, title]) => <section key={id} aria-label={title}><h3>{title}</h3><div className={list ? 'service-list' : 'service-grid'}>{statuses.filter(status => describeStatus(status).group === id).map(serviceCard)}</div>{!statuses.some(status => describeStatus(status).group === id) && <p className="empty">No services in this section.</p>}</section>)}
         </>}

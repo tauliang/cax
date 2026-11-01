@@ -51,7 +51,7 @@ func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
 	g.resetMu.Lock()
 	defer g.resetMu.Unlock()
 	ctx, ok := g.contexts.Get(request.ContextHandle)
-	if !ok {
+	if !ok || ctx.Replacement != "" || !g.opts.Now().Before(ctx.ExpiresAt) {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}
@@ -95,7 +95,8 @@ func invalidConsent(w http.ResponseWriter) {
 }
 
 func (g *Gateway) logout(w http.ResponseWriter, r *http.Request) {
-	if _, ok := caxCaller(w, r); !ok {
+	caller, ok := caxCaller(w, r)
+	if !ok {
 		return
 	}
 	var request federation.ContextRequest
@@ -108,7 +109,20 @@ func (g *Gateway) logout(w http.ResponseWriter, r *http.Request) {
 	}
 	g.resetMu.Lock()
 	defer g.resetMu.Unlock()
-	if ctx, ok := g.contexts.Peek(request.ContextHandle); ok {
+	for handle := request.ContextHandle; handle != ""; {
+		ctx, ok := g.contexts.Peek(handle)
+		if !ok {
+			break
+		}
+		if ctx.Replacement != "" && !equal(ctx.ReplacementCaller, caller) {
+			transport.Error(w, 403, "forbidden", "Not authorized.")
+			return
+		}
+		g.contexts.Delete(handle)
+		handle = ctx.Replacement
+		if handle != "" && !g.opts.Now().Before(ctx.ReplacementUntil) {
+			handle = ""
+		}
 		for _, consent := range ctx.Consents {
 			if sid, err := g.consentSessionID(consent); err == nil {
 				g.agencySessions.Delete(sid)

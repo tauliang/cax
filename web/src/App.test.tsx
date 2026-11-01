@@ -760,3 +760,51 @@ it('drops an old withdrawal mask only after validating a replacement session and
  expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();await act(async()=>{finishSession(response({authenticated:true,csrf_token:'new',expires_at:expires()}))});
  expect(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();await act(async()=>{finishDelete(response({code:'expired'},401))});expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();expect(screen.getByRole('button',{name:'Sign out'})).toBeVisible();
 });
+it('offers bounded verification on assurance failure and blocks unsupported provider launch',async()=>{
+ const handle='v'.repeat(43);
+ const {user,calls}=await start({handle:c=>{
+  if(c.url==='/api/services/retirement/requests')return response({code:'assurance_required',verification_handle:handle},403);
+  if(c.url==='/api/v2/verifications/'+handle+'/begin')return response({code:'verification_unsupported'},403);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));
+ await user.click(await screen.findByRole('button',{name:'Continue verification'}));
+ expect(await screen.findByText(/provider profile cannot currently meet/)).toBeVisible();
+ expect(calls.filter(c=>c.url==='/api/services/retirement/requests')).toHaveLength(1);
+ expect(calls.find(c=>c.url.includes('/begin'))?.headers.get('X-CSRF-Token')).toBe('csrf-private');
+});
+it('cancels a verification offer while preserving connected services',async()=>{
+ const {user,calls}=await start({handle:c=>{
+  if(c.url==='/api/services/retirement/requests')return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+  if(c.url==='/api/v2/verifications/cancel')return response(undefined,204);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));
+ await user.click(await screen.findByRole('button',{name:'Cancel verification'}));await screen.findByText(/Verification was cancelled/);
+ expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();expect(calls.some(c=>c.method==='DELETE')).toBe(false);
+});
+it('recovers an unknown return after reload before fetching private service data',async()=>{
+ const selections:Schema['SelectionState']={revision:1,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const {user,calls}=await start({selections,handle:c=>{
+  if(c.url==='/api/session')return response({authenticated:true,csrf_token:'csrf-private',expires_at:expires(),verification_pending:true});
+  if(c.url==='/api/v2/verifications')return response({state:'recovery_required',handle:'v'.repeat(43)});
+  if(c.url==='/api/v2/verifications/recover')return response({state:'reconfirm',handle:'v'.repeat(43)});
+ }});
+ const button=await screen.findByRole('button',{name:'Recover verification return'});
+ expect(calls.some(c=>c.url==='/api/my-services')).toBe(false);expect(calls.some(c=>c.url==='/api/selections')).toBe(false);
+ await user.click(button);await screen.findByText(/Review and confirm your transaction separately/);await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ expect(calls.some(c=>c.url.endsWith('/requests')||c.url.endsWith('/launch'))).toBe(false);
+});
+it('exposes verification for a status-specific assurance requirement only when negotiated',async()=>{
+ const {user}=await start({statuses:[status('retirement','action_required','assurance_required',[])],handle:c=>{
+  if(c.url==='/api/session')return response({authenticated:true,csrf_token:'csrf-private',expires_at:expires(),verification_available:true});
+  if(c.url==='/api/v2/services/retirement/verification')return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Review verification options for Retirement Services Demo'}));expect(await screen.findByRole('button',{name:'Continue verification'})).toBeVisible();
+});
+it('rejects an off-origin verification destination without submitting an operation again',async()=>{
+ const {user,calls}=await start({statuses:[status('retirement','active','allow',['launch'])],handle:c=>{
+  if(c.url.endsWith('/launch'))return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+  if(c.url.endsWith('/begin'))return response({url:'https://attacker.example/verification/start?handle='+'v'.repeat(43)});
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Open Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm launch'}));await user.click(await screen.findByRole('button',{name:'Continue verification'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent(/could not be completed/);expect(calls.filter(c=>c.url.endsWith('/launch'))).toHaveLength(1);
+});

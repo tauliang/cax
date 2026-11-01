@@ -181,11 +181,11 @@ func origin(raw, mode string, internal bool) (string, bool) {
 }
 
 func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bool {
-	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
+	if (mode != "local" && mode != "staging") || m.Mode != mode || (m.Version != "1.0.0" && m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || now.IsZero() || !m.ExpiresAt.After(now) || (mode == "local" && m.ExpiresAt.After(now.Add(24*time.Hour))) || (m.CSPID != "idme" && m.CSPID != "logingov") || m.GatewayIssuer != federation.GatewayIssuer || (len(m.Agencies) < 2 || len(m.Agencies) > 4) {
 		return false
 	}
 	if m.CSPID == "logingov" {
-		if (m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
+		if (m.Version != "2.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || m.IDMEIssuer != "" || m.Upstream == nil {
 			return false
 		}
 		u := m.Upstream
@@ -195,7 +195,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		if u.RedirectURI != m.GatewayPublicURL+"/auth/logingov/callback" || logingov.Validate(logingov.Config{Mode: mode, Issuer: u.Issuer, ClientID: u.ClientID, RedirectURI: u.RedirectURI, Scope: u.Scope, ACRValues: u.ACRValues, AllowFixture: mode == "local" && u.Issuer != logingov.SandboxIssuer}) != nil {
 			return false
 		}
-	} else if (m.Version != "1.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0") || m.Upstream != nil {
+	} else if (m.Version != "1.0.0" && m.Version != "3.0.0" && m.Version != "4.0.0" && m.Version != "5.0.0") || m.Upstream != nil {
 		return false
 	} else if m.IDMEIssuer != "https://api.idmelabs.com/oidc" {
 		u, ok := parsedURL(m.IDMEIssuer)
@@ -263,7 +263,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		if !identifier(a.ID) || !identifier(a.ServiceID) || len(a.ID) > 64 || len(a.ServiceID) > 64 || ids[a.ID] || agencies[a.ServiceID].ID != "" || !checkOrigin(a.PublicURL, false) || !checkOrigin(a.InternalURL, true) || !checkKey(a.Signing, true) || !checkKey(a.Encryption, false) {
 			return false
 		}
-		if m.Version == "3.0.0" || m.Version == "4.0.0" {
+		if m.Version == "3.0.0" || m.Version == "4.0.0" || m.Version == "5.0.0" {
 			if !checkOrigin(a.ReviewerURL, false) {
 				return false
 			}
@@ -278,7 +278,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		ids[a.ID] = true
 		agencies[a.ServiceID] = a
 	}
-	return validateCatalog(m.Catalog, agencies, mode) && ((m.Version != "4.0.0" && legacyNoInformationFeature(m)) || (m.Version == "4.0.0" && validFederationCapabilities(m.FederationCapabilities) && validInformationFeature(m.FederationCapabilities, m.Catalog, agencies) && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies) && validateActionPolicies(m.Catalog, agencies, m.CSPID)))
+	return validVerificationFeature(m) && validateCatalog(m.Catalog, agencies, mode) && (((m.Version != "4.0.0" && m.Version != "5.0.0") && legacyNoInformationFeature(m)) || ((m.Version == "4.0.0" || m.Version == "5.0.0") && validFederationCapabilities(m.FederationCapabilities) && validInformationFeature(m.FederationCapabilities, m.Catalog, agencies) && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies) && validateActionPolicies(m.Catalog, agencies, m.CSPID)))
 }
 
 // Restrict public names to conventional ASCII DNS labels. Browsers normalize
@@ -501,6 +501,9 @@ func validateActionPolicies(c contracts.Catalog, agencies map[string]Agency, csp
 }
 
 func validFederationCapabilities(c []string) bool {
+	if len(c) == 5 && c[4] == "verification_continuation_v1" {
+		c = c[:4]
+	}
 	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2" || (len(c) == 3 || len(c) == 4 && c[3] == "timed_grants_v1") && c[0] == "v1" && c[1] == "v2" && c[2] == "information_response_v1"
 }
 func legacyNoInformationFeature(m Manifest) bool {
@@ -545,6 +548,28 @@ func validInformationFeature(c []string, catalog contracts.Catalog, agencies map
 		}
 		if allowed != feature || rule != feature {
 			return false
+		}
+	}
+	return true
+}
+
+// v1-v4 never infer support from richer rules or a successful authentication.
+func validVerificationFeature(m Manifest) bool {
+	enabled := m.Version == "5.0.0"
+	has := len(m.FederationCapabilities) == 5 && m.FederationCapabilities[4] == "verification_continuation_v1"
+	if enabled != has {
+		return false
+	}
+	for _, cap := range m.FederationCapabilities {
+		if cap == "verification_continuation_v1" && !enabled {
+			return false
+		}
+	}
+	for _, a := range m.Agencies {
+		for _, r := range a.ActionRequirements {
+			if !enabled && r.Version != "1.0.0" {
+				return false
+			}
 		}
 	}
 	return true

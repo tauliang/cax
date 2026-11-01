@@ -22,7 +22,7 @@ func (s *Server) informationDecision(w http.ResponseWriter, r *http.Request, id 
 		return false
 	}
 	if decision.Effect == contracts.EffectAssuranceRequired {
-		assuranceRequired(w, decision)
+		s.offerVerification(w, r, id, state, service, operation{action: "information_handoff", purpose: "information_handoff", requestID: request}, decision)
 		return false
 	}
 	if decision.Effect != contracts.EffectAllow {
@@ -175,7 +175,7 @@ func (s *Server) readVersionedRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if decision.Effect == contracts.EffectAssuranceRequired {
-		assuranceRequired(w, decision)
+		s.offerVerification(w, r, id, state, route.ServiceID, operation{action: "read_request", purpose: "status", requestID: request}, decision)
 		return
 	}
 	if decision.Effect != contracts.EffectAllow {
@@ -228,7 +228,7 @@ func (s *Server) cancelVersionedRequest(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if decision.Effect == contracts.EffectAssuranceRequired {
-		assuranceRequired(w, decision)
+		s.offerVerification(w, r, id, state, route.ServiceID, operation{action: "cancel_request", purpose: "cancel_request", requestID: request, expectedVersion: input.ExpectedVersion, idempotencyKey: key, versioned: true}, decision)
 		return
 	}
 	if decision.Effect != contracts.EffectAllow {

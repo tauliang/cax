@@ -60,7 +60,7 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 		if err != nil {
 			return nil, errors.New("gateway runtime: agency derivation key unavailable")
 		}
-		agencies[agency.ID] = gateway.Agency{ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation, InformationResponse: slices.Contains(m.FederationCapabilities, "information_response_v1")}
+		agencies[agency.ID] = gateway.Agency{MinIAL: agency.MinIAL, MinAAL: agency.MinAAL, MinFAL: agency.MinFAL, ActionRequirements: agency.ActionRequirements, ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation, InformationResponse: slices.Contains(m.FederationCapabilities, "information_response_v1")}
 	}
 	allow := getenv("CAX_ALLOW_FIXTURE")
 	if allow != "" && allow != "true" && allow != "false" {
@@ -92,7 +92,7 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 		}
 		provider = adapter
 	}
-	service, err := gateway.New(gateway.Options{CSPID: m.CSPID, Client: provider, Keys: keys, CAXSigning: caxSigning, Agencies: agencies, PortalURL: m.PortalURL, PublicURL: m.GatewayPublicURL})
+	service, err := gateway.New(gateway.Options{VerificationContinuation: slices.Contains(m.FederationCapabilities, "verification_continuation_v1"), CSPID: m.CSPID, Client: provider, Keys: keys, CAXSigning: caxSigning, Agencies: agencies, PortalURL: m.PortalURL, PublicURL: m.GatewayPublicURL})
 	if err != nil {
 		return nil, errors.New("gateway runtime: invalid service configuration")
 	}

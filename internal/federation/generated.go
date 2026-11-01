@@ -60,6 +60,12 @@ type Envelope struct {
 	Payload string `json:"payload"`
 }
 
+// GatewaySession Gateway-private evidence is never included; only an opaque context and its original expiry.
+type GatewaySession struct {
+	ContextHandle string    `json:"context_handle"`
+	ExpiresAt     time.Time `json:"expires_at"`
+}
+
 // LaunchIntent defines model for LaunchIntent.
 type LaunchIntent struct {
 	ExpiresAt time.Time `json:"expires_at"`
@@ -80,6 +86,35 @@ type SignedReply struct {
 	IssuedAt  time.Time `json:"issued_at"`
 	Nonce     string    `json:"nonce"`
 	ServiceId string    `json:"service_id"`
+}
+
+// VerificationBinding defines model for VerificationBinding.
+type VerificationBinding struct {
+	Action        string    `json:"action"`
+	AgencyID      string    `json:"agency_id"`
+	Binding       string    `json:"binding"`
+	ConsentID     string    `json:"consent_id"`
+	ContextHandle string    `json:"context_handle"`
+	ExpiresAt     time.Time `json:"expires_at"`
+	Generation    uint64    `json:"generation"`
+	Intent        string    `json:"intent"`
+	ServiceID     string    `json:"service_id"`
+	State         string    `json:"state"`
+}
+
+// VerificationComplete defines model for VerificationComplete.
+type VerificationComplete struct {
+	Binding string `json:"binding"`
+	Code    string `json:"code"`
+	Handle  string `json:"handle"`
+	State   string `json:"state"`
+}
+
+// VerificationStart defines model for VerificationStart.
+type VerificationStart struct {
+	ExpiresAt   time.Time `json:"expires_at"`
+	Handle      string    `json:"handle"`
+	Transaction string    `json:"transaction"`
 }
 
 // AgencyOperation defines model for AgencyOperation.
@@ -126,3 +161,12 @@ type UpdateServiceConsentJSONRequestBody = Envelope
 
 // ResetCAXInstanceContextsJSONRequestBody defines body for ResetCAXInstanceContexts for application/json ContentType.
 type ResetCAXInstanceContextsJSONRequestBody = ResetContextsRequest
+
+// BeginVerificationJSONRequestBody defines body for BeginVerification for application/json ContentType.
+type BeginVerificationJSONRequestBody = VerificationBinding
+
+// CompleteVerificationJSONRequestBody defines body for CompleteVerification for application/json ContentType.
+type CompleteVerificationJSONRequestBody = VerificationComplete
+
+// RecoverVerificationJSONRequestBody defines body for RecoverVerification for application/json ContentType.
+type RecoverVerificationJSONRequestBody = VerificationComplete

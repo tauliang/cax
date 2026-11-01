@@ -16,6 +16,7 @@ import (
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("devsetup", flag.ContinueOnError)
 	flags.SetOutput(errOut)
+	verification := flags.Bool("verification-continuation", false, "negotiate bounded verification support; does not upgrade provider evidence")
 	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
 	root := flags.String("keys-dir", "var/keys", "directory for local private keys")
@@ -49,7 +50,7 @@ func run(args []string, out, errOut io.Writer) int {
 			fmt.Fprintln(errOut, "Signed deployment inspection failed.")
 			return 1
 		}
-		if m.Version == "3.0.0" || m.Version == "4.0.0" {
+		if m.Version == "3.0.0" || m.Version == "4.0.0" || m.Version == "5.0.0" {
 			fmt.Fprintln(out, "enabled")
 		} else {
 			fmt.Fprintln(out, "disabled")
@@ -60,7 +61,7 @@ func run(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "Explicit --local-fixture is required. This command provisions local synthetic fixtures only.")
 		return 2
 	}
-	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
+	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{VerificationContinuation: *verification, LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
 		fmt.Fprintln(errOut, "Local setup failed. Existing keys or configuration are preserved.")
 		return 1
 	}

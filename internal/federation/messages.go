@@ -18,10 +18,6 @@ type RedeemRequest struct {
 	State   string `json:"state"`
 	Binding string `json:"binding"`
 }
-type GatewaySession struct {
-	ContextHandle string    `json:"context_handle"`
-	ExpiresAt     time.Time `json:"expires_at"`
-}
 type ContextRequest struct {
 	ContextHandle string `json:"context_handle"`
 }

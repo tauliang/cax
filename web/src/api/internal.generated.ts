@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/internal/v2/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["beginVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v2/verifications/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v2/verifications/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recoverVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/reset-contexts": {
         parameters: {
             query?: never;
@@ -256,7 +304,7 @@ export interface components {
         };
         ActionPolicyRequirement: {
             /** @enum {string} */
-            version: "1.0.0";
+            version: "1.0.0" | "2.0.0";
             /** @enum {string} */
             action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
             accepted_csps: ("idme" | "logingov")[];
@@ -265,7 +313,7 @@ export interface components {
             fal: number;
             max_auth_age_seconds: number;
             /** @enum {string} */
-            verification_capability: "none" | "agency_support";
+            verification_capability: "none" | "agency_support" | "provider_continuation";
         };
         ResetContextsRequest: {
             instance_id: string;
@@ -311,6 +359,38 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        VerificationBinding: {
+            context_handle: string;
+            agency_id: string;
+            service_id: string;
+            /** @enum {string} */
+            action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
+            consent_id: string;
+            generation: number;
+            intent: string;
+            state: string;
+            binding: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        VerificationComplete: {
+            handle: string;
+            code: string;
+            state: string;
+            binding: string;
+        };
+        VerificationStart: {
+            handle: string;
+            transaction: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        /** @description Gateway-private evidence is never included; only an opaque context and its original expiry. */
+        GatewaySession: {
+            context_handle: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
     };
     responses: {
         /** @description Signed reply or agency-encrypted signed identity assertion */
@@ -336,6 +416,78 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    beginVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationBinding"];
+            };
+        };
+        responses: {
+            /** @description Capability-gated opaque verification transaction */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationStart"];
+                };
+            };
+        };
+    };
+    completeVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationComplete"];
+            };
+        };
+        responses: {
+            /** @description Same-account replacement; opaque context and expiry only */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewaySession"];
+                };
+            };
+        };
+    };
+    recoverVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationComplete"];
+            };
+        };
+        responses: {
+            /** @description Exact authenticated result retrieval; no provider or business replay */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewaySession"];
+                };
+            };
+        };
+    };
     resetCAXInstanceContexts: {
         parameters: {
             query?: never;

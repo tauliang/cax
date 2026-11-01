@@ -56,6 +56,7 @@ func (g *Gateway) resetContexts(w http.ResponseWriter, r *http.Request) {
 		g.transactions.Clear()
 		g.providerTransactions.Clear()
 		g.completions.Clear()
+		g.verifications.Clear()
 		g.contexts.Clear()
 		g.agencySessions.Clear()
 		g.instanceID = input.InstanceID

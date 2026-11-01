@@ -26,7 +26,7 @@ type ActionRequirement ActionPolicyRequirement
 
 // Valid rejects unknown policy values before any policy can be evaluated.
 func (r ActionRequirement) Valid() bool {
-	if r.Version != "1.0.0" || (r.Action != "view_status" && r.Action != "request_access" && r.Action != "cancel_request" && r.Action != "launch" && r.Action != "information_handoff") || len(r.AcceptedCSPs) < 1 || len(r.AcceptedCSPs) > 2 || r.IAL < 0 || r.IAL > 3 || r.AAL < 0 || r.AAL > 3 || r.FAL < 0 || r.FAL > 3 || r.MaxAuthAgeSeconds < 0 || r.MaxAuthAgeSeconds > 86400 || (r.VerificationCapability != "none" && r.VerificationCapability != "agency_support") {
+	if (r.Version != "1.0.0" && r.Version != "2.0.0") || (r.Action != "view_status" && r.Action != "request_access" && r.Action != "cancel_request" && r.Action != "launch" && r.Action != "information_handoff") || len(r.AcceptedCSPs) < 1 || len(r.AcceptedCSPs) > 2 || r.IAL < 0 || r.IAL > 3 || r.AAL < 0 || r.AAL > 3 || r.FAL < 0 || r.FAL > 3 || r.MaxAuthAgeSeconds < 0 || r.MaxAuthAgeSeconds > 86400 || (r.VerificationCapability != "none" && r.VerificationCapability != "agency_support" && !(r.Version == "2.0.0" && r.VerificationCapability == "provider_continuation")) {
 		return false
 	}
 	seen := map[string]bool{}

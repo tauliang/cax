@@ -15,7 +15,8 @@ import (
 // the expiring private context. A tombstone can never be evicted independently
 // of its parent context; delayed signed manifests cannot recreate authority.
 func (g *Gateway) consentUpdate(w http.ResponseWriter, r *http.Request) {
-	if _, ok := caxCaller(w, r); !ok {
+	caller, ok := caxCaller(w, r)
+	if !ok {
 		return
 	}
 	var envelope federation.Envelope
@@ -41,7 +42,11 @@ func (g *Gateway) consentUpdate(w http.ResponseWriter, r *http.Request) {
 	g.resetMu.Lock()
 	defer g.resetMu.Unlock()
 	ctx, ok := g.contexts.Get(update.ContextHandle)
-	if !ok {
+	for ok && ctx.Replacement != "" && !update.Active && g.opts.Now().Before(ctx.ReplacementUntil) && equal(ctx.ReplacementCaller, caller) {
+		update.ContextHandle = ctx.Replacement
+		ctx, ok = g.contexts.Get(update.ContextHandle)
+	}
+	if !ok || ctx.Replacement != "" {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}

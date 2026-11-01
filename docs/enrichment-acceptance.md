@@ -13,7 +13,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Actual Login.gov and external gates open |
 | [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
-| [E11.2](stories/E11.2.md) | T08 | Pending | Pending applicable criteria |
+| [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
 | [E11.3](stories/E11.3.md) | T09 | Pending | Pending applicable criteria |
 | [E12.1](stories/E12.1.md) | T10 | Pending | Pending applicable criteria |
 | [E12.2](stories/E12.2.md) | T11 | Pending | Pending applicable criteria |
@@ -127,14 +127,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E11.2
 
-- [ ] **E11.2.AC01** — Continuation browser/context/agency/service/action/consent/intent binding matrix. Evidence: pending.
-- [ ] **E11.2.AC02** — Single-use TTL/capacity test; opaque-URL/storage privacy scan. Evidence: pending.
-- [ ] **E11.2.AC03** — Capability gate blocks unsupported real-profile redirect/parameter changes. Evidence: pending.
-- [ ] **E11.2.AC04** — Validated evidence then fresh agency decision; no auto-mutation test. Evidence: pending.
-- [ ] **E11.2.AC05** — Original scoped key and reconfirmation duplicate-return cases. Evidence: pending.
-- [ ] **E11.2.AC06** — Cross-browser/account/action/expiry/logout/withdrawal/restart/replay matrix. Evidence: pending.
-- [ ] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: pending.
-- [ ] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: pending.
+- [x] **E11.2.AC01** — Continuation browser/context/agency/service/action/consent/intent binding matrix. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC02** — Single-use TTL/capacity test; opaque-URL/storage privacy scan. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC03** — Capability gate blocks unsupported real-profile redirect/parameter changes. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC04** — Validated evidence then fresh agency decision; no auto-mutation test. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC05** — Original scoped key and reconfirmation duplicate-return cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC06** — Cross-browser/account/action/expiry/logout/withdrawal/restart/replay matrix. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
 - [ ] **E11.2.LG01** — Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending.
 - [ ] **E11.2.LG02** — Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending.
 - [ ] **E11.2.LG03** — Real repeat-login/different-account/replay continuation isolation and pairwise continuity. Evidence: pending.

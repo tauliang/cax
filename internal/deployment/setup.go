@@ -34,6 +34,7 @@ func SetupLocalWithBasePort(rootDir, manifestPath string, base int) (Manifest, e
 }
 
 type SetupOptions struct {
+	VerificationContinuation                                                                                        bool
 	LoginGovCertificateFile                                                                                         string
 	BasePort                                                                                                        int
 	Provider                                                                                                        string
@@ -189,6 +190,10 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 		{ID: "agency-c", ServiceID: "fafsa", PublicURL: origin("http", "agency-c.localhost", 4), InternalURL: origin("https", "agency-c.localhost", 1364), Signing: signing("agency-c"), Encryption: encryption("agency-c")},
 		{ID: "agency-d", ServiceID: "irs-tax", PublicURL: origin("http", "agency-d.localhost", 5), InternalURL: origin("https", "agency-d.localhost", 1365), Signing: signing("agency-d"), Encryption: encryption("agency-d")},
 	}}
+	if opts.VerificationContinuation {
+		m.Version = "5.0.0"
+		m.FederationCapabilities = append(m.FederationCapabilities, "verification_continuation_v1")
+	}
 	for i := range m.Agencies {
 		m.Agencies[i].ReviewerURL = origin("http", "review-"+m.Agencies[i].ID+".localhost", 20+i)
 	}

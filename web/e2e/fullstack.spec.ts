@@ -248,7 +248,8 @@ test('real local stack: isolated people, pending request rediscovery, cancellati
     const otherRequest = portal + '/api/services/retirement/requests/' + encodeURIComponent(created.id);
     expect((await b.request.get(otherRequest)).status()).toBe(404);
     const session: Schema['Session'] = await (await b.request.get(portal + '/api/session')).json();
-    expect(Object.keys(session).sort()).toEqual(['authenticated', 'csrf_token', 'expires_at']);
+    expect(Object.keys(session).sort()).toEqual(['authenticated', 'csrf_token', 'expires_at', ...(process.env.CAX_TEST_VERIFICATION==='1'?['verification_available']:[])]);
+    if(process.env.CAX_TEST_VERIFICATION==='1')expect(session.verification_available).toBe(true);
     expect((await b.request.delete(otherRequest, { headers: { Origin: portal, 'X-CSRF-Token': session.csrf_token } })).status()).toBe(404);
     const cancelled = await submit(b, 'health');
     await activate(b.getByRole('button', { name: 'Cancel request for Health Coverage Demo' }));

@@ -240,7 +240,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E10.2** — per-service consent, gateway retirement, response-loss-safe request retries and overlap-safe session bundle review. [Evidence and recovery runbook](docs/evidence/enrichment/E10.2.md); actual Login.gov criteria remain open.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys; automated citizen and reviewer journey evidence is recorded in [accessibility notes](docs/demo-v2-accessibility.md); independent human and real-provider gates remain open.
 - [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); actual Login.gov observations remain open.
-- [ ] **E11.2** — bounded verification continuations.
+- [x] **E11.2** — bounded, negotiated verification continuations with same-account gateway replacement, recoverable results, fresh agency decisions and separate reconfirmation. [Evidence](docs/evidence/enrichment/E11.2.md); actual Login.gov human/second-account gates remain open.
 - [ ] **E11.3** — clearly synthetic stronger-assurance scenarios.
 - [ ] **E12.1** — agency subscriptions and transactional outbox.
 - [ ] **E12.2** — bounded event delivery and cache invalidation.

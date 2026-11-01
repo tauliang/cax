@@ -105,7 +105,7 @@ func (s *Server) requestOperation(w http.ResponseWriter, r *http.Request, id str
 			return
 		}
 		if decision.Effect == contracts.EffectAssuranceRequired {
-			assuranceRequired(w, decision)
+			s.offerVerification(w, r, id, state, agency.ServiceID, op, decision)
 			return
 		}
 		if decision.Effect != contracts.EffectAllow {
@@ -163,7 +163,7 @@ func (s *Server) startLaunch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if decision.ServiceId == agency.ServiceID && s.opts.Now().Before(decision.ValidUntil) && decision.Effect == contracts.EffectAssuranceRequired {
-		assuranceRequired(w, decision)
+		s.offerVerification(w, r, id, state, agency.ServiceID, operation{action: "launch", purpose: "launch"}, decision)
 		return
 	}
 	allowed := false

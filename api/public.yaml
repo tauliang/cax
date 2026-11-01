@@ -7,6 +7,58 @@ servers:
 security:
   - session: []
 paths:
+  /api/v2/services/{service_id}/verification:
+    post:
+      operationId: verifyStatus
+      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '200':
+          description: Fresh status decision
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceStatus'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v2/verifications/cancel:
+    post:
+      operationId: cancelVerification
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '204': {description: Verification cancelled without business replay}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v2/verifications:
+    get:
+      operationId: getVerification
+      responses:
+        '200':
+          description: Bounded verification recovery and confirmation state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VerificationState'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v2/verifications/{handle}/begin:
+    post:
+      operationId: beginVerification
+      parameters:
+        - {name: handle, in: path, required: true, schema: {type: string, minLength: 32, maxLength: 128}}
+        - {$ref: '#/components/parameters/CSRF'}
+      responses:
+        '200':
+          description: Explicit provider verification redirect
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Launch'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v2/verifications/recover:
+    post:
+      operationId: recoverVerification
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      responses:
+        '200':
+          description: Explicit recovery never executes the operation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VerificationState'}
+        default: {$ref: '#/components/responses/Error'}
   /api/v2/services/{service_id}/requests/{request_id}/information:
     post:
       operationId: startInformationResponse
@@ -253,6 +305,7 @@ components:
       additionalProperties: false
       required: [code, message]
       properties:
+        verification_handle: {type: string, minLength: 32, maxLength: 128}
         code: {type: string, maxLength: 64}
         message: {type: string, maxLength: 512}
         verification_requirements: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/VerificationRequirement'}}
@@ -314,6 +367,8 @@ components:
       additionalProperties: false
       required: [authenticated, csrf_token, expires_at]
       properties:
+        verification_available: {type: boolean}
+        verification_pending: {type: boolean}
         authenticated: {type: boolean}
         csrf_token: {type: string}
         expires_at: {type: string, format: date-time}
@@ -453,3 +508,14 @@ components:
       required: [url]
       properties:
         url: {type: string, format: uri, maxLength: 2048}
+
+    VerificationState:
+      type: object
+      additionalProperties: false
+      required: [state]
+      properties:
+        state: {type: string, enum: [none, offered, started, recovery_required, reconfirm, blocked, cancelled, failed, expired], x-go-type: string}
+        handle: {type: string, minLength: 32, maxLength: 128}
+        service_id: {type: string, maxLength: 64}
+        action: {type: string, maxLength: 64}
+        expires_at: {type: string, format: date-time}

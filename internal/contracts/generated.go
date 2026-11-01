@@ -441,6 +441,7 @@ type APIError struct {
 	Code                     string                     `json:"code"`
 	Message                  string                     `json:"message"`
 	NextSteps                *[]NextStep                `json:"next_steps,omitempty"`
+	VerificationHandle       *string                    `json:"verification_handle,omitempty"`
 	VerificationRequirements *[]VerificationRequirement `json:"verification_requirements,omitempty"`
 }
 
@@ -620,9 +621,11 @@ type ServiceStatusGrantNextAction string
 
 // Session defines model for Session.
 type Session struct {
-	Authenticated bool      `json:"authenticated"`
-	CsrfToken     string    `json:"csrf_token"`
-	ExpiresAt     time.Time `json:"expires_at"`
+	Authenticated         bool      `json:"authenticated"`
+	CsrfToken             string    `json:"csrf_token"`
+	ExpiresAt             time.Time `json:"expires_at"`
+	VerificationAvailable *bool     `json:"verification_available,omitempty"`
+	VerificationPending   *bool     `json:"verification_pending,omitempty"`
 }
 
 // TransactionInput defines model for TransactionInput.
@@ -641,6 +644,15 @@ type VerificationRequirement struct {
 
 // VerificationRequirementKind defines model for VerificationRequirement.Kind.
 type VerificationRequirementKind string
+
+// VerificationState defines model for VerificationState.
+type VerificationState struct {
+	Action    *string    `json:"action,omitempty"`
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	Handle    *string    `json:"handle,omitempty"`
+	ServiceId *string    `json:"service_id,omitempty"`
+	State     string     `json:"state"`
+}
 
 // VersionPrecondition defines model for VersionPrecondition.
 type VersionPrecondition struct {
@@ -733,6 +745,26 @@ type CancelVersionedAccessRequestParamsXCAXOperationIntent string
 
 // StartInformationResponseParams defines parameters for StartInformationResponse.
 type StartInformationResponseParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// VerifyStatusParams defines parameters for VerifyStatus.
+type VerifyStatusParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// CancelVerificationParams defines parameters for CancelVerification.
+type CancelVerificationParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// RecoverVerificationParams defines parameters for RecoverVerification.
+type RecoverVerificationParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// BeginVerificationParams defines parameters for BeginVerification.
+type BeginVerificationParams struct {
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
