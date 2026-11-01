@@ -1,0 +1,75 @@
+{
+  "owned_databases": {
+    "cax-t11-native": "stopped",
+    "cax-t11-native-final": "stopped",
+    "cax-t11-native-events": "stopped",
+    "cax-t11-native-delivery": "stopped",
+    "cax-t11-native-complete": "stopped"
+  },
+  "owned_ports": {
+    "37080": "closed",
+    "37081": "closed",
+    "37082": "closed",
+    "37083": "closed",
+    "37084": "closed",
+    "37085": "closed",
+    "37100": "closed",
+    "37101": "closed",
+    "38440": "closed",
+    "38441": "closed",
+    "38442": "closed",
+    "38443": "closed",
+    "38444": "closed",
+    "38445": "closed",
+    "59432": "closed"
+  },
+  "cleanup_verified_at_utc": "2026-11-01T04:21:10.386721+00:00",
+  "owned_directories": {
+    "cax-t11-native": {
+      "path": "/private/tmp/cax-t11-native",
+      "owner_uid": 501,
+      "mode_before_removal": "0700",
+      "postgres_before_removal": "stopped (pg_ctl status exit 3; no postmaster.pid)",
+      "processes_before_removal": "no matching owned-path process",
+      "removed": true,
+      "exists_after_removal": false
+    },
+    "cax-t11-native-final": {
+      "path": "/private/tmp/cax-t11-native-final",
+      "owner_uid": 501,
+      "mode_before_removal": "0700",
+      "postgres_before_removal": "stopped (pg_ctl status exit 3; no postmaster.pid)",
+      "processes_before_removal": "no matching owned-path process",
+      "removed": true,
+      "exists_after_removal": false
+    },
+    "cax-t11-native-events": {
+      "path": "/private/tmp/cax-t11-native-events",
+      "owner_uid": 501,
+      "mode_before_removal": "0700",
+      "postgres_before_removal": "stopped (pg_ctl status exit 3; no postmaster.pid)",
+      "processes_before_removal": "no matching owned-path process",
+      "removed": true,
+      "exists_after_removal": false
+    },
+    "cax-t11-native-delivery": {
+      "path": "/private/tmp/cax-t11-native-delivery",
+      "owner_uid": 501,
+      "mode_before_removal": "0700",
+      "postgres_before_removal": "stopped (pg_ctl status exit 3; no postmaster.pid)",
+      "processes_before_removal": "no matching owned-path process",
+      "removed": true,
+      "exists_after_removal": false
+    },
+    "cax-t11-native-complete": {
+      "path": "/private/tmp/cax-t11-native-complete",
+      "owner_uid": 501,
+      "mode_before_removal": "0700",
+      "postgres_before_removal": "stopped (pg_ctl status exit 3; no postmaster.pid)",
+      "processes_before_removal": "no matching owned-path process",
+      "removed": true,
+      "exists_after_removal": false
+    }
+  },
+  "scope": "Only the five named owned T11 private directories and their contents were removed after ownership, PostgreSQL, process and port checks. Original actual-provider state and root Compose were untouched."
+}

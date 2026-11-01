@@ -76,9 +76,7 @@ func (s *Server) retireSubscriptions(ctx context.Context, state session) {
 	}
 }
 
-// receiveEvent is the authenticated delivery boundary for T11. Valid messages
-// receive retryable unavailability until transactional processing is installed;
-// there is deliberately no success response or acknowledgement/drop semantics.
+// receiveEvent verifies the authenticated boundary before atomic invalidation.
 func (s *Server) receiveEvent(w http.ResponseWriter, r *http.Request) {
 	var route *route
 	for _, candidate := range s.agencies {
@@ -95,12 +93,16 @@ func (s *Server) receiveEvent(w http.ResponseWriter, r *http.Request) {
 	if !transport.Decode(w, r, &envelope) {
 		return
 	}
-	if _, err := trust.VerifyLifecycle(envelope.Payload, route.Signing, route.ID, route.ServiceID, s.opts.Now()); err != nil {
+	event, err := trust.VerifyLifecycle(envelope.Payload, route.Signing, route.ID, route.ServiceID, s.opts.Now())
+	if err != nil {
 		forbidden(w)
 		return
 	}
-	w.Header().Set("Retry-After", "1")
-	unavailable(w)
+	code := s.applyEvent(event)
+	if code == http.StatusServiceUnavailable {
+		w.Header().Set("Retry-After", "1")
+	}
+	w.WriteHeader(code)
 }
 
 // EventHandler exposes only the private delivery route on the signed CAX mTLS origin.

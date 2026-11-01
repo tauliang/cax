@@ -1,0 +1,5 @@
+--- FAIL: TestEventExpiresWhileWaitingForSessionMutation (0.15s)
+    events_test.go:339: event expired while waiting but still invalidated session
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.465s
+FAIL

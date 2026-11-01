@@ -91,14 +91,16 @@ minutes and subscription expiry, and payload/transport limits are <=64 KiB.
 The private CAX receiver authenticates the actual agency mTLS role, verifies its
 pinned ES256 key and protected document type `cax-lifecycle+jws`, then checks the
 strict required-field schema, audience, issuer/service, validity and byte limit.
-Identity/profile/evidence/grant fields are rejected. T10 deliberately returns
-`503`/`Retry-After: 1` for valid events: T11 owns delivery workers, deduplication,
-monotonic receiver application and cache invalidation. It must install processing
-before any successful acknowledgment; reading `PendingEvents` does not acknowledge
-or delete events. Events can be reordered across delivery; T11 must compare the
-per-type stream version within the active handle/generation, never a request row
-version. The next story must retain <=4 workers, 2-second attempts, bounded jittered
-backoff and bounded deduplication, without extending any session idle deadline.
+Identity/profile/evidence/grant fields are rejected. E12.2 returns 204 only after
+atomic invalidation or a verified safe duplicate/stale discard. Receipt saturation
+returns retryable 503 without marking the event processed. Per-type monotonic
+versions are scoped to the active subscription generation, independent of request
+row versions. Migration 006 adds persistent delivery leases and retry deadlines,
+commit-aware wakeups, and minimal <=24-hour agency dead letters; CAX keeps only
+bounded transient receipts and stream state. See the [delivery and recovery
+contract](event-delivery.md) for worker, jitter, expiry, privacy, no-idle-touch,
+metrics, fallback and runtime shutdown details. Reading `PendingEvents` still
+does not acknowledge or delete events.
 
 T10 review corrections: subscription acknowledgments and receipt comparisons use
 handle/generation plus `ExpiresAt.Equal`, so equivalent UTC instants survive JSON

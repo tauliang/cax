@@ -3,9 +3,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/tauliang/cax/internal/deployment"
+	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
 	"net"
 	"net/http/httptest"
@@ -287,5 +290,54 @@ func TestRunGracefullyStopsAndReportsListenerFailure(t *testing.T) {
 	}
 	if code := run(context.Background(), []string{"unexpected"}, f.get, &out, &errs); code != 2 {
 		t.Fatal("positional argument accepted")
+	}
+}
+
+func TestLifecycleDeliveryHookAndPrivateMetrics(t *testing.T) {
+	f := agencyFixtureFor(t)
+	// Reprovision only a new temporary metadata/key location with the negotiated
+	// capability, retaining this test's own isolated agency database.
+	dir := t.TempDir()
+	root := filepath.Join(dir, "keys")
+	path := filepath.Join(dir, "config.jws")
+	_, err := deployment.SetupLocalWithOptions(root, path, deployment.SetupOptions{Provider: "synthetic", SyntheticProfile: "synthetic-validated-v1", LifecycleEvents: true, BasePort: 37080})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.env["CAX_KEYS_DIR"] = root
+	f.env["CAX_CONFIG_FILE"] = path
+	f.env["CAX_CONFIG_SIGNER"] = filepath.Join(root, "public", "config-signing.jwk")
+	listeners, close, err := build(f.get)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer close()
+	if listeners[1].Start == nil || listeners[0].Start != nil {
+		t.Fatal("delivery lifecycle not private")
+	}
+	w := httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("GET", "https://agency-a.localhost/internal/v1/delivery-metrics", nil))
+	if w.Code != 403 {
+		t.Fatal("metrics exposed without mTLS", w.Code)
+	}
+	rootID, err := transport.LoadIdentity(root, "cax")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("GET", "https://agency-a.localhost/internal/v1/delivery-metrics", nil)
+	cert, err := x509.ParseCertificate(rootID.Certificate.Certificate[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.TLS = &tls.ConnectionState{VerifiedChains: [][]*x509.Certificate{{cert}}, PeerCertificates: []*x509.Certificate{cert}}
+	w = httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, req)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"attempts":0`) {
+		t.Fatal("private aggregate metrics", w.Code, w.Body.String())
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err = listeners[1].Start(ctx); err != nil {
+		t.Fatal("cancelled startup failed to stop cleanly", err)
 	}
 }

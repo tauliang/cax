@@ -1,0 +1,11 @@
+# github.com/tauliang/cax/internal/agency [github.com/tauliang/cax/internal/agency.test]
+internal/agency/delivery_test.go:21:48: s.claimEvents undefined (type *Store has no field or method claimEvents)
+internal/agency/delivery_test.go:23:18: s.claimEvents undefined (type *Store has no field or method claimEvents)
+internal/agency/delivery_test.go:24:11: s.finishEvent undefined (type *Store has no field or method finishEvent)
+internal/agency/delivery_test.go:25:19: s.claimEvents undefined (type *Store has no field or method claimEvents)
+internal/agency/delivery_test.go:26:43: s.claimEvents undefined (type *Store has no field or method claimEvents)
+internal/agency/delivery_test.go:27:49: s.claimEvents undefined (type *Store has no field or method claimEvents)
+internal/agency/delivery_test.go:28:11: s.finishEvent undefined (type *Store has no field or method finishEvent)
+internal/agency/delivery_test.go:38:49: undefined: retryDelay
+FAIL	github.com/tauliang/cax/internal/agency [build failed]
+FAIL

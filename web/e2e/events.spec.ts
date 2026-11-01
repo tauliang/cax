@@ -18,7 +18,8 @@ test('native explicit consent creates private subscriptions and atomic workflow 
  for(const agency of ['A','B'] as const)expect(await count(agency,"SELECT count(*) FROM subscriptions WHERE NOT retired AND expires_at>clock_timestamp() AND expires_at<=clock_timestamp()+interval '15 minutes'")).toBe(1);
  await page.getByRole('button',{name:'Request access to Retirement Services Demo'}).click();await page.getByRole('button',{name:'Confirm request access'}).click();
  await expect(page.getByRole('button',{name:'Cancel request for Retirement Services Demo'})).toBeVisible();
- expect(await count('A',"SELECT count(*) FROM event_outbox WHERE event_type='request-changed' AND aggregate_version=1 AND state='pending'")).toBe(1);
+ expect(await count('A',"SELECT count(*) FROM event_streams WHERE event_type='request-changed' AND version=1")).toBe(1);
+ await expect.poll(()=>count('A',"SELECT count(*) FROM event_outbox WHERE state='pending'")).toBe(0);
  expect(await count('A',"SELECT count(*) FROM audit WHERE operation='request_access'")).toBe(1);
  expect(await count('A',"SELECT count(*) FROM event_outbox WHERE payload ?| ARRAY['sub','subject','account_id','request_id','profile','evidence','grant']")).toBe(0);
  const session=await(await page.request.get(portal+'/api/session')).json();

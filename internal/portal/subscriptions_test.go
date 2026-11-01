@@ -120,6 +120,7 @@ func TestRegistrationFailureLeavesAuthoritativeFallback(t *testing.T) {
 }
 func TestEventReceiverActualMutualTLSAndPinnedSignature(t *testing.T) {
 	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
 	root := t.TempDir()
 	must(t, transport.Provision(root))
 	cax, err := transport.LoadIdentity(root, "cax")
@@ -142,8 +143,8 @@ func TestEventReceiverActualMutualTLSAndPinnedSignature(t *testing.T) {
 		defer r.Body.Close()
 		return r.StatusCode
 	}
-	if got := send(agency.Client("cax"), signed); got != 503 {
-		t.Fatalf("valid event falsely acknowledged: %d", got)
+	if got := send(agency.Client("cax"), signed); got != 204 {
+		t.Fatalf("unroutable valid event not discarded: %d", got)
 	}
 	if got := send(other.Client("cax"), signed); got != 403 {
 		t.Fatalf("caller substitution: %d", got)

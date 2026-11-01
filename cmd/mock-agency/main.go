@@ -150,6 +150,22 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 		}
 		listeners = append(listeners, runtimeapp.Listener{Addr: reviewerAddr, Handler: transport.Secure(runtimeapp.Fresh(reviewerMux, settings.Manifest.ExpiresAt, time.Now)), TLS: reviewerTLS})
 	}
+	if slices.Contains(settings.Manifest.FederationCapabilities, "lifecycle_events_v1") {
+		listeners[1].Start = func(ctx context.Context) error {
+			return store.RunDelivery(ctx, agency.DeliveryOptions{URL: settings.Manifest.CAXInternalURL, Client: identity.Client("cax"), Signing: keys.Signing, ValidUntil: settings.Manifest.ExpiresAt})
+		}
+		// Metrics are served only on the internal mTLS listener to the CAX role.
+		private := http.NewServeMux()
+		private.HandleFunc("GET /internal/v1/delivery-metrics", func(w http.ResponseWriter, r *http.Request) {
+			if _, err := transport.Caller(r, "cax"); err != nil {
+				transport.Error(w, 403, "forbidden", "Not authorized.")
+				return
+			}
+			transport.JSON(w, 200, store.DeliveryMetrics())
+		})
+		private.Handle("/", handler)
+		listeners[1].Handler = transport.Secure(runtimeapp.Fresh(private, settings.Manifest.ExpiresAt, time.Now))
+	}
 	return listeners, store.Close, nil
 }
 

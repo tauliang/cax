@@ -306,7 +306,7 @@ func TestOutboxMigrationPreservesPopulatedAgencyAndReruns(t *testing.T) {
 		s.pool.QueryRow(ctx, `SELECT count(*) FROM event_outbox`).Scan(&events)
 		s.pool.QueryRow(ctx, `SELECT max(version) FROM agency_schema_version`).Scan(&version)
 		s.Close()
-		if requests != 1 || audits != 1 || events != 0 || version != 5 {
+		if requests != 1 || audits != 1 || events != 0 || version != 6 {
 			t.Fatalf("migration lost/duplicated records: %d/%d/%d/v%d", requests, audits, events, version)
 		}
 	}
@@ -490,7 +490,7 @@ func TestIssuerMigrationPreservesSchemaFourAndPinsOnlyExplicitIdentity(t *testin
 	if err = conn.QueryRow(ctx, `SELECT payload,expires_at FROM event_outbox`).Scan(&payload, &expiry); err != nil || string(payload) != string(oldPayload) || !expiry.Equal(oldExpiry) {
 		t.Fatal("upgrade rewrote or extended old queued event")
 	}
-	if err = conn.QueryRow(ctx, `SELECT max(version) FROM agency_schema_version`).Scan(&version); err != nil || version != 5 {
+	if err = conn.QueryRow(ctx, `SELECT max(version) FROM agency_schema_version`).Scan(&version); err != nil || version != 6 {
 		t.Fatal("migration version", version, err)
 	}
 	for _, table := range []string{"accounts", "requests", "audit", "subscriptions", "event_outbox"} {

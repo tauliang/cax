@@ -1,0 +1,19 @@
+--- FAIL: TestEventInvalidationAtomicDuplicateOrderingAndServiceIsolation (0.13s)
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:39: event not processed: 503
+    events_test.go:41: invalidation not atomic/service-scoped
+--- FAIL: TestMatchingEventDoesNotTouchIdleAndRetiredGeneration (0.09s)
+    events_test.go:51: live event failed
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.455s
+FAIL

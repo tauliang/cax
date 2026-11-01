@@ -65,6 +65,7 @@ type cachedStatus struct {
 	ExpiresAt time.Time
 }
 type session struct {
+	EventStreams map[string]eventStream
 	// RetiredSubscriptions are cleanup receipts, never active event routes.
 	// At most one receipt per configured service, bounded by parent session expiry.
 	RetiredSubscriptions   map[string]federation.Subscription
@@ -117,6 +118,8 @@ type route struct {
 	openUntil time.Time
 }
 type Server struct {
+	eventMu                      sync.Mutex
+	eventReceipts                map[string]eventReceipt
 	opts                         Options
 	validator, internalValidator *api.Validator
 	gateway                      *http.Client
@@ -382,6 +385,11 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 	transport.JSON(w, 200, result)
 }
 func clone(state session) session {
+	streams := make(map[string]eventStream, len(state.EventStreams))
+	for k, v := range state.EventStreams {
+		streams[k] = v
+	}
+	state.EventStreams = streams
 	subscriptions := make(map[string]federation.Subscription, len(state.Subscriptions))
 	for service, sub := range state.Subscriptions {
 		subscriptions[service] = sub

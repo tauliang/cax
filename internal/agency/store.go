@@ -40,12 +40,16 @@ var eventsMigration string
 //go:embed migrations/005_agency_event_issuer.sql
 var eventIssuerMigration string
 
+//go:embed migrations/006_event_delivery.sql
+var deliveryMigration string
+
 type Store struct {
-	eventIssuer string
-	pool        *pgxpool.Pool
-	serviceID   string
-	policy      *policy
-	opts        Options
+	deliveryMetrics deliveryMetrics
+	eventIssuer     string
+	pool            *pgxpool.Pool
+	serviceID       string
+	policy          *policy
+	opts            Options
 }
 
 func NewStore(ctx context.Context, dsn, serviceID string) (*Store, error) {
@@ -114,7 +118,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return ErrUnavailable
 	}
-	if version < 0 || version > 5 {
+	if version < 0 || version > 6 {
 		return ErrConflict
 	}
 	if version == 0 {
@@ -155,6 +159,14 @@ func (s *Store) migrate(ctx context.Context) error {
 			return ErrUnavailable
 		}
 		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(5)"); err != nil {
+			return ErrUnavailable
+		}
+	}
+	if version <= 5 {
+		if _, err = tx.Exec(ctx, deliveryMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(6)"); err != nil {
 			return ErrUnavailable
 		}
 	}

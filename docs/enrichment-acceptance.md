@@ -16,7 +16,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
 | [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
 | [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
-| [E12.2](stories/E12.2.md) | T11 | Pending | Pending applicable criteria |
+| [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | [Evidence](evidence/enrichment/E12.2.md); LG01/LG02 actual-human gates open |
 | [E12.3](stories/E12.3.md) | T12 | Pending | Pending applicable criteria |
 | [E13.1](stories/E13.1.md) | T13 | Pending | Pending applicable criteria |
 | [E13.2](stories/E13.2.md) | T14 | Pending | Pending applicable criteria |
@@ -169,17 +169,17 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E12.2
 
-- [ ] **E12.2.AC01** — Injected-clock worker/deadline/exponential backoff/jitter/expiry/dead-letter tests. Evidence: pending.
-- [ ] **E12.2.AC02** — Outbox/dedup/worker saturation and idle-no-busy-loop checks. Evidence: pending.
-- [ ] **E12.2.AC03** — Matching service/generation/version invalidation plus next-interaction fresh decision. Evidence: pending.
-- [ ] **E12.2.AC04** — Forged event cannot set status/grant/authorization test. Evidence: pending.
-- [ ] **E12.2.AC05** — Duplicate/reordered/older event monotonicity and safe acknowledgment tests. Evidence: pending.
-- [ ] **E12.2.AC06** — Logout/withdrawal/restart old-generation and in-flight-result race cases. Evidence: pending.
-- [ ] **E12.2.AC07** — Deadline/circuit-breaker/4-call/cache fallback regression cases. Evidence: pending.
-- [ ] **E12.2.AC08** — Metrics canaries, citizen idle-clock invariant and no polling call counts. Evidence: pending.
+- [x] **E12.2.AC01** — Injected-clock worker/deadline/exponential backoff/jitter/expiry/dead-letter tests. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC02** — Outbox/dedup/worker saturation and idle-no-busy-loop checks. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC03** — Matching service/generation/version invalidation plus next-interaction fresh decision. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC04** — Forged event cannot set status/grant/authorization test. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC05** — Duplicate/reordered/older event monotonicity and safe acknowledgment tests. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC06** — Logout/withdrawal/restart old-generation and in-flight-result race cases. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC07** — Deadline/circuit-breaker/4-call/cache fallback regression cases. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC08** — Metrics canaries, citizen idle-clock invariant and no polling call counts. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
 - [ ] **E12.2.LG01** — Real reviewer approval/revocation then next-interaction current service status. Evidence: pending.
 - [ ] **E12.2.LG02** — Real logout/different-account plus old queued-event isolation. Evidence: pending.
-- [ ] **E12.2.LG03** — Document and demonstrate local revocation only, no upstream/global logout claim. Evidence: pending.
+- [x] **E12.2.LG03** — Document and demonstrate local revocation only, no upstream/global logout claim. Evidence: [local semantics and partition bounds](event-delivery.md); documentary-only criterion, no actual-provider claim.
 
 ### E12.3
 

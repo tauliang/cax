@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:53627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [events-native] › web/e2e/events.spec.ts:10:1 › native explicit consent creates private subscriptions and atomic workflow events; withdrawal/logout retire mappings (918ms)
+
+  1 passed (1.7s)
