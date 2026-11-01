@@ -236,7 +236,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); actual Login.gov criteria remain open.
 - [ ] **E9.3** — scheduled grants and access reviews.
 - [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
-- [ ] **E10.2** — per-service consent and overlap-safe bundle review.
+- [x] **E10.2** — per-service consent, gateway retirement, response-loss-safe request retries and overlap-safe session bundle review. [Evidence and recovery runbook](docs/evidence/enrichment/E10.2.md); actual Login.gov criteria remain open.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys.
 - [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); actual Login.gov observations remain open.
 - [ ] **E11.2** — bounded verification continuations.

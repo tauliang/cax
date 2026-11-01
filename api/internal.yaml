@@ -17,6 +17,21 @@ paths:
       responses:
         '204': {description: Current process initialized; no identity data returned}
         default: {description: Safe error; sign-in remains unavailable}
+  /internal/v1/consents:
+    post:
+      operationId: updateServiceConsent
+      description: CAX mTLS only. Envelope payload is a cax-consent-update+jws signed ConsentUpdate. Register or retire authority before asserting a service. Exact generation repeats are idempotent; older or conflicting generations fail. Tombstones live until parent context expiry. No identity is returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Envelope'}
+      responses:
+        '204': {description: Service consent generation is current}
+        '400': {description: Invalid signed authority}
+        '401': {description: Parent context expired}
+        '409': {description: Retired or conflicting generation}
+        default: {description: Safe error; retry the same binding}
   /internal/v1/assertions:
     post:
       operationId: issueAssertion
@@ -132,6 +147,19 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Envelope'}
   schemas:
+    ConsentUpdate:
+      type: object
+      additionalProperties: false
+      required: [context_handle, agency_id, service_id, consent_id, generation, active, issued_at, expires_at]
+      properties:
+        context_handle: {type: string, minLength: 1, maxLength: 256}
+        agency_id: {type: string, minLength: 1, maxLength: 256, x-go-name: AgencyID}
+        service_id: {type: string, minLength: 1, maxLength: 64, x-go-name: ServiceID}
+        consent_id: {type: string, minLength: 1, maxLength: 256, x-go-name: ConsentID}
+        generation: {type: integer, minimum: 1, x-go-type: uint64}
+        active: {type: boolean}
+        issued_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
     ActionPolicyRequirement:
       type: object
       additionalProperties: false

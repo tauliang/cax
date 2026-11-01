@@ -21,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/tauliang/cax/api"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/identity"
 	"github.com/tauliang/cax/internal/transient"
@@ -67,12 +68,17 @@ type completion struct {
 	Identity identity.Identity
 }
 type privateContext struct {
+	Consents  map[string]federation.ConsentUpdate
 	Identity  identity.Identity
 	ExpiresAt time.Time
 }
-type agencyContext struct{ ContextHandle, AgencyID string }
+type agencyContext struct {
+	ContextHandle, AgencyID, ServiceID, ConsentID string
+	Generation                                    uint64
+}
 
 type Gateway struct {
+	validator            *api.Validator
 	opts                 Options
 	transactions         *transient.Store[loginTransaction]
 	providerTransactions *transient.Store[providerTransaction]
@@ -133,7 +139,11 @@ func New(opts Options) (*Gateway, error) {
 	}
 	opts.Agencies = agencies
 	loginOpts := transient.Options{Capacity: 10000, Lifetime: loginLifetime, Now: opts.Now}
-	return &Gateway{opts: opts, transactions: transient.New[loginTransaction](loginOpts), providerTransactions: transient.New[providerTransaction](loginOpts), completions: transient.New[completion](loginOpts), contexts: transient.New[privateContext](transient.Options{Capacity: 10000, Idle: contextIdle, Lifetime: contextLifetime, Now: opts.Now}), agencySessions: transient.New[agencyContext](transient.Options{Capacity: 20000, Lifetime: contextLifetime, Now: opts.Now}), retiredInstances: make(map[string]struct{})}, nil
+	validator, err := api.NewInternalValidator()
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{validator: validator, opts: opts, transactions: transient.New[loginTransaction](loginOpts), providerTransactions: transient.New[providerTransaction](loginOpts), completions: transient.New[completion](loginOpts), contexts: transient.New[privateContext](transient.Options{Capacity: 10000, Idle: contextIdle, Lifetime: contextLifetime, Now: opts.Now}), agencySessions: transient.New[agencyContext](transient.Options{Capacity: 20000, Lifetime: contextLifetime, Now: opts.Now}), retiredInstances: make(map[string]struct{})}, nil
 }
 
 func origin(raw string) (string, error) {
@@ -164,6 +174,7 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("POST /internal/v1/logout", g.logout)
 	mux.HandleFunc("POST /internal/v1/reset-contexts", g.resetContexts)
 	mux.HandleFunc("POST /internal/v1/context-status", g.contextStatus)
+	mux.HandleFunc("POST /internal/v1/consents", g.consentUpdate)
 	return transport.Secure(mux)
 }
 

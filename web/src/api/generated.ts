@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readSelections"];
+        put: operations["editSelections"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/consents": {
         parameters: {
             query?: never;
@@ -268,6 +284,33 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        SelectionInput: {
+            expected_revision: number;
+            bundles: {
+                [key: string]: string[];
+            };
+            manual_service_ids: string[];
+        };
+        SelectionState: {
+            request_generations?: {
+                [key: string]: number;
+            };
+            cancellation_requests?: {
+                [key: string]: string;
+            };
+            cancellation_generations?: {
+                [key: string]: number;
+            };
+            revision: number;
+            bundles: {
+                [key: string]: string[];
+            };
+            manual_service_ids: string[];
+            connected_service_ids: string[];
+            pending_withdrawals: string[];
+            pending_request_services: string[];
+            pending_activations: string[];
+        };
         ConsentInput: {
             service_ids: string[];
             /** @enum {string} */
@@ -358,6 +401,10 @@ export interface components {
         };
     };
     parameters: {
+        /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+        OperationIntent: "new" | "retry";
+        /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+        OperationGeneration: string;
         CSRF: string;
         ServiceID: string;
         RequestID: string;
@@ -426,6 +473,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
                 "X-CSRF-Token": components["parameters"]["CSRF"];
                 "Idempotency-Key": string;
             };
@@ -557,6 +608,54 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    readSelections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ephemeral choices and actual active or pending consent; no activation occurs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    editSelections: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectionInput"];
+            };
+        };
+        responses: {
+            /** @description Choices updated; orphaned connections retired */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     grantConsent: {
         parameters: {
             query?: never;
@@ -632,6 +731,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
                 "X-CSRF-Token": components["parameters"]["CSRF"];
                 "Idempotency-Key": string;
             };
@@ -686,6 +789,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path: {

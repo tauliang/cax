@@ -10,7 +10,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Login.gov criteria pending |
 | [E9.3](stories/E9.3.md) | T06 | Pending | Pending applicable criteria |
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
-| [E10.2](stories/E10.2.md) | T05 | Pending | Pending applicable criteria |
+| [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Actual Login.gov and external gates open |
 | [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
 | [E11.2](stories/E11.2.md) | T08 | Pending | Pending applicable criteria |
@@ -84,17 +84,18 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E10.2
 
-- [ ] **E10.2.AC01** — Per-bundle review/count/edit isolation browser tests. Evidence: pending.
-- [ ] **E10.2.AC02** — Per-service purpose/status operation/duration/data-boundary review test. Evidence: pending.
-- [ ] **E10.2.AC03** — Removed/unselected service zero gateway assertion/agency call cases. Evidence: pending.
-- [ ] **E10.2.AC04** — Separate status consent/request/launch confirmation and fresh decision tests. Evidence: pending.
-- [ ] **E10.2.AC05** — Per-service generation/cache/in-flight withdrawal race preserving unrelated services. Evidence: pending.
-- [ ] **E10.2.AC06** — Unknown-outcome same-key and newly confirmed terminal fresh-key tests. Evidence: pending.
-- [ ] **E10.2.AC07** — Logout/expiry/restart/back-navigation private clearing and fresh reconnection. Evidence: pending.
-- [ ] **E10.2.AC08** — Overlapping bundle deduplication/ownership/consent duration tests. Evidence: pending.
-- [ ] **E10.2.LG01** — Real-user five-bundle edit/consent with sanitized service-call counters. Evidence: pending.
-- [ ] **E10.2.LG02** — Real Login.gov cancel/callback-failure/expiry/account-switch private clearing. Evidence: pending.
-- [ ] **E10.2.LG03** — Two authorized real accounts consent/status/request/grant isolation. Evidence: pending.
+- [x] **E10.2.AC01** — Per-bundle review/count/edit isolation browser tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC02** — Per-service purpose/status operation/duration/data-boundary review test. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC03** — Removed/unselected service zero gateway assertion/agency call cases. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC04** — Separate status consent/request/launch confirmation and fresh decision tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC05** — Per-service generation/cache/in-flight withdrawal race preserving unrelated services. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC06** — Unknown-outcome same-key and newly confirmed terminal fresh-key tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC07** — Logout/expiry/restart/back-navigation private clearing and fresh reconnection. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC08** — Overlapping bundle deduplication/ownership/consent duration tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [ ] **E10.2.LG01** — Real-user five-bundle edit/consent with sanitized service-call counters. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
+- [ ] **E10.2.LG02** — Real Login.gov cancel/callback-failure/expiry/account-switch private clearing. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
+- [ ] **E10.2.LG03** — Two authorized real accounts consent/status/request/grant isolation. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
+
 
 ### E10.3
 

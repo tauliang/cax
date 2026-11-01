@@ -21,7 +21,8 @@ const names = { retirement: 'Retirement Services Demo', health: 'Health Coverage
 type Service = keyof typeof names;
 
 // Real CAX, gateway, PostgreSQL-backed agencies, mTLS, and local synthetic OIDC.
-// No HTTP responses are mocked. This is not real ID.me sandbox acceptance.
+// Responses use real handlers; the retry-loss test deliberately drops completed responses.
+// This is not real ID.me or Login.gov sandbox acceptance.
 // Source dedicated local.env (operator keys/config/tokens) before enabling.
 test.skip(process.env.CAX_FULLSTACK !== '1', 'Requires enabled running local services and dedicated agency databases.');
 test.describe.configure({ mode: 'serial' });
@@ -102,10 +103,13 @@ async function signin(page: Page, person: 'A' | 'B') {
   for (const name of Object.values(names)) await expect(page.getByRole('checkbox', { name: 'Select ' + name })).not.toBeChecked();
 }
 async function connect(page: Page, services: Service[]) {
+  await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
   for (const service of services) {
     const checkbox = page.getByRole('checkbox', { name: 'Select ' + names[service] });
-    await checkbox.focus(); await checkbox.press('Space');
+    if(!await checkbox.isChecked()){await expect(checkbox).toBeEnabled();await checkbox.focus();await checkbox.press('Space');await expect(checkbox).toBeChecked();}
   }
+  await expect(page.getByRole('checkbox',{name:'Select '+names[services.at(-1)!]})).toBeChecked();
+  if((await page.locator('.consent').getByText('Selected count: 0',{exact:true}).count())>0){await expect(page.getByRole('button',{name:'Disconnect '+names[services[0]]})).toBeVisible();const current=await page.request.get(portal+'/api/my-services');expect(current.status()).toBe(200);return await current.json() as Schema['Dashboard'];}
   const consent = page.waitForResponse(response => matches(response, '/api/consents', 'POST'));
   const dashboard = page.waitForResponse(response => matches(response, '/api/my-services'));
   await activate(page.getByRole('button', { name: 'Allow selected status checks' }));
@@ -320,14 +324,12 @@ test('college student bundle: isolated consent, requests, approval, launch and r
     await refresh(page);
     await expect(page.getByRole('button', { name: 'Open ' + names[service] })).toHaveCount(0);
   }
-  // A reload clears browser selections; grant new bundle-owned connections for
-  // a separate disconnection assertion while manually connected health stays.
+  // A reload restores session ownership without renewing consent. Removing the
+  // college owner still preserves the independently connected health service.
   await page.goto(portal + '/my-services');
-  await college.getByRole('checkbox', { name: 'Recommend FAFSA Application Demo' }).check();
-  await college.getByRole('checkbox', { name: 'Recommend IRS Tax Records Demo' }).check();
-  await activate(college.getByRole('button', { name: 'Use selected recommendations' }));
-  await page.getByRole('checkbox', { name: 'Select Health Coverage Demo' }).check();
-  await activate(page.getByRole('button', { name: 'Allow selected status checks' }));
+  await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
+  await expect(college.getByRole('checkbox',{name:'Recommend FAFSA Application Demo'})).toBeChecked();
+  await expect(college.getByRole('checkbox',{name:'Recommend IRS Tax Records Demo'})).toBeChecked();
   await expect(page.getByRole('button', { name: 'Disconnect FAFSA Application Demo' })).toBeVisible();
   await activate(college.getByRole('button', { name: 'Deactivate bundle' }));
   await expect(page.getByRole('button', { name: 'Disconnect FAFSA Application Demo' })).toHaveCount(0);
@@ -375,4 +377,69 @@ test('synthetic lifecycle: denial and information cancellation block late respon
   await activate(portalTab.getByRole('button',{name:'Check request for IRS Tax Records Demo'})); await activate(portalTab.getByRole('button',{name:'Cancel request for IRS Tax Records Demo'})); await expect(portalTab.getByText('Request cancelled',{exact:true})).toBeVisible();
   await citizen.getByLabel('Yes').check(); const late=citizen.waitForResponse(r=>new URL(r.url()).pathname==='/information' && r.request().method()==='POST'); await activate(citizen.getByRole('button',{name:'Submit response'})); expect((await late).status()).toBe(409);
  } finally { await context.close(); }
+});
+
+test('all five bundle reviews edit before consent and isolate overlapping connections', async ({page}) => {
+ await signin(page,'B');
+ const catalogResponse=await page.request.get(portal+'/api/catalog'); const catalog:Schema['Catalog']=await catalogResponse.json();
+ expect(catalog.bundles).toHaveLength(5);
+ let privateCalls=0; let transactionCalls=0;
+ page.on('request',r=>{const u=new URL(r.url());if(u.origin===portal && u.pathname==='/api/my-services')privateCalls++;if(u.origin===portal && /\/requests|\/launch$/.test(u.pathname) && r.method()==='POST')transactionCalls++;});
+ for(const bundle of catalog.bundles){
+  const review=page.getByRole('article',{name:bundle.name});
+  const chosen=bundle.service_ids[0] as Service;
+  for(const id of bundle.service_ids)await review.getByRole('checkbox',{name:'Recommend '+names[id as Service]}).check();
+  for(const id of bundle.service_ids.slice(1))await review.getByRole('checkbox',{name:'Recommend '+names[id as Service]}).uncheck();
+  await expect(review.getByText('Selected: 1 of '+bundle.service_ids.length)).toBeVisible();
+  await expect(review.getByText(/Requested operation: status check/)).toHaveCount(bundle.service_ids.length);
+  await expect(review.getByText(/Duration: this session only/)).toHaveCount(bundle.service_ids.length);
+  await expect(review.getByText(/Data boundary: agency-owned/)).toHaveCount(bundle.service_ids.length);
+  const before=privateCalls; await activate(review.getByRole('button',{name:'Use selected recommendations'}));expect(privateCalls).toBe(before);
+  const consent=page.waitForResponse(r=>matches(r,'/api/consents','POST'));const dashboard=page.waitForResponse(r=>matches(r,'/api/my-services'));
+  await activate(page.getByRole('button',{name:'Allow selected status checks'}));
+  const permission=await consent;expect(permission.status()).toBe(200);expect(permission.request().postDataJSON()).toEqual({service_ids:[chosen],purpose:'status'});
+  const result:Schema['Dashboard']=await(await dashboard).json();expect(result.statuses.map(s=>s.service_id)).toEqual([chosen]);
+  await expect(page.getByRole('button',{name:'Disconnect '+names[chosen]})).toHaveCount(1);expect(privateCalls).toBe(before+1);
+  const withdrawal=page.waitForResponse(r=>matches(r,'/api/selections','PUT'));
+  await activate(review.getByRole('button',{name:'Deactivate bundle'}));expect((await withdrawal).status()).toBe(200);
+  await expect(page.getByRole('button',{name:'Disconnect '+names[chosen]})).toHaveCount(0);
+ }
+ const shared=catalog.services.find(s=>catalog.bundles.filter(b=>b.service_ids.includes(s.id)).length>1)!;
+ const owners=catalog.bundles.filter(b=>b.service_ids.includes(shared.id)).slice(0,2);
+ for(const owner of owners){const review=page.getByRole('article',{name:owner.name});await review.getByRole('checkbox',{name:'Recommend '+shared.name}).check();await activate(review.getByRole('button',{name:'Use selected recommendations'}));}
+ await expect(page.getByRole('button',{name:'Allow selected status checks'})).toBeEnabled();
+ const before=privateCalls;await activate(page.getByRole('button',{name:'Allow selected status checks'}));await expect(page.getByRole('button',{name:'Disconnect '+shared.name})).toHaveCount(1);expect(privateCalls).toBe(before+1);
+ await page.reload();await expect(page.getByRole('button',{name:'Disconnect '+shared.name})).toHaveCount(1);
+ await activate(page.getByRole('article',{name:owners[0].name}).getByRole('button',{name:'Deactivate bundle'}));await expect(page.getByRole('button',{name:'Disconnect '+shared.name})).toHaveCount(1);
+ await activate(page.getByRole('article',{name:owners[1].name}).getByRole('button',{name:'Deactivate bundle'}));await expect(page.getByRole('button',{name:'Disconnect '+shared.name})).toHaveCount(0);
+ expect(transactionCalls).toBe(0);
+ await activate(page.getByRole('button',{name:'Sign out'}));await expect(page.getByRole('link',{name:signInLabel})).toBeVisible();await page.goBack();await expect(page.getByRole('button',{name:/Disconnect /})).toHaveCount(0);
+});
+
+test('native retry generation survives two lost portal responses and a reload',async({page})=>{
+ await signin(page,'B');await connect(page,['health']);
+ const refs:string[]=[];const keys:string[]=[];const generations:string[]=[];let completed=0;
+ await page.route(portal+'/api/services/health/requests',async route=>{
+  const response=await route.fetch();if(response.status()!==200)throw new Error('Synthetic retry operation failed.');
+  const result:Schema['AccessRequest']=await response.json();refs.push(result.id);const headers=route.request().headers();keys.push(headers['idempotency-key']);generations.push(headers['x-cax-operation-intent']+':'+headers['x-cax-operation-generation']);completed++;
+  if(completed<=2)await route.abort('failed');else await route.fulfill({response});
+ });
+ await activate(page.getByRole('button',{name:'Request access to Health Coverage Demo'}));await activate(page.getByRole('button',{name:'Confirm request access'}));
+ await expect(page.getByRole('button',{name:'Retry same request for Health Coverage Demo'})).toBeVisible();
+ // Make the original request terminal while its successful response is still lost.
+ const session:Schema['Session']=await (await page.request.get(portal+'/api/session')).json();
+ const current:Schema['AccessRequestV2']=await (await page.request.get(portal+'/api/v2/services/health/requests/'+refs[0])).json();
+ const cancelPath=portal+'/api/v2/services/health/requests/'+refs[0];
+ const rejectedKey=crypto.randomUUID();
+ const conflict=await page.request.delete(cancelPath,{headers:{'X-CSRF-Token':session.csrf_token,'Idempotency-Key':rejectedKey,'X-CAX-Operation-Intent':'new','X-CAX-Operation-Generation':'0'},data:{expected_version:current.version+1}});
+ expect(conflict.status()).toBe(409);
+ const retryConflict=await page.request.delete(cancelPath,{headers:{'X-CSRF-Token':session.csrf_token,'Idempotency-Key':crypto.randomUUID(),'X-CAX-Operation-Intent':'retry','X-CAX-Operation-Generation':'1'},data:{expected_version:current.version}});
+ expect(retryConflict.status()).toBe(409);
+ const cancelled=await page.request.delete(cancelPath,{headers:{'X-CSRF-Token':session.csrf_token,'Idempotency-Key':crypto.randomUUID(),'X-CAX-Operation-Intent':'new','X-CAX-Operation-Generation':'1'},data:{expected_version:current.version}});
+ expect(cancelled.status()).toBe(200);expect((await cancelled.json()).state).toBe('cancelled');
+ await page.reload();await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
+ await activate(page.getByRole('button',{name:'Retry same request for Health Coverage Demo'}));await expect.poll(()=>completed).toBe(2);
+ await activate(page.getByRole('button',{name:'Retry same request for Health Coverage Demo'}));await expect(page.getByText('Request cancelled',{exact:true})).toBeVisible();
+ expect(refs).toHaveLength(3);expect(new Set(refs).size).toBe(1);expect(keys[1]).not.toBe(keys[0]);expect(keys[2]).toBe(keys[1]);expect(generations).toEqual(['new:0','retry:1','retry:1']);
+ await activate(page.getByRole('button',{name:'Sign out'}));
 });

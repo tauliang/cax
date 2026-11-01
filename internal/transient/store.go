@@ -130,3 +130,15 @@ func (s *Store[T]) Len() int {
 	s.purge(s.opts.Now())
 	return len(s.entries)
 }
+
+// DeleteIf retires a captured context atomically without deleting its replacement.
+func (s *Store[T]) DeleteIf(key string, matches func(T) bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.entries[key]
+	if !ok || !matches(e.value) {
+		return false
+	}
+	delete(s.entries, key)
+	return true
+}

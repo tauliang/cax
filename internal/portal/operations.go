@@ -49,7 +49,12 @@ func (s *Server) createRequest(w http.ResponseWriter, r *http.Request) {
 		invalid(w)
 		return
 	}
-	s.requestOperation(w, r, id, state, agency, operation{action: "request_access", purpose: "request_access", path: "/access-requests", schema: "AccessRequest", idempotencyKey: key, confirmed: true})
+	intent, generation, valid := operationProtocol(r)
+	if !valid {
+		invalid(w)
+		return
+	}
+	s.requestOperation(w, r, id, state, agency, operation{intent: intent, generation: generation, action: "request_access", purpose: "request_access", path: "/access-requests", schema: "AccessRequest", idempotencyKey: key, confirmed: true})
 }
 
 func (s *Server) readRequest(w http.ResponseWriter, r *http.Request)   { s.ownedRequest(w, r, false) }
@@ -66,6 +71,12 @@ func (s *Server) ownedRequest(w http.ResponseWriter, r *http.Request, cancel boo
 	}
 	op := operation{action: "read_request", purpose: "status", path: "/access-requests/" + url.PathEscape(requestID), schema: "AccessRequest", requestID: requestID}
 	if cancel {
+		var valid bool
+		op.intent, op.generation, valid = operationProtocol(r)
+		if !valid {
+			invalid(w)
+			return
+		}
 		op.action = "cancel_request"
 		op.purpose = "cancel_request"
 		op.path += "/cancel"
@@ -102,8 +113,15 @@ func (s *Server) requestOperation(w http.ResponseWriter, r *http.Request, id str
 			return
 		}
 	}
+	var valid bool
+	op, valid = s.reserveAttempt(id, state, agency.ServiceID, op)
+	if !valid {
+		forbidden(w)
+		return
+	}
 	var result contracts.AccessRequest
 	if _, err := s.invoke(r.Context(), id, state, agency.ServiceID, op, &result); err != nil {
+		s.finishAttempt(id, state, agency.ServiceID, op, err)
 		operationError(w, err)
 		return
 	}
@@ -111,13 +129,14 @@ func (s *Server) requestOperation(w http.ResponseWriter, r *http.Request, id str
 		unavailable(w)
 		return
 	}
+	s.finishAttempt(id, state, agency.ServiceID, op, nil)
 	if op.action != "read_request" {
 		s.sessions.Update(id, func(current session) session {
-			if current.Generation != state.Generation {
+			if !sameData(current, state, agency.ServiceID) {
 				return current
 			}
 			current = clone(current)
-			current.Generation++
+			current.Revisions[agency.ServiceID]++
 			delete(current.Cache, agency.ServiceID)
 			return current
 		})
@@ -159,7 +178,7 @@ func (s *Server) startLaunch(w http.ResponseWriter, r *http.Request) {
 	}
 	intent := random()
 	expires := earliest(s.opts.Now().Add(30*time.Second), state.ExpiresAt, state.Consents[agency.ServiceID].ExpiresAt, s.opts.ValidUntil)
-	if err := s.launches.Put(intent, launch{Session: id, Service: agency.ServiceID, Generation: state.Generation, ExpiresAt: expires}); err != nil {
+	if err := s.launches.Put(intent, launch{Session: id, Service: agency.ServiceID, Generation: state.Generation, Binding: state.Bindings[agency.ServiceID], Revision: state.Revisions[agency.ServiceID], ExpiresAt: expires}); err != nil {
 		unavailable(w)
 		return
 	}
@@ -183,7 +202,7 @@ func (s *Server) handoff(w http.ResponseWriter, r *http.Request, token, service 
 		return "", session{}, launch{}, false
 	}
 	intent, ok := s.launches.Get(token)
-	if !ok || intent.Session != id || intent.Service != service || intent.Generation != state.Generation || !s.opts.Now().Before(intent.ExpiresAt) || !s.current(id, state.Generation, service) {
+	if !ok || intent.Session != id || intent.Service != service || intent.Generation != state.Generation || intent.Binding != state.Bindings[service] || intent.Revision != state.Revisions[service] || !s.opts.Now().Before(intent.ExpiresAt) || !s.current(id, state, service) {
 		invalid(w)
 		return "", session{}, launch{}, false
 	}
@@ -241,7 +260,7 @@ func (s *Server) completeLaunch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.opts.Now()
-	if !opaque(result.Intent, 32, 128) || !now.Before(result.ExpiresAt) || result.ExpiresAt.After(now.Add(30*time.Second)) || result.ExpiresAt.After(expires) || !now.Before(intent.ExpiresAt) {
+	if !opaque(result.Intent, 32, 128) || !now.Before(result.ExpiresAt) || result.ExpiresAt.After(now.Add(30*time.Second)) || result.ExpiresAt.After(expires) || !now.Before(intent.ExpiresAt) || !s.currentData(id, state, service) {
 		unavailable(w)
 		return
 	}

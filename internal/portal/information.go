@@ -62,7 +62,7 @@ func (s *Server) startInformation(w http.ResponseWriter, r *http.Request) {
 	}
 	token := random()
 	expires := earliest(s.opts.Now().Add(30*time.Second), state.ExpiresAt, state.Consents[route.ServiceID].ExpiresAt, s.opts.ValidUntil)
-	if err := s.informationHandoffs.Put(token, informationHandoff{Session: id, Service: route.ServiceID, Request: request, Version: input.ExpectedVersion, Generation: state.Generation, ExpiresAt: expires}); err != nil {
+	if err := s.informationHandoffs.Put(token, informationHandoff{Session: id, Service: route.ServiceID, Request: request, Version: input.ExpectedVersion, Generation: state.Generation, Binding: state.Bindings[route.ServiceID], Revision: state.Revisions[route.ServiceID], ExpiresAt: expires}); err != nil {
 		unavailable(w)
 		return
 	}
@@ -78,7 +78,7 @@ func (s *Server) informationHandoff(w http.ResponseWriter, r *http.Request, toke
 		return "", session{}, informationHandoff{}, false
 	}
 	intent, ok := s.informationHandoffs.Get(token)
-	if !ok || intent.Session != id || intent.Service != service || intent.Generation != state.Generation || !s.opts.Now().Before(intent.ExpiresAt) || !s.current(id, state.Generation, service) {
+	if !ok || intent.Session != id || intent.Service != service || intent.Generation != state.Generation || intent.Binding != state.Bindings[service] || intent.Revision != state.Revisions[service] || !s.opts.Now().Before(intent.ExpiresAt) || !s.current(id, state, service) {
 		invalid(w)
 		return "", session{}, informationHandoff{}, false
 	}
@@ -144,7 +144,7 @@ func (s *Server) completeInformation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.opts.Now()
-	if !opaque(result.Intent, 32, 128) || !now.Before(result.ExpiresAt) || result.ExpiresAt.After(now.Add(30*time.Second)) || result.ExpiresAt.After(expires) || !now.Before(intent.ExpiresAt) || !s.current(id, state.Generation, service) {
+	if !opaque(result.Intent, 32, 128) || !now.Before(result.ExpiresAt) || result.ExpiresAt.After(now.Add(30*time.Second)) || result.ExpiresAt.After(expires) || !now.Before(intent.ExpiresAt) || !s.currentData(id, state, service) {
 		unavailable(w)
 		return
 	}
@@ -235,9 +235,20 @@ func (s *Server) cancelVersionedRequest(w http.ResponseWriter, r *http.Request) 
 		forbidden(w)
 		return
 	}
+	intent, generation, valid := operationProtocol(r)
+	if !valid {
+		invalid(w)
+		return
+	}
 	var result contracts.AccessRequestV2
-	_, err := s.invoke(r.Context(), id, state, route.ServiceID, operation{action: "cancel_request", purpose: "cancel_request", path: "/access-requests/" + url.PathEscape(request) + "/cancel", schema: "AccessRequestV2", requestID: request, idempotencyKey: key, expectedVersion: input.ExpectedVersion, versioned: true}, &result)
+	op, valid := s.reserveAttempt(id, state, route.ServiceID, operation{intent: intent, generation: generation, action: "cancel_request", purpose: "cancel_request", path: "/access-requests/" + url.PathEscape(request) + "/cancel", schema: "AccessRequestV2", requestID: request, idempotencyKey: key, expectedVersion: input.ExpectedVersion, versioned: true})
+	if !valid {
+		forbidden(w)
+		return
+	}
+	_, err := s.invoke(r.Context(), id, state, route.ServiceID, op, &result)
 	if err != nil {
+		s.finishAttempt(id, state, route.ServiceID, op, err)
 		operationError(w, err)
 		return
 	}
@@ -245,12 +256,13 @@ func (s *Server) cancelVersionedRequest(w http.ResponseWriter, r *http.Request) 
 		unavailable(w)
 		return
 	}
+	s.finishAttempt(id, state, route.ServiceID, op, nil)
 	s.sessions.Update(id, func(current session) session {
-		if current.Generation != state.Generation {
+		if !sameData(current, state, route.ServiceID) {
 			return current
 		}
 		current = clone(current)
-		current.Generation++
+		current.Revisions[route.ServiceID]++
 		delete(current.Cache, route.ServiceID)
 		return current
 	})

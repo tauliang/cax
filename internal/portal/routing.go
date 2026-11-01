@@ -19,6 +19,8 @@ import (
 )
 
 type operation struct {
+	intent                                                              string
+	generation                                                          uint64
 	action, purpose, path, schema, requestID, idempotencyKey, challenge string
 	confirmed                                                           bool
 	expectedVersion                                                     int64
@@ -108,12 +110,12 @@ func post(ctx context.Context, client *http.Client, address string, value, dst a
 	return nil
 }
 
-func (s *Server) current(id string, generation uint64, service string) bool {
+func (s *Server) current(id string, captured session, service string) bool {
 	if !s.ready.Load() || !s.opts.Now().Before(s.opts.ValidUntil) {
 		return false
 	}
 	state, ok := s.load(id)
-	if !ok || state.Closing || state.Generation != generation {
+	if !ok || state.Closing || state.Generation != captured.Generation || state.Bindings[service] != captured.Bindings[service] {
 		return false
 	}
 	consent, ok := state.Consents[service]
@@ -149,7 +151,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if !s.opts.Now().Before(s.opts.ValidUntil) || !route.available(s.opts.Now()) {
 		return time.Time{}, upstreamError{503}
 	}
-	if !s.current(id, state.Generation, service) {
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
@@ -163,7 +165,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	bound := state.Consents[service]
 	now := s.opts.Now()
 	expiry := earliest(now.Add(time.Minute), bound.ExpiresAt, state.ExpiresAt, s.opts.ValidUntil)
-	manifest, err := trust.Sign(federation.ConsentManifest{ContextHandle: state.Context, AgencyID: route.ID, ServiceID: service, Action: op.action, Purpose: op.purpose, ConsentID: bound.ID, Generation: state.Generation, IssuedAt: now, ExpiresAt: expiry}, s.opts.Keys.Signing, "cax-consent+jws")
+	manifest, err := trust.Sign(federation.ConsentManifest{ContextHandle: state.Context, AgencyID: route.ID, ServiceID: service, Action: op.action, Purpose: op.purpose, ConsentID: bound.ID, Generation: bound.Generation, IssuedAt: now, ExpiresAt: expiry}, s.opts.Keys.Signing, "cax-consent+jws")
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -171,7 +173,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	var assertion federation.Envelope
 	if err := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/assertions", federation.AssertionRequest{Action: op.action, AgencyId: route.ID, ConsentManifest: manifest, ContextHandle: state.Context, Nonce: nonce, Purpose: op.purpose, ServiceId: service}, &assertion); err != nil {
 		if errorStatus(err) == http.StatusUnauthorized {
-			s.sessions.Delete(id)
+			s.expireContext(id, state)
 		}
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
@@ -182,7 +184,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		route.record(s.opts.Now(), false)
 		return time.Time{}, upstreamError{503}
 	}
-	if !s.current(id, state.Generation, service) {
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	input := federation.AgencyRequest{Action: op.action, Assertion: assertion.Payload, Nonce: nonce, ServiceId: service}
@@ -250,7 +252,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 			return time.Time{}, upstreamError{503}
 		}
 	}
-	if !s.current(id, state.Generation, service) {
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	route.record(now, true)
@@ -261,7 +263,7 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 	if cached, ok := state.Cache[service]; ok && s.opts.Now().Before(cached.ExpiresAt) {
 		return cached.Status
 	}
-	key := id + ":" + strconv.FormatUint(state.Generation, 10) + ":" + service
+	key := id + ":" + strconv.FormatUint(state.Generation, 10) + ":" + service + ":" + strconv.FormatUint(state.Bindings[service].Generation, 10) + ":" + strconv.FormatUint(state.Revisions[service], 10)
 	done := s.group.DoChan(key, func() (any, error) {
 		var status contracts.ServiceStatus
 		expiry, err := s.invoke(ctx, id, state, service, operation{action: "status", purpose: "status", path: "/access-status:batch", schema: "ServiceStatus"}, &status)
@@ -275,7 +277,7 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 		status.ValidUntil = expires
 		stored := false
 		s.sessions.Update(id, func(current session) session {
-			if current.Generation != state.Generation {
+			if !sameData(current, state, service) {
 				return current
 			}
 			bound, ok := current.Consents[service]
@@ -358,8 +360,27 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}
-	if live.Generation != state.Generation {
-		statuses = []contracts.ServiceStatus{}
+	filtered := []contracts.ServiceStatus{}
+	for _, result := range statuses {
+		if sameData(live, state, result.ServiceId) {
+			if _, ok := live.Consents[result.ServiceId]; ok {
+				filtered = append(filtered, result)
+			}
+		}
 	}
+	statuses = filtered
 	transport.JSON(w, 200, contracts.Dashboard{Statuses: statuses})
+}
+
+// sameData is also the extension point for service-scoped event invalidation.
+func sameData(current, captured session, service string) bool {
+	return !current.Closing && current.Generation == captured.Generation && current.Bindings[service] == captured.Bindings[service] && current.Revisions[service] == captured.Revisions[service]
+}
+
+func (s *Server) currentData(id string, captured session, service string) bool {
+	if !s.current(id, captured, service) {
+		return false
+	}
+	live, ok := s.load(id)
+	return ok && sameData(live, captured, service)
 }

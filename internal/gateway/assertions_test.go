@@ -15,6 +15,11 @@ func requestFor(t *testing.T, f *fixture, session federation.GatewaySession, age
 	if agency == "agency-b" {
 		service = "demo-b"
 	}
+	if ctx, ok := f.g.contexts.Peek(session.ContextHandle); ok {
+		if _, exists := ctx.Consents[service]; !exists {
+			wantStatus(t, f.call(t, "cax", "POST", "/internal/v1/consents", updateConsent(t, f, session, agency, 1, true)), 204)
+		}
+	}
 	manifest := federation.ConsentManifest{ContextHandle: session.ContextHandle, AgencyID: agency, ServiceID: service, Action: "status", Purpose: "service-status", ConsentID: "explicit-consent", Generation: 1, IssuedAt: f.now, ExpiresAt: f.now.Add(time.Minute)}
 	signed, err := trust.Sign(manifest, f.signing, "cax-consent+jws")
 	check(t, err)

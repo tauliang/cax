@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description CAX mTLS only. Envelope payload is a cax-consent-update+jws signed ConsentUpdate. Register or retire authority before asserting a service. Exact generation repeats are idempotent; older or conflicting generations fail. Tombstones live until parent context expiry. No identity is returned. */
+        post: operations["updateServiceConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/assertions": {
         parameters: {
             query?: never;
@@ -225,6 +242,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ConsentUpdate: {
+            context_handle: string;
+            agency_id: string;
+            service_id: string;
+            consent_id: string;
+            generation: number;
+            active: boolean;
+            /** Format: date-time */
+            issued_at: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
         ActionPolicyRequirement: {
             /** @enum {string} */
             version: "1.0.0";
@@ -328,6 +357,56 @@ export interface operations {
                 content?: never;
             };
             /** @description Safe error; sign-in remains unavailable */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateServiceConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Envelope"];
+            };
+        };
+        responses: {
+            /** @description Service consent generation is current */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid signed authority */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Parent context expired */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Retired or conflicting generation */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Safe error; retry the same binding */
             default: {
                 headers: {
                     [name: string]: unknown;

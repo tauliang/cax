@@ -46,7 +46,7 @@ bin/democtl --agency agency-d enroll --person person-a --state unconnected
 7. Revoke the grant with `bin/democtl --agency agency-c grant --person person-a --state revoked --operator demo-reviewer`. Refreshing removes launch availability; the agency also enforces revocation on protected actions.
 8. Repeat using `agency-d` for IRS Tax Records Demo.
 
-The retirement and college bundles have separate selections and activation controls. Deactivating one withdraws only its own connections; manual connections and services still used by another active bundle remain connected. Agency records and requests remain owned by their agencies. Nothing is preselected, inferred from identity, or saved in browser storage across sign-in/reload/logout.
+The retirement and college bundles have separate selections and activation controls. Deactivating one withdraws only its own connections; manual connections and services still used by another active bundle remain connected. Agency records and requests remain owned by their agencies. Nothing is preselected, inferred from identity, or saved in browser storage. Applied choices and valid consent restore from ephemeral server-session state on reload without renewal; sign-out, expiry and restart clear them. See the [consent recovery runbook](evidence/enrichment/E10.2.md).
 
 ## Existing deployments and Compose
 

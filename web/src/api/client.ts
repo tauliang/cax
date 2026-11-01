@@ -2,10 +2,11 @@ export type Fetcher = typeof fetch;
 export class APIError extends Error {
   constructor(public readonly status: number) { super('The service could not complete this operation.'); }
 }
-export async function api<T>(fetcher: Fetcher, path: string, options: { method?: 'GET' | 'POST' | 'DELETE'; csrf?: string; body?: unknown; key?: string } = {}): Promise<T> {
+export async function api<T>(fetcher: Fetcher, path: string, options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; csrf?: string; body?: unknown; key?: string; operation?: {intent: 'new' | 'retry'; generation: number} } = {}): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   if (options.csrf) headers.set('X-CSRF-Token', options.csrf);
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+  if(options.operation){headers.set('X-CAX-Operation-Intent',options.operation.intent);headers.set('X-CAX-Operation-Generation',String(options.operation.generation));}
   if (options.key) headers.set('Idempotency-Key', options.key);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);

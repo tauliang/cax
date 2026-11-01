@@ -6,6 +6,7 @@ import Confirmation from './Confirmation';
 import caxLogo from './assets/cax-logo.svg';
 
 type S = components['schemas'];
+type OperationProtocol = {intent:'new'|'retry';generation:number};
 const groups: [Group, string][] = [['ready', 'Ready to use'], ['attention', 'Needs attention'], ['progress', 'In progress']];
 const toggle = (items: string[], id: string) => items.includes(id) ? items.filter(item => item !== id) : [...items, id];
 
@@ -18,7 +19,9 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [recommendations, setRecommendations] = useState<Record<string, string[]>>({});
   const [activeBundles, setActiveBundles] = useState<Record<string, string[]>>({});
-  const bundleConnections = useRef(new Set<string>());
+  const manualSelections = useRef(new Set<string>());
+  const selectionRevision = useRef(0);
+  const localWithdrawals = useRef(new Map<string,boolean>());
   const serviceVersions = useRef(new Map<string, number>());
   const [withdrawals, setWithdrawals] = useState<string[]>([]);
   const [connected, setConnected] = useState<string[]>([]);
@@ -39,9 +42,10 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [logoutUnconfirmed, setLogoutUnconfirmed] = useState(false);
   const [requests, setRequests] = useState<Record<string, S['AccessRequest']>>({});
   const [versionedRequests, setVersionedRequests] = useState<Record<string, S['AccessRequestV2']>>({});
-  const cancellationKeys = useRef(new Map<string,{version:number; key:string}>());
+  const cancellationKeys = useRef(new Map<string,{version:number; key:string; operation:OperationProtocol; rejected?:boolean}>());
   const [unknownRequests, setUnknownRequests] = useState<string[]>([]);
   const requestKeys = useRef(new Map<string, string>());
+  const requestProtocols = useRef(new Map<string,OperationProtocol>());
   const [confirmation, setConfirmation] = useState<{ service: S['Service']; action: 'request_access' | 'launch' } | null>(null);
 
   function clearPrivate(message: string) {
@@ -49,8 +53,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     connectedRef.current = [];
     setSession(null); setConnected([]); setStatuses([]); setSelected([]);
     setRecommendations({}); setActiveBundles({}); setNotice(''); setError(message);
-    setRequests({}); setVersionedRequests({}); cancellationKeys.current.clear(); setUnknownRequests([]); requestKeys.current.clear(); setConfirmation(null);
-    setWithdrawals([]); bundleConnections.current.clear(); serviceVersions.current.clear();
+    setRequests({}); setVersionedRequests({}); cancellationKeys.current.clear(); setUnknownRequests([]); requestKeys.current.clear(); requestProtocols.current.clear(); localWithdrawals.current.clear(); setConfirmation(null);
+    setWithdrawals([]); manualSelections.current.clear(); selectionRevision.current = 0; serviceVersions.current.clear();
     setMasked(false); setList(false); setFilter('all');
     idleDeadline.current = 0;
   }
@@ -66,7 +70,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   useEffect(() => {
     let live = true;
     void loadCatalog();
-    void api<S['Session']>(fetcher, '/api/session').then(value => { if (live) { if (value.authenticated) rememberServerActivity(); setSession(value.authenticated ? value : null); } }).catch(() => { if (live) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live) setCheckingSession(false); });
+    void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live) { if (value.authenticated) { rememberServerActivity(); setSession(value); const captured=epoch.current; const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live) setCheckingSession(false); });
     return () => { live = false; epoch.current++; };
   }, [fetcher]);
   useEffect(() => {
@@ -130,42 +134,67 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     }));
     setNotice('Service statuses updated. Each agency remains responsible for its decision.');
   }
+  function installSelections(value: S['SelectionState'], restoreDrafts = false) {
+    if(value.revision<selectionRevision.current)return;
+    selectionRevision.current=value.revision;
+    for(const [id,acknowledged] of localWithdrawals.current){if(acknowledged && !value.connected_service_ids.includes(id) && !value.pending_withdrawals.includes(id))localWithdrawals.current.delete(id);}
+    const masked=new Set(localWithdrawals.current.keys());
+    value={...value,connected_service_ids:value.connected_service_ids.filter(id=>!masked.has(id)),manual_service_ids:value.manual_service_ids.filter(id=>!masked.has(id)),bundles:Object.fromEntries(Object.entries(value.bundles).map(([owner,ids])=>[owner,ids.filter(id=>!masked.has(id))])),pending_withdrawals:[...new Set([...value.pending_withdrawals,...masked])],pending_request_services:value.pending_request_services.filter(id=>!masked.has(id))};
+    const removed=connectedRef.current.filter(id=>!value.connected_service_ids.includes(id));
+    for(const id of [...removed,...value.connected_service_ids.filter(id=>!connectedRef.current.includes(id))]) serviceVersions.current.set(id,(serviceVersions.current.get(id)??0)+1);
+    manualSelections.current=new Set(value.manual_service_ids);
+    setActiveBundles(value.bundles); if(restoreDrafts) setRecommendations(value.bundles);
+    connectedRef.current=value.connected_service_ids;setConnected(value.connected_service_ids);
+    setSelected([...new Set([...value.manual_service_ids,...Object.values(value.bundles).flat()])].filter(id=>!value.connected_service_ids.includes(id)&&!value.pending_withdrawals.includes(id)));
+    setWithdrawals(value.pending_withdrawals);
+    setStatuses(items=>items.filter(item=>value.connected_service_ids.includes(item.service_id)));
+    setRequests(items=>Object.fromEntries(Object.entries(items).filter(([id])=>!removed.includes(id))));
+    setVersionedRequests(items=>Object.fromEntries(Object.entries(items).filter(([id])=>!removed.includes(id))));
+    for(const id of removed){requestKeys.current.delete(id);requestProtocols.current.delete(id);for(const key of cancellationKeys.current.keys())if(key.startsWith(id+'/'))cancellationKeys.current.delete(key);}
+    setUnknownRequests(items=>[...new Set([...items.filter(id=>!removed.includes(id)),...value.pending_request_services])]);
+    setConfirmation(current=>current && removed.includes(current.service.id)?null:current);
+  }
+  async function recoverSelections(generation: number) {
+    const value=await api<S['SelectionState']>(fetcher,'/api/selections');
+    if(generation===epoch.current)installSelections(value);
+  }
+  async function saveSelections(generation:number,bundles:Record<string,string[]>,manual:string[]) {
+    try {
+      const value=await api<S['SelectionState']>(fetcher,'/api/selections',{method:'PUT',csrf:session!.csrf_token,body:{expected_revision:selectionRevision.current,bundles,manual_service_ids:manual} satisfies S['SelectionInput']});
+      if(generation===epoch.current)installSelections(value);
+    } catch(cause) { if(generation===epoch.current)await recoverSelections(generation);throw cause; }
+  }
+  function selectManual(id:string) {
+    const manual=toggle([...manualSelections.current],id);
+    if(!session){manualSelections.current=new Set(manual);setSelected(manual);return;}
+    manualSelections.current=new Set(manual);
+    setSelected([...new Set([...manual,...Object.values(activeBundles).flat()])].filter(service=>!connectedRef.current.includes(service)&&!withdrawals.includes(service)));
+    void run('selection',generation=>saveSelections(generation,activeBundles,manual));
+  }
   function grant() {
     void run('consent', async generation => {
-      const ids = selected.filter(id => !connectedRef.current.includes(id));
-      const consent = await api<S['Consent']>(fetcher, '/api/consents', { method: 'POST', csrf: session!.csrf_token, body: { service_ids: ids, purpose: 'status' } satisfies S['ConsentInput'] });
-      if (generation !== epoch.current) return;
-      for (const id of consent.service_ids) {
-        serviceVersions.current.set(id, (serviceVersions.current.get(id) ?? 0) + 1);
-        if (Object.values(activeBundles).some(ids => ids.includes(id))) bundleConnections.current.add(id);
-      }
-      connectedRef.current = [...new Set([...connectedRef.current, ...consent.service_ids])];
-      setConnected(connectedRef.current); setSelected([]);
-      await refresh(generation);
+      const ids=selected.filter(id=>!connectedRef.current.includes(id));
+      try {
+        await saveSelections(generation,activeBundles,[...manualSelections.current]);
+        if(generation!==epoch.current)return;
+        await api<S['Consent']>(fetcher,'/api/consents',{method:'POST',csrf:session!.csrf_token,body:{service_ids:ids,purpose:'status'} satisfies S['ConsentInput']});
+      } finally {if(generation===epoch.current)await recoverSelections(generation);}
+      if(generation===epoch.current)await refresh(generation);
     });
   }
-  function applyBundle(bundleID: string, ids: string[], deactivate = false) {
-    const previous = activeBundles[bundleID] ?? [];
-    const next = { ...activeBundles };
-    if (deactivate) delete next[bundleID];
-    else next[bundleID] = [...ids];
-    const retained = new Set(Object.values(next).flat());
-    for (const id of previous) {
-      if (!retained.has(id) && bundleConnections.current.has(id)) withdraw(id);
-    }
-    setSelected(items => [...new Set([
-      ...items.filter(id => !previous.includes(id) || retained.has(id)),
-      ...ids.filter(id => !connectedRef.current.includes(id) && !withdrawals.includes(id)),
-    ])]);
-    setActiveBundles(next);
-    if (deactivate) setRecommendations(items => ({ ...items, [bundleID]: [] }));
-    setNotice(deactivate
-      ? 'Bundle deactivated. Bundle connections are being disconnected; independent connections stay usable. Agency records are not cancelled.'
-      : 'Recommendations selected. Review the services and give explicit status consent below.');
+  function applyBundle(bundleID:string,ids:string[],deactivate=false) {
+    const next={...activeBundles};if(deactivate)delete next[bundleID];else next[bundleID]=[...ids];
+    void run('selection',async generation=>{
+      await saveSelections(generation,next,[...manualSelections.current]);
+      if(generation!==epoch.current)return;
+      if(deactivate)setRecommendations(items=>({...items,[bundleID]:[]}));
+      setNotice(deactivate?'Bundle deactivated. Independent and shared connections remain usable. Agency records are not cancelled.':'Recommendations selected. Review the services and give explicit status consent below.');
+    });
   }
   function withdraw(id: string) {
     void run('withdraw/' + id, async generation => {
-      bundleConnections.current.delete(id);
+      localWithdrawals.current.set(id,false);
+      manualSelections.current.delete(id);
       serviceVersions.current.set(id, (serviceVersions.current.get(id) ?? 0) + 1);
       setWithdrawals(items => [...new Set([...items, id])]);
       connectedRef.current = connectedRef.current.filter(value => value !== id);
@@ -173,11 +202,12 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       setSelected(items => items.filter(value => value !== id));
       setRequests(items => Object.fromEntries(Object.entries(items).filter(([key]) => key !== id)));
       setVersionedRequests(items => Object.fromEntries(Object.entries(items).filter(([key]) => key !== id)));
-      cancellationKeys.current.clear();
-      requestKeys.current.delete(id); setUnknownRequests(items => items.filter(value => value !== id));
+      for (const key of cancellationKeys.current.keys()) if (key.startsWith(id + "/")) cancellationKeys.current.delete(key);
+      requestKeys.current.delete(id);requestProtocols.current.delete(id); setUnknownRequests(items => items.filter(value => value !== id));
       await api(fetcher, '/api/consents/' + encodeURIComponent(id), { method: 'DELETE', csrf: session!.csrf_token });
       if (generation === epoch.current) {
-        setWithdrawals(items => items.filter(value => value !== id));
+        localWithdrawals.current.set(id,true);
+        await recoverSelections(generation);
         setNotice('Service disconnected. Status permission has been withdrawn.');
       }
     });
@@ -186,14 +216,20 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     void run('request/' + service.id, async generation => {
       const version = serviceVersions.current.get(service.id);
       if (fresh && ((versionedRequests[service.id] && !['pending','information_required'].includes(versionedRequests[service.id].state)) || (requests[service.id] && requests[service.id].state !== 'pending'))) {
-        requestKeys.current.delete(service.id);
+        requestKeys.current.delete(service.id);requestProtocols.current.delete(service.id);
         setRequests(items => Object.fromEntries(Object.entries(items).filter(([id]) => id !== service.id)));
         setVersionedRequests(items => Object.fromEntries(Object.entries(items).filter(([id]) => id !== service.id)));
+      }
+      let protocol=requestProtocols.current.get(service.id);
+      if(!protocol){
+        const snapshot=await api<S['SelectionState']>(fetcher,'/api/selections');
+        if(generation!==epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id)!==version)return;
+        protocol={intent:fresh?'new':'retry',generation:snapshot.request_generations?.[service.id]??0};requestProtocols.current.set(service.id,protocol);
       }
       const key = requestKeys.current.get(service.id) ?? crypto.randomUUID();
       requestKeys.current.set(service.id, key);
       try {
-        const value = await api<S['AccessRequest']>(fetcher, '/api/services/' + encodeURIComponent(service.id) + '/requests', { method: 'POST', csrf: session!.csrf_token, key, body: { confirmed: true, purpose: 'request_access' } satisfies S['TransactionInput'] });
+        const value = await api<S['AccessRequest']>(fetcher, '/api/services/' + encodeURIComponent(service.id) + '/requests', { method: 'POST', csrf: session!.csrf_token, key, operation:protocol, body: { confirmed: true, purpose: 'request_access' } satisfies S['TransactionInput'] });
         if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
         setRequests(items => ({ ...items, [service.id]: value }));
         setUnknownRequests(items => items.filter(id => id !== service.id));
@@ -206,28 +242,46 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       }
     });
   }
+  async function cancellationProtocol(service:string,request:string,fresh=false):Promise<OperationProtocol>{
+    const snapshot=await api<S['SelectionState']>(fetcher,'/api/selections');
+    return {intent:!fresh && snapshot.cancellation_requests?.[service]===request?'retry':'new',generation:snapshot.cancellation_generations?.[service]??0};
+  }
   function checkRequest(service: S['Service'], id: string, cancel = false) {
     void run('request/' + service.id, async generation => {
       const version = serviceVersions.current.get(service.id);
       if (service.allowed_actions.includes('information_handoff')) {
         const path = '/api/v2/services/' + encodeURIComponent(service.id) + '/requests/' + encodeURIComponent(id);
-        const retry = cancel ? cancellationKeys.current.get(id) : undefined;
+        const previous = cancel ? cancellationKeys.current.get(service.id + '/' + id) : undefined;
+        const retry = previous?.rejected ? undefined : previous;
         let value = retry ? versionedRequests[service.id] : await api<S['AccessRequestV2']>(fetcher, path);
         if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
         if (cancel) {
-          const attempt = retry ?? {version:value!.version,key:crypto.randomUUID()}; cancellationKeys.current.set(id,attempt);
-          try { value = await api<S['AccessRequestV2']>(fetcher,path,{method:'DELETE',csrf:session!.csrf_token,key:attempt.key,body:{expected_version:attempt.version}}); }
-          catch (cause) { if (cause instanceof APIError && cause.status === 409) { cancellationKeys.current.delete(id); const current=await api<S['AccessRequestV2']>(fetcher,path); if (generation===epoch.current && connectedRef.current.includes(service.id) && serviceVersions.current.get(service.id)===version) setVersionedRequests(items=>({...items,[service.id]:current})); } throw cause; }
-          cancellationKeys.current.delete(id);
+          const attempt = retry ?? {version:value!.version,key:crypto.randomUUID(),operation:await cancellationProtocol(service.id,id,previous?.rejected)};
+          if(generation!==epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id)!==version)return;
+          cancellationKeys.current.set(service.id + '/' + id,attempt);
+          try { value = await api<S['AccessRequestV2']>(fetcher,path,{method:'DELETE',csrf:session!.csrf_token,key:attempt.key,operation:attempt.operation,body:{expected_version:attempt.version}}); }
+          catch (cause) {
+            if (cause instanceof APIError && cause.status === 409) {
+              const current=await api<S['AccessRequestV2']>(fetcher,path);
+              if (generation===epoch.current && connectedRef.current.includes(service.id) && serviceVersions.current.get(service.id)===version) {
+                cancellationKeys.current.set(service.id+'/'+id,{...attempt,rejected:true});
+                setVersionedRequests(items=>({...items,[service.id]:current}));
+              }
+            }
+            throw cause;
+          }
+          cancellationKeys.current.delete(service.id + '/' + id);
         }
         if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
         if (!value) throw new Error('Request state unavailable');
-        setVersionedRequests(items => ({...items,[service.id]:value})); setUnknownRequests(items => items.filter(item => item !== service.id)); setNotice('Agency request ' + value.state.replace('_',' ') + '.'); return;
+        setVersionedRequests(items => ({...items,[service.id]:value})); setNotice('Agency request ' + value.state.replace('_',' ') + '.'); return;
       }
-      const value = await api<S['AccessRequest']>(fetcher, '/api/services/' + encodeURIComponent(service.id) + '/requests/' + encodeURIComponent(id), cancel ? { method: 'DELETE', csrf: session!.csrf_token } : {});
+      let attempt=cancellationKeys.current.get(service.id+'/'+id);
+      if(cancel && !attempt){attempt={version:0,key:crypto.randomUUID(),operation:await cancellationProtocol(service.id,id)};if(generation!==epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id)!==version)return;cancellationKeys.current.set(service.id+'/'+id,attempt);}
+      const value = await api<S['AccessRequest']>(fetcher, '/api/services/' + encodeURIComponent(service.id) + '/requests/' + encodeURIComponent(id), cancel ? { method: 'DELETE', csrf: session!.csrf_token,key:attempt!.key,operation:attempt!.operation } : {});
       if (generation !== epoch.current || !connectedRef.current.includes(service.id) || serviceVersions.current.get(service.id) !== version) return;
       setRequests(items => ({ ...items, [service.id]: value }));
-      setUnknownRequests(items => items.filter(item => item !== service.id));
+
       setNotice('Agency request ' + value.state + '.');
     });
   }
@@ -257,6 +311,9 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       }
     });
   }
+  function consentDetails(service: S['Service']) {
+    return <div className="consent-details"><p>Purpose: {service.purpose ?? service.description}</p><p>Requested operation: status check — current status, available actions, reason and check time.</p><p>Duration: this session only, until sign-out, 15 minutes idle or the session deadline{session ? ' (' + formatTime(session.expires_at) + ')' : ''}; disconnect at any time.</p><p>Data boundary: agency-owned accounts and decisions stay at {service.agency}. CAX keeps a temporary status summary. No identity attributes, evidence, request submission or protected launch are authorized by this permission.</p></div>;
+  }
   function serviceCard(status: S['ServiceStatus']) {
     const service = catalog!.services.find(item => item.id === status.service_id);
     if (!service) return null;
@@ -280,8 +337,8 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       {versioned?.state === 'information_required' && <button type="button" disabled={transactionBusy} onClick={() => respondInformation(service,versioned)}>Respond at {service.name}</button>}
       {request && <p>Agency updated: {formatTime(request.updated_at)}</p>}
       {requestID && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID)}>Check request for {service.name}</button>}
-      {(versioned ? versioned.state === 'pending' || versioned.state === 'information_required' : request?.state === 'pending' || (!request && status.state === 'pending' && requestID)) && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID!, true)}>Cancel request for {service.name}</button>}
-      <button type="button" className="subtle" disabled={busy.includes('withdraw/' + service.id)} onClick={() => withdraw(service.id)}>Disconnect {service.name}</button>
+      {(versioned ? versioned.state === 'pending' || versioned.state === 'information_required' : request?.state === 'pending' || (!request && status.state === 'pending' && requestID)) && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID!, true)}>{cancellationKeys.current.get(service.id+'/'+requestID)?.rejected ? 'Confirm cancellation of updated request' : 'Cancel request'} for {service.name}</button>}
+      <button type="button" className="subtle" disabled={busy.includes('withdraw/' + service.id) || busy.includes('selection') || busy.includes('consent')} onClick={() => withdraw(service.id)}>Disconnect {service.name}</button>
     </article>;
   }
 
@@ -304,9 +361,9 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       <section id="explore" aria-labelledby="explore-heading"><div className="section-heading"><div><p className="eyebrow">PUBLIC CATALOG</p><h2 id="explore-heading">Explore services</h2></div><span className="quiet">{catalog?.services.length ?? 0} demo services. No automatic connections.</span></div>
         {catalogError ? <div role="alert"><p>The public catalog is temporarily unavailable.</p><button type="button" onClick={() => void loadCatalog()}>Try catalog again</button></div> : !catalog ? <p>Loading public services…</p> : <>
           {!catalog.services.length && <p>No demo services are available right now.</p>}
-          <div className="service-grid">{catalog.services.map(service => <article className="catalog-card" key={service.id}><p className="eyebrow">{service.agency} · Simulated service</p><h3>{service.name}</h3><p>{service.description}</p><p className="quiet">Service ID: {service.id} · Actions: {service.allowed_actions.join(', ')}</p><a href={service.support_url} rel="noreferrer">Support for {service.name}</a>{!masked && <label className="check"><input type="checkbox" checked={selected.includes(service.id) || connected.includes(service.id)} disabled={connected.includes(service.id) || withdrawals.includes(service.id) || busy.includes('consent')} onChange={() => setSelected(items => toggle(items, service.id))} aria-label={'Select ' + service.name} />{connected.includes(service.id) ? 'Connected for this session' : 'Select for review'}</label>}</article>)}</div>
-          {!masked && <><div className="withdrawal-recovery">{withdrawals.map(id => <p key={id}>Disconnect has not been confirmed. <button type="button" disabled={busy.includes('withdraw/' + id)} onClick={() => withdraw(id)}>Retry disconnect for {catalog.services.find(service => service.id === id)!.name}</button></p>)}</div><div className="consent"><h3>Review status permission</h3><p>For each selected service, CAX will ask the responsible agency for its current service status, available actions, decision reason, and check time, only for this signed-in session and until your session or consent expires. You can disconnect at any time. No identity profile is stored in this browser.</p><p>Selected: {selected.length ? selected.map(id => catalog.services.find(service => service.id === id)!.name).join(', ') : 'None'}</p><p>This permission does not create an agency account, grant access, or confirm a request or launch.</p>{session ? <button className="primary" type="button" disabled={!selected.length || busy.includes('consent')} onClick={grant}>{busy.includes('consent') ? 'Connecting…' : 'Allow selected status checks'}</button> : <p>Sign in with {providerLabel} to give permission. Your selections will not be saved across sign-in.</p>}</div></>}
-          {catalog.bundles.map(bundle => <article key={bundle.id} className="bundle" aria-label={bundle.name}><p className="eyebrow">OPTIONAL PUBLIC RECOMMENDATION · VERSION {bundle.version}</p><h3>{bundle.name}</h3><p>{bundle.description}</p><details><summary>Why am I seeing this bundle?</summary><p>These are the same public recommendations for everyone. They are not based on your age, identity, browsing, or agency relationships. Choose a life-stage bundle to explore; no persona is inferred from your sign-in.</p></details>{!masked && <><fieldset disabled={busy.includes('consent')}><legend>Edit your recommendations</legend>{catalog.services.filter(service => bundle.service_ids.includes(service.id)).map(service => <label className="check" key={service.id}><input type="checkbox" checked={(recommendations[bundle.id] ?? []).includes(service.id)} onChange={() => setRecommendations(items => ({ ...items, [bundle.id]: toggle(items[bundle.id] ?? [], service.id) }))} aria-label={'Recommend ' + service.name} />{service.name} — {service.description}</label>)}</fieldset>{!(recommendations[bundle.id] ?? []).length && <p>No recommendations selected. Choose at least one service to use this bundle.</p>}<div className="controls"><button type="button" disabled={!(recommendations[bundle.id] ?? []).length || busy.includes('consent')} onClick={() => applyBundle(bundle.id, recommendations[bundle.id] ?? [])}>Use selected recommendations</button>{activeBundles[bundle.id] !== undefined && <button type="button" disabled={busy.includes('consent')} onClick={() => applyBundle(bundle.id, [], true)}>Deactivate bundle</button>}</div></>}<p className="quiet">Bundle selection does not grant access or authorize a status check. Applying edits withdraws any bundle connections you removed; replacements need separate consent.</p></article>)}
+          <div className="service-grid">{catalog.services.map(service => <article className="catalog-card" key={service.id}><p className="eyebrow">{service.agency} · Simulated service</p><h3>{service.name}</h3><p>{service.description}</p><p className="quiet">Service ID: {service.id} · Actions: {service.allowed_actions.join(', ')}</p><a href={service.support_url} rel="noreferrer">Support for {service.name}</a>{!masked && <label className="check"><input type="checkbox" checked={selected.includes(service.id) || connected.includes(service.id)} disabled={checkingSession || connected.includes(service.id) || withdrawals.includes(service.id) || busy.includes('consent') || busy.includes('selection')} onChange={() => selectManual(service.id)} aria-label={'Select ' + service.name} />{connected.includes(service.id) ? 'Connected for this session' : 'Select for review'}</label>}</article>)}</div>
+          {!masked && <><div className="withdrawal-recovery">{withdrawals.map(id => <p key={id}>Disconnect has not been confirmed. <button type="button" disabled={busy.includes('withdraw/' + id)} onClick={() => withdraw(id)}>Retry disconnect for {catalog.services.find(service => service.id === id)!.name}</button></p>)}</div><div className="consent"><h3>Review status permission</h3><p>For each selected service, CAX will ask the responsible agency for its current service status, available actions, decision reason, and check time, only for this signed-in session and until your session or consent expires. You can disconnect at any time. No identity profile is stored in this browser.</p><p>Selected: {selected.length ? selected.map(id => catalog.services.find(service => service.id === id)!.name).join(', ') : 'None'}</p><p>Selected count: {selected.length}</p>{selected.map(id => { const service = catalog.services.find(item => item.id === id)!; return <section key={id} aria-label={"Status permission for " + service.name}><h4>{service.name}</h4>{consentDetails(service)}</section>; })}<p>This permission does not create an agency account, grant access, or confirm a request or launch.</p>{session ? <button className="primary" type="button" disabled={!selected.length || busy.includes('consent') || busy.includes('selection')} onClick={grant}>{busy.includes('consent') ? 'Connecting…' : 'Allow selected status checks'}</button> : <p>Sign in with {providerLabel} to give permission. Your selections will not be saved across sign-in.</p>}</div></>}
+          {catalog.bundles.map(bundle => <article key={bundle.id} className="bundle" aria-label={bundle.name}><p className="eyebrow">OPTIONAL PUBLIC RECOMMENDATION · VERSION {bundle.version}</p><h3>{bundle.name}</h3><p>{bundle.description}</p><details><summary>Why am I seeing this bundle?</summary><p>These are the same public recommendations for everyone. They are not based on your age, identity, browsing, or agency relationships. Choose a life-stage bundle to explore; no persona is inferred from your sign-in.</p></details>{!masked && <><fieldset disabled={busy.includes('consent') || busy.includes('selection')}><legend>Edit your recommendations</legend><p>Selected: {(recommendations[bundle.id] ?? []).length} of {bundle.service_ids.length}</p>{catalog.services.filter(service => bundle.service_ids.includes(service.id)).map(service => <div key={service.id}><label className="check"><input type="checkbox" checked={(recommendations[bundle.id] ?? []).includes(service.id)} onChange={() => setRecommendations(items => ({ ...items, [bundle.id]: toggle(items[bundle.id] ?? [], service.id) }))} aria-label={'Recommend ' + service.name} />{service.name} — {service.description}</label>{consentDetails(service)}</div>)}</fieldset>{!(recommendations[bundle.id] ?? []).length && <p>No recommendations selected. Choose at least one service to use this bundle.</p>}<div className="controls"><button type="button" disabled={!(recommendations[bundle.id] ?? []).length || busy.includes('consent') || busy.includes('selection')} onClick={() => applyBundle(bundle.id, recommendations[bundle.id] ?? [])}>Use selected recommendations</button>{activeBundles[bundle.id] !== undefined && <button type="button" disabled={busy.includes('consent') || busy.includes('selection')} onClick={() => applyBundle(bundle.id, [], true)}>Deactivate bundle</button>}</div></>}<p className="quiet">Bundle selection does not grant access or authorize a status check. Applying edits withdraws any bundle connections you removed; replacements need separate consent.</p></article>)}
         </>}
       </section>
     </main><footer>CAX sandbox demonstration · Agency decisions stay with each agency · No analytics or saved browser preferences</footer>

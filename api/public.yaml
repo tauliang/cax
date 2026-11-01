@@ -37,6 +37,8 @@ paths:
     delete:
       operationId: cancelVersionedAccessRequest
       parameters:
+        - {$ref: '#/components/parameters/OperationIntent'}
+        - {$ref: '#/components/parameters/OperationGeneration'}
         - {$ref: '#/components/parameters/ServiceID'}
         - {$ref: '#/components/parameters/RequestID'}
         - {$ref: '#/components/parameters/CSRF'}
@@ -99,6 +101,31 @@ paths:
       responses:
         '204': {description: Local sessions invalidated}
         default: {$ref: '#/components/responses/Error'}
+  /api/selections:
+    get:
+      operationId: readSelections
+      responses:
+        '200':
+          description: Ephemeral choices and actual active or pending consent; no activation occurs
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SelectionState'}
+        default: {$ref: '#/components/responses/Error'}
+    put:
+      operationId: editSelections
+      parameters: [{$ref: '#/components/parameters/CSRF'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SelectionInput'}
+      responses:
+        '200':
+          description: Choices updated; orphaned connections retired
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SelectionState'}
+        default: {$ref: '#/components/responses/Error'}
   /api/consents:
     post:
       operationId: grantConsent
@@ -136,6 +163,8 @@ paths:
     post:
       operationId: createAccessRequest
       parameters:
+        - {$ref: '#/components/parameters/OperationIntent'}
+        - {$ref: '#/components/parameters/OperationGeneration'}
         - {$ref: '#/components/parameters/ServiceID'}
         - {$ref: '#/components/parameters/CSRF'}
         - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
@@ -164,7 +193,12 @@ paths:
         default: {$ref: '#/components/responses/Error'}
     delete:
       operationId: cancelAccessRequest
-      parameters: [{$ref: '#/components/parameters/ServiceID'}, {$ref: '#/components/parameters/RequestID'}, {$ref: '#/components/parameters/CSRF'}]
+      parameters:
+        - {$ref: '#/components/parameters/OperationIntent'}
+        - {$ref: '#/components/parameters/OperationGeneration'}
+        - {$ref: '#/components/parameters/ServiceID'}
+        - {$ref: '#/components/parameters/RequestID'}
+        - {$ref: '#/components/parameters/CSRF'}
       responses:
         '200':
           description: Actual committed state after cancellation
@@ -192,6 +226,18 @@ components:
   securitySchemes:
     session: {type: apiKey, in: cookie, name: cax_session}
   parameters:
+    OperationIntent:
+      name: X-CAX-Operation-Intent
+      in: header
+      required: false
+      description: New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key.
+      schema: {type: string, enum: [new, retry]}
+    OperationGeneration:
+      name: X-CAX-Operation-Generation
+      in: header
+      required: false
+      description: Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone.
+      schema: {type: string, pattern: '^(0|[1-9][0-9]{0,19})$'}
     CSRF: {name: X-CSRF-Token, in: header, required: true, schema: {type: string, minLength: 32, maxLength: 256}}
     ServiceID: {name: service_id, in: path, required: true, schema: {type: string, pattern: '^[a-z][a-z0-9-]{0,63}$'}}
     RequestID: {name: request_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
@@ -271,6 +317,44 @@ components:
         authenticated: {type: boolean}
         csrf_token: {type: string}
         expires_at: {type: string, format: date-time}
+    SelectionInput:
+      type: object
+      additionalProperties: false
+      required: [expected_revision, bundles, manual_service_ids]
+      properties:
+        expected_revision: {type: integer, minimum: 0, x-go-type: uint64}
+        bundles:
+          type: object
+          maxProperties: 5
+          additionalProperties: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        manual_service_ids: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+    SelectionState:
+      type: object
+      additionalProperties: false
+      required: [revision, bundles, manual_service_ids, connected_service_ids, pending_withdrawals, pending_activations, pending_request_services]
+      properties:
+        request_generations:
+          type: object
+          maxProperties: 4
+          additionalProperties: {type: integer, minimum: 0, x-go-type: uint64}
+        cancellation_requests:
+          type: object
+          maxProperties: 4
+          additionalProperties: {type: string, minLength: 16, maxLength: 128}
+        cancellation_generations:
+          type: object
+          maxProperties: 4
+          additionalProperties: {type: integer, minimum: 0, x-go-type: uint64}
+        revision: {type: integer, minimum: 0, x-go-type: uint64}
+        bundles:
+          type: object
+          maxProperties: 5
+          additionalProperties: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        manual_service_ids: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        connected_service_ids: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        pending_withdrawals: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        pending_request_services: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
+        pending_activations: {type: array, maxItems: 4, uniqueItems: true, items: {type: string, maxLength: 64}}
     ConsentInput:
       type: object
       additionalProperties: false

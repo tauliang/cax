@@ -83,7 +83,7 @@ func (f *fixture) transport(r *http.Request) (*http.Response, error) {
 		f.gatewayCalls[r.URL.Path]++
 		f.mu.Unlock()
 		switch r.URL.Path {
-		case "/internal/v1/reset-contexts":
+		case "/internal/v1/reset-contexts", "/internal/v1/consents":
 			w.WriteHeader(204)
 		case "/internal/v1/login-transactions":
 			var in federation.LoginRequest

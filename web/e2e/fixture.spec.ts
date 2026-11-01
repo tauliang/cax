@@ -8,6 +8,7 @@ async function fixture(page: Page, college = false) {
   let active = false;
   let requestState = 'pending';
   const selected = new Set<string>();
+ let bundles:Record<string,string[]>={},manual:string[]=[],revision=0;
   const calls: { path: string; method: string; body: unknown; csrf: string | undefined; key: string | undefined }[] = [];
   const service = (id: string, name: string) => ({ id, name, agency: name + ' Agency', description: 'A clearly simulated planning service.', simulation: true, support_url: 'https://example.test/support', allowed_actions: ['status', 'request_access', 'launch'] });
   const services = [service('retirement', 'Retirement Services Demo'), service('health', 'Health Coverage Demo')];
@@ -28,13 +29,14 @@ async function fixture(page: Page, college = false) {
     if (path === '/api/catalog') return json({ services, bundles: [{ id: 'planning', version: '1', name: 'Retirement Planning Demo', description: 'The same public suggestions for everyone.', service_ids: ['retirement', 'health'] }, ...(college ? [{ id: 'college-student-demo', version: '1', name: 'College Student Demo', description: 'Explore simulated student aid and tax records.', service_ids: ['fafsa', 'irs-tax'] }, { id: 'veteran-demo', version: '1', name: 'Veteran Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'parent-caregiver-demo', version: '1', name: 'Parent/Caregiver Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'job-transition-demo', version: '1', name: 'Job Transition Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax', 'retirement'] }] : [])] });
     if (path === '/api/session') return json({ authenticated, csrf_token: authenticated ? 'fixture-csrf' : '', expires_at: expiry });
     if (!authenticated) return route.fulfill({ status: 401, json: { code: 'unauthenticated', message: 'Sign in' } });
+    if(path==='/api/selections'){if(method==='PUT'){bundles=body.bundles;manual=body.manual_service_ids;revision++;const owners=new Set([...manual,...Object.values(bundles).flat()]);for(const id of selected)if(!owners.has(id))selected.delete(id);}return json({revision,bundles,manual_service_ids:manual,connected_service_ids:[...selected],pending_withdrawals:[],pending_activations:[],pending_request_services:[]});}
     if (path === '/api/consents') { for (const id of body.service_ids) selected.add(id); return json({ id: 'consent-one', purpose: 'status', service_ids: body.service_ids, expires_at: expiry }); }
-    if (path.startsWith('/api/consents/')) { selected.delete(path.split('/').at(-1)!); return route.fulfill({ status: 204 }); }
+    if (path.startsWith('/api/consents/')) { const id=path.split('/').at(-1)!;selected.delete(id);manual=manual.filter(s=>s!==id);bundles=Object.fromEntries(Object.entries(bundles).map(([owner,ids])=>[owner,ids.filter(s=>s!==id)]));revision++; return route.fulfill({ status: 204 }); }
     if (path === '/api/my-services') return json({ statuses: [...selected].map(service_id => ({ service_id, state: active ? 'active' : 'unconnected', effect: active ? 'allow' : 'action_required', allowed_actions: active ? ['launch'] : ['request_access'], reason_code: active ? 'grant_active' : 'request_access', policy_version: '1', decision_ref: 'fixture-decision', checked_at: new Date().toISOString(), valid_until: expiry })) });
     if (path.endsWith('/requests')) return json(access());
     if (path.includes('/requests/')) { if (method === 'DELETE') requestState = 'cancelled'; return json(access()); }
     if (path.endsWith('/launch')) return json({ url: '/launch/retirement?intent=fixture-opaque' });
-    if (path === '/api/logout') { authenticated = false; selected.clear(); return route.fulfill({ status: 204 }); }
+    if (path === '/api/logout') { authenticated = false; selected.clear();bundles={};manual=[];revision=0; return route.fulfill({ status: 204 }); }
     return route.fulfill({ status: 404 });
   });
   await page.route('**/launch/**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><head><title>Simulated resource</title></head><body><main><h1>Protected simulated resource</h1></main></body></html>' }));
@@ -50,7 +52,6 @@ test('HTTP fixture: keyboard journey, private state, confirmations, and accessib
   const app = await fixture(page);
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Sign in with ID.me sandbox' })).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath('public-catalog.png'), fullPage: true });
   await axe(page);
   await activate(page.getByRole('link', { name: 'Sign in with ID.me sandbox' }));
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
@@ -63,7 +64,6 @@ test('HTTP fixture: keyboard journey, private state, confirmations, and accessib
   const requestButton = page.getByRole('button', { name: 'Request access to Retirement Services Demo' });
   await expect(requestButton).toBeVisible();
   await page.locator('#my-services').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: test.info().outputPath('dashboard.png'), fullPage: true });
   await axe(page);
   await activate(requestButton);
   await expect(page.getByRole('button', { name: 'Go back' })).toBeFocused();
@@ -89,8 +89,8 @@ test('HTTP fixture: keyboard journey, private state, confirmations, and accessib
   expect(transaction.csrf).toBe('fixture-csrf');
   expect(transaction.key!.length).toBeGreaterThanOrEqual(16);
   await page.goto('/');
-  await expect(page.getByText('No services connected. Explore below and choose what to check.')).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).not.toBeChecked();
+  await expect(page.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).toBeChecked();
   await activate(page.getByRole('button', { name: 'Sign out' }));
   await expect(page.getByRole('link', { name: 'Sign in with ID.me sandbox' })).toBeVisible();
   await page.goBack();
@@ -139,7 +139,6 @@ test('HTTP fixture: independent college bundle at desktop and mobile widths', as
   await expect(page.getByRole('button', { name: 'Disconnect Health Coverage Demo' })).toBeVisible();
   await axe(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: test.info().outputPath('college-bundle.png'), fullPage: true });
 });
 
 

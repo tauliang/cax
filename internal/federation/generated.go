@@ -43,6 +43,18 @@ type AssertionRequest struct {
 	ServiceId       string `json:"service_id"`
 }
 
+// ConsentUpdate defines model for ConsentUpdate.
+type ConsentUpdate struct {
+	Active        bool      `json:"active"`
+	AgencyID      string    `json:"agency_id"`
+	ConsentID     string    `json:"consent_id"`
+	ContextHandle string    `json:"context_handle"`
+	ExpiresAt     time.Time `json:"expires_at"`
+	Generation    uint64    `json:"generation"`
+	IssuedAt      time.Time `json:"issued_at"`
+	ServiceID     string    `json:"service_id"`
+}
+
 // Envelope defines model for Envelope.
 type Envelope struct {
 	Payload string `json:"payload"`
@@ -108,6 +120,9 @@ type AgencyInformationIntentJSONRequestBody = AgencyRequest
 
 // IssueAssertionJSONRequestBody defines body for IssueAssertion for application/json ContentType.
 type IssueAssertionJSONRequestBody = AssertionRequest
+
+// UpdateServiceConsentJSONRequestBody defines body for UpdateServiceConsent for application/json ContentType.
+type UpdateServiceConsentJSONRequestBody = Envelope
 
 // ResetCAXInstanceContextsJSONRequestBody defines body for ResetCAXInstanceContexts for application/json ContentType.
 type ResetCAXInstanceContextsJSONRequestBody = ResetContextsRequest

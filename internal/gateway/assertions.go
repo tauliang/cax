@@ -55,12 +55,17 @@ func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}
+	current, ok := ctx.Consents[request.ServiceId]
+	if !ok || !current.Active || !now.Before(current.ExpiresAt) || current.Generation != consent.Generation || current.ConsentID != consent.ConsentID {
+		invalidConsent(w)
+		return
+	}
 	subject, err := trust.DeriveSubject(agency.Derivation, ctx.Identity.Issuer, ctx.Identity.Subject, g.opts.CSPID, request.AgencyId)
 	if err != nil {
 		unavailable(w)
 		return
 	}
-	sid, err := trust.DeriveSession(agency.Derivation, request.ContextHandle, request.AgencyId)
+	sid, err := g.consentSessionID(current)
 	if err != nil {
 		unavailable(w)
 		return
@@ -78,7 +83,7 @@ func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
 		unavailable(w)
 		return
 	}
-	if err := g.agencySessions.Put(sid, agencyContext{ContextHandle: request.ContextHandle, AgencyID: request.AgencyId}); err != nil && !errors.Is(err, transient.ErrExists) {
+	if err := g.agencySessions.Put(sid, agencyContext{ContextHandle: request.ContextHandle, AgencyID: request.AgencyId, ServiceID: request.ServiceId, ConsentID: consent.ConsentID, Generation: consent.Generation}); err != nil && !errors.Is(err, transient.ErrExists) {
 		unavailable(w)
 		return
 	}
@@ -101,13 +106,16 @@ func (g *Gateway) logout(w http.ResponseWriter, r *http.Request) {
 		transport.Error(w, 400, "invalid_context", "The context is invalid.")
 		return
 	}
-	g.contexts.Delete(request.ContextHandle)
-	for id, agency := range g.opts.Agencies {
-		sid, err := trust.DeriveSession(agency.Derivation, request.ContextHandle, id)
-		if err == nil {
-			g.agencySessions.Delete(sid)
+	g.resetMu.Lock()
+	defer g.resetMu.Unlock()
+	if ctx, ok := g.contexts.Peek(request.ContextHandle); ok {
+		for _, consent := range ctx.Consents {
+			if sid, err := g.consentSessionID(consent); err == nil {
+				g.agencySessions.Delete(sid)
+			}
 		}
 	}
+	g.contexts.Delete(request.ContextHandle)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -127,10 +135,14 @@ func (g *Gateway) contextStatus(w http.ResponseWriter, r *http.Request) {
 	if !transport.Decode(w, r, &request) {
 		return
 	}
+	g.resetMu.Lock()
+	defer g.resetMu.Unlock()
 	active := false
 	if bounded(request.SessionID) {
 		if linked, ok := g.agencySessions.Get(request.SessionID); ok && linked.AgencyID == agency {
-			_, active = g.contexts.Peek(linked.ContextHandle)
+			ctx, exists := g.contexts.Peek(linked.ContextHandle)
+			consent := ctx.Consents[linked.ServiceID]
+			active = exists && consent.Active && consent.Generation == linked.Generation && consent.ConsentID == linked.ConsentID && g.opts.Now().Before(consent.ExpiresAt)
 		}
 	}
 	transport.JSON(w, 200, federation.ContextStatus{Active: active})

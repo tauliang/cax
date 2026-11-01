@@ -145,3 +145,25 @@ func TestAtomicUpdateCannotReviveExpiredOrMissingState(t *testing.T) {
 		t.Fatal("empty key accepted")
 	}
 }
+
+func TestDeleteIfPreservesReplacementAndDeletesOnlyMatchingValue(t *testing.T) {
+	s := New[string](Options{})
+	if s.DeleteIf("absent", func(string) bool { t.Fatal("absent predicate called"); return true }) {
+		t.Fatal("absent value deleted")
+	}
+	if err := s.Put("session", "replacement"); err != nil {
+		t.Fatal(err)
+	}
+	if s.DeleteIf("session", func(value string) bool { return value == "old" }) {
+		t.Fatal("old response deleted replacement")
+	}
+	if value, ok := s.Peek("session"); !ok || value != "replacement" {
+		t.Fatal("replacement lost")
+	}
+	if !s.DeleteIf("session", func(value string) bool { return value == "replacement" }) {
+		t.Fatal("matching context not deleted")
+	}
+	if _, ok := s.Peek("session"); ok {
+		t.Fatal("deleted context survived")
+	}
+}

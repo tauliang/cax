@@ -46,8 +46,14 @@ type Options struct {
 	Now                                     func() time.Time
 }
 
+// ConsentBinding identifies one explicit service authorization within a session epoch.
+// Retired generations are retained until the session expires.
+type ConsentBinding struct {
+	ID         string
+	Generation uint64
+}
 type consent struct {
-	ID        string
+	ConsentBinding
 	ExpiresAt time.Time
 }
 type cachedStatus struct {
@@ -55,14 +61,22 @@ type cachedStatus struct {
 	ExpiresAt time.Time
 }
 type session struct {
-	Context, CSRF string
-	ExpiresAt     time.Time
-	Generation    uint64
-	RefreshWindow time.Time
-	RefreshCount  int
-	Closing       bool
-	Consents      map[string]consent
-	Cache         map[string]cachedStatus
+	OperationGenerations map[string]uint64
+	Attempts             map[string]pendingAttempt
+	SelectionRevision    uint64
+	Bundles              map[string][]string
+	ManualServices       []string
+	Context, CSRF        string
+	ExpiresAt            time.Time
+	Generation           uint64
+	RefreshWindow        time.Time
+	RefreshCount         int
+	Closing              bool
+	Consents             map[string]consent
+	Bindings             map[string]ConsentBinding
+	PendingConsents      map[string]bool
+	Revisions            map[string]uint64
+	Cache                map[string]cachedStatus
 }
 type flow struct {
 	Binding   string
@@ -71,6 +85,8 @@ type flow struct {
 type launch struct {
 	Session, Service string
 	Generation       uint64
+	Binding          ConsentBinding
+	Revision         uint64
 	ExpiresAt        time.Time
 	Started          bool
 }
@@ -78,6 +94,8 @@ type informationHandoff struct {
 	Session, Service, Request string
 	Version                   int64
 	Generation                uint64
+	Binding                   ConsentBinding
+	Revision                  uint64
 	ExpiresAt                 time.Time
 	Started                   bool
 }
@@ -253,6 +271,8 @@ func (s *Server) routes() http.Handler {
 	})
 	mux.HandleFunc("GET /api/catalog", func(w http.ResponseWriter, r *http.Request) { transport.JSON(w, 200, s.opts.Catalog) })
 	mux.HandleFunc("GET /api/session", s.sessionInfo)
+	mux.HandleFunc("GET /api/selections", s.selections)
+	mux.HandleFunc("PUT /api/selections", s.selections)
 	mux.HandleFunc("GET /auth/login", s.login)
 	mux.HandleFunc("GET /auth/complete", s.complete)
 	mux.HandleFunc("POST /api/logout", s.logout)
@@ -329,6 +349,22 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 	transport.JSON(w, 200, contracts.Session{Authenticated: true, CsrfToken: state.CSRF, ExpiresAt: state.ExpiresAt})
 }
 func clone(state session) session {
+	generations := make(map[string]uint64, len(state.OperationGenerations))
+	for key, value := range state.OperationGenerations {
+		generations[key] = value
+	}
+	state.OperationGenerations = generations
+	attempts := make(map[string]pendingAttempt, len(state.Attempts))
+	for key, value := range state.Attempts {
+		attempts[key] = value
+	}
+	state.Attempts = attempts
+	bundles := make(map[string][]string, len(state.Bundles))
+	for id, services := range state.Bundles {
+		bundles[id] = append([]string{}, services...)
+	}
+	state.Bundles = bundles
+	state.ManualServices = append([]string{}, state.ManualServices...)
 	consents := make(map[string]consent, len(state.Consents))
 	for k, v := range state.Consents {
 		consents[k] = v
@@ -337,6 +373,20 @@ func clone(state session) session {
 	for k, v := range state.Cache {
 		cache[k] = v
 	}
+	bindings := make(map[string]ConsentBinding, len(state.Bindings))
+	for k, v := range state.Bindings {
+		bindings[k] = v
+	}
+	revisions := make(map[string]uint64, len(state.Revisions))
+	for k, v := range state.Revisions {
+		revisions[k] = v
+	}
+	pending := make(map[string]bool, len(state.PendingConsents))
+	for k, v := range state.PendingConsents {
+		pending[k] = v
+	}
+	state.PendingConsents = pending
+	state.Bindings, state.Revisions = bindings, revisions
 	state.Consents, state.Cache = consents, cache
 	return state
 }
