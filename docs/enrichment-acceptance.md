@@ -18,7 +18,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
 | [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | [Evidence](evidence/enrichment/E12.2.md); LG01/LG02 actual-human gates open |
 | [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
-| [E13.1](stories/E13.1.md) | T13 | Pending | Pending applicable criteria |
+| [E13.1](stories/E13.1.md) | T13 | Verified: executable seven-profile wire matrix and reference; [evidence](evidence/enrichment/E13.1.md) | Documentary LG01 and offline LG02 verified; actual human LG03 open |
 | [E13.2](stories/E13.2.md) | T14 | Pending | Pending applicable criteria |
 | [E13.3](stories/E13.3.md) | T15 | Pending | Pending applicable criteria |
 
@@ -197,16 +197,16 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E13.1
 
-- [ ] **E13.1.AC01** — Language-neutral schema and Go adapter executable operation coverage. Evidence: pending.
-- [ ] **E13.1.AC02** — Required/optional/unknown capability version-negotiation conformance. Evidence: pending.
-- [ ] **E13.1.AC03** — Independent agency identity/key/data and intended assertion audience/action/caller/replay cases. Evidence: pending.
-- [ ] **E13.1.AC04** — Ownership/idempotency/race/expiry/revocation/assurance/minimal-response conformance. Evidence: pending.
-- [ ] **E13.1.AC05** — Malformed/oversize/unknown/key-rollover/cert/URL/timeout/withdrawal conformance negatives. Evidence: pending.
-- [ ] **E13.1.AC06** — Per-test generated keys/synthetic IDs; external-provider network-denial test. Evidence: pending.
-- [ ] **E13.1.AC07** — Same executable suite passes reference plus all four service profiles. Evidence: pending.
-- [ ] **E13.1.AC08** — Enrollment/account-continuity docs review; no email or cross-provider matching. Evidence: pending.
-- [ ] **E13.1.LG01** — Adapter assertion-versus-upstream-ID-token docs and policy conformance. Evidence: pending.
-- [ ] **E13.1.LG02** — Offline Login.gov-profile conformance plus ID.me compatibility regressions. Evidence: pending.
+- [x] **E13.1.AC01** — Language-neutral schema and Go adapter executable operation coverage. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC02** — Required/optional/unknown capability version-negotiation conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC03** — Independent agency identity/key/data and intended assertion audience/action/caller/replay cases. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC04** — Ownership/idempotency/race/expiry/revocation/assurance/minimal-response conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC05** — Malformed/oversize/unknown/key-rollover/cert/URL/timeout/withdrawal conformance negatives. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC06** — Per-test generated keys/synthetic IDs; external-provider network-denial test. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC07** — Same executable suite passes reference plus all four service profiles. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC08** — Enrollment/account-continuity docs review; no email or cross-provider matching. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.LG01** — Adapter assertion-versus-upstream-ID-token docs and policy conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.LG02** — Offline Login.gov-profile conformance plus ID.me compatibility regressions. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
 - [ ] **E13.1.LG03** — Human real-user request on conformant basic-policy agency and continuity evidence. Evidence: pending.
 
 ### E13.2

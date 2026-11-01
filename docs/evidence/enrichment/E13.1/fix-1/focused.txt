@@ -1,0 +1,53 @@
+=== RUN   TestExternalRequiredCapabilityAndControlDenials
+--- PASS: TestExternalRequiredCapabilityAndControlDenials (1.33s)
+=== RUN   TestLoopbackBoundaryRejectsExternalAndAmbiguousURLs
+--- PASS: TestLoopbackBoundaryRejectsExternalAndAmbiguousURLs (0.00s)
+=== RUN   TestExistingProfileUsesAssignedAgency
+--- PASS: TestExistingProfileUsesAssignedAgency (0.20s)
+=== RUN   TestConfigRejectsUnsafeOrAmbiguousInputs
+--- PASS: TestConfigRejectsUnsafeOrAmbiguousInputs (0.00s)
+=== RUN   TestRequiredCapabilityCannotProduceEmptyPass
+--- PASS: TestRequiredCapabilityCannotProduceEmptyPass (0.00s)
+=== RUN   TestConfigFileMustBePrivateRegularAndNotSymlink
+--- PASS: TestConfigFileMustBePrivateRegularAndNotSymlink (0.00s)
+=== RUN   TestUnknownAdvertisementIsExplicitlyUnsupported
+--- PASS: TestUnknownAdvertisementIsExplicitlyUnsupported (0.00s)
+=== RUN   TestUnsupportedReportDoesNotReflectUntrustedCapabilityText
+--- PASS: TestUnsupportedReportDoesNotReflectUntrustedCapabilityText (0.00s)
+=== RUN   TestV2DoesNotImplicitlyAdvertiseRequiredV1Operations
+--- PASS: TestV2DoesNotImplicitlyAdvertiseRequiredV1Operations (0.00s)
+=== RUN   TestExecutableMatrixIndependentProfiles
+--- PASS: TestExecutableMatrixIndependentProfiles (9.03s)
+=== RUN   TestConfigRoundTripAndRequiredFloor
+--- PASS: TestConfigRoundTripAndRequiredFloor (0.00s)
+=== RUN   TestHostCannotUseAdminOrUnguardedDatabase
+--- PASS: TestHostCannotUseAdminOrUnguardedDatabase (0.00s)
+=== RUN   TestOfflineProviderNetworkGuardDeniesBeforeDNS
+--- PASS: TestOfflineProviderNetworkGuardDeniesBeforeDNS (0.00s)
+=== RUN   TestReflectedIdentityInFailureCannotPass
+--- PASS: TestReflectedIdentityInFailureCannotPass (0.08s)
+=== RUN   TestLanguageNeutralHostContract
+--- PASS: TestLanguageNeutralHostContract (0.01s)
+=== RUN   TestSignedMetadataRejectsAuthenticatedUnknownFields
+--- PASS: TestSignedMetadataRejectsAuthenticatedUnknownFields (0.35s)
+=== RUN   TestSignedResponseRejectsAuthenticatedPrivateFields
+--- PASS: TestSignedResponseRejectsAuthenticatedPrivateFields (0.17s)
+=== RUN   TestPayloadNegativesDetectPermissiveAuthenticatedAdapter
+--- PASS: TestPayloadNegativesDetectPermissiveAuthenticatedAdapter (0.33s)
+PASS
+coverage: 83.9% of statements
+ok  	github.com/tauliang/cax/tests/conformance	12.979s	coverage: 83.9% of statements
+=== RUN   TestCLIRejectsMissingAndUnknownConfig
+--- PASS: TestCLIRejectsMissingAndUnknownConfig (0.00s)
+=== RUN   TestCLIMatrixRunsOwnedProfilesAndReports
+--- PASS: TestCLIMatrixRunsOwnedProfilesAndReports (9.44s)
+PASS
+coverage: 71.4% of statements
+ok  	github.com/tauliang/cax/cmd/conformance	11.651s	coverage: 71.4% of statements
+=== RUN   TestExampleRequiresExplicitDisposableConfig
+--- PASS: TestExampleRequiresExplicitDisposableConfig (0.00s)
+=== RUN   TestExampleStartsAndCleansOwnedProfile
+--- PASS: TestExampleStartsAndCleansOwnedProfile (0.21s)
+PASS
+coverage: 68.8% of statements
+ok  	github.com/tauliang/cax/examples/agency-adapter	2.022s	coverage: 68.8% of statements

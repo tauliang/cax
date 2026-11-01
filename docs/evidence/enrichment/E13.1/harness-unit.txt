@@ -1,0 +1,6 @@
+test_only_explicit_common_environment_reaches_children (test_harness.EnvironmentBoundaryTests.test_only_explicit_common_environment_reaches_children) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
