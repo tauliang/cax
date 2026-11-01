@@ -53,16 +53,17 @@ type Manifest struct {
 	Catalog                contracts.Catalog `json:"catalog"`
 }
 type Agency struct {
-	ID          string          `json:"id"`
-	ServiceID   string          `json:"service_id"`
-	PublicURL   string          `json:"public_url"`
-	ReviewerURL string          `json:"reviewer_url,omitempty"`
-	InternalURL string          `json:"internal_url"`
-	Signing     jose.JSONWebKey `json:"signing"`
-	Encryption  jose.JSONWebKey `json:"encryption"`
-	MinIAL      int             `json:"min_ial"`
-	MinAAL      int             `json:"min_aal"`
-	MinFAL      int             `json:"min_fal"`
+	ID                 string                         `json:"id"`
+	ServiceID          string                         `json:"service_id"`
+	PublicURL          string                         `json:"public_url"`
+	ReviewerURL        string                         `json:"reviewer_url,omitempty"`
+	InternalURL        string                         `json:"internal_url"`
+	Signing            jose.JSONWebKey                `json:"signing"`
+	Encryption         jose.JSONWebKey                `json:"encryption"`
+	ActionRequirements []federation.ActionRequirement `json:"action_requirements,omitempty"`
+	MinIAL             int                            `json:"min_ial"`
+	MinAAL             int                            `json:"min_aal"`
+	MinFAL             int                            `json:"min_fal"`
 }
 
 var ErrInvalid = errors.New("deployment: invalid configuration")
@@ -277,7 +278,7 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		ids[a.ID] = true
 		agencies[a.ServiceID] = a
 	}
-	return validateCatalog(m.Catalog, agencies, mode) && (m.Version != "4.0.0" || (len(m.FederationCapabilities) == 1 && m.FederationCapabilities[0] == "v1" && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies)))
+	return validateCatalog(m.Catalog, agencies, mode) && (m.Version != "4.0.0" || (validFederationCapabilities(m.FederationCapabilities) && validateMetadata(m.Catalog) && compatibleHints(m.Catalog, agencies) && validateActionPolicies(m.Catalog, agencies, m.CSPID)))
 }
 
 // Restrict public names to conventional ASCII DNS labels. Browsers normalize
@@ -384,6 +385,12 @@ func validateMetadata(c contracts.Catalog) bool {
 		for _, action := range s.AllowedActions {
 			actions[action] = true
 		}
+		// Capabilities describe exactly the action families exposed by this service.
+		if caps[contracts.ServiceCapabilitiesStatus] != actions["view_status"] ||
+			caps[contracts.ServiceCapabilitiesRequest] != (actions["request_access"] || actions["cancel_request"]) ||
+			caps[contracts.ServiceCapabilitiesLaunch] != actions["launch"] {
+			return false
+		}
 		graph := map[string][]string{}
 		for _, req := range *s.ActionRequirements {
 			action := string(req.Action)
@@ -448,4 +455,51 @@ func compatibleHints(c contracts.Catalog, agencies map[string]Agency) bool {
 		}
 	}
 	return true
+}
+
+// validateActionPolicies preserves old v4 manifests that lack these optional
+// contracts; once present they must cover every advertised action exactly.
+func validateActionPolicies(c contracts.Catalog, agencies map[string]Agency, csp string) bool {
+	for _, s := range c.Services {
+		rules := agencies[s.Id].ActionRequirements
+		if rules == nil {
+			continue
+		}
+		if len(rules) != len(s.AllowedActions) {
+			return false
+		}
+		actions := map[string]bool{}
+		for _, action := range s.AllowedActions {
+			actions[action] = true
+		}
+		seen := map[string]bool{}
+		for _, r := range rules {
+			if !r.Valid() || !actions[r.Action] || seen[r.Action] {
+				return false
+			}
+			seen[r.Action] = true
+			compatible := r.IAL == 0 && r.AAL == 0 && r.FAL == 0 && r.MaxAuthAgeSeconds == 0
+			accepted := false
+			for _, v := range r.AcceptedCSPs {
+				if v == csp {
+					accepted = true
+				}
+			}
+			if s.AssuranceHint != nil && *s.AssuranceHint == contracts.ServiceAssuranceHintAuthOnlySufficient && (!compatible || !accepted) {
+				return false
+			}
+			if s.ActionRequirements != nil {
+				for _, display := range *s.ActionRequirements {
+					if string(display.Action) == r.Action && display.AssuranceHint == contracts.ActionRequirementAssuranceHintAuthOnlySufficient && (!compatible || !accepted) {
+						return false
+					}
+				}
+			}
+		}
+	}
+	return true
+}
+
+func validFederationCapabilities(c []string) bool {
+	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2"
 }

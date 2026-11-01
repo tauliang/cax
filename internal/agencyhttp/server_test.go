@@ -96,7 +96,7 @@ type fixture struct {
 	calls   atomic.Int64
 }
 
-func fixtureFor(t *testing.T) *fixture {
+func fixtureFor(t *testing.T, overrides ...agency.Options) *fixture {
 	t.Helper()
 	ctx := context.Background()
 	admin, err := pgx.Connect(ctx, testAdminDSN)
@@ -116,7 +116,11 @@ func fixtureFor(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	u.Path = "/" + name
-	st, err := agency.NewStore(ctx, u.String(), "demo-a")
+	opts := agency.Options{}
+	if len(overrides) > 0 {
+		opts = overrides[0]
+	}
+	st, err := agency.NewStoreWithOptions(ctx, u.String(), "demo-a", opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -878,6 +882,35 @@ func TestTransientCapacityFailsClosedAndExpiryReclaimsReplaySpace(t *testing.T) 
 		}
 		if w.Code != want {
 			t.Fatalf("challenge capacity attempt%d: %d", i, w.Code)
+		}
+	}
+}
+
+func TestFederationV2StatusSupportsSignedDecision(t *testing.T) {
+	f := fixtureFor(t)
+	req := f.assertion(t, "alice-secret", "status", nil)
+	var status contracts.ServiceStatus
+	f.reply(t, f.post(t, "/federation/v2/access-status:batch", req, f.caller), req.Nonce, &status)
+	if status.Effect != contracts.EffectAllow {
+		t.Fatalf("unexpected decision: %+v", status)
+	}
+}
+
+func TestFederationAssuranceResultIsVersionedAndSanitized(t *testing.T) {
+	f := fixtureFor(t, agency.Options{MinAAL: 2})
+	for _, tc := range []struct {
+		path     string
+		enriched bool
+	}{{"/federation/v1/access-status:batch", false}, {"/federation/v2/access-status:batch", true}} {
+		req := f.assertion(t, "alice-secret", "status", nil)
+		var status contracts.ServiceStatus
+		f.reply(t, f.post(t, tc.path, req, f.caller), req.Nonce, &status)
+		if status.Effect != contracts.EffectAssuranceRequired || (status.NextSteps != nil) != tc.enriched || (status.VerificationRequirements != nil) != tc.enriched {
+			t.Fatalf("%s: %+v", tc.path, status)
+		}
+		body, _ := json.Marshal(status)
+		if bytes.Contains(body, []byte("alice-secret")) || bytes.Contains(body, []byte("provenance")) {
+			t.Fatalf("private evidence leaked: %s", body)
 		}
 	}
 }

@@ -98,7 +98,7 @@ func (f *fixture) transport(r *http.Request) (*http.Response, error) {
 			f.mu.Lock()
 			f.redeem = in
 			f.mu.Unlock()
-			transport.JSON(w, 200, federation.GatewaySession{ContextHandle: strings.Repeat("c", 43), ExpiresAt: f.now().Add(time.Hour), Assurance: federation.Assurance{Provenance: "private-upstream-evidence"}})
+			transport.JSON(w, 200, federation.GatewaySession{ContextHandle: strings.Repeat("c", 43), ExpiresAt: f.now().Add(time.Hour)})
 		case "/internal/v1/assertions":
 			var in federation.AssertionRequest
 			_ = json.NewDecoder(r.Body).Decode(&in)
@@ -388,5 +388,119 @@ func TestFiveBundleCatalogAnonymousZeroCalls(t *testing.T) {
 	}
 	if len(f.gatewayCalls) != 0 || len(f.agencyCalls) != 0 {
 		t.Fatal("anonymous discovery contacted a private service")
+	}
+}
+
+func TestNegotiatedV2StatusDoesNotFallBack(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.FederationV2 = true
+	f.statusMode = "outage"
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	w := f.call(t, "GET", "/api/my-services", nil, cookie, "")
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 1 || dashboard.Statuses[0].Effect != contracts.EffectIndeterminate {
+		t.Fatalf("unexpected status: %+v", dashboard)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.agencyCalls["demo-a:/federation/v2/access-status:batch"] != 1 || f.agencyCalls["demo-a:/federation/v1/access-status:batch"] != 0 {
+		t.Fatalf("unexpected negotiation: %+v", f.agencyCalls)
+	}
+}
+
+func TestLaunchReturnsSanitizedAssuranceRequirement(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.FederationV2 = true
+	reqs := []contracts.VerificationRequirement{{Kind: contracts.AuthenticationAssurance}}
+	steps := []contracts.NextStep{{Kind: contracts.ContactAgency}}
+	f.status.Effect = contracts.EffectAssuranceRequired
+	f.status.AllowedActions = []string{}
+	f.status.VerificationRequirements = &reqs
+	f.status.NextSteps = &steps
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	w := f.call(t, "POST", "/api/services/demo-a/launch", contracts.TransactionInput{Confirmed: true, Purpose: contracts.TransactionInputPurposeLaunch}, cookie, csrf)
+	status(t, w, 403)
+	if !strings.Contains(w.Body.String(), `"code":"assurance_required"`) || !strings.Contains(w.Body.String(), `"kind":"contact_agency"`) || strings.Contains(w.Body.String(), "private-upstream") {
+		t.Fatalf("unsafe or missing guidance: %s", w.Body)
+	}
+}
+
+func TestRequestReturnsAssuranceRequirementBeforeMutation(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.FederationV2 = true
+	reqs := []contracts.VerificationRequirement{{Kind: contracts.IdentityAssurance}}
+	steps := []contracts.NextStep{{Kind: contracts.ContactAgency}}
+	f.status.Effect = contracts.EffectAssuranceRequired
+	f.status.AllowedActions = []string{}
+	f.status.VerificationRequirements = &reqs
+	f.status.NextSteps = &steps
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	w := f.headers(t, "POST", "/api/services/demo-a/requests", contracts.TransactionInput{Confirmed: true, Purpose: contracts.TransactionInputPurposeRequestAccess}, cookie, csrf, map[string]string{"Idempotency-Key": strings.Repeat("k", 32)})
+	status(t, w, 403)
+	if !strings.Contains(w.Body.String(), `"code":"assurance_required"`) {
+		t.Fatalf("missing requirement: %s", w.Body)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.agencyCalls["demo-a:/federation/v1/access-requests"] != 0 {
+		t.Fatal("mutation sent despite missing assurance")
+	}
+}
+
+func TestStatusCacheExpiresAtAgencyFreshnessDeadline(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	deadline := f.now().Add(2 * time.Second)
+	f.status.ValidUntil = deadline
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	f.advance(time.Second)
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	if f.count("demo-a") != 1 {
+		t.Fatal("valid decision was not cached")
+	}
+	f.advance(time.Second)
+	f.status.ValidUntil = f.now().Add(time.Minute)
+	f.status.CheckedAt = f.now()
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	if f.count("demo-a") != 2 {
+		t.Fatal("decision reused at exclusive freshness deadline")
+	}
+}
+
+func TestPendingStatusCacheStopsAtFreshnessDeadline(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	ref := strings.Repeat("r", 32)
+	f.status.State = contracts.ServiceStatePending
+	f.status.Effect = contracts.EffectActionRequired
+	f.status.RequestRef = &ref
+	f.status.ValidUntil = f.now().Add(time.Second)
+	first := f.call(t, "GET", "/api/my-services", nil, cookie, "")
+	status(t, first, 200)
+	var before contracts.Dashboard
+	decode(t, first, &before)
+	if len(before.Statuses) != 1 || before.Statuses[0].RequestRef == nil {
+		t.Fatal("pending reference missing")
+	}
+	f.advance(time.Second)
+	f.status.Effect = contracts.EffectAssuranceRequired
+	f.status.State = contracts.ServiceStateActionRequired
+	f.status.RequestRef = nil
+	f.status.AllowedActions = []string{}
+	f.status.CheckedAt = f.now()
+	f.status.ValidUntil = f.now().Add(time.Minute)
+	next := f.call(t, "GET", "/api/my-services", nil, cookie, "")
+	status(t, next, 200)
+	var after contracts.Dashboard
+	decode(t, next, &after)
+	if len(after.Statuses) != 1 || after.Statuses[0].Effect != contracts.EffectAssuranceRequired || after.Statuses[0].RequestRef != nil || f.count("demo-a") != 2 {
+		t.Fatalf("stale pending result reused: %+v", after)
 	}
 }

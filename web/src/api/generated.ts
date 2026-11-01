@@ -187,6 +187,8 @@ export interface components {
         APIError: {
             code: string;
             message: string;
+            verification_requirements?: components["schemas"]["VerificationRequirement"][];
+            next_steps?: components["schemas"]["NextStep"][];
         };
         /** @enum {string} */
         ServiceState: "active" | "pending" | "action_required" | "suspended" | "expired" | "unconnected" | "unavailable";
@@ -247,6 +249,14 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        VerificationRequirement: {
+            /** @enum {string} */
+            kind: "identity_assurance" | "authentication_assurance" | "federation_assurance" | "fresh_authentication" | "accepted_provider";
+        };
+        NextStep: {
+            /** @enum {string} */
+            kind: "contact_agency";
+        };
         ServiceStatus: {
             service_id: string;
             state: components["schemas"]["ServiceState"];
@@ -260,6 +270,8 @@ export interface components {
             /** Format: date-time */
             valid_until: string;
             request_ref?: string;
+            verification_requirements?: components["schemas"]["VerificationRequirement"][];
+            next_steps?: components["schemas"]["NextStep"][];
         };
         Dashboard: {
             statuses: components["schemas"]["ServiceStatus"][];

@@ -31,7 +31,7 @@ jobs:
       - name: Generated contract drift
         run: |
           make generate
-          git diff --exit-code -- api internal/contracts internal/federation/generated.go web/src/api/generated.ts
+          git diff --exit-code -- api internal/contracts internal/federation/generated.go web/src/api/generated.ts web/src/api/internal.generated.ts
       - run: make coverage build audit
       - name: Go formatting
         run: test -z "$(gofmt -l api internal cmd tests)"

@@ -175,6 +175,21 @@ func (e Effect) Valid() bool {
 	}
 }
 
+// Defines values for NextStepKind.
+const (
+	ContactAgency NextStepKind = "contact_agency"
+)
+
+// Valid indicates whether the value is a known member of the NextStepKind enum.
+func (e NextStepKind) Valid() bool {
+	switch e {
+	case ContactAgency:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ServiceAssuranceHint.
 const (
 	ServiceAssuranceHintAuthOnlySufficient ServiceAssuranceHint = "auth_only_sufficient"
@@ -268,10 +283,39 @@ func (e TransactionInputPurpose) Valid() bool {
 	}
 }
 
+// Defines values for VerificationRequirementKind.
+const (
+	AcceptedProvider        VerificationRequirementKind = "accepted_provider"
+	AuthenticationAssurance VerificationRequirementKind = "authentication_assurance"
+	FederationAssurance     VerificationRequirementKind = "federation_assurance"
+	FreshAuthentication     VerificationRequirementKind = "fresh_authentication"
+	IdentityAssurance       VerificationRequirementKind = "identity_assurance"
+)
+
+// Valid indicates whether the value is a known member of the VerificationRequirementKind enum.
+func (e VerificationRequirementKind) Valid() bool {
+	switch e {
+	case AcceptedProvider:
+		return true
+	case AuthenticationAssurance:
+		return true
+	case FederationAssurance:
+		return true
+	case FreshAuthentication:
+		return true
+	case IdentityAssurance:
+		return true
+	default:
+		return false
+	}
+}
+
 // APIError defines model for APIError.
 type APIError struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code                     string                     `json:"code"`
+	Message                  string                     `json:"message"`
+	NextSteps                *[]NextStep                `json:"next_steps,omitempty"`
+	VerificationRequirements *[]VerificationRequirement `json:"verification_requirements,omitempty"`
 }
 
 // AccessRequest defines model for AccessRequest.
@@ -355,6 +399,14 @@ type Launch struct {
 	Url string `json:"url"`
 }
 
+// NextStep defines model for NextStep.
+type NextStep struct {
+	Kind NextStepKind `json:"kind"`
+}
+
+// NextStepKind defines model for NextStep.Kind.
+type NextStepKind string
+
 // Service defines model for Service.
 type Service struct {
 	ActionRequirements *[]ActionRequirement   `json:"action_requirements,omitempty"`
@@ -381,16 +433,18 @@ type ServiceState string
 
 // ServiceStatus defines model for ServiceStatus.
 type ServiceStatus struct {
-	AllowedActions []string     `json:"allowed_actions"`
-	CheckedAt      time.Time    `json:"checked_at"`
-	DecisionRef    string       `json:"decision_ref"`
-	Effect         Effect       `json:"effect"`
-	PolicyVersion  string       `json:"policy_version"`
-	ReasonCode     string       `json:"reason_code"`
-	RequestRef     *string      `json:"request_ref,omitempty"`
-	ServiceId      string       `json:"service_id"`
-	State          ServiceState `json:"state"`
-	ValidUntil     time.Time    `json:"valid_until"`
+	AllowedActions           []string                   `json:"allowed_actions"`
+	CheckedAt                time.Time                  `json:"checked_at"`
+	DecisionRef              string                     `json:"decision_ref"`
+	Effect                   Effect                     `json:"effect"`
+	NextSteps                *[]NextStep                `json:"next_steps,omitempty"`
+	PolicyVersion            string                     `json:"policy_version"`
+	ReasonCode               string                     `json:"reason_code"`
+	RequestRef               *string                    `json:"request_ref,omitempty"`
+	ServiceId                string                     `json:"service_id"`
+	State                    ServiceState               `json:"state"`
+	ValidUntil               time.Time                  `json:"valid_until"`
+	VerificationRequirements *[]VerificationRequirement `json:"verification_requirements,omitempty"`
 }
 
 // Session defines model for Session.
@@ -408,6 +462,14 @@ type TransactionInput struct {
 
 // TransactionInputPurpose defines model for TransactionInput.Purpose.
 type TransactionInputPurpose string
+
+// VerificationRequirement defines model for VerificationRequirement.
+type VerificationRequirement struct {
+	Kind VerificationRequirementKind `json:"kind"`
+}
+
+// VerificationRequirementKind defines model for VerificationRequirement.Kind.
+type VerificationRequirementKind string
 
 // CSRF defines model for CSRF.
 type CSRF = string

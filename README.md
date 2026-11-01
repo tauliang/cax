@@ -238,7 +238,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
 - [ ] **E10.2** — per-service consent and overlap-safe bundle review.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys.
-- [ ] **E11.1** — verified capabilities and action-specific assurance.
+- [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); actual Login.gov observations remain open.
 - [ ] **E11.2** — bounded verification continuations.
 - [ ] **E11.3** — clearly synthetic stronger-assurance scenarios.
 - [ ] **E12.1** — agency subscriptions and transactional outbox.
@@ -249,3 +249,5 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [ ] **E13.3** — integrated verification and independent handoff.
 
 E9.1 verification: Go87.41% aggregate statement coverage; citizen frontend93.43/91.10/95.83/98.71%; reviewer frontend92.23/86.76/100/100%. Native and container synthetic reviewer journeys passed. ID.me live work remains on hold. Actual Login.gov MFA/two-account/certificate, manual accessibility, hosted/private and independent gates need separate evidence.
+
+Action-specific assurance and the currently supported provider capabilities are documented in [the provider capability matrix](docs/provider-capabilities.md). Stronger verification remains unavailable for the registered auth-only profile; public requirements are sanitized policy categories and do not disclose upstream claims.

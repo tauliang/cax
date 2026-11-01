@@ -12,7 +12,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
 | [E10.2](stories/E10.2.md) | T05 | Pending | Pending applicable criteria |
 | [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
-| [E11.1](stories/E11.1.md) | T03 | Pending | Pending applicable criteria |
+| [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
 | [E11.2](stories/E11.2.md) | T08 | Pending | Pending applicable criteria |
 | [E11.3](stories/E11.3.md) | T09 | Pending | Pending applicable criteria |
 | [E12.1](stories/E12.1.md) | T10 | Pending | Pending applicable criteria |
@@ -112,14 +112,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E11.1
 
-- [ ] **E11.1.AC01** — Versioned real/fixture/held-ID.me provider capability matrix review. Evidence: pending.
-- [ ] **E11.1.AC02** — Signed per-action CSP/assurance/freshness/verification schema and unknown-value tests. Evidence: pending.
-- [ ] **E11.1.AC03** — Evidence provenance/mapping/authentication-time validation matrix. Evidence: pending.
-- [ ] **E11.1.AC04** — Requested-only/MFA/login-success cannot create verified proof test. Evidence: pending.
-- [ ] **E11.1.AC05** — Finite sanitized requirements/next-step schema and invalid-policy denial. Evidence: pending.
-- [ ] **E11.1.AC06** — Encrypted assertion/pairwise identity and public-hint privacy tests. Evidence: pending.
-- [ ] **E11.1.AC07** — Basic action and ID.me offline regression plus generation drift checks. Evidence: pending.
-- [ ] **E11.1.AC08** — Official-doc/registered-profile capability gap review. Evidence: pending.
+- [x] **E11.1.AC01** — Versioned real/fixture/held-ID.me provider capability matrix review. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC02** — Signed per-action CSP/assurance/freshness/verification schema and unknown-value tests. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC03** — Evidence provenance/mapping/authentication-time validation matrix. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC04** — Requested-only/MFA/login-success cannot create verified proof test. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC05** — Finite sanitized requirements/next-step schema and invalid-policy denial. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC06** — Encrypted assertion/pairwise identity and public-hint privacy tests. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC07** — Basic action and ID.me offline regression plus generation drift checks. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC08** — Official-doc/registered-profile capability gap review. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
 - [ ] **E11.1.LG01** — Approved actual profile and sanitized observed claim-presence record. Evidence: pending.
 - [ ] **E11.1.LG02** — Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending.
 - [ ] **E11.1.LG03** — Evidence provenance review: fixture/unapproved proofing does not close live gate. Evidence: pending.

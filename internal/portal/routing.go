@@ -187,7 +187,11 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		input.BrowserChallenge = &op.challenge
 	}
 	var envelope federation.Envelope
-	if err := post(ctx, route.client, route.InternalURL+"/federation/v1"+op.path, input, &envelope); err != nil {
+	version := "v1"
+	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize") {
+		version = "v2"
+	}
+	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, input, &envelope); err != nil {
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
 		}
@@ -216,6 +220,20 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if validator.Check(op.schema, response.Data) != nil || json.Unmarshal(response.Data, dst) != nil {
 		route.record(now, false)
 		return time.Time{}, upstreamError{503}
+	}
+	if version == "v2" && op.schema == "ServiceStatus" {
+		status, ok := dst.(*contracts.ServiceStatus)
+		if !ok || (status.Effect == contracts.EffectAssuranceRequired && (status.VerificationRequirements == nil || len(*status.VerificationRequirements) == 0 || status.NextSteps == nil || len(*status.NextSteps) == 0)) {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
+	}
+	if version == "v1" && op.schema == "ServiceStatus" {
+		status, ok := dst.(*contracts.ServiceStatus)
+		if !ok || status.NextSteps != nil || status.VerificationRequirements != nil {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
 	}
 	if !s.current(id, state.Generation, service) {
 		return time.Time{}, upstreamError{403}

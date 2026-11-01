@@ -108,6 +108,8 @@ func New(opts Options) (*Server, error) {
 	mux.HandleFunc("GET /readyz", s.health)
 	mux.HandleFunc("POST /federation/v1/access-status:batch", s.federation("status"))
 	mux.HandleFunc("POST /federation/v1/authorize", s.federation("authorize"))
+	mux.HandleFunc("POST /federation/v2/access-status:batch", s.federation("status"))
+	mux.HandleFunc("POST /federation/v2/authorize", s.federation("authorize"))
 	mux.HandleFunc("POST /federation/v1/access-requests", s.federation("request_access"))
 	mux.HandleFunc("POST /federation/v1/access-requests/{requestID}", s.federation("read_request"))
 	mux.HandleFunc("POST /federation/v1/access-requests/{requestID}/cancel", s.federation("cancel_request"))
@@ -342,6 +344,10 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 			if err != nil && !errors.Is(err, agency.ErrUnavailable) {
 				operationError(w, err)
 				return
+			}
+			if strings.HasPrefix(r.URL.Path, "/federation/v1/") {
+				status.VerificationRequirements = nil
+				status.NextSteps = nil
 			}
 			s.signed(w, in.Nonce, status, status.ValidUntil)
 			return

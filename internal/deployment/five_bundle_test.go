@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/tauliang/cax/internal/contracts"
+	"github.com/tauliang/cax/internal/federation"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,7 +34,7 @@ func TestFiveBundleSignedCatalog(t *testing.T) {
 			}
 		}
 	}
-	if len(m.FederationCapabilities) != 1 || m.FederationCapabilities[0] != "v1" {
+	if len(m.FederationCapabilities) != 2 || m.FederationCapabilities[0] != "v1" || m.FederationCapabilities[1] != "v2" {
 		t.Fatal("missing baseline federation capability")
 	}
 	loaded, err := Load(path, filepath.Join(root, "public/config-signing.jwk"), "local", time.Now())
@@ -71,6 +72,14 @@ func TestV4MetadataRejectsInvalidRequirements(t *testing.T) {
 		},
 		"duplicate action":   func(c *contracts.Catalog) { r := *c.Services[0].ActionRequirements; r[1].Action = r[0].Action },
 		"invalid capability": func(c *contracts.Catalog) { (*c.Services[0].Capabilities)[0] = "unknown" },
+		"missing launch capability": func(c *contracts.Catalog) {
+			caps := []contracts.ServiceCapabilities{"status", "request"}
+			c.Services[0].Capabilities = &caps
+		},
+		"missing request capability": func(c *contracts.Catalog) {
+			caps := []contracts.ServiceCapabilities{"status", "launch"}
+			c.Services[0].Capabilities = &caps
+		},
 	}
 	for name, change := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -93,12 +102,18 @@ func TestV4InvalidSignedConfigurationPublishesNothing(t *testing.T) {
 	f.manifest = m
 	cases := map[string]func(*Manifest){
 		"contradictory assurance": func(m *Manifest) { m.Agencies[0].MinIAL = 1 },
-		"oversized bundle":        func(m *Manifest) { m.Catalog.Bundles[0].Name = strings.Repeat("x", 121) },
-		"missing owner":           func(m *Manifest) { m.Catalog.Services[0].Agency = "" },
-		"duplicate bundle":        func(m *Manifest) { m.Catalog.Bundles[1].Id = m.Catalog.Bundles[0].Id },
-		"unknown service":         func(m *Manifest) { m.Catalog.Bundles[0].ServiceIds[0] = "unknown" },
-		"unsafe support":          func(m *Manifest) { m.Catalog.Services[0].SupportUrl = "https://evil.example/" },
-		"expired":                 func(m *Manifest) { m.ExpiresAt = f.now },
+		"unknown verification capability": func(m *Manifest) {
+			m.Agencies[0].ActionRequirements = []federation.ActionRequirement{{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"idme"}, AAL: 2, VerificationCapability: "magic"}}
+		},
+		"unknown CSP": func(m *Manifest) {
+			m.Agencies[0].ActionRequirements = []federation.ActionRequirement{{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"unknown"}, VerificationCapability: "none"}}
+		},
+		"oversized bundle": func(m *Manifest) { m.Catalog.Bundles[0].Name = strings.Repeat("x", 121) },
+		"missing owner":    func(m *Manifest) { m.Catalog.Services[0].Agency = "" },
+		"duplicate bundle": func(m *Manifest) { m.Catalog.Bundles[1].Id = m.Catalog.Bundles[0].Id },
+		"unknown service":  func(m *Manifest) { m.Catalog.Bundles[0].ServiceIds[0] = "unknown" },
+		"unsafe support":   func(m *Manifest) { m.Catalog.Services[0].SupportUrl = "https://evil.example/" },
+		"expired":          func(m *Manifest) { m.ExpiresAt = f.now },
 		"cycle": func(m *Manifest) {
 			r := *m.Catalog.Services[0].ActionRequirements
 			r[0].Prerequisites = []contracts.ActionRequirementPrerequisites{contracts.ActionRequirementPrerequisites(r[1].Action)}

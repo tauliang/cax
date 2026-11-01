@@ -13,18 +13,18 @@ needs_evidence if { input.required.max_age > 0 }
 
 evidence_ok if { not needs_evidence }
 evidence_ok if {
- input.proof.provenance != ""
- input.proof.mapping_version != ""
+ input.proof.validated
 }
 
 fresh if { input.required.max_age == 0 }
 fresh if {
  input.proof.has_auth_time
  input.proof.age >= 0
- input.proof.age <= input.required.max_age
+ input.proof.age < input.required.max_age
 }
 
 assurance_ok if {
+ input.required.csp_accepted
  valid_level(input.proof.ial, input.required.ial)
  valid_level(input.proof.aal, input.required.aal)
  valid_level(input.proof.fal, input.required.fal)

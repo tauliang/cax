@@ -194,8 +194,8 @@ func unavailable(w http.ResponseWriter) {
 	transport.Error(w, 503, "unavailable", "The service is temporarily unavailable.")
 }
 
-// GatewaySession only carries an opaque context and supported assurance. Its
+// GatewaySession carries only an opaque context and expiry. Its
 // expiry is absolute; the gateway independently enforces sliding idle expiry.
 func sessionResponse(handle string, ctx privateContext) federation.GatewaySession {
-	return federation.GatewaySession{ContextHandle: handle, ExpiresAt: ctx.ExpiresAt, Assurance: ctx.Identity.Assurance}
+	return federation.GatewaySession{ContextHandle: handle, ExpiresAt: ctx.ExpiresAt}
 }

@@ -14,6 +14,7 @@
     "build": "tsc --noEmit && vite build && node scripts/compress.mjs",
     "typecheck": "tsc --noEmit",
     "generate": "openapi-typescript ../api/public.yaml -o src/api/generated.ts",
+    "generate:internal": "openapi-typescript ../api/internal.yaml -o src/api/internal.generated.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",

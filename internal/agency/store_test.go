@@ -424,6 +424,9 @@ func TestStoreFailuresAreUnavailableAndDisplayIsSanitized(t *testing.T) {
 	if err != nil || status.Effect != "assurance_required" {
 		t.Fatalf("missing proof %+v %v", status, err)
 	}
+	if status.VerificationRequirements == nil || len(*status.VerificationRequirements) != 1 || (*status.VerificationRequirements)[0].Kind != contracts.AuthenticationAssurance || status.NextSteps == nil || len(*status.NextSteps) != 1 || (*status.NextSteps)[0].Kind != contracts.ContactAgency {
+		t.Fatalf("missing sanitized requirements: %+v", status)
+	}
 	var rendered bytes.Buffer
 	fmt.Fprintf(&rendered, "%+v", status)
 	if strings.Contains(rendered.String(), "secret-subject") {
@@ -696,5 +699,67 @@ func TestApprovalAuditsGrantTransitionAndRepeatCannotRestoreRevocation(t *testin
 	status, err := s.Authorize(ctx, "alice", "launch", federation.Assurance{})
 	if err != nil || status.Effect != "deny" || status.ReasonCode != "grant_revoked" {
 		t.Fatalf("repeat approval restored revoked grant: %+v %v", status, err)
+	}
+}
+
+func TestDecisionValidityIsBoundedByEffectiveAuthenticationAge(t *testing.T) {
+	ctx := context.Background()
+	s := store(t, "demo-a", Options{CSPID: "idme", MinAAL: 2, MaxAuthAge: 10 * time.Minute, AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"idme"}, AAL: 2, MaxAuthAgeSeconds: 300, VerificationCapability: "agency_support"}}})
+	if err := s.Enroll(ctx, "alice", "active"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	auth := now.Add(-4*time.Minute - 55*time.Second)
+	verified := now.Add(-time.Second)
+	proof := federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}
+	decision, err := s.Authorize(ctx, "alice", "launch", proof)
+	if err != nil || decision.Effect != contracts.EffectAllow || !decision.ValidUntil.Equal(auth.Add(5*time.Minute)) {
+		t.Fatalf("decision exceeds freshness: %+v %v", decision, err)
+	}
+	globalAuth := now.Add(-9*time.Minute - 55*time.Second)
+	proof.AuthTime = &globalAuth
+	decision, err = s.Authorize(ctx, "alice", "view_status", proof)
+	if err != nil || decision.Effect != contracts.EffectAllow || !decision.ValidUntil.Equal(globalAuth.Add(10*time.Minute)) {
+		t.Fatalf("global freshness not bounded: %+v %v", decision, err)
+	}
+}
+
+func TestPendingAndUnconnectedDecisionFreshnessDeadline(t *testing.T) {
+	ctx := context.Background()
+	opts := Options{CSPID: "idme", MinAAL: 2, MaxAuthAge: 10 * time.Minute, AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{{Version: "1.0.0", Action: "view_status", AcceptedCSPs: []string{"idme"}, AAL: 2, MaxAuthAgeSeconds: 300, VerificationCapability: "agency_support"}}}
+	s := store(t, "demo-a", opts)
+	request, err := s.CreateRequest(ctx, "pending-person", "freshness-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	auth := now.Add(-4*time.Minute - 55*time.Second)
+	verified := now.Add(-time.Second)
+	deadline := auth.Add(5 * time.Minute)
+	proof := federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}
+	for _, tc := range []struct {
+		name, subject string
+		state         contracts.ServiceState
+		hasRequest    bool
+	}{{"pending", "pending-person", contracts.ServiceStatePending, true}, {"unconnected", "unconnected-person", contracts.ServiceStateUnconnected, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			before, err := s.authorizeAt(ctx, tc.subject, "status", proof, deadline.Add(-time.Nanosecond))
+			if err != nil || before.Effect != contracts.EffectActionRequired || before.State != tc.state || !before.ValidUntil.Equal(deadline) {
+				t.Fatalf("before deadline: %+v %v", before, err)
+			}
+			if (before.RequestRef != nil) != tc.hasRequest || (tc.hasRequest && *before.RequestRef != request.Id) {
+				t.Fatalf("incorrect request reference: %+v", before)
+			}
+			for _, at := range []time.Time{deadline, deadline.Add(time.Nanosecond)} {
+				after, err := s.authorizeAt(ctx, tc.subject, "status", proof, at)
+				if err != nil || after.Effect != contracts.EffectAssuranceRequired || after.RequestRef != nil || len(after.AllowedActions) != 0 || !after.ValidUntil.After(at) {
+					t.Fatalf("at or after deadline: %+v %v", after, err)
+				}
+			}
+			unknown, err := s.authorizeAt(ctx, tc.subject, "status", federation.Assurance{}, deadline)
+			if err != nil || unknown.Effect != contracts.EffectAssuranceRequired || unknown.RequestRef != nil || !unknown.ValidUntil.After(deadline) {
+				t.Fatalf("unknown evidence response unusable: %+v %v", unknown, err)
+			}
+		})
 	}
 }

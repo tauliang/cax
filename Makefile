@@ -7,8 +7,9 @@ build:
 
 generate:
 	go tool oapi-codegen -generate types -package contracts -o internal/contracts/generated.go api/public.yaml
-	go tool oapi-codegen -generate types -package federation -o internal/federation/generated.go api/internal.yaml
+	go tool oapi-codegen -generate types,skip-prune -package federation -o internal/federation/generated.go api/internal.yaml
 	npm --prefix web run generate
+	npm --prefix web run generate:internal
 	go tool oapi-codegen -generate types -package reviewer -o internal/reviewer/generated.go api/reviewer.yaml
 	npm --prefix agency-web run generate
 

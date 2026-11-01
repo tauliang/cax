@@ -163,6 +163,8 @@ components:
       properties:
         code: {type: string, maxLength: 64}
         message: {type: string, maxLength: 512}
+        verification_requirements: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/VerificationRequirement'}}
+        next_steps: {type: array, maxItems: 1, items: {$ref: '#/components/schemas/NextStep'}}
     ServiceState:
       type: string
       enum: [active, pending, action_required, suspended, expired, unconnected, unavailable]
@@ -239,6 +241,18 @@ components:
         service_ids: {type: array, items: {type: string}}
         purpose: {type: string, enum: [status]}
         expires_at: {type: string, format: date-time}
+    VerificationRequirement:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [identity_assurance, authentication_assurance, federation_assurance, fresh_authentication, accepted_provider]}
+    NextStep:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [contact_agency]}
     ServiceStatus:
       type: object
       additionalProperties: false
@@ -254,6 +268,8 @@ components:
         checked_at: {type: string, format: date-time}
         valid_until: {type: string, format: date-time}
         request_ref: {type: string, maxLength: 128}
+        verification_requirements: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/VerificationRequirement'}}
+        next_steps: {type: array, maxItems: 1, items: {$ref: '#/components/schemas/NextStep'}}
     Dashboard:
       type: object
       additionalProperties: false

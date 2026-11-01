@@ -126,6 +126,7 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 			paths = append(paths, filepath.Join(dir, file))
 		}
 	}
+
 	for _, agencyID := range []string{"agency-a", "agency-b", "agency-c", "agency-d"} {
 		paths = append(paths, filepath.Join(root, "gateway", agencyID+".derivation"), filepath.Join(root, agencyID, "reviewer.json"), filepath.Join(root, agencyID, "reviewer-admin.json"))
 	}
@@ -182,7 +183,7 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	encryption := func(role string) jose.JSONWebKey {
 		return jose.JSONWebKey{Key: &keys[role].Encryption.PublicKey, KeyID: role + "-encryption-v1", Algorithm: "RSA-OAEP-256", Use: "enc"}
 	}
-	m := Manifest{FederationCapabilities: []string{"v1"}, Version: "4.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
+	m := Manifest{FederationCapabilities: []string{"v1", "v2"}, Version: "4.0.0", Mode: "local", ExpiresAt: time.Now().UTC().Add(24*time.Hour - time.Minute), CSPID: "idme", IDMEIssuer: origin("http", "127.0.0.1", 9), GatewayIssuer: federation.GatewayIssuer, PortalURL: origin("http", "cax.localhost", 0), GatewayPublicURL: origin("http", "gateway.localhost", 1), GatewayInternalURL: origin("https", "gateway.localhost", 1361), CAXSigning: signing("cax"), GatewaySigning: signing("gateway"), Agencies: []Agency{
 		{ID: "agency-a", ServiceID: "retirement", PublicURL: origin("http", "agency-a.localhost", 2), InternalURL: origin("https", "agency-a.localhost", 1362), Signing: signing("agency-a"), Encryption: encryption("agency-a")},
 		{ID: "agency-b", ServiceID: "health", PublicURL: origin("http", "agency-b.localhost", 3), InternalURL: origin("https", "agency-b.localhost", 1363), Signing: signing("agency-b"), Encryption: encryption("agency-b")},
 		{ID: "agency-c", ServiceID: "fafsa", PublicURL: origin("http", "agency-c.localhost", 4), InternalURL: origin("https", "agency-c.localhost", 1364), Signing: signing("agency-c"), Encryption: encryption("agency-c")},
@@ -218,6 +219,12 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 			requirements = append(requirements, contracts.ActionRequirement{Action: contracts.ActionRequirementAction(action), AssuranceHint: contracts.ActionRequirementAssuranceHintAuthOnlySufficient, Display: "Synthetic action for your own account; agency prerequisites apply. Auth-only meets this demo policy; returned assurance evidence is not inferred.", Prerequisites: []contracts.ActionRequirementPrerequisites{}})
 		}
 		service.Purpose, service.AssuranceHint, service.Capabilities, service.ActionRequirements = &purpose, &hint, &capabilities, &requirements
+	}
+
+	for i := range m.Agencies {
+		for _, action := range m.Catalog.Services[i].AllowedActions {
+			m.Agencies[i].ActionRequirements = append(m.Agencies[i].ActionRequirements, federation.ActionRequirement{Version: "1.0.0", Action: action, AcceptedCSPs: []string{m.CSPID}, VerificationCapability: "none"})
+		}
 	}
 
 	for _, agencyID := range []string{"agency-a", "agency-b", "agency-c", "agency-d"} {

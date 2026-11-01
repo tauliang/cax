@@ -484,7 +484,11 @@ func (s *Store) Status(ctx context.Context, subject string, proof federation.Ass
 }
 
 func (s *Store) Authorize(ctx context.Context, subject, action string, proof federation.Assurance) (contracts.ServiceStatus, error) {
-	now := time.Now().UTC()
+	return s.authorizeAt(ctx, subject, action, proof, time.Now().UTC())
+}
+
+// authorizeAt centralizes a single security-clock instant; production callers use Authorize.
+func (s *Store) authorizeAt(ctx context.Context, subject, action string, proof federation.Assurance, now time.Time) (contracts.ServiceStatus, error) {
 	out := contracts.ServiceStatus{ServiceId: s.serviceID, State: contracts.ServiceStateUnavailable, Effect: contracts.EffectIndeterminate, ReasonCode: "agency_unavailable", PolicyVersion: s.opts.PolicyVersion, DecisionRef: opaque("dec_"), CheckedAt: now, ValidUntil: now.Add(s.opts.DecisionTTL), AllowedActions: []string{}}
 	grant := "unconnected"
 	var expires *time.Time
@@ -518,6 +522,13 @@ func (s *Store) Authorize(ctx context.Context, subject, action string, proof fed
 	if _, err = s.pool.Exec(ctx, "INSERT INTO decisions(id,subject,action,effect,reason,policy_version,proof,checked_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)", out.DecisionRef, subject, action, d.Effect, d.Reason, s.opts.PolicyVersion, proofJSON, now); err != nil {
 		return out, ErrUnavailable
 	}
+	if d.Effect != contracts.EffectAssuranceRequired && proof.AuthTime != nil {
+		if maxAge := s.policy.effectiveMaxAuthAge(action); maxAge > 0 {
+			if deadline := proof.AuthTime.Add(maxAge); deadline.After(now) && deadline.Before(out.ValidUntil) {
+				out.ValidUntil = deadline
+			}
+		}
+	}
 	out.Effect = d.Effect
 	out.ReasonCode = d.Reason
 	out.RequestRef = pending
@@ -541,6 +552,9 @@ func (s *Store) Authorize(ctx context.Context, subject, action string, proof fed
 	if d.Effect == contracts.EffectAssuranceRequired {
 		out.State = contracts.ServiceStateActionRequired
 		out.RequestRef = nil
+		requirements := s.policy.publicRequirements(action)
+		steps := []contracts.NextStep{{Kind: contracts.ContactAgency}}
+		out.VerificationRequirements, out.NextSteps = &requirements, &steps
 		return out, nil
 	}
 	if d.Reason == "principal_required" || d.Reason == "unsupported_action" {

@@ -14,8 +14,8 @@ func TestPolicyCurrentGrantAndAssurance(t *testing.T) {
 	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
 	fresh := now.Add(-time.Minute)
 	stale := now.Add(-time.Hour)
-	proof := federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "verified-idme-sandbox", MappingVersion: "v1", AuthTime: &fresh}
-	p, err := newPolicy(context.Background(), Options{PolicyVersion: "test-v1", MinIAL: 2, MinAAL: 2, MinFAL: 2, MaxAuthAge: 5 * time.Minute})
+	proof := federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &fresh, VerifiedAt: &fresh}
+	p, err := newPolicy(context.Background(), Options{PolicyVersion: "test-v1", MinIAL: 2, MinAAL: 2, MinFAL: 2, MaxAuthAge: 5 * time.Minute, AllowSyntheticEvidence: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,10 @@ func TestPolicyCurrentGrantAndAssurance(t *testing.T) {
 		{"unsupported action", "alice", "approve", "active", proof, time.Time{}, contracts.EffectDeny, "unsupported_action"},
 		{"missing evidence", "alice", "launch", "active", federation.Assurance{}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
 		{"unknown stronger level", "alice", "launch", "active", federation.Assurance{IAL: 9, AAL: 9, FAL: 9, Provenance: "unknown", MappingVersion: "v1", AuthTime: &fresh}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
-		{"stale", "alice", "launch", "active", federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "verified", MappingVersion: "v1", AuthTime: &stale}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
+		{"missing verified timestamp", "alice", "launch", "active", federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &fresh}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
+		{"unknown mapping", "alice", "launch", "active", federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "synthetic:fixture", MappingVersion: "unknown", AuthTime: &fresh, VerifiedAt: &fresh}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
+		{"requested only", "alice", "launch", "active", federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "requested-acr", MappingVersion: "v1", AuthTime: &fresh}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
+		{"stale", "alice", "launch", "active", federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &stale, VerifiedAt: &fresh}, time.Time{}, contracts.EffectAssuranceRequired, "assurance_required"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := p.evaluate(context.Background(), policyInput{Subject: tt.subject, ServiceID: "demo-a", Resource: "demo-a", Action: tt.action, Grant: tt.grant, Proof: tt.proof, Now: now, GrantExpires: tt.expires})
@@ -102,5 +105,69 @@ func TestPolicyConfigurationAndResourceBoundaries(t *testing.T) {
 	cancel()
 	if _, err = p.evaluate(ctx, policyInput{}); err != ErrUnavailable {
 		t.Fatalf("cancelled policy evaluation: %v", err)
+	}
+}
+
+func TestActionSpecificAssurance(t *testing.T) {
+	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+	opts := Options{CSPID: "logingov", ActionRequirements: []federation.ActionRequirement{{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"logingov"}, AAL: 2, VerificationCapability: "agency_support"}}}
+	p, err := newPolicy(context.Background(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		action string
+		want   contracts.Effect
+	}{{"view_status", contracts.EffectAllow}, {"launch", contracts.EffectAssuranceRequired}, {"view_resource", contracts.EffectAssuranceRequired}} {
+		got, err := p.evaluate(context.Background(), policyInput{Subject: "alice", ServiceID: "a", Resource: "a", Action: tc.action, Grant: "active", Now: now})
+		if err != nil || got.Effect != tc.want {
+			t.Fatalf("%s: got %+v %v, want %s", tc.action, got, err, tc.want)
+		}
+	}
+}
+
+func TestActionRequirementsRejectUnknownAndUnacceptedProviders(t *testing.T) {
+	now := time.Now().UTC()
+	rule := federation.ActionRequirement{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"idme"}, VerificationCapability: "none"}
+	p, err := newPolicy(context.Background(), Options{CSPID: "logingov", ActionRequirements: []federation.ActionRequirement{rule}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := p.evaluate(context.Background(), policyInput{Subject: "alice", ServiceID: "a", Resource: "a", Action: "launch", Grant: "active", Now: now})
+	if err != nil || got.Effect != contracts.EffectAssuranceRequired {
+		t.Fatalf("unaccepted provider: %+v %v", got, err)
+	}
+	rule.VerificationCapability = "unknown"
+	if _, err = newPolicy(context.Background(), Options{CSPID: "logingov", ActionRequirements: []federation.ActionRequirement{rule}}); err != ErrUnavailable {
+		t.Fatalf("unknown verification capability accepted: %v", err)
+	}
+}
+
+func TestFreshnessBoundaryAndVerifiedProvenance(t *testing.T) {
+	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+	auth := now.Add(-5 * time.Minute)
+	verified := auth.Add(time.Second)
+	p, err := newPolicy(context.Background(), Options{MinAAL: 2, MaxAuthAge: 5 * time.Minute, AllowSyntheticEvidence: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name  string
+		at    time.Time
+		proof federation.Assurance
+		want  contracts.Effect
+	}{
+		{"before", now.Add(-time.Nanosecond), federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}, contracts.EffectAllow},
+		{"at", now, federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}, contracts.EffectAssuranceRequired},
+		{"after", now.Add(time.Nanosecond), federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}, contracts.EffectAssuranceRequired},
+		{"future verification", now.Add(-time.Minute), federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &now}, contracts.EffectAssuranceRequired},
+		{"auth after verification", now.Add(-time.Minute), federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &verified, VerifiedAt: &auth}, contracts.EffectAssuranceRequired},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := p.evaluate(context.Background(), policyInput{Subject: "alice", ServiceID: "a", Resource: "a", Action: "launch", Grant: "active", Proof: tc.proof, Now: tc.at})
+			if err != nil || got.Effect != tc.want {
+				t.Fatalf("got %+v %v, want %s", got, err, tc.want)
+			}
+		})
 	}
 }

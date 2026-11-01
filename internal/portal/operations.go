@@ -78,6 +78,26 @@ func (s *Server) ownedRequest(w http.ResponseWriter, r *http.Request, cancel boo
 }
 
 func (s *Server) requestOperation(w http.ResponseWriter, r *http.Request, id string, state session, agency *route, op operation) {
+	if s.opts.FederationV2 {
+		var decision contracts.ServiceStatus
+		_, err := s.invoke(r.Context(), id, state, agency.ServiceID, operation{action: op.action, purpose: op.purpose, path: "/authorize", schema: "ServiceStatus", requestID: op.requestID}, &decision)
+		if err != nil {
+			operationError(w, err)
+			return
+		}
+		if decision.ServiceId != agency.ServiceID || !s.opts.Now().Before(decision.ValidUntil) {
+			unavailable(w)
+			return
+		}
+		if decision.Effect == contracts.EffectAssuranceRequired {
+			assuranceRequired(w, decision)
+			return
+		}
+		if decision.Effect != contracts.EffectAllow {
+			forbidden(w)
+			return
+		}
+	}
 	var result contracts.AccessRequest
 	if _, err := s.invoke(r.Context(), id, state, agency.ServiceID, op, &result); err != nil {
 		operationError(w, err)
@@ -117,6 +137,10 @@ func (s *Server) startLaunch(w http.ResponseWriter, r *http.Request) {
 	var decision contracts.ServiceStatus
 	if _, err := s.invoke(r.Context(), id, state, agency.ServiceID, operation{action: "launch", purpose: "launch", path: "/authorize", schema: "ServiceStatus"}, &decision); err != nil {
 		operationError(w, err)
+		return
+	}
+	if decision.ServiceId == agency.ServiceID && s.opts.Now().Before(decision.ValidUntil) && decision.Effect == contracts.EffectAssuranceRequired {
+		assuranceRequired(w, decision)
 		return
 	}
 	allowed := false
@@ -218,4 +242,8 @@ func (s *Server) completeLaunch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, s.agencies[service].PublicURL+"/launch/complete?code="+url.QueryEscape(result.Intent), 303)
+}
+
+func assuranceRequired(w http.ResponseWriter, decision contracts.ServiceStatus) {
+	transport.JSON(w, http.StatusForbidden, contracts.APIError{Code: "assurance_required", Message: "Additional verification is required. Contact the agency for help.", VerificationRequirements: decision.VerificationRequirements, NextSteps: decision.NextSteps})
 }

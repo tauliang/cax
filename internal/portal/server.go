@@ -34,6 +34,7 @@ type Agency struct {
 }
 type Options struct {
 	CSPID                                   string
+	FederationV2                            bool
 	Keys                                    trust.Keys
 	Identity                                transport.Identity
 	GatewayURL, GatewayPublicURL, PortalURL string
