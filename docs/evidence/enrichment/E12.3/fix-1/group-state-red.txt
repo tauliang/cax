@@ -1,0 +1,15 @@
+test_group_observation_rejects_unknown_state_and_inspection_error (test_supervisor.OwnershipTests.test_group_observation_rejects_unknown_state_and_inspection_error) ... FAIL
+
+======================================================================
+FAIL: test_group_observation_rejects_unknown_state_and_inspection_error (test_supervisor.OwnershipTests.test_group_observation_rejects_unknown_state_and_inspection_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 142, in test_group_observation_rejects_unknown_state_and_inspection_error
+    with self.assertRaises(RuntimeError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)

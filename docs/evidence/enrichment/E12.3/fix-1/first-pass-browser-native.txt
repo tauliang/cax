@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+Combined lost-event denial: suspended
+Combined lost-event denial: revoked
+Combined lost-event denial: expired
+Recover surviving events and test independent outage
+Fixed workload:20 cycles
+Native introspection partition and restart
+  ✓  1 [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:18:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery (17.5s)
+
+  1 passed (18.2s)

@@ -1,0 +1,9 @@
+{
+  "internal/federation/events_generated.go": "1abc7db6c59ce14e8e0bfdf7c7cbc05ad23b9e9da05d31a6be3957fe061045b5",
+  "internal/contracts/generated.go": "2d83b84dc8c1389d30d0633ec867f2fd9496995123047cad45dce0bd43d03a78",
+  "internal/federation/generated.go": "40b67a0ec233b439ca0ae46342d7eaea473c91deb2b593c32471d3a823e8d399",
+  "internal/reviewer/generated.go": "578ebfbdf19da0949735b1ab34b01498f4faf9d61c4e44c447195a4e2bfce2bf",
+  "web/src/api/generated.ts": "da8e0da2a691f10a34e5ad9620ca3b9fda482e3cb7580c251c36b2247fb6d73a",
+  "web/src/api/internal.generated.ts": "c1f020f9008cbb05918a7909dad6a7f2a8fea2d7168a2f56a8a5c57f3d6cfa42",
+  "agency-web/src/generated.ts": "5114f87adf347aed37778471c64c0f3c9755e9751005788ae062a2e69e0f80fd"
+}

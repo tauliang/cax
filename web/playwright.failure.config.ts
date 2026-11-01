@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'./e2e',testMatch:'**/failure-recovery.spec.ts',outputDir:process.env.CAX_FAILURE_ROOT?process.env.CAX_FAILURE_ROOT+'/browser-results':'./test-results/failure',fullyParallel:false,workers:1,retries:0,timeout:180000,expect:{timeout:10000},reporter:[['list']],use:{baseURL:process.env.CAX_FULLSTACK_URL,channel:process.env.PLAYWRIGHT_CHANNEL,trace:'off',screenshot:'off',video:'off'},projects:[{name:'owned-synthetic-failure',use:{...devices['Desktop Chrome']}}]});

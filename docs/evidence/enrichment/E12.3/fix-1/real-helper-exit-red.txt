@@ -1,0 +1,17 @@
+test_failure_after_real_postgres_start_stops_owned_database (current_lifecycle_tests.StartupLifecycleTests.test_failure_after_real_postgres_start_stops_owned_database) ... FAIL
+
+======================================================================
+FAIL: test_failure_after_real_postgres_start_stops_owned_database (current_lifecycle_tests.StartupLifecycleTests.test_failure_after_real_postgres_start_stops_owned_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 157, in test_failure_after_real_postgres_start_stops_owned_database
+    self.assertEqual(self.pg_status(root), 3,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'failed provisioning left owned PostgreSQL alive')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 3 : failed provisioning left owned PostgreSQL alive
+
+----------------------------------------------------------------------
+Ran 1 test in 4.121s
+
+FAILED (failures=1)

@@ -1,0 +1,11 @@
+test_bounded_cleanup_escalates_only_owned_child (test_supervisor.OwnershipTests.test_bounded_cleanup_escalates_only_owned_child) ... ok
+test_changed_identity_is_not_signalled (test_supervisor.OwnershipTests.test_changed_identity_is_not_signalled) ... ok
+test_existing_state_is_never_reused_or_overwritten (test_supervisor.OwnershipTests.test_existing_state_is_never_reused_or_overwritten) ... ok
+test_role_environments_do_not_distribute_other_service_credentials (test_supervisor.OwnershipTests.test_role_environments_do_not_distribute_other_service_credentials) ... ok
+test_setup_accepts_only_local_fixture_profiles (test_supervisor.OwnershipTests.test_setup_accepts_only_local_fixture_profiles) ... ok
+test_targeted_restart_preserves_sibling_and_refuses_foreign_pid (test_supervisor.OwnershipTests.test_targeted_restart_preserves_sibling_and_refuses_foreign_pid) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.200s
+
+OK

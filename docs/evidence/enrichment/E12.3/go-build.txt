@@ -1,0 +1,1 @@
+go: writing stat cache: open /Users/tau/go/pkg/mod/cache/download/github.com/tauliang/cax/@v/v0.0.0-20261101042112-147ffd5664a9.info840776140.tmp: operation not permitted

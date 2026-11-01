@@ -244,7 +244,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E11.3** — clearly synthetic stronger-assurance scenarios, explicit local profile, bound step-up and fresh agency decisions. [Evidence](docs/evidence/enrichment/E11.3.md) and [scenario instructions](docs/synthetic-assurance.md); actual Login.gov LG01/LG02 remain open.
 - [x] **E12.1** — agency subscriptions and transactional outbox; [automated evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov gates remain open; E12.2 now connects delivery and cache processing.
 - [x] **E12.2** — bounded persistent event delivery and atomic consent-bound cache invalidation. [Evidence](docs/evidence/enrichment/E12.2.md) and [delivery runbook](docs/event-delivery.md); actual Login.gov MFA/different-account gates remain open.
-- [ ] **E12.3** — loss/replay/partition/recovery evidence.
+- [x] **E12.3** — [local loss/partition/recovery proof](docs/demo-v2-failure-recovery.md), measured 40-event drain and privacy scan; actual human Login.gov gates remain open.
 - [ ] **E13.1** — executable agency adapter conformance kit.
 - [ ] **E13.2** — isolated named scenarios and safe reset.
 - [ ] **E13.3** — integrated verification and independent handoff.

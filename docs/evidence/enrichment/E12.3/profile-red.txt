@@ -1,0 +1,15 @@
+test_setup_accepts_only_local_fixture_profiles (test_supervisor.OwnershipTests.test_setup_accepts_only_local_fixture_profiles) ... ERROR
+
+======================================================================
+ERROR: test_setup_accepts_only_local_fixture_profiles (test_supervisor.OwnershipTests.test_setup_accepts_only_local_fixture_profiles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 36, in test_setup_accepts_only_local_fixture_profiles
+    args = m.setup_args(root, 39080, 'logingov-fixture')
+           ^^^^^^^^^^^^
+AttributeError: module 'supervisor' has no attribute 'setup_args'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

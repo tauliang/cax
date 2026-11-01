@@ -1,0 +1,31 @@
+test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling (test_supervisor.OwnershipTests.test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling) ... FAIL
+
+======================================================================
+FAIL: test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling (test_supervisor.OwnershipTests.test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 113, in test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling
+    group.stop('helper')
+    ~~~~~~~~~~^^^^^^^^^^
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/supervisor.py", line 99, in stop
+    os.killpg(child.pid, signal.SIGKILL)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 108, in guarded_signal
+    self.assertIsNone(helper.returncode,
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+                      'group signal after leader reaping can hit a reused PGID')
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -15 is not None : group signal after leader reaping can hit a reused PGID
+
+----------------------------------------------------------------------
+Ran 1 test in 0.043s
+
+FAILED (failures=1)

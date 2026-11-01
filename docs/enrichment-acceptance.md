@@ -17,7 +17,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
 | [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
 | [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | [Evidence](evidence/enrichment/E12.2.md); LG01/LG02 actual-human gates open |
-| [E12.3](stories/E12.3.md) | T12 | Pending | Pending applicable criteria |
+| [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
 | [E13.1](stories/E13.1.md) | T13 | Pending | Pending applicable criteria |
 | [E13.2](stories/E13.2.md) | T14 | Pending | Pending applicable criteria |
 | [E13.3](stories/E13.3.md) | T15 | Pending | Pending applicable criteria |
@@ -183,17 +183,17 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E12.3
 
-- [ ] **E12.3.AC01** — Versioned drop/delay/duplicate/reorder/corrupt/scope/expiry/capacity adversarial scenarios. Evidence: pending.
-- [ ] **E12.3.AC02** — Lost-event cached-active and already-open-resource expiry/revocation denial. Evidence: pending.
-- [ ] **E12.3.AC03** — One-agency outage preserves healthy agency and indeterminate-not-denied status. Evidence: pending.
-- [ ] **E12.3.AC04** — Portal/gateway/agency restart and introspection partition revocation-bound cases. Evidence: pending.
-- [ ] **E12.3.AC05** — Bounded reconnect/drain/stale discard/no event storm/no idle extension tests. Evidence: pending.
-- [ ] **E12.3.AC06** — Canary scan of application/browser/test/common logs and actual ingress if provided. Evidence: pending.
-- [ ] **E12.3.AC07** — Fixed fixture workload reports lag/recovery/CPU/RSS/depth/calls and boundaries. Evidence: pending.
-- [ ] **E12.3.AC08** — Local-only fault gating; provider crypto/TLS/policy remains intact. Evidence: pending.
-- [ ] **E12.3.LG01** — Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: pending.
-- [ ] **E12.3.LG02** — Real logout/late delivery/second-account isolation. Evidence: pending.
-- [ ] **E12.3.LG03** — Real-versus-fixture report labeling and no shared-provider load/fault test. Evidence: pending.
+- [x] **E12.3.AC01** — Versioned drop/delay/duplicate/reorder/corrupt/scope/expiry/capacity adversarial scenarios. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC02** — Lost-event cached-active and already-open-resource expiry/revocation denial. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC03** — One-agency outage preserves healthy agency and indeterminate-not-denied status. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC04** — Portal/gateway/agency restart and introspection partition revocation-bound cases. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC05** — Bounded reconnect/drain/stale discard/no event storm/no idle extension tests. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC06** — Canary scan of application/browser/test/common logs and actual ingress if provided. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC07** — Fixed fixture workload reports lag/recovery/CPU/RSS/depth/calls and boundaries. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC08** — Local-only fault gating; provider crypto/TLS/policy remains intact. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [ ] **E12.3.LG01** — Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
+- [ ] **E12.3.LG02** — Real logout/late delivery/second-account isolation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
+- [x] **E12.3.LG03** — Real-versus-fixture report labeling and no shared-provider load/fault test. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
 
 ### E13.1
 

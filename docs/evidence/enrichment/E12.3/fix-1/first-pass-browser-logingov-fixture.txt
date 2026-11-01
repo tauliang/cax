@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:95:1 › Login.gov-profile fixture is explicitly separate from actual human provider evidence (931ms)
+
+  1 passed (1.7s)
