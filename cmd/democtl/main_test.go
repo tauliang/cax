@@ -116,7 +116,7 @@ func TestOperatorCLIUsesSignedDestinationsAndRealMutualTLS(t *testing.T) {
 	for _, args := range [][]string{
 		{"--agency", "agency-a", "enroll", "--person", "person-a", "--state", "active"},
 		{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--expected-version", "1", "--idempotency-key", "review-key-123456", "--operator", "e2e"},
-		{"--agency", "agency-a", "grant", "--person", "person-a", "--state", "revoked", "--operator", "e2e"},
+		{"--agency", "agency-a", "grant", "--person", "person-a", "--state", "revoked", "--expected-version", "1", "--idempotency-key", "grant-key-123456", "--operator", "e2e"},
 		{"--agency", "agency-b", "enroll", "--person", "person-b", "--state", "unconnected"},
 		{"--agency", "agency-b", "migrate", "--old-subject", "old-opaque", "--new-subject", "new-opaque", "--operator", "e2e"},
 	} {
@@ -172,7 +172,7 @@ func TestOperatorCLIRejectsMissingBindingAndUnsafeInputs(t *testing.T) {
 
 func TestOperatorCLIRejectsWrongTokensOutagesAndStagingPersonHelper(t *testing.T) {
 	f := cliFixtureFor(t)
-	args := []string{"--agency", "agency-a", "grant", "--subject", "opaque-account", "--state", "revoked"}
+	args := []string{"--agency", "agency-a", "grant", "--subject", "opaque-account", "--state", "revoked", "--expected-version", "1", "--idempotency-key", "grant-key-123456"}
 	for _, status := range []int64{400, 403, 404, 409, 503} {
 		f.status.Store(status)
 		var out, errs bytes.Buffer
@@ -224,5 +224,24 @@ func TestReviewConflictReportsAuthoritativeState(t *testing.T) {
 	code := run(context.Background(), []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "deny", "--expected-version", "1", "--idempotency-key", "review-key-123456"}, f.get, &out, &errs)
 	if code != 1 || !strings.Contains(errs.String(), "approved") || !strings.Contains(errs.String(), "2") {
 		t.Fatalf("conflict code=%d output=%q", code, errs.String())
+	}
+}
+
+func TestGrantRequiresExplicitPreconditionsAndApprovalSchedule(t *testing.T) {
+	f := cliFixtureFor(t)
+	var out, errs bytes.Buffer
+	if code := run(context.Background(), []string{"--agency", "agency-a", "grant", "--person", "person-a", "--state", "revoked"}, f.get, &out, &errs); code != 2 {
+		t.Fatal("unversioned grant accepted")
+	}
+	args := []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--expected-version", "1", "--idempotency-key", "schedule-key-123456", "--starts-at", "2026-10-31T00:00:00Z", "--expires-at", "2026-11-01T00:00:00Z", "--review-due-at", "2026-10-31T12:00:00Z"}
+	if code := run(context.Background(), args, f.get, &out, &errs); code != 0 {
+		t.Fatal("explicit schedule", code, errs.String())
+	}
+	if _, ok := f.requests[len(f.requests)-1]["schedule"]; !ok {
+		t.Fatal("schedule omitted")
+	}
+	args[len(args)-1] = "2026-11-02T12:00:00Z"
+	if code := run(context.Background(), args, f.get, &out, &errs); code != 2 {
+		t.Fatal("invalid schedule accepted")
 	}
 }

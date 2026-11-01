@@ -501,11 +501,11 @@ func validateActionPolicies(c contracts.Catalog, agencies map[string]Agency, csp
 }
 
 func validFederationCapabilities(c []string) bool {
-	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2" || len(c) == 3 && c[0] == "v1" && c[1] == "v2" && c[2] == "information_response_v1"
+	return len(c) == 1 && c[0] == "v1" || len(c) == 2 && c[0] == "v1" && c[1] == "v2" || (len(c) == 3 || len(c) == 4 && c[3] == "timed_grants_v1") && c[0] == "v1" && c[1] == "v2" && c[2] == "information_response_v1"
 }
 func legacyNoInformationFeature(m Manifest) bool {
 	for _, cap := range m.FederationCapabilities {
-		if cap == "information_response_v1" {
+		if cap == "information_response_v1" || cap == "timed_grants_v1" {
 			return false
 		}
 	}
@@ -530,7 +530,7 @@ func validInformationFeature(c []string, catalog contracts.Catalog, agencies map
 	if !validFederationCapabilities(c) {
 		return false
 	}
-	feature := len(c) == 3
+	feature := len(c) >= 3
 	for _, service := range catalog.Services {
 		allowed, rule := false, false
 		for _, action := range service.AllowedActions {

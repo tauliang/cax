@@ -378,7 +378,7 @@ func TestOperatorRequiresBothAgencyTokenAndRole(t *testing.T) {
 		value any
 	}{
 		{"/operator/review", map[string]any{"request_id": r.Id, "decision": "approve", "operator": "reviewer-a", "expected_version": 1, "idempotency_key": "review-key-123456"}},
-		{"/operator/grant", map[string]string{"subject": "bob", "state": "suspended", "operator": "reviewer-a"}},
+		{"/operator/grant", map[string]any{"subject": "bob", "state": "suspended", "operator": "reviewer-a", "expected_version": 2, "idempotency_key": "grant-key-123456"}},
 		{"/operator/migrate", map[string]string{"old_subject": "bob", "new_subject": "bob-v2", "operator": "reviewer-a"}},
 	} {
 		if w := invoke(tc.path, tc.value, "operator", f.opts.OperatorToken); w.Code != 200 {
@@ -464,7 +464,9 @@ func TestBrowserBoundLaunchAndCurrentResourceAuthorization(t *testing.T) {
 		t.Fatalf("gateway logout did not invalidate agency session: %d", w.Code)
 	}
 	f.active.Store(true)
-	if err = f.store.SetGrant(context.Background(), "operator", "alice-secret", "revoked"); err != nil {
+	inspection, _ := f.store.Inspect(context.Background(), "alice-secret")
+	principal, _ := f.store.OperatorServicePrincipal(context.Background())
+	if _, err = f.store.ReviewGrant(context.Background(), principal, inspection.AccountID, inspection.Grant.Version, "resource-revoke", agency.GrantDecision{Action: "revoke"}); err != nil {
 		t.Fatal(err)
 	}
 	if w := resource(); w.Code != 403 {
@@ -1333,5 +1335,30 @@ func TestInformationPageRechecksCurrentAssurance(t *testing.T) {
 	f.server.Handler().ServeHTTP(w, r)
 	if w.Code != 403 {
 		t.Fatalf("stale assurance: %d", w.Code)
+	}
+}
+
+func TestTimedGrantStatusRequiresSignedCapabilityAndV2(t *testing.T) {
+	f := fixtureFor(t)
+	for _, enabled := range []bool{false, true} {
+		f.opts.TimedGrants = enabled
+		var err error
+		f.server, err = New(f.opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, version := range []string{"v1", "v2"} {
+			req := f.assertion(t, "alice-secret", "status", nil)
+			var status contracts.ServiceStatus
+			f.reply(t, f.post(t, "/federation/"+version+"/access-status:batch", req, f.caller), req.Nonce, &status)
+			want := enabled && version == "v2"
+			if (status.GrantDeadline != nil) != want || (status.GrantNextAction != nil) != want {
+				t.Fatalf("feature=%t %s: %+v", enabled, version, status)
+			}
+			b, _ := json.Marshal(status)
+			if strings.Contains(string(b), "account_id") || strings.Contains(string(b), "review_id") || strings.Contains(string(b), "review_due_at") {
+				t.Fatal("private grant details leaked")
+			}
+		}
 	}
 }

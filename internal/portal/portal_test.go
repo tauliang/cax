@@ -510,3 +510,26 @@ func TestPendingStatusCacheStopsAtFreshnessDeadline(t *testing.T) {
 		t.Fatalf("stale pending result reused: %+v", after)
 	}
 }
+
+func TestTimedGrantDisplayFieldsRequireNegotiation(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		f := newFixture(t)
+		f.s.opts.FederationV2 = true
+		f.s.opts.TimedGrants = enabled
+		deadline := time.Now().UTC().Add(time.Hour)
+		next := contracts.GrantContactAgency
+		f.status.GrantDeadline = &deadline
+		f.status.GrantNextAction = &next
+		cookie, csrf := f.loggedIn(t)
+		f.consent(t, cookie, csrf, "demo-a")
+		w := f.call(t, "GET", "/api/my-services", nil, cookie, "")
+		var dashboard contracts.Dashboard
+		decode(t, w, &dashboard)
+		if len(dashboard.Statuses) != 1 {
+			t.Fatal("missing status")
+		}
+		if (dashboard.Statuses[0].GrantDeadline != nil) != enabled {
+			t.Fatalf("feature=%t: %+v", enabled, dashboard)
+		}
+	}
+}

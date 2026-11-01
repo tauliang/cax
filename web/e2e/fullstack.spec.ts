@@ -55,6 +55,11 @@ function matches(response: Response, path: string, method = 'GET') {
 }
 async function operator(agency: 'agency-a' | 'agency-b' | 'agency-c' | 'agency-d', operation: 'enroll' | 'review' | 'grant', args: string[]) {
   try {
+    if(operation==='grant'){
+      const selector=args.indexOf('--person')>=0?'--person':'--subject';const value=args[args.indexOf(selector)+1];
+      const snapshot=await execute(process.env.CAX_DEMOCTL??resolve(repository,'bin/democtl'),['--agency',agency,'inspect',selector,value],{cwd:repository,env:{...process.env,CAX_MODE:'local'},timeout:20000,maxBuffer:65536});
+      const current=JSON.parse(snapshot.stdout);args=[...args,'--expected-version',String(current.grant.version),'--idempotency-key',crypto.randomUUID()];
+    }
     await execute(process.env.CAX_DEMOCTL ?? resolve(repository, 'bin/democtl'), ['--agency', agency, operation, ...args], {
       cwd: repository, env: { ...process.env, CAX_MODE: 'local' }, timeout: 20_000, maxBuffer: 65_536,
     });

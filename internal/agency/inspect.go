@@ -13,9 +13,12 @@ const InspectionLimit = 100
 const InspectionMaxBytes = 65535 // HTTP/CLI JSON encoders add one final newline.
 
 type InspectedGrant struct {
-	State     string     `json:"state"`
-	UpdatedAt time.Time  `json:"updated_at"`
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	Version     int64      `json:"version"`
+	StartsAt    *time.Time `json:"starts_at,omitempty"`
+	ReviewDueAt *time.Time `json:"review_due_at,omitempty"`
+	State       string     `json:"state"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
 }
 type AuditEntry struct {
 	ID            int64     `json:"id"`
@@ -55,9 +58,9 @@ func (s *Store) Inspect(ctx context.Context, subject string) (Inspection, error)
 	}
 	defer tx.Rollback(ctx)
 	out := Inspection{ServiceID: s.serviceID, Requests: []contracts.AccessRequest{}, Audit: []AuditEntry{}}
-	err = tx.QueryRow(ctx, `SELECT a.account_id,c.created_at,g.state,g.updated_at,g.expires_at
+	err = tx.QueryRow(ctx, `SELECT a.account_id,c.created_at,g.state,g.updated_at,g.expires_at,g.version,g.starts_at,g.review_due_at
 	 FROM subject_aliases a JOIN accounts c ON c.id=a.account_id JOIN grants g ON g.account_id=a.account_id
-	 WHERE a.subject=$1 AND a.current`, subject).Scan(&out.AccountID, &out.AccountCreatedAt, &out.Grant.State, &out.Grant.UpdatedAt, &out.Grant.ExpiresAt)
+	 WHERE a.subject=$1 AND a.current`, subject).Scan(&out.AccountID, &out.AccountCreatedAt, &out.Grant.State, &out.Grant.UpdatedAt, &out.Grant.ExpiresAt, &out.Grant.Version, &out.Grant.StartsAt, &out.Grant.ReviewDueAt)
 	if err != nil {
 		return Inspection{}, dbError(err)
 	}
@@ -107,6 +110,11 @@ func (s *Store) Inspect(ctx context.Context, subject string) (Inspection, error)
 	}
 	if err = tx.Commit(ctx); err != nil {
 		return Inspection{}, ErrUnavailable
+	}
+	for _, stamp := range []*time.Time{out.Grant.StartsAt, out.Grant.ExpiresAt, out.Grant.ReviewDueAt} {
+		if stamp != nil {
+			*stamp = stamp.UTC()
+		}
 	}
 	return boundInspection(out)
 }

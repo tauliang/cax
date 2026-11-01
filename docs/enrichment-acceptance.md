@@ -8,7 +8,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | --- | --- | --- | --- |
 | [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Login.gov criteria pending |
 | [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Login.gov criteria pending |
-| [E9.3](stories/E9.3.md) | T06 | Pending | Pending applicable criteria |
+| [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Actual Login.gov criteria remain open |
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Actual Login.gov and external gates open |
 | [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
@@ -56,14 +56,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E9.3
 
-- [ ] **E9.3.AC01** — UTC schedule interval and exact start/expiry boundary tests. Evidence: pending.
-- [ ] **E9.3.AC02** — Cached tile and existing resource session current-policy denial cases. Evidence: pending.
-- [ ] **E9.3.AC03** — Suspend/resume rules and terminal-grant fresh-approval test. Evidence: pending.
-- [ ] **E9.3.AC04** — Due-review item uniqueness; keep/no-extension and explicit reapproval cases. Evidence: pending.
-- [ ] **E9.3.AC05** — Grant/review/expiry version/idempotency and concurrent mutation tests. Evidence: pending.
-- [ ] **E9.3.AC06** — Sanitized deadline schema; next-boundary cache-validity cases. Evidence: pending.
-- [ ] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: pending.
-- [ ] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: pending.
+- [x] **E9.3.AC01** — UTC schedule interval and exact start/expiry boundary tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC02** — Cached tile and existing resource session current-policy denial cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC03** — Suspend/resume rules and terminal-grant fresh-approval test. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC04** — Due-review item uniqueness; keep/no-extension and explicit reapproval cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC05** — Grant/review/expiry version/idempotency and concurrent mutation tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC06** — Sanitized deadline schema; next-boundary cache-validity cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: [E9.3](evidence/enrichment/E9.3.md).
 - [ ] **E9.3.LG01** — Human real-provider scheduled/active/suspend/resume/expiry/revoke demo. Evidence: pending.
 - [ ] **E9.3.LG02** — Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending.
 - [ ] **E9.3.LG03** — Real repeat-login continuity and no terminal revival without approval. Evidence: pending.

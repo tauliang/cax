@@ -397,6 +397,8 @@ components:
         decision_ref: {type: string, maxLength: 128}
         checked_at: {type: string, format: date-time}
         valid_until: {type: string, format: date-time}
+        grant_deadline: {type: string, format: date-time, description: Current activation or expiry display deadline only; no grant history.}
+        grant_next_action: {type: string, enum: [wait_for_activation, request_access, contact_agency], x-enum-varnames: [GrantWaitForActivation, GrantRequestAccess, GrantContactAgency]}
         request_ref: {type: string, maxLength: 128}
         verification_requirements: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/VerificationRequirement'}}
         next_steps: {type: array, maxItems: 1, items: {$ref: '#/components/schemas/NextStep'}}

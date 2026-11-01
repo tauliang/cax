@@ -676,3 +676,12 @@ it('requires a new cancellation confirmation after resolving a lost conflict res
  expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));expect(mutations[1].body).toEqual(mutations[0].body);
  expect(mutations[2].headers.get('X-CAX-Operation-Intent')).toBe('new');expect(mutations[2].headers.get('X-CAX-Operation-Generation')).toBe('1');expect(mutations[2].headers.get('Idempotency-Key')).not.toBe(mutations[1].headers.get('Idempotency-Key'));expect(mutations[2].body).toEqual({expected_version:4});
 });
+
+it.each([
+ ['wait_for_activation','Wait for activation.'],
+ ['request_access','A new approved request is required.'],
+ ['contact_agency','Contact the agency about access changes.'],
+] as const)('shows sanitized timed grant guidance %s',async(action,message)=>{
+ const {user}=await start({statuses:[{...status('retirement','expired','deny',[]),grant_deadline:expires(),grant_next_action:action}]});await connect(user);
+ expect(await screen.findByText(message)).toBeVisible();expect(screen.getByText(/Agency access deadline:/)).toBeVisible();expect(screen.queryByRole('button',{name:'Open Retirement Services Demo'})).not.toBeInTheDocument();
+});

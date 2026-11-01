@@ -53,6 +53,8 @@ decision := {"effect":"deny", "reason":"principal_required"} if {
  input.action == "request_access"
 } else := {"effect":"deny", "reason":"grant_expired"} if {
  expired
+} else := {"effect":"deny", "reason":"grant_not_started"} if {
+ input.grant == "scheduled"
 } else := {"effect":"deny", "reason":"grant_suspended"} if {
  input.grant == "suspended"
 } else := {"effect":"deny", "reason":"grant_revoked"} if {

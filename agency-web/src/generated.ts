@@ -86,6 +86,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviewer/v2/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listReviewGrants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviewer/v2/grants/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewGrant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviewer/requests/{id}/decision": {
         parameters: {
             query?: never;
@@ -106,6 +138,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Explicit UTC instants at microsecond precision. Start precedes exclusive expiry. Review, if present, falls within the interval. Only approval accepts schedules. */
+        GrantSchedule: {
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            review_due_at?: string;
+        };
+        ReviewedGrant: {
+            account_id: string;
+            /** @enum {string} */
+            state: "unconnected" | "active" | "suspended" | "revoked" | "expired" | "denied";
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            review_due_at: string;
+            /** Format: int64 */
+            version: number;
+            review_id?: string;
+            /** @enum {string} */
+            review_state?: "due" | "keep" | "revoke" | "expired";
+            actions: ("suspend" | "resume" | "revoke" | "keep")[];
+        };
         VersionedReviewResult: {
             id: string;
             /** @enum {string} */
@@ -354,6 +412,7 @@ export interface operations {
                     decision: "approve" | "deny" | "request_information";
                     /** @enum {string} */
                     prompt: "" | "confirm_synthetic_eligibility";
+                    schedule?: components["schemas"]["GrantSchedule"];
                     /** Format: int64 */
                     expected_version: number;
                     idempotency_key: string;
@@ -369,6 +428,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VersionedReviewResult"];
                 };
+            };
+            /** @description Invalid decision */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Denied */
             403: {
@@ -391,6 +457,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VersionedReviewResult"];
+                };
+            };
+        };
+    };
+    listReviewGrants: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bounded agency grant page; lazily materializes due reviews and expiry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ReviewedGrant"][];
+                        next_cursor: string;
+                    };
+                };
+            };
+        };
+    };
+    reviewGrant: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "suspend" | "resume" | "revoke" | "keep";
+                    /** Format: int64 */
+                    expected_version: number;
+                    idempotency_key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Recorded decision or original idempotent result; never extends duration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedGrant"];
+                };
+            };
+            /** @description Malformed input or invalid preconditions; plain text error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reviewer role and non-self review required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong agency or missing account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current grant on version or transition conflict. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedGrant"];
                 };
             };
         };

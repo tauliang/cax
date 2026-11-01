@@ -14,15 +14,18 @@ import (
 // Options are agency-owned policy settings, never citizen input. A nonzero
 // assurance minimum requires verified provenance and a versioned mapping.
 type Options struct {
-	PolicyVersion          string
-	AgencyID               string
-	MinIAL, MinAAL, MinFAL int
-	MaxAuthAge             time.Duration
-	DecisionTTL            time.Duration
-	PolicyModule           string
-	AllowSyntheticEvidence bool
-	CSPID                  string
-	ActionRequirements     []federation.ActionRequirement
+	SecurityNow                 func() time.Time
+	BusinessNow                 func() time.Time
+	AllowSyntheticBusinessClock bool
+	PolicyVersion               string
+	AgencyID                    string
+	MinIAL, MinAAL, MinFAL      int
+	MaxAuthAge                  time.Duration
+	DecisionTTL                 time.Duration
+	PolicyModule                string
+	AllowSyntheticEvidence      bool
+	CSPID                       string
+	ActionRequirements          []federation.ActionRequirement
 }
 
 var (
@@ -135,7 +138,7 @@ func (p *policy) evaluate(ctx context.Context, in policyInput) (policyDecision, 
 	safeReasons := map[string]contracts.Effect{
 		"principal_required": contracts.EffectDeny, "wrong_resource": contracts.EffectDeny, "unsupported_action": contracts.EffectDeny,
 		"assurance_required": contracts.EffectAssuranceRequired, "owner_operation": contracts.EffectAllow, "request_permitted": contracts.EffectAllow,
-		"grant_expired": contracts.EffectDeny, "grant_suspended": contracts.EffectDeny, "grant_revoked": contracts.EffectDeny,
+		"grant_not_started": contracts.EffectDeny, "grant_expired": contracts.EffectDeny, "grant_suspended": contracts.EffectDeny, "grant_revoked": contracts.EffectDeny,
 		"request_denied": contracts.EffectDeny, "grant_active": contracts.EffectAllow, "request_pending": contracts.EffectActionRequired,
 		"request_access": contracts.EffectActionRequired, "grant_required": contracts.EffectDeny,
 	}

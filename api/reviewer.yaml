@@ -107,6 +107,7 @@ paths:
               properties:
                 decision: {type: string, enum: [approve, deny, request_information]}
                 prompt: {type: string, enum: ['', confirm_synthetic_eligibility]}
+                schedule: {$ref: '#/components/schemas/GrantSchedule'}
                 expected_version: {type: integer, format: int64, minimum: 1}
                 idempotency_key: {type: string, minLength: 1, maxLength: 128}
       responses:
@@ -120,8 +121,58 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/VersionedReviewResult'}
+        '400': {description: Invalid decision, prompt or preconditions; plain text error, no result.}
         '403': {description: Denied}
         '404': {description: Request not found}
+  /api/reviewer/v2/grants:
+    get:
+      operationId: listReviewGrants
+      parameters:
+        - {name: cursor, in: query, schema: {type: string, maxLength: 128}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 25}}
+      responses:
+        '200':
+          description: Bounded agency grant page; lazily materializes due reviews and expiry.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/ReviewedGrant'}}
+                  next_cursor: {type: string}
+  /api/reviewer/v2/grants/{id}/decision:
+    post:
+      operationId: reviewGrant
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, maxLength: 128}}
+        - {$ref: '#/components/parameters/CSRF'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, expected_version, idempotency_key]
+              properties:
+                decision: {type: string, enum: [suspend, resume, revoke, keep]}
+                expected_version: {type: integer, format: int64, minimum: 1}
+                idempotency_key: {type: string, minLength: 1, maxLength: 128}
+      responses:
+        '200':
+          description: Recorded decision or original idempotent result; never extends duration.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewedGrant'}
+        '409':
+          description: Current grant on version or transition conflict.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewedGrant'}
+        '400': {description: Malformed input or invalid preconditions; plain text error, no grant.}
+        '403': {description: Reviewer role and non-self review required.}
+        '404': {description: Wrong agency or missing account.}
   /api/reviewer/requests/{id}/decision:
     post:
       operationId: decideReviewRequest
@@ -143,6 +194,29 @@ components:
   parameters:
     CSRF: {name: X-CSRF-Token, in: header, required: true, schema: {type: string}}
   schemas:
+    GrantSchedule:
+      type: object
+      additionalProperties: false
+      required: [starts_at, expires_at]
+      description: Explicit UTC instants at microsecond precision. Start precedes exclusive expiry. Review, if present, falls within the interval. Only approval accepts schedules.
+      properties:
+        starts_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        review_due_at: {type: string, format: date-time}
+    ReviewedGrant:
+      type: object
+      additionalProperties: false
+      required: [account_id, state, starts_at, expires_at, review_due_at, version, actions]
+      properties:
+        account_id: {type: string, maxLength: 128}
+        state: {type: string, enum: [unconnected, active, suspended, revoked, expired, denied]}
+        starts_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        review_due_at: {type: string, format: date-time}
+        version: {type: integer, format: int64, minimum: 1}
+        review_id: {type: string, maxLength: 128}
+        review_state: {type: string, enum: [due, keep, revoke, expired]}
+        actions: {type: array, maxItems: 3, items: {type: string, enum: [suspend, resume, revoke, keep]}}
     VersionedReviewResult:
       type: object
       additionalProperties: false

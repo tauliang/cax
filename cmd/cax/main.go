@@ -49,7 +49,7 @@ func build(s runtimeapp.Settings, getenv func(string) string) ([]runtimeapp.List
 			v2 = true
 		}
 	}
-	p, err := portal.New(portal.Options{FederationV2: v2, InformationResponse: slices.Contains(s.Manifest.FederationCapabilities, "information_response_v1"), CSPID: s.Manifest.CSPID, Keys: keys, Identity: identity, GatewayURL: s.Manifest.GatewayInternalURL, GatewayPublicURL: s.Manifest.GatewayPublicURL, PortalURL: s.Manifest.PortalURL, Agencies: routes, Catalog: s.Manifest.Catalog, WebDir: web, ValidUntil: s.Manifest.ExpiresAt})
+	p, err := portal.New(portal.Options{FederationV2: v2, TimedGrants: slices.Contains(s.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(s.Manifest.FederationCapabilities, "information_response_v1"), CSPID: s.Manifest.CSPID, Keys: keys, Identity: identity, GatewayURL: s.Manifest.GatewayInternalURL, GatewayPublicURL: s.Manifest.GatewayPublicURL, PortalURL: s.Manifest.PortalURL, Agencies: routes, Catalog: s.Manifest.Catalog, WebDir: web, ValidUntil: s.Manifest.ExpiresAt})
 	if err != nil {
 		return nil, errors.New("CAX routing configuration unavailable")
 	}

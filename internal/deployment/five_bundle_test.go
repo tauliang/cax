@@ -35,7 +35,7 @@ func TestFiveBundleSignedCatalog(t *testing.T) {
 			}
 		}
 	}
-	if len(m.FederationCapabilities) != 3 || m.FederationCapabilities[0] != "v1" || m.FederationCapabilities[1] != "v2" || m.FederationCapabilities[2] != "information_response_v1" {
+	if len(m.FederationCapabilities) != 4 || m.FederationCapabilities[0] != "v1" || m.FederationCapabilities[1] != "v2" || m.FederationCapabilities[2] != "information_response_v1" {
 		t.Fatal("missing baseline federation capability")
 	}
 	loaded, err := Load(path, filepath.Join(root, "public/config-signing.jwk"), "local", time.Now())

@@ -17,3 +17,14 @@ func TestVersionedRequestStatesAreFinite(t *testing.T) {
 		t.Fatal("signed information action absent from generated contract")
 	}
 }
+
+func TestGrantNextActionsAreFinite(t *testing.T) {
+	for _, v := range []ServiceStatusGrantNextAction{GrantWaitForActivation, GrantRequestAccess, GrantContactAgency} {
+		if !v.Valid() {
+			t.Fatal(v)
+		}
+	}
+	if ServiceStatusGrantNextAction("private_history").Valid() {
+		t.Fatal("private action accepted")
+	}
+}

@@ -73,6 +73,84 @@ func (e ReviewDetailState) Valid() bool {
 	}
 }
 
+// Defines values for ReviewedGrantActions.
+const (
+	ReviewedGrantActionsKeep    ReviewedGrantActions = "keep"
+	ReviewedGrantActionsResume  ReviewedGrantActions = "resume"
+	ReviewedGrantActionsRevoke  ReviewedGrantActions = "revoke"
+	ReviewedGrantActionsSuspend ReviewedGrantActions = "suspend"
+)
+
+// Valid indicates whether the value is a known member of the ReviewedGrantActions enum.
+func (e ReviewedGrantActions) Valid() bool {
+	switch e {
+	case ReviewedGrantActionsKeep:
+		return true
+	case ReviewedGrantActionsResume:
+		return true
+	case ReviewedGrantActionsRevoke:
+		return true
+	case ReviewedGrantActionsSuspend:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewedGrantReviewState.
+const (
+	ReviewedGrantReviewStateDue     ReviewedGrantReviewState = "due"
+	ReviewedGrantReviewStateExpired ReviewedGrantReviewState = "expired"
+	ReviewedGrantReviewStateKeep    ReviewedGrantReviewState = "keep"
+	ReviewedGrantReviewStateRevoke  ReviewedGrantReviewState = "revoke"
+)
+
+// Valid indicates whether the value is a known member of the ReviewedGrantReviewState enum.
+func (e ReviewedGrantReviewState) Valid() bool {
+	switch e {
+	case ReviewedGrantReviewStateDue:
+		return true
+	case ReviewedGrantReviewStateExpired:
+		return true
+	case ReviewedGrantReviewStateKeep:
+		return true
+	case ReviewedGrantReviewStateRevoke:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewedGrantState.
+const (
+	ReviewedGrantStateActive      ReviewedGrantState = "active"
+	ReviewedGrantStateDenied      ReviewedGrantState = "denied"
+	ReviewedGrantStateExpired     ReviewedGrantState = "expired"
+	ReviewedGrantStateRevoked     ReviewedGrantState = "revoked"
+	ReviewedGrantStateSuspended   ReviewedGrantState = "suspended"
+	ReviewedGrantStateUnconnected ReviewedGrantState = "unconnected"
+)
+
+// Valid indicates whether the value is a known member of the ReviewedGrantState enum.
+func (e ReviewedGrantState) Valid() bool {
+	switch e {
+	case ReviewedGrantStateActive:
+		return true
+	case ReviewedGrantStateDenied:
+		return true
+	case ReviewedGrantStateExpired:
+		return true
+	case ReviewedGrantStateRevoked:
+		return true
+	case ReviewedGrantStateSuspended:
+		return true
+	case ReviewedGrantStateUnconnected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewerSessionRoles.
 const (
 	ReviewerSessionRolesAgencyAdmin ReviewerSessionRoles = "agency-admin"
@@ -187,6 +265,30 @@ func (e DecideReviewRequestJSONBodyDecision) Valid() bool {
 	}
 }
 
+// Defines values for ReviewGrantJSONBodyDecision.
+const (
+	ReviewGrantJSONBodyDecisionKeep    ReviewGrantJSONBodyDecision = "keep"
+	ReviewGrantJSONBodyDecisionResume  ReviewGrantJSONBodyDecision = "resume"
+	ReviewGrantJSONBodyDecisionRevoke  ReviewGrantJSONBodyDecision = "revoke"
+	ReviewGrantJSONBodyDecisionSuspend ReviewGrantJSONBodyDecision = "suspend"
+)
+
+// Valid indicates whether the value is a known member of the ReviewGrantJSONBodyDecision enum.
+func (e ReviewGrantJSONBodyDecision) Valid() bool {
+	switch e {
+	case ReviewGrantJSONBodyDecisionKeep:
+		return true
+	case ReviewGrantJSONBodyDecisionResume:
+		return true
+	case ReviewGrantJSONBodyDecisionRevoke:
+		return true
+	case ReviewGrantJSONBodyDecisionSuspend:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DecideVersionedReviewRequestJSONBodyDecision.
 const (
 	DecideVersionedReviewRequestJSONBodyDecisionApprove            DecideVersionedReviewRequestJSONBodyDecision = "approve"
@@ -226,6 +328,13 @@ func (e DecideVersionedReviewRequestJSONBodyPrompt) Valid() bool {
 	}
 }
 
+// GrantSchedule Explicit UTC instants at microsecond precision. Start precedes exclusive expiry. Review, if present, falls within the interval. Only approval accepts schedules.
+type GrantSchedule struct {
+	ExpiresAt   time.Time  `json:"expires_at"`
+	ReviewDueAt *time.Time `json:"review_due_at,omitempty"`
+	StartsAt    time.Time  `json:"starts_at"`
+}
+
 // ReviewDetail defines model for ReviewDetail.
 type ReviewDetail struct {
 	Id            string               `json:"id"`
@@ -255,6 +364,28 @@ type ReviewSummary struct {
 	Status     string    `json:"status"`
 	Version    int64     `json:"version"`
 }
+
+// ReviewedGrant defines model for ReviewedGrant.
+type ReviewedGrant struct {
+	AccountId   string                    `json:"account_id"`
+	Actions     []ReviewedGrantActions    `json:"actions"`
+	ExpiresAt   time.Time                 `json:"expires_at"`
+	ReviewDueAt time.Time                 `json:"review_due_at"`
+	ReviewId    *string                   `json:"review_id,omitempty"`
+	ReviewState *ReviewedGrantReviewState `json:"review_state,omitempty"`
+	StartsAt    time.Time                 `json:"starts_at"`
+	State       ReviewedGrantState        `json:"state"`
+	Version     int64                     `json:"version"`
+}
+
+// ReviewedGrantActions defines model for ReviewedGrant.Actions.
+type ReviewedGrantActions string
+
+// ReviewedGrantReviewState defines model for ReviewedGrant.ReviewState.
+type ReviewedGrantReviewState string
+
+// ReviewedGrantState defines model for ReviewedGrant.State.
+type ReviewedGrantState string
 
 // ReviewerSession defines model for ReviewerSession.
 type ReviewerSession struct {
@@ -330,12 +461,36 @@ type AuthenticateReviewerJSONBody struct {
 	Password string `json:"password"`
 }
 
+// ListReviewGrantsParams defines parameters for ListReviewGrants.
+type ListReviewGrantsParams struct {
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ReviewGrantJSONBody defines parameters for ReviewGrant.
+type ReviewGrantJSONBody struct {
+	Decision        ReviewGrantJSONBodyDecision `json:"decision"`
+	ExpectedVersion int64                       `json:"expected_version"`
+	IdempotencyKey  string                      `json:"idempotency_key"`
+}
+
+// ReviewGrantParams defines parameters for ReviewGrant.
+type ReviewGrantParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// ReviewGrantJSONBodyDecision defines parameters for ReviewGrant.
+type ReviewGrantJSONBodyDecision string
+
 // DecideVersionedReviewRequestJSONBody defines parameters for DecideVersionedReviewRequest.
 type DecideVersionedReviewRequestJSONBody struct {
 	Decision        DecideVersionedReviewRequestJSONBodyDecision `json:"decision"`
 	ExpectedVersion int64                                        `json:"expected_version"`
 	IdempotencyKey  string                                       `json:"idempotency_key"`
 	Prompt          DecideVersionedReviewRequestJSONBodyPrompt   `json:"prompt"`
+
+	// Schedule Explicit UTC instants at microsecond precision. Start precedes exclusive expiry. Review, if present, falls within the interval. Only approval accepts schedules.
+	Schedule *GrantSchedule `json:"schedule,omitempty"`
 }
 
 // DecideVersionedReviewRequestParams defines parameters for DecideVersionedReviewRequest.
@@ -357,6 +512,9 @@ type DecideReviewRequestJSONRequestBody DecideReviewRequestJSONBody
 
 // AuthenticateReviewerJSONRequestBody defines body for AuthenticateReviewer for application/json ContentType.
 type AuthenticateReviewerJSONRequestBody AuthenticateReviewerJSONBody
+
+// ReviewGrantJSONRequestBody defines body for ReviewGrant for application/json ContentType.
+type ReviewGrantJSONRequestBody ReviewGrantJSONBody
 
 // DecideVersionedReviewRequestJSONRequestBody defines body for DecideVersionedReviewRequest for application/json ContentType.
 type DecideVersionedReviewRequestJSONRequestBody DecideVersionedReviewRequestJSONBody

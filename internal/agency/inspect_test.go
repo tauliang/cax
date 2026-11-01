@@ -18,7 +18,7 @@ func TestInspectionReturnsOnlyTheCurrentAgencyAccountAndAudit(t *testing.T) {
 	if err = reviewForTest(ctx, s, "reviewer-a", request.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.SetGrant(ctx, "reviewer-a", "alice", "suspended"); err != nil {
+	if err = setGrantForTest(ctx, s, "reviewer-a", "alice", "suspended"); err != nil {
 		t.Fatal(err)
 	}
 	if err = s.Enroll(ctx, "bob", "active"); err != nil {
@@ -35,7 +35,7 @@ func TestInspectionReturnsOnlyTheCurrentAgencyAccountAndAudit(t *testing.T) {
 		t.Fatalf("audit length=%d", len(inspection.Audit))
 	}
 	latest := inspection.Audit[0]
-	if latest.Actor != "reviewer-a" || latest.Operation != "set_grant" || latest.PriorState != "active" || latest.NextState != "suspended" || latest.Reason == "" || latest.PolicyVersion != "inspect-policy-v1" || latest.DecisionRef == "" || latest.RecordedAt.IsZero() {
+	if latest.Actor != "reviewer-a" || latest.Operation != "grant_suspend" || latest.PriorState != "active" || latest.NextState != "suspended" || latest.Reason == "" || latest.PolicyVersion != "inspect-policy-v1" || latest.DecisionRef == "" || latest.RecordedAt.IsZero() {
 		t.Fatal("operator inspection lost audit provenance")
 	}
 	encoded, _ := json.Marshal(inspection)

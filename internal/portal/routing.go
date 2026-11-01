@@ -238,6 +238,12 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		route.record(now, false)
 		return time.Time{}, upstreamError{503}
 	}
+	if op.schema == "ServiceStatus" && !s.opts.TimedGrants {
+		if status, ok := dst.(*contracts.ServiceStatus); ok && (status.GrantDeadline != nil || status.GrantNextAction != nil) {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
+	}
 	if version == "v2" && op.schema == "ServiceStatus" {
 		status, ok := dst.(*contracts.ServiceStatus)
 		if !ok || (status.Effect == contracts.EffectAssuranceRequired && (status.VerificationRequirements == nil || len(*status.VerificationRequirements) == 0 || status.NextSteps == nil || len(*status.NextSteps) == 0)) {
@@ -247,7 +253,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	}
 	if version == "v1" && op.schema == "ServiceStatus" {
 		status, ok := dst.(*contracts.ServiceStatus)
-		if !ok || status.NextSteps != nil || status.VerificationRequirements != nil {
+		if !ok || status.NextSteps != nil || status.VerificationRequirements != nil || status.GrantDeadline != nil || status.GrantNextAction != nil {
 			route.record(now, false)
 			return time.Time{}, upstreamError{503}
 		}

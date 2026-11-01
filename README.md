@@ -95,7 +95,8 @@ and database; synthetic agency records remain in its private directory.
    run `operator --agency agency-a review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer`.
 5. Refresh statuses and confirm launch. The agency checks the current grant and
    a short-lived handoff bound to the destination browser.
-6. Run `operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer`
+6. Read `operator --agency agency-a inspect --person person-a` for the current `grant.version`.
+   Run `operator --agency agency-a grant --person person-a --state revoked --expected-version GRANT_VERSION --idempotency-key STABLE_GRANT_RETRY_KEY --operator demo-reviewer`
    while the active tile is still displayed. The next launch and existing agency
    resource fail.
 7. Sign out of CAX; the other agency session also loses its parent context.
@@ -234,7 +235,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 
 - [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
 - [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); actual Login.gov criteria remain open.
-- [ ] **E9.3** — scheduled grants and access reviews.
+- [x] **E9.3** — scheduled grants and access reviews. [Automated evidence](docs/evidence/enrichment/E9.3.md); actual Login.gov criteria remain open.
 - [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
 - [x] **E10.2** — per-service consent, gateway retirement, response-loss-safe request retries and overlap-safe session bundle review. [Evidence and recovery runbook](docs/evidence/enrichment/E10.2.md); actual Login.gov criteria remain open.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys.
@@ -251,3 +252,15 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 E9.1 verification: Go87.41% aggregate statement coverage; citizen frontend93.43/91.10/95.83/98.71%; reviewer frontend92.23/86.76/100/100%. Native and container synthetic reviewer journeys passed. ID.me live work remains on hold. Actual Login.gov MFA/two-account/certificate, manual accessibility, hosted/private and independent gates need separate evidence.
 
 Action-specific assurance and the currently supported provider capabilities are documented in [the provider capability matrix](docs/provider-capabilities.md). Stronger verification remains unavailable for the registered auth-only profile; public requirements are sanitized policy categories and do not disclose upstream claims.
+
+### Timed grants and access reviews (E9.3)
+
+Approvals and initial active synthetic enrollments use the agency demo policy: activation now, exclusive expiry after 24 hours, review due after 12 hours. This is a demo access policy, not federal entitlement adjudication. An authorized approval can instead provide `--starts-at`, `--expires-at` and optional `--review-due-at` to `democtl review`, using explicit UTC `Z` instants at microsecond precision. Activation must precede expiry; review must fall within that interval. For example, supply separately chosen future UTC wall-clock instants for a short demonstration. Reusing an approval retry key returns its original result without resetting the grant.
+
+The agency reviewer origin has **Load grants and reviews**, with suspend, resume, revoke and due-review keep actions. Keep and resume preserve every deadline. `democtl grant --decision keep|suspend|resume|revoke` uses the same engine as the reviewer; each operation requires the current `grant.version` from `inspect` and a stable 16–128 character `--idempotency-key`. `--state suspended|active|revoked` remains a spelling for suspend/resume/revoke with those same preconditions. Legacy unversioned calls fail closed. Expiry is authoritative time evaluation, not an operator-set state. `--operator` never selects the server-authenticated operator-service identity or bypasses its agency-owned self-review mapping.
+
+An expired or revoked grant cannot resume. Refresh the citizen status and, after reloading a tab, use **Retry same request** if shown to recover the retained original request result. This does not renew access. Then confirm an explicit **Request access** transaction with a new logical operation, and obtain a new agency approval. A pending legacy request cannot approve over an active or suspended grant. Denying a legacy request preserves any existing grant and its deadlines; grant changes require the versioned grant-decision path. Cached tiles and already-open agency resource sessions recheck the agency at the next protected operation.
+
+Migration 003 caps formerly unbounded active/suspended legacy grants once at the original `updated_at + 24 hours`; old rows may immediately expire. It preserves every existing non-NULL expiry exactly. When `updated_at` is at or after a fixed expiry, only the new migration activation is normalized to one microsecond before that expiry. Terminal, denied and unconnected states remain unchanged. Upgrading/restarting never renews a deadline. Due review items are persisted per approval version, including after restart, and authorization needs no scheduler or browser polling.
+
+Only signed v4 metadata advertising `timed_grants_v1` and v2 federation exposes the sanitized current display deadline and next action. V1 replies retain their existing shape. Test-only `BusinessNow` requires an explicit synthetic label and is separate from security time; no runtime endpoint, environment override or real-provider clock control is provided. Actual Login.gov demonstrations use short wall-clock schedules, the one authorized account, and human-operated MFA. Live provider criteria remain open in the [E9.3 evidence and criterion map](docs/evidence/enrichment/E9.3.md).

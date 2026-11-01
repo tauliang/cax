@@ -326,7 +326,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     return <article className="service-card" key={service.id}>
       <p className="eyebrow">{service.agency} · Simulated service</p><h4>{service.name}</h4>
       <p className={'badge ' + summary.group}>{summary.label}</p>
-      <p>Last checked: {formatTime(status.checked_at)}</p>
+      <p>Last checked: {formatTime(status.checked_at)}</p>{status.grant_deadline && <p>Agency access deadline: {formatTime(status.grant_deadline)}</p>}{status.grant_next_action && <p>{status.grant_next_action === "wait_for_activation" ? "Wait for activation." : status.grant_next_action === "request_access" ? "A new approved request is required." : "Contact the agency about access changes."}</p>}
       <details><summary>Why am I seeing this status?</summary><p>You allowed a status check with {service.agency}. Agency reason: {status.reason_code}. This is a simulated agency decision, not proof of eligibility.</p></details>
       <a href={service.support_url} rel="noreferrer">Agency support for {service.name}</a>
       {summary.group === 'ready' && status.allowed_actions.includes('launch') && <button type="button" className="primary" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'launch' })}>Open {service.name}</button>}

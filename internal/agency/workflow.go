@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -17,7 +18,10 @@ type VersionedRequest struct {
 	Version       int64  `json:"version"`
 	PromptVersion int64  `json:"prompt_version"`
 }
-type ReviewDecision struct{ Action, Prompt, AuditLabel string }
+type ReviewDecision struct {
+	Action, Prompt, AuditLabel string
+	Schedule                   *GrantSchedule `json:"schedule,omitempty"`
+}
 
 func workflowFingerprint(values ...any) string {
 	b, _ := json.Marshal(values)
@@ -78,6 +82,9 @@ func (s *Store) TransitionRequest(ctx context.Context, p ReviewerPrincipal, id s
 	if (target == "information_required" && decision.Prompt != "confirm_synthetic_eligibility") || (target != "information_required" && decision.Prompt != "") {
 		return out, ErrConflict
 	}
+	if decision.Schedule != nil && (target != "approved" || !decision.Schedule.Valid()) {
+		return out, ErrConflict
+	}
 	fingerprint := workflowFingerprint(id, expected, decision)
 	err = s.transaction(ctx, func(tx pgx.Tx) error {
 		var account string
@@ -116,11 +123,34 @@ func (s *Store) TransitionRequest(ctx context.Context, p ReviewerPrincipal, id s
 			if err = tx.QueryRow(ctx, `SELECT state FROM grants WHERE account_id=$1`, account).Scan(&prior); err != nil {
 				return dbError(err)
 			}
-			if _, err = tx.Exec(ctx, `UPDATE grants SET state=$2,expires_at=NULL,updated_at=clock_timestamp() WHERE account_id=$1`, account, grant); err != nil {
-				return dbError(err)
+			if target == "approved" && (prior == "active" || prior == "suspended") {
+				return ErrConflict
 			}
-			if err = s.audit(ctx, tx, account, p.ID, "grant_"+decision.Action, prior, grant, ref); err != nil {
-				return err
+			// Denying a request does not authorize a change to an existing grant.
+			// Preserve its state, schedule and both versions; only an unconnected
+			// account receives the initial denied-grant projection.
+			if target == "approved" || prior == "unconnected" {
+				schedule := s.defaultSchedule()
+				if decision.Schedule != nil {
+					schedule = *decision.Schedule
+				}
+				if target == "approved" && !schedule.ExpiresAt.After(s.businessNow(s.securityNow())) {
+					return ErrConflict
+				}
+				var starts, expires, due *time.Time
+				if target == "approved" {
+					starts = &schedule.StartsAt
+					expires = &schedule.ExpiresAt
+					if !schedule.ReviewDueAt.IsZero() {
+						due = &schedule.ReviewDueAt
+					}
+				}
+				if _, err = tx.Exec(ctx, `UPDATE grants SET state=$2,starts_at=$3,expires_at=$4,review_due_at=$5,approval_version=version+1,version=version+1,updated_at=clock_timestamp() WHERE account_id=$1`, account, grant, starts, expires, due); err != nil {
+					return dbError(err)
+				}
+				if err = s.audit(ctx, tx, account, p.ID, "grant_"+decision.Action, prior, grant, ref); err != nil {
+					return err
+				}
 			}
 		}
 		if err = s.audit(ctx, tx, account, p.ID, "review_"+decision.Action, "pending", target, ref); err != nil {

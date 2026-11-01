@@ -88,7 +88,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	flags := flag.NewFlagSet(operation, flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	var explicit, person, state, requestID, decision, oldSubject, newSubject string
-	var idempotencyKey string
+	var idempotencyKey, startsAt, expiresAt, reviewDueAt string
 	var expectedVersion int64
 	operator := flags.String("operator", "demo-operator", "operator audit label")
 	switch operation {
@@ -105,11 +105,19 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	case "review":
 		flags.StringVar(&requestID, "request-id", "", "opaque agency request ID")
 		flags.StringVar(&decision, "decision", "", "approve or deny")
+		flags.StringVar(&startsAt, "starts-at", "", "explicit approval activation, UTC Z microseconds")
+		flags.StringVar(&expiresAt, "expires-at", "", "explicit approval exclusive expiry, UTC Z microseconds")
+		flags.StringVar(&reviewDueAt, "review-due-at", "", "optional review instant inside approval interval")
 		flags.Int64Var(&expectedVersion, "expected-version", 0, "current request version (required)")
 		flags.StringVar(&idempotencyKey, "idempotency-key", "", "stable retry key (required)")
 	case "migrate":
 		flags.StringVar(&oldSubject, "old-subject", "", "current verified agency subject")
 		flags.StringVar(&newSubject, "new-subject", "", "replacement verified agency subject")
+	}
+	if operation == "grant" {
+		flags.StringVar(&decision, "decision", "", "suspend, resume, revoke or keep; alternative to --state")
+		flags.Int64Var(&expectedVersion, "expected-version", 0, "current grant version (required)")
+		flags.StringVar(&idempotencyKey, "idempotency-key", "", "stable retry key (required)")
 	}
 	if err := flags.Parse(remaining[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -172,6 +180,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		if operation == "enroll" {
 			allowed = allowed || state == "unconnected" || state == "denied"
 		}
+		if operation == "grant" && decision != "" {
+			allowed = state == "" && (decision == "suspend" || decision == "resume" || decision == "revoke" || decision == "keep")
+		}
 		if !allowed {
 			fmt.Fprintln(errOut, "Unsupported agency grant state.")
 			return 2
@@ -179,12 +190,28 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		body["subject"] = value
 		body["state"] = state
 		if operation == "grant" {
+			if expectedVersion < 1 || !opaque(idempotencyKey, 16, 128) {
+				fmt.Fprintln(errOut, "--expected-version and --idempotency-key are required for grant decisions.")
+				return 2
+			}
+			body["decision"] = decision
+			body["expected_version"] = expectedVersion
+			body["idempotency_key"] = idempotencyKey
 			body["operator"] = *operator
 		}
 	case "review":
 		if !opaque(requestID, 16, 128) || (decision != "approve" && decision != "deny") || expectedVersion < 1 || !opaque(idempotencyKey, 16, 128) {
 			fmt.Fprintln(errOut, "A valid request ID, approve or deny decision, --expected-version and --idempotency-key are required.")
 			return 2
+		}
+		if startsAt != "" || expiresAt != "" || reviewDueAt != "" {
+			raw, _ := json.Marshal(map[string]string{"starts_at": startsAt, "expires_at": expiresAt, "review_due_at": reviewDueAt})
+			var schedule agency.GrantSchedule
+			if decision != "approve" || json.Unmarshal(raw, &schedule) != nil {
+				fmt.Fprintln(errOut, "Approval schedules require valid UTC Z instants, start before expiry, and review within the interval.")
+				return 2
+			}
+			body["schedule"] = json.RawMessage(raw)
 		}
 		body["request_id"] = requestID
 		body["decision"] = decision

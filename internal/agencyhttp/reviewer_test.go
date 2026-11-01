@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tauliang/cax/internal/agency"
+	"github.com/tauliang/cax/internal/federation"
 )
 
 type reviewerTestStore struct{}
@@ -562,5 +563,92 @@ func TestReviewerDetailFinishingAfterLogoutIsNotDelivered(t *testing.T) {
 	result := <-done
 	if result.Code != 401 || strings.Contains(result.Body.String(), "yes") {
 		t.Fatalf("late detail: %d %s", result.Code, result.Body)
+	}
+}
+
+func TestReviewerGrantAPIUsesRealStoreAndPreconditions(t *testing.T) {
+	f := fixtureFor(t)
+	ctx := context.Background()
+	origin := "http://review-agency-a.localhost"
+	p := agency.ReviewerPrincipal{ID: "grant-reviewer", AgencyID: "retirement", Roles: []string{"reviewer"}}
+	// setup's store is permanently scoped to its service.
+	i, err := f.store.Inspect(ctx, "alice-secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.AgencyID = i.ServiceID
+	if err = f.store.ProvisionReviewer(ctx, p, "long synthetic grant password", false); err != nil {
+		t.Fatal(err)
+	}
+	h := NewReviewerHandler(f.store, origin, false, time.Now)
+	login := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"grant-reviewer","password":"long synthetic grant password"}`))
+	login.Header.Set("Origin", origin)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, login)
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	if err = json.Unmarshal(w.Body.Bytes(), &session); err != nil {
+		t.Fatal(err)
+	}
+	cookie := w.Result().Cookies()[0]
+	invoke := func(method, path, body, csrf string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, origin+path, strings.NewReader(body))
+		r.AddCookie(cookie)
+		r.Header.Set("Origin", origin)
+		r.Header.Set("X-CSRF-Token", csrf)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	for _, path := range []string{"/api/reviewer/v2/grants?limit=bad", "/api/reviewer/v2/grants?limit=101"} {
+		if w = invoke("GET", path, "", session.CSRF); w.Code != 400 {
+			t.Fatal(path, w.Code)
+		}
+	}
+	if w = invoke("GET", "/api/reviewer/v2/grants?limit=1", "", session.CSRF); w.Code != 200 || !strings.Contains(w.Body.String(), i.AccountID) {
+		t.Fatal("queue", w.Code, w.Body)
+	}
+	path := "/api/reviewer/v2/grants/" + i.AccountID + "/decision"
+	body := fmt.Sprintf(`{"decision":"suspend","expected_version":%d,"idempotency_key":"suspend-key"}`, i.Grant.Version)
+	if w = invoke("POST", path, body, "forged"); w.Code != 403 {
+		t.Fatal("csrf", w.Code)
+	}
+	if w = invoke("POST", path, body, session.CSRF); w.Code != 200 {
+		t.Fatal("suspend", w.Code, w.Body)
+	}
+	if w = invoke("POST", path, body, session.CSRF); w.Code != 200 {
+		t.Fatal("retry", w.Code)
+	}
+	// Reusing the same actor/key for another account returns that account's
+	// committed state, never a speculative mutation represented as HTTP 409.
+	if err = f.store.Enroll(ctx, "grant-key-other", "active"); err != nil {
+		t.Fatal(err)
+	}
+	other, err := f.store.Inspect(ctx, "grant-key-other")
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherPath := "/api/reviewer/v2/grants/" + other.AccountID + "/decision"
+	if w = invoke("POST", otherPath, body, session.CSRF); w.Code != 409 {
+		t.Fatal("cross-account key conflict", w.Code, w.Body)
+	}
+	var actual agency.ReviewedGrant
+	if err = json.Unmarshal(w.Body.Bytes(), &actual); err != nil || actual.AccountID != other.AccountID || actual.State != "active" || actual.Version != other.Grant.Version {
+		t.Fatal("non-authoritative HTTP conflict", actual, err)
+	}
+	body = strings.Replace(body, "suspend-key", "stale-key", 1)
+	if w = invoke("POST", path, body, session.CSRF); w.Code != 409 || !strings.Contains(w.Body.String(), `"state":"suspended"`) {
+		t.Fatal("stale", w.Code, w.Body)
+	}
+	if w = invoke("POST", path, `{"decision":"resume","expected_version":0,"idempotency_key":"x"}`, session.CSRF); w.Code != 400 {
+		t.Fatal("prevalidation", w.Code)
+	}
+	if w = invoke("POST", path, `{"decision":"resume","schedule":{}}`, session.CSRF); w.Code != 400 {
+		t.Fatal("extension accepted", w.Code)
+	}
+	status, err := f.store.Authorize(ctx, "alice-secret", "view_resource", federation.Assurance{})
+	if err != nil || status.Effect != "deny" {
+		t.Fatal("suspension ineffective", status, err)
 	}
 }

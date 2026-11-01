@@ -31,6 +31,9 @@ var reviewerMigration string
 //go:embed migrations/002_request_workflow.sql
 var workflowMigration string
 
+//go:embed migrations/003_timed_grants.sql
+var grantsMigration string
+
 type Store struct {
 	pool      *pgxpool.Pool
 	serviceID string
@@ -53,6 +56,9 @@ func NewStoreWithOptions(ctx context.Context, dsn, serviceID string, opts Option
 	}
 	if opts.PolicyVersion == "" {
 		opts.PolicyVersion = "demo-policy-v1"
+	}
+	if opts.BusinessNow != nil && !opts.AllowSyntheticBusinessClock {
+		return nil, ErrConflict
 	}
 	if !validText(opts.PolicyVersion, 64) || opts.DecisionTTL < 0 || opts.DecisionTTL > 120*time.Second {
 		return nil, ErrConflict
@@ -97,7 +103,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return ErrUnavailable
 	}
-	if version < 0 || version > 2 {
+	if version < 0 || version > 3 {
 		return ErrConflict
 	}
 	if version == 0 {
@@ -114,6 +120,14 @@ func (s *Store) migrate(ctx context.Context) error {
 			return ErrUnavailable
 		}
 		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(2)"); err != nil {
+			return ErrUnavailable
+		}
+	}
+	if version <= 2 {
+		if _, err = tx.Exec(ctx, grantsMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(3)"); err != nil {
 			return ErrUnavailable
 		}
 	}
@@ -235,7 +249,14 @@ func (s *Store) Enroll(ctx context.Context, subject, initialGrantState string) e
 			}
 			return nil
 		}
-		if _, err = tx.Exec(ctx, "UPDATE grants SET state=$2,updated_at=clock_timestamp() WHERE account_id=$1", id, initialGrantState); err != nil {
+		schedule := s.defaultSchedule()
+		var starts, expires, due *time.Time
+		if initialGrantState == "active" || initialGrantState == "suspended" {
+			starts = &schedule.StartsAt
+			expires = &schedule.ExpiresAt
+			due = &schedule.ReviewDueAt
+		}
+		if _, err = tx.Exec(ctx, "UPDATE grants SET state=$2,starts_at=$3,expires_at=$4,review_due_at=$5,updated_at=clock_timestamp() WHERE account_id=$1", id, initialGrantState, starts, expires, due); err != nil {
 			return dbError(err)
 		}
 		return s.audit(ctx, tx, id, "fixture-operator", "enroll", "unconnected", initialGrantState, opaque("dec_"))
@@ -280,10 +301,11 @@ func (s *Store) CreateRequestWithPayload(ctx context.Context, subject, key strin
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return ErrUnavailable
 		}
-		var state string
-		if err = tx.QueryRow(ctx, "SELECT state FROM grants WHERE account_id=$1", account).Scan(&state); err != nil {
-			return dbError(err)
+		g, err := s.materializeGrant(ctx, tx, account, s.businessNow(s.securityNow()))
+		if err != nil {
+			return err
 		}
+		state := g.State
 		if state == "active" || state == "suspended" {
 			return ErrConflict
 		}
@@ -410,33 +432,13 @@ func (s *Store) cancel(ctx context.Context, subject, id, key string) (out contra
 	return out, err
 }
 
+// SetGrant is retired: all callers must supply an explicit version and retry key
+// to ReviewGrant. It cannot revive or change a durable grant.
 func (s *Store) SetGrant(ctx context.Context, operator, subject, state string) error {
 	if !validText(operator, 256) {
 		return ErrDenied
 	}
-	if state != "active" && state != "suspended" && state != "revoked" && state != "expired" {
-		return ErrConflict
-	}
-	return s.transaction(ctx, func(tx pgx.Tx) error {
-		account, err := s.account(ctx, tx, subject, false)
-		if err != nil {
-			return err
-		}
-		var prior string
-		if err = tx.QueryRow(ctx, "SELECT state FROM grants WHERE account_id=$1", account).Scan(&prior); err != nil {
-			return dbError(err)
-		}
-		if prior == state {
-			return nil
-		}
-		if state == "suspended" && prior != "active" || state == "expired" && prior != "active" || state == "active" && prior != "suspended" {
-			return ErrConflict
-		}
-		if _, err = tx.Exec(ctx, "UPDATE grants SET state=$2,updated_at=clock_timestamp() WHERE account_id=$1", account, state); err != nil {
-			return dbError(err)
-		}
-		return s.audit(ctx, tx, account, operator, "set_grant", prior, state, opaque("dec_"))
-	})
+	return ErrConflict
 }
 
 func (s *Store) Status(ctx context.Context, subject string, proof federation.Assurance) (contracts.ServiceStatus, error) {
@@ -444,33 +446,53 @@ func (s *Store) Status(ctx context.Context, subject string, proof federation.Ass
 }
 
 func (s *Store) Authorize(ctx context.Context, subject, action string, proof federation.Assurance) (contracts.ServiceStatus, error) {
-	return s.authorizeAt(ctx, subject, action, proof, time.Now().UTC())
+	return s.authorizeAt(ctx, subject, action, proof, s.securityNow())
 }
 
 // authorizeAt centralizes a single security-clock instant; production callers use Authorize.
 func (s *Store) authorizeAt(ctx context.Context, subject, action string, proof federation.Assurance, now time.Time) (contracts.ServiceStatus, error) {
 	out := contracts.ServiceStatus{ServiceId: s.serviceID, State: contracts.ServiceStateUnavailable, Effect: contracts.EffectIndeterminate, ReasonCode: "agency_unavailable", PolicyVersion: s.opts.PolicyVersion, DecisionRef: opaque("dec_"), CheckedAt: now, ValidUntil: now.Add(s.opts.DecisionTTL), AllowedActions: []string{}}
 	grant := "unconnected"
-	var expires *time.Time
-	var current bool
+	business := s.businessNow(now)
 	var pending *string
-	err := s.pool.QueryRow(ctx, "SELECT g.state,g.expires_at,a.current,(SELECT r.id FROM requests r WHERE r.account_id=a.account_id AND r.service_id=$2 AND r.state IN ('pending','information_required') LIMIT 1) FROM subject_aliases a JOIN grants g ON g.account_id=a.account_id WHERE a.subject=$1", subject, s.serviceID).Scan(&grant, &expires, &current, &pending)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return out, ErrUnavailable
+	var schedule ReviewedGrant
+	err := s.transaction(ctx, func(tx pgx.Tx) error {
+		account, e := s.account(ctx, tx, subject, false)
+		if errors.Is(e, ErrNotFound) {
+			return nil
+		}
+		if errors.Is(e, ErrDenied) {
+			subject = ""
+			return nil
+		}
+		if e != nil {
+			return e
+		}
+		schedule, e = s.materializeGrant(ctx, tx, account, business)
+		if e != nil {
+			return e
+		}
+		grant = schedule.State
+		return dbError(tx.QueryRow(ctx, "SELECT (SELECT id FROM requests WHERE account_id=$1 AND service_id=$2 AND state IN ('pending','information_required') LIMIT 1)", account, s.serviceID).Scan(&pending))
+	})
+	if err != nil {
+		return out, err
 	}
-	if err == nil && !current {
-		subject = ""
-	}
-	if pending != nil && grant != "active" && grant != "suspended" && grant != "revoked" {
+	if pending != nil && (grant == "unconnected" || grant == "denied") {
 		grant = "pending"
 	}
-	in := policyInput{Subject: subject, ServiceID: s.serviceID, Resource: s.serviceID, Action: action, Grant: grant, Proof: proof, Now: now}
-	if expires != nil {
-		in.GrantExpires = *expires
-		if expires.After(now) && expires.Before(out.ValidUntil) {
-			out.ValidUntil = *expires
+	if grant == "active" && business.Before(schedule.StartsAt) {
+		grant = "scheduled"
+	}
+	for _, boundary := range []time.Time{schedule.StartsAt, schedule.ExpiresAt} {
+		if boundary.After(business) {
+			deadline := now.Add(boundary.Sub(business))
+			if deadline.Before(out.ValidUntil) {
+				out.ValidUntil = deadline
+			}
 		}
 	}
+	in := policyInput{Subject: subject, ServiceID: s.serviceID, Resource: s.serviceID, Action: action, Grant: grant, Proof: proof, Now: now}
 	d, err := s.policy.evaluate(ctx, in)
 	if err != nil {
 		return out, ErrUnavailable
@@ -489,12 +511,27 @@ func (s *Store) authorizeAt(ctx context.Context, subject, action string, proof f
 			}
 		}
 	}
+	if !schedule.ExpiresAt.IsZero() {
+		deadline := schedule.ExpiresAt
+		next := contracts.GrantContactAgency
+		if grant == "scheduled" {
+			deadline = schedule.StartsAt
+			next = contracts.GrantWaitForActivation
+		}
+		if grant == "expired" || grant == "revoked" {
+			next = contracts.GrantRequestAccess
+		}
+		out.GrantDeadline = &deadline
+		out.GrantNextAction = &next
+	}
 	out.Effect = d.Effect
 	out.ReasonCode = d.Reason
 	out.RequestRef = pending
 	switch grant {
 	case "active":
 		out.State = contracts.ServiceStateActive
+	case "scheduled":
+		out.State = contracts.ServiceStateActionRequired
 	case "pending":
 		out.State = contracts.ServiceStatePending
 	case "suspended":
@@ -512,6 +549,8 @@ func (s *Store) authorizeAt(ctx context.Context, subject, action string, proof f
 	if d.Effect == contracts.EffectAssuranceRequired {
 		out.State = contracts.ServiceStateActionRequired
 		out.RequestRef = nil
+		out.GrantDeadline = nil
+		out.GrantNextAction = nil
 		requirements := s.policy.publicRequirements(action)
 		steps := []contracts.NextStep{{Kind: contracts.ContactAgency}}
 		out.VerificationRequirements, out.NextSteps = &requirements, &steps

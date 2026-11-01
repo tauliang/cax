@@ -26,6 +26,10 @@ type ReviewerStore interface {
 type versionedReviewerStore interface {
 	TransitionRequest(context.Context, agency.ReviewerPrincipal, string, int64, string, agency.ReviewDecision) (agency.VersionedRequest, error)
 }
+type grantReviewerStore interface {
+	ListReviewGrants(context.Context, agency.ReviewerPrincipal, string, int) ([]agency.ReviewedGrant, error)
+	ReviewGrant(context.Context, agency.ReviewerPrincipal, string, int64, string, agency.GrantDecision) (agency.ReviewedGrant, error)
+}
 type reviewerDetailStore interface {
 	GetReviewDetail(context.Context, agency.ReviewerPrincipal, string) (agency.ReviewDetail, error)
 }
@@ -132,6 +136,65 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
+	if r.URL.Path == "/api/reviewer/v2/grants" && r.Method == http.MethodGet {
+		store, ok := h.store.(grantReviewerStore)
+		if !ok {
+			http.Error(w, "Unavailable", 503)
+			return
+		}
+		limit := 25
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			limit, err = strconv.Atoi(raw)
+			if err != nil {
+				http.Error(w, "Bad request", 400)
+				return
+			}
+		}
+		page, err := store.ListReviewGrants(r.Context(), session.principal, r.URL.Query().Get("cursor"), limit)
+		if err != nil {
+			h.replyError(w, r, session.principal.ID, "grants", err)
+			return
+		}
+		next := ""
+		if len(page) == limit {
+			next = page[len(page)-1].AccountID
+		}
+		writeReviewerJSON(w, map[string]any{"items": page, "next_cursor": next})
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/api/reviewer/v2/grants/") && strings.HasSuffix(r.URL.Path, "/decision") && r.Method == http.MethodPost {
+		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/reviewer/v2/grants/"), "/decision")
+		if id == "" || strings.Contains(id, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		var in struct {
+			Decision        string `json:"decision"`
+			ExpectedVersion int64  `json:"expected_version"`
+			IdempotencyKey  string `json:"idempotency_key"`
+		}
+		if !reviewerDecode(w, r, &in) {
+			return
+		}
+		store, ok := h.store.(grantReviewerStore)
+		if !ok {
+			http.Error(w, "Unavailable", 503)
+			return
+		}
+		result, err := store.ReviewGrant(r.Context(), session.principal, id, in.ExpectedVersion, in.IdempotencyKey, agency.GrantDecision{Action: in.Decision})
+		if errors.Is(err, agency.ErrConflict) && result.AccountID != "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(409)
+			writeReviewerJSON(w, result)
+			return
+		}
+		if err != nil {
+			h.replyError(w, r, session.principal.ID, "grant_review", err)
+			return
+		}
+		writeReviewerJSON(w, result)
+		return
+	}
 	if r.URL.Path == "/api/reviewer/requests" && r.Method == http.MethodGet {
 		limit := 25
 		if v := r.URL.Query().Get("limit"); v != "" {
@@ -201,10 +264,11 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var in struct {
-			Decision        string `json:"decision"`
-			Prompt          string `json:"prompt"`
-			ExpectedVersion int64  `json:"expected_version"`
-			IdempotencyKey  string `json:"idempotency_key"`
+			Schedule        *agency.GrantSchedule `json:"schedule,omitempty"`
+			Decision        string                `json:"decision"`
+			Prompt          string                `json:"prompt"`
+			ExpectedVersion int64                 `json:"expected_version"`
+			IdempotencyKey  string                `json:"idempotency_key"`
 		}
 		if !reviewerDecode(w, r, &in) {
 			return
@@ -218,7 +282,7 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Unavailable", 503)
 			return
 		}
-		result, err := store.TransitionRequest(r.Context(), session.principal, id, in.ExpectedVersion, in.IdempotencyKey, agency.ReviewDecision{Action: in.Decision, Prompt: in.Prompt})
+		result, err := store.TransitionRequest(r.Context(), session.principal, id, in.ExpectedVersion, in.IdempotencyKey, agency.ReviewDecision{Action: in.Decision, Prompt: in.Prompt, Schedule: in.Schedule})
 		if errors.Is(err, agency.ErrConflict) && result.ID != "" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusConflict)

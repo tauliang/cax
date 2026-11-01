@@ -30,6 +30,7 @@ import (
 
 type Options struct {
 	CSPID                                           string
+	TimedGrants                                     bool
 	InformationResponse                             bool
 	Store                                           *agency.Store
 	ID, ServiceID, PublicURL, PortalURL, GatewayURL string
@@ -383,6 +384,10 @@ func (s *Server) federation(endpoint string) http.HandlerFunc {
 				operationError(w, err)
 				return
 			}
+			if !s.opts.TimedGrants || strings.HasPrefix(r.URL.Path, "/federation/v1/") {
+				status.GrantDeadline = nil
+				status.GrantNextAction = nil
+			}
 			if strings.HasPrefix(r.URL.Path, "/federation/v1/") {
 				status.VerificationRequirements = nil
 				status.NextSteps = nil
@@ -591,15 +596,16 @@ func (s *Server) resource(w http.ResponseWriter, r *http.Request) {
 }
 
 type operatorInput struct {
-	Subject         string `json:"subject"`
-	State           string `json:"state"`
-	RequestID       string `json:"request_id"`
-	Decision        string `json:"decision"`
-	Operator        string `json:"operator"`
-	OldSubject      string `json:"old_subject"`
-	NewSubject      string `json:"new_subject"`
-	ExpectedVersion int64  `json:"expected_version"`
-	IdempotencyKey  string `json:"idempotency_key"`
+	Schedule        *agency.GrantSchedule `json:"schedule,omitempty"`
+	Subject         string                `json:"subject"`
+	State           string                `json:"state"`
+	RequestID       string                `json:"request_id"`
+	Decision        string                `json:"decision"`
+	Operator        string                `json:"operator"`
+	OldSubject      string                `json:"old_subject"`
+	NewSubject      string                `json:"new_subject"`
+	ExpectedVersion int64                 `json:"expected_version"`
+	IdempotencyKey  string                `json:"idempotency_key"`
 }
 
 func (s *Server) operator(operation string) http.HandlerFunc {
@@ -641,14 +647,35 @@ func (s *Server) operator(operation string) http.HandlerFunc {
 			principal, err = s.opts.Store.OperatorServicePrincipal(r.Context())
 			if err == nil {
 				var result agency.VersionedRequest
-				result, err = s.opts.Store.TransitionRequest(r.Context(), principal, input.RequestID, input.ExpectedVersion, input.IdempotencyKey, agency.ReviewDecision{Action: input.Decision, AuditLabel: input.Operator})
+				result, err = s.opts.Store.TransitionRequest(r.Context(), principal, input.RequestID, input.ExpectedVersion, input.IdempotencyKey, agency.ReviewDecision{Action: input.Decision, AuditLabel: input.Operator, Schedule: input.Schedule})
 				if errors.Is(err, agency.ErrConflict) && result.ID != "" {
 					transport.JSON(w, http.StatusConflict, result)
 					return
 				}
 			}
 		case "grant":
-			err = s.opts.Store.SetGrant(r.Context(), input.Operator, input.Subject, input.State)
+			if input.ExpectedVersion < 1 || input.IdempotencyKey == "" {
+				http.Error(w, "Use expected_version and idempotency_key.", http.StatusPreconditionRequired)
+				return
+			}
+			var principal agency.ReviewerPrincipal
+			principal, err = s.opts.Store.OperatorServicePrincipal(r.Context())
+			if err == nil {
+				var inspection agency.Inspection
+				inspection, err = s.opts.Store.Inspect(r.Context(), input.Subject)
+				if err == nil {
+					action := input.Decision
+					if action == "" {
+						action = map[string]string{"active": "resume", "suspended": "suspend", "revoked": "revoke"}[input.State]
+					}
+					var result agency.ReviewedGrant
+					result, err = s.opts.Store.ReviewGrant(r.Context(), principal, inspection.AccountID, input.ExpectedVersion, input.IdempotencyKey, agency.GrantDecision{Action: action})
+					if errors.Is(err, agency.ErrConflict) && result.AccountID != "" {
+						transport.JSON(w, 409, result)
+						return
+					}
+				}
+			}
 		case "migrate":
 			err = s.opts.Store.MigrateSubject(r.Context(), input.Operator, input.OldSubject, input.NewSubject)
 		}

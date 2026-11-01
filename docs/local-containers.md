@@ -30,10 +30,12 @@ Internal TLS remains private. Run the operator CLI inside this stack:
 ```sh
 ./scripts/compose-local.sh operator --agency agency-b enroll --person person-a --state active
 ./scripts/compose-local.sh operator --agency agency-a review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer
-./scripts/compose-local.sh operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer
+./scripts/compose-local.sh operator --agency agency-a inspect --person person-a
+# Use grant.version from inspect; keep the same version/key only for an exact retry.
+./scripts/compose-local.sh operator --agency agency-a grant --person person-a --state revoked --expected-version GRANT_VERSION --idempotency-key STABLE_GRANT_RETRY_KEY --operator demo-reviewer
 ```
 
-Review decisions require the current version shown in the agency reviewer queue and a stable 16–128 character idempotency key; reuse both for an exact retry. `--operator` is an agency audit label, not an identity selector. The authenticated operator service principal and any applicant-account mapping remain agency-owned.
+Grant decisions require `grant.version` from `inspect` and their own stable retry key; suspend/resume/keep never extend expiry, and expired/revoked access requires a new approved request. Review decisions require the current version shown in the agency reviewer queue and a stable 16–128 character idempotency key; reuse both for an exact retry. `--operator` is an agency audit label, not an identity selector. The authenticated operator service principal and any applicant-account mapping remain agency-owned.
 
 `--person` accepts only the two local synthetic identities, `person-a` and `person-b`. A fresh account otherwise starts unconnected. Selecting a tile or bundle creates no grant. Existing grants change through explicit agency operator operations; repeated enrollment never replaces one.
 

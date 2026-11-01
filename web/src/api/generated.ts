@@ -344,6 +344,13 @@ export interface components {
             checked_at: string;
             /** Format: date-time */
             valid_until: string;
+            /**
+             * Format: date-time
+             * @description Current activation or expiry display deadline only; no grant history.
+             */
+            grant_deadline?: string;
+            /** @enum {string} */
+            grant_next_action?: "wait_for_activation" | "request_access" | "contact_agency";
             request_ref?: string;
             verification_requirements?: components["schemas"]["VerificationRequirement"][];
             next_steps?: components["schemas"]["NextStep"][];

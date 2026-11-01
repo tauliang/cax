@@ -35,6 +35,7 @@ type Agency struct {
 type Options struct {
 	CSPID                                   string
 	FederationV2                            bool
+	TimedGrants                             bool
 	InformationResponse                     bool
 	Keys                                    trust.Keys
 	Identity                                transport.Identity

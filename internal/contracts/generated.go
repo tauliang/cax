@@ -298,6 +298,27 @@ func (e ServiceState) Valid() bool {
 	}
 }
 
+// Defines values for ServiceStatusGrantNextAction.
+const (
+	GrantContactAgency     ServiceStatusGrantNextAction = "contact_agency"
+	GrantRequestAccess     ServiceStatusGrantNextAction = "request_access"
+	GrantWaitForActivation ServiceStatusGrantNextAction = "wait_for_activation"
+)
+
+// Valid indicates whether the value is a known member of the ServiceStatusGrantNextAction enum.
+func (e ServiceStatusGrantNextAction) Valid() bool {
+	switch e {
+	case GrantContactAgency:
+		return true
+	case GrantRequestAccess:
+		return true
+	case GrantWaitForActivation:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TransactionInputPurpose.
 const (
 	TransactionInputPurposeLaunch        TransactionInputPurpose = "launch"
@@ -576,19 +597,26 @@ type ServiceState string
 
 // ServiceStatus defines model for ServiceStatus.
 type ServiceStatus struct {
-	AllowedActions           []string                   `json:"allowed_actions"`
-	CheckedAt                time.Time                  `json:"checked_at"`
-	DecisionRef              string                     `json:"decision_ref"`
-	Effect                   Effect                     `json:"effect"`
-	NextSteps                *[]NextStep                `json:"next_steps,omitempty"`
-	PolicyVersion            string                     `json:"policy_version"`
-	ReasonCode               string                     `json:"reason_code"`
-	RequestRef               *string                    `json:"request_ref,omitempty"`
-	ServiceId                string                     `json:"service_id"`
-	State                    ServiceState               `json:"state"`
-	ValidUntil               time.Time                  `json:"valid_until"`
-	VerificationRequirements *[]VerificationRequirement `json:"verification_requirements,omitempty"`
+	AllowedActions []string  `json:"allowed_actions"`
+	CheckedAt      time.Time `json:"checked_at"`
+	DecisionRef    string    `json:"decision_ref"`
+	Effect         Effect    `json:"effect"`
+
+	// GrantDeadline Current activation or expiry display deadline only; no grant history.
+	GrantDeadline            *time.Time                    `json:"grant_deadline,omitempty"`
+	GrantNextAction          *ServiceStatusGrantNextAction `json:"grant_next_action,omitempty"`
+	NextSteps                *[]NextStep                   `json:"next_steps,omitempty"`
+	PolicyVersion            string                        `json:"policy_version"`
+	ReasonCode               string                        `json:"reason_code"`
+	RequestRef               *string                       `json:"request_ref,omitempty"`
+	ServiceId                string                        `json:"service_id"`
+	State                    ServiceState                  `json:"state"`
+	ValidUntil               time.Time                     `json:"valid_until"`
+	VerificationRequirements *[]VerificationRequirement    `json:"verification_requirements,omitempty"`
 }
+
+// ServiceStatusGrantNextAction defines model for ServiceStatus.GrantNextAction.
+type ServiceStatusGrantNextAction string
 
 // Session defines model for Session.
 type Session struct {
