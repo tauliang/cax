@@ -139,6 +139,7 @@ func New(opts Options) (*Server, error) {
 	if opts.InformationResponse {
 		mux.HandleFunc("GET /information/start", s.informationStart)
 		mux.HandleFunc("GET /information/complete", s.informationComplete)
+		mux.HandleFunc("GET /information/lifecycle.js", s.informationLifecycle)
 		mux.HandleFunc("GET /information", s.informationPage)
 		mux.HandleFunc("POST /information", s.informationPage)
 		mux.HandleFunc("POST /federation/v2/information-intents", s.federation("information_handoff"))

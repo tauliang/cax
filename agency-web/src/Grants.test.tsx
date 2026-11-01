@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+import {render,screen,fireEvent,waitFor,cleanup,act} from '@testing-library/react';
 import {afterEach,test,expect,vi} from 'vitest';
 import Grants from './Grants';
 afterEach(cleanup);
@@ -20,4 +20,26 @@ test('retains retry key after uncertainty and handles load/decision failure',asy
 test('ignores a late grant list after sign out',async()=>{
  let finish!:(r:Response)=>void;vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(r=>{finish=r})));
  const {unmount}=render(<Grants csrf="token"/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));unmount();finish(Response.json({items:[item]}));await Promise.resolve();expect(screen.queryByText('acct')).toBeNull();
+});
+
+test('expired sessions from grant list and decision clear the reviewer session',async()=>{
+ let mode='list';const expired=vi.fn();vi.stubGlobal('fetch',vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>{
+  if(mode==='list'||init?.method==='POST')return new Response('',{status:401});return Response.json({items:[item],next_cursor:''});
+ }));render(<Grants csrf="token" onExpired={expired}/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));await waitFor(()=>expect(expired).toHaveBeenCalledTimes(1));
+ mode='decision';fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));fireEvent.click(await screen.findByRole('button',{name:'keep'}));await waitFor(()=>expect(expired).toHaveBeenCalledTimes(2));
+});
+
+test('announces a completed grant decision after the list refresh',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>init?.method==='POST'?new Response(null,{status:204}):Response.json({items:[item],next_cursor:''})));
+ render(<Grants csrf="token"/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));fireEvent.click(await screen.findByRole('button',{name:'keep'}));
+ expect(await screen.findByRole('status')).toHaveTextContent('Grant decision recorded');
+});
+
+test('ignores a 401 from an unmounted grant list',async()=>{
+ let finish!:(r:Response)=>void;const expired=vi.fn();vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(resolve=>{finish=resolve})));
+ const view=render(<Grants csrf="old" onExpired={expired}/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));view.unmount();await act(async()=>{finish(new Response('',{status:401}));await Promise.resolve()});expect(expired).not.toHaveBeenCalled();
+});
+test('ignores an older grant list 401 after a newer request succeeds',async()=>{
+ let finish!:(r:Response)=>void;let count=0;const expired=vi.fn();vi.stubGlobal('fetch',vi.fn(()=>++count===1?new Promise<Response>(resolve=>{finish=resolve}):Promise.resolve(Response.json({items:[item],next_cursor:''}))));
+ render(<Grants csrf="token" onExpired={expired}/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));await screen.findByText('Review: due');await act(async()=>{finish(new Response('',{status:401}));await Promise.resolve()});expect(expired).not.toHaveBeenCalled();
 });

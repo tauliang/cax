@@ -49,6 +49,11 @@ test.afterAll(async () => {
 async function activate(control: Locator) {
   await expect(control).toBeEnabled(); await control.focus(); await control.press('Enter');
 }
+async function tabActivate(page: Page, control: Locator) {
+ await expect(control).toBeEnabled();
+ for(let i=0;i<100 && !(await control.evaluate(el=>el===document.activeElement));i++) await page.keyboard.press('Tab');
+ await expect(control).toBeFocused(); await page.keyboard.press('Enter');
+}
 function matches(response: Response, path: string, method = 'GET') {
   const url = new URL(response.url());
   return url.origin === portal && url.pathname === path && response.request().method() === method;
@@ -77,9 +82,9 @@ async function reviewerPage(page: Page, agency: 'agency-a'|'agency-b'|'agency-c'
   const url = new URL(portal); url.hostname = 'review-' + agency + '.localhost'; url.port = String(Number(url.port) + 20 + ['agency-a','agency-b','agency-c','agency-d'].indexOf(agency));
   const credentials = JSON.parse(await readFile(`${process.env.CAX_KEYS_DIR}/${agency}/reviewer.json`, 'utf8'));
   await page.goto(url.origin);
-  try { await page.getByLabel('Reviewer ID').fill(credentials.id); await page.getByLabel('Password').fill(credentials.password); }
+  try { await page.getByLabel('Reviewer ID').focus(); await page.keyboard.type(credentials.id); await page.keyboard.press('Tab'); await expect(page.getByLabel('Password')).toBeFocused(); await page.keyboard.type(credentials.password); }
   catch { throw new Error('Reviewer credential entry failed.'); }
-  await activate(page.getByRole('button', {name:'Sign in'}));
+  await page.keyboard.press('Tab'); await expect(page.getByRole('button',{name:'Sign in'})).toBeFocused(); await page.keyboard.press('Enter');
   await expect(page.getByText(/Signed in as/)).toBeVisible();
 }
 async function signin(page: Page, person: 'A' | 'B') {
@@ -350,20 +355,37 @@ test('synthetic lifecycle: information response, approval and rediscovery', asyn
  try {
   await signin(citizen,'A'); await connect(citizen,['retirement']); const request=await submit(citizen,'retirement');
   await reviewerPage(reviewer,'agency-a'); const row=reviewer.locator('li').filter({hasText:request.id});
-  await activate(row.getByRole('button',{name:'Request information'})); await expect(row).toContainText('Information required');
+  await tabActivate(reviewer,row.getByRole('button',{name:'Request information'})); await expect(row).toContainText('Information required');
   await activate(citizen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
   await expect(citizen.getByText('Request information required',{exact:true})).toBeVisible();
   const handoff=citizen.waitForResponse(r=>matches(r,'/api/v2/services/retirement/requests/'+request.id+'/information','POST'));
   await activate(citizen.getByRole('button',{name:'Respond at Retirement Services Demo'})); const started=await handoff;
   expect(started.status()).toBe(200); expect(started.request().postDataJSON()).toEqual({confirmed:true,expected_version:2});
-  await expect(citizen).toHaveURL(retirementAgency+'/information'); await citizen.getByLabel('Yes').check(); const submitted = citizen.waitForResponse(r=>new URL(r.url()).pathname==='/information' && r.request().method()==='POST'); await activate(citizen.getByRole('button',{name:'Submit response'}));
+  await expect(citizen).toHaveURL(retirementAgency+'/information'); await axe(citizen); await axe(reviewer);
+  await citizen.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+  await expect(citizen.getByLabel('Yes')).toHaveCount(0); await expect(citizen.locator('main')).toHaveText('Checking your session when you return.');
+  const restored=citizen.waitForNavigation(); await citizen.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))); await restored; await expect(citizen.getByLabel('Yes')).toBeVisible();
+  await citizen.setViewportSize({width:390,height:844}); await axe(citizen);
+  await tabActivate(citizen,citizen.getByRole('button',{name:'Submit response'}));
+  expect(await citizen.getByLabel('Yes').evaluate((el:HTMLInputElement)=>el.validity.valueMissing)).toBe(true);
+  for(let i=0;i<20 && !(await citizen.getByLabel('Yes').evaluate(el=>el===document.activeElement));i++)await citizen.keyboard.press('Tab');
+  await expect(citizen.getByLabel('Yes')).toBeFocused(); await citizen.keyboard.press('Space'); await expect(citizen.getByLabel('Yes')).toBeChecked(); const submitted = citizen.waitForResponse(r=>new URL(r.url()).pathname==='/information' && r.request().method()==='POST'); await tabActivate(citizen,citizen.getByRole('button',{name:'Submit response'}));
   const response = await submitted; const metadata = await response.request().allHeaders(); expect(metadata['origin']).toBe('null'); expect(metadata['sec-fetch-site']).toBe('same-origin'); expect(metadata['sec-fetch-mode']).toBe('navigate'); expect(metadata['sec-fetch-dest']).toBe('document'); expect(response.status()).toBe(200);
-  await expect(citizen.getByRole('heading',{name:'Response received'})).toBeVisible();
+  await expect(citizen.getByRole('heading',{name:'Response received'})).toBeVisible(); await axe(citizen);
+  await citizen.goBack(); await expect(citizen.getByLabel('Yes')).toHaveCount(0);
+  await reviewer.goto(retirementAgency+'/healthz'); await reviewer.goBack(); await expect(reviewer.getByRole('heading',{name:'Requests'})).toBeVisible();
   await reviewer.reload(); const refreshed=reviewer.locator('li').filter({hasText:request.id}); await expect(refreshed).toContainText('pending');
   await activate(refreshed.getByRole('button',{name:'View information for '+request.id})); await expect(refreshed.getByText('Answer: Yes')).toBeVisible(); await expect(refreshed.getByText('Prompt version: 1')).toBeVisible(); await expect(refreshed.getByText('Request version: 3')).toBeVisible();
-  await activate(refreshed.getByRole('button',{name:'approve'})); await expect(refreshed).toContainText('approved');
+  await tabActivate(reviewer,refreshed.getByRole('button',{name:'approve'})); await expect(refreshed).toContainText('approved'); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded');
+  await activate(reviewer.getByRole('button',{name:'Load grants and reviews'})); await axe(reviewer);
+  await reviewer.setViewportSize({width:390,height:844}); await axe(reviewer);
+  await reviewer.evaluate(()=>{document.body.style.zoom='2'});
+  expect(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  await reviewer.evaluate(()=>{document.body.style.zoom=''});
   await citizen.goto(portal+'/my-services'); await connect(citizen,['retirement']); await activate(citizen.getByRole('button',{name:'Check request for Retirement Services Demo'})); await expect(citizen.getByText('Request approved',{exact:true})).toBeVisible();
   await activate(citizen.getByRole('button',{name:'Sign out'})); await signin(citizen,'A'); await connect(citizen,['retirement']); await expect(citizen.getByRole('button',{name:'Open Retirement Services Demo'})).toBeVisible(); await launch(citizen,'retirement',retirementAgency);
+  const grants=reviewer.getByRole('region',{name:'Grants and access reviews'}); await activate(grants.getByRole('button',{name:'suspend'}).first());
+  await expect(grants.getByRole('status')).toContainText('Grant decision recorded');
  } finally { await context.close(); }
 });
 
@@ -372,7 +394,7 @@ test('synthetic lifecycle: denial and information cancellation block late respon
  try {
   await signin(citizen,'A'); await connect(citizen,['fafsa','irs-tax']);
   const denied=await submit(citizen,'fafsa'); await reviewerPage(reviewer,'agency-c');
-  const denialRow=reviewer.locator('li').filter({hasText:denied.id}); await activate(denialRow.getByRole('button',{name:'deny'})); await expect(denialRow).toContainText('denied');
+  const denialRow=reviewer.locator('li').filter({hasText:denied.id}); await tabActivate(reviewer,denialRow.getByRole('button',{name:'deny'})); await expect(denialRow).toContainText('denied'); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded'); await axe(reviewer);
   await activate(citizen.getByRole('button',{name:'Check request for FAFSA Application Demo'})); await expect(citizen.getByText('Request denied',{exact:true})).toBeVisible();
   await reviewer.getByRole('button',{name:'Sign out'}).click(); await reviewerPage(reviewer,'agency-d');
   const request=await submit(citizen,'irs-tax'); await reviewer.reload(); const infoRow=reviewer.locator('li').filter({hasText:request.id}); await activate(infoRow.getByRole('button',{name:'Request information'})); await expect(infoRow).toContainText('Information required');
@@ -447,4 +469,32 @@ test('native retry generation survives two lost portal responses and a reload',a
  await activate(page.getByRole('button',{name:'Retry same request for Health Coverage Demo'}));await expect(page.getByText('Request cancelled',{exact:true})).toBeVisible();
  expect(refs).toHaveLength(3);expect(new Set(refs).size).toBe(1);expect(keys[1]).not.toBe(keys[0]);expect(keys[2]).toBe(keys[1]);expect(generations).toEqual(['new:0','retry:1','retry:1']);
  await activate(page.getByRole('button',{name:'Sign out'}));
+});
+
+test('withdrawal prevents an agency response from returning through browser history', async ({browser}) => {
+ const context=await browser.newContext(); const citizen=await context.newPage(); const reviewer=await context.newPage();
+ try {
+  await signin(citizen,'A'); await connect(citizen,['retirement']); const request=await submit(citizen,'retirement');
+  await reviewerPage(reviewer,'agency-a'); const row=reviewer.locator('li').filter({hasText:request.id});
+  await activate(row.getByRole('button',{name:'Request information'}));
+  await activate(citizen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
+  await activate(citizen.getByRole('button',{name:'Respond at Retirement Services Demo'}));
+  await expect(citizen.getByLabel('Yes')).toBeVisible(); await citizen.goto(retirementAgency+'/healthz');
+  const portalTab=await context.newPage(); await portalTab.goto(portal+'/my-services');
+  const historyTab=await context.newPage(); await historyTab.goto(portal+'/my-services');
+  await expect(historyTab.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+  await historyTab.goto(retirementAgency+'/healthz');
+  await activate(portalTab.getByRole('button',{name:'Disconnect Retirement Services Demo'}));
+  await expect(portalTab.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toHaveCount(0);
+  await citizen.goBack(); await expect(citizen.getByLabel('Yes')).toHaveCount(0);
+  await historyTab.goBack(); await expect(historyTab.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toHaveCount(0);
+  await expect(historyTab.getByText('Request information required',{exact:true})).toHaveCount(0);
+  const reviewTab=await context.newPage(); await reviewTab.goto(reviewer.url()); await expect(reviewTab.getByRole('button',{name:'Sign out'})).toBeVisible();
+  await reviewer.goto(retirementAgency+'/healthz'); await activate(reviewTab.getByRole('button',{name:'Sign out'}));
+  await reviewer.goBack(); await expect(reviewer.getByRole('button',{name:'Sign in'})).toBeVisible(); await expect(reviewer.getByText(request.id)).toHaveCount(0);
+  await connect(portalTab,['retirement']); await activate(portalTab.getByRole('button',{name:'Check request for Retirement Services Demo'}));
+  await activate(portalTab.getByRole('button',{name:'Respond at Retirement Services Demo'})); await expect(portalTab.getByLabel('Yes')).toBeVisible();
+  await portalTab.goto(retirementAgency+'/healthz'); const logoutTab=await context.newPage(); await logoutTab.goto(portal+'/my-services');
+  await activate(logoutTab.getByRole('button',{name:'Sign out'})); await portalTab.goBack(); await expect(portalTab.getByLabel('Yes')).toHaveCount(0);
+ } finally {await context.close()}
 });

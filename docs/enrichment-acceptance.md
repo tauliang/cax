@@ -11,7 +11,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Actual Login.gov criteria remain open |
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Actual Login.gov and external gates open |
-| [E10.3](stories/E10.3.md) | T07 | Pending | Pending applicable criteria |
+| [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
 | [E11.2](stories/E11.2.md) | T08 | Pending | Pending applicable criteria |
 | [E11.3](stories/E11.3.md) | T09 | Pending | Pending applicable criteria |
@@ -99,14 +99,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E10.3
 
-- [ ] **E10.3.AC01** — Citizen/reviewer full state-to-copy interaction matrix. Evidence: pending.
-- [ ] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: pending.
-- [ ] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: pending.
-- [ ] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: pending.
-- [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: pending.
-- [ ] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: pending.
-- [ ] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: pending.
-- [ ] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: pending.
+- [x] **E10.3.AC01** — Citizen/reviewer full state-to-copy interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision announcements; see [accessibility notes](demo-v2-accessibility.md).
+- [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: partial; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including stale grant 401 and session replacement; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [ ] **E10.3.LG01** — Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending.
 - [ ] **E10.3.LG02** — Actual Login.gov redirect/return/cancel focus and safe recovery. Evidence: pending.
 - [ ] **E10.3.LG03** — Real repeat-login/second-account accessibility/history privacy record. Evidence: pending.

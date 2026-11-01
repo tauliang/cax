@@ -685,3 +685,78 @@ it.each([
  const {user}=await start({statuses:[{...status('retirement','expired','deny',[]),grant_deadline:expires(),grant_next_action:action}]});await connect(user);
  expect(await screen.findByText(message)).toBeVisible();expect(screen.getByText(/Agency access deadline:/)).toBeVisible();expect(screen.queryByRole('button',{name:'Open Retirement Services Demo'})).not.toBeInTheDocument();
 });
+
+it('revalidates a restored page before showing connected services', async () => {
+  const {user,calls}=await start(); await connect(user);
+  fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));
+  expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();
+  fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+  expect(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+  expect(calls.filter(c=>c.url==='/api/session')).toHaveLength(2);
+  expect(calls.filter(c=>c.url==='/api/consents' && c.method==='POST')).toHaveLength(1);
+});
+
+it.each([
+ ['unconnected','action_required','no_grant','Not connected at agency'],
+ ['active','allow','current','Ready to use'],
+ ['pending','action_required','pending','In progress'],
+ ['action_required','action_required','information_required','Action required'],
+ ['action_required','deny','request_denied','Request denied'],
+ ['suspended','deny','suspended','Suspended'],
+ ['expired','deny','expired','Expired'],
+ ['unavailable','indeterminate','unavailable','Service unavailable'],
+ ['active','assurance_required','assurance','Additional verification required'],
+] as const)('renders %s / %s with source, freshness and agency support', async (state,effect,reason,label) => {
+ const value={...status('retirement',state,effect,[]),reason_code:reason};
+ const {user}=await start({statuses:[value]});await connect(user);
+ const article=screen.getByRole('heading',{name:'Retirement Services Demo',level:4}).closest('article')!;
+ expect(within(article).getByText(label)).toBeVisible();
+ expect(within(article).getByText('Retirement Agency Demo · Simulated service')).toBeVisible();
+ expect(within(article).getByText(/Last checked:/)).toBeVisible();
+ expect(within(article).getByRole('link',{name:'Agency support for Retirement Services Demo'})).toHaveAttribute('href','https://example.test/retirement/support');
+});
+
+it('does not restore a late initial session after history suspension', async () => {
+ let finish!:(value:Response)=>void;
+ const pending=new Promise<Response>(resolve=>{finish=resolve});
+ const {fetcher}=fixture({handle:c=>c.url==='/api/session'?pending:undefined});
+ render(<App fetcher={fetcher}/>);await screen.findByRole('heading',{name:'Explore services'});
+ fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));
+ await act(async()=>{finish(response({authenticated:true,csrf_token:'old-private-token',expires_at:expires()}));await pending;});
+ expect(screen.queryByRole('button',{name:'Sign out'})).toBeNull();
+});
+
+it('rebinds a restored page to the new session and its lower selection revision',async()=>{
+ let sessionCount=0; const old:Schema['SelectionState']={revision:9,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const fresh:Schema['SelectionState']={...old,revision:2,manual_service_ids:['health'],connected_service_ids:['health']};
+ const {user,calls}=await start({statuses:[status('retirement'),status('health')],handle:c=>c.url==='/api/session'?response({authenticated:true,csrf_token:++sessionCount===1?'old-csrf':'new-csrf',expires_at:expires()}):c.url==='/api/selections'&&c.method==='GET'?response(sessionCount===1?old:fresh):undefined});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ expect(await screen.findByRole('button',{name:'Disconnect Health Coverage Demo'})).toBeVisible();expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();
+ await user.click(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'}));await waitFor(()=>expect(calls.filter(c=>c.url==='/api/selections'&&c.method==='PUT').at(-1)?.body).toEqual(expect.objectContaining({expected_revision:2})));
+});
+
+it('keeps a same-session withdrawal masked while its delete is pending across history restoration',async()=>{
+ let finish!:(value:Response)=>void;const snapshot:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_activations:[],pending_withdrawals:[],pending_request_services:[]};
+ const {user}=await start({selections:snapshot,handle:c=>c.url==='/api/consents/retirement'?new Promise<Response>(resolve=>{finish=resolve}):c.url==='/api/selections'&&c.method==='GET'?response(snapshot):undefined});
+ await user.click(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(finish).toBeDefined());fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Retry disconnect for Retirement Services Demo'})).toBeDisabled());expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();await act(async()=>finish(response(undefined,204)));
+});
+it('retains the same-session unknown request key across history restoration',async()=>{
+ let attempts=0;const snapshot:Schema['SelectionState']={revision:7,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:['retirement'],request_generations:{retirement:1}};
+ const {user,calls}=await start({selections:snapshot,handle:c=>c.url==='/api/services/retirement/requests'?++attempts===1?response({code:'unknown'},503):response(request()):undefined});
+ await user.click(await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByRole('alert');fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ await user.click(await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByText('Request pending');const mutations=calls.filter(c=>c.url==='/api/services/retirement/requests');expect(mutations).toHaveLength(2);expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));expect(mutations[1].headers.get('X-CAX-Operation-Generation')).toBe(mutations[0].headers.get('X-CAX-Operation-Generation'));
+});
+
+it('drops an old withdrawal mask only after validating a replacement session and ignores its late 401',async()=>{
+ let finishDelete!:(value:Response)=>void,finishSession!:(value:Response)=>void;let sessions=0;
+ const snapshot:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const {user}=await start({selections:snapshot,handle:c=>{
+  if(c.url==='/api/session')return ++sessions===1?response({authenticated:true,csrf_token:'old',expires_at:expires()}):new Promise<Response>(resolve=>{finishSession=resolve});
+  if(c.url==='/api/consents/retirement')return new Promise<Response>(resolve=>{finishDelete=resolve});
+  if(c.url==='/api/selections'&&c.method==='GET')return response(sessions===1?snapshot:{...snapshot,revision:1});
+ }});
+ await user.click(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(finishDelete).toBeDefined());fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();await act(async()=>{finishSession(response({authenticated:true,csrf_token:'new',expires_at:expires()}))});
+ expect(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();await act(async()=>{finishDelete(response({code:'expired'},401))});expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();expect(screen.getByRole('button',{name:'Sign out'})).toBeVisible();
+});

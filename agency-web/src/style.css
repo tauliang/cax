@@ -1,1 +1,3 @@
 body{font:1rem system-ui;color:#182431;background:#f4f7fa;margin:0}main{max-width:60rem;margin:3rem auto;background:white;padding:2rem}label{display:block;margin:1rem 0}input,select,button{font:inherit;padding:.5rem;margin-left:.5rem}li{padding:1rem;border-bottom:1px solid #ccc}button{cursor:pointer}
+
+*{box-sizing:border-box} main{width:min(100%,60rem);overflow-wrap:anywhere} input,select{max-width:100%} button{margin:.25rem;max-width:100%;white-space:normal} :focus-visible{outline:3px solid #005fcc;outline-offset:3px} @media(max-width:40rem){main{margin:0;padding:1rem}input,select{display:block;margin:.35rem 0}li{padding:.75rem 0}}

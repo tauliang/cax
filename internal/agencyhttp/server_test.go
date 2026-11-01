@@ -1045,6 +1045,18 @@ func TestInformationCompletionIsBrowserBoundAndResponseOwned(t *testing.T) {
 	if !ok {
 		t.Fatal("missing response session")
 	}
+	page := httptest.NewRequest("GET", f.opts.PublicURL+"/information", nil)
+	page.AddCookie(cookie)
+	pageResult := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(pageResult, page)
+	if pageResult.Code != 200 || !strings.Contains(pageResult.Body.String(), `src="/information/lifecycle.js"`) {
+		t.Fatalf("response page missing lifecycle protection: %d", pageResult.Code)
+	}
+	script := httptest.NewRecorder()
+	f.server.Handler().ServeHTTP(script, httptest.NewRequest("GET", f.opts.PublicURL+"/information/lifecycle.js", nil))
+	if script.Code != 200 || !strings.Contains(script.Body.String(), "pagehide") || !strings.Contains(script.Body.String(), "pageshow") {
+		t.Fatalf("response lifecycle unavailable: %d", script.Code)
+	}
 	post := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(url.Values{"csrf": {session.CSRF}, "answer": {"yes"}, "key": {"response-key-123456"}}.Encode()))
 	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	post.Header.Set("Origin", f.opts.PublicURL)

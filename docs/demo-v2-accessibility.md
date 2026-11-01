@@ -1,0 +1,34 @@
+# Accessibility evidence and remaining work
+
+T07 adds reviewer session-expiry recovery, sign-in error associations, visible focus and responsive controls. On a persisted history restoration, the citizen and reviewer interfaces clear rendered private data and revalidate the current session and selections. The agency response page clears its main content before a persisted snapshot and reloads for the agency's existing authorization checks. No-store remains in place; it is not assumed to make a page ineligible for BFCache. The lifecycle script is served from the agency origin under the existing content security policy.
+
+On 2026-10-31, installed Chrome exercised a fresh synthetic Login.gov fixture and agency database: citizen request, reviewer information request, agency response, reviewer answer and approval, and grant listing. Axe found no serious or critical issues in the scanned response, reviewer and grant views at the tested sizes. The test also dispatched persisted lifecycle events to verify the agency script runs, navigated back after the response, and checked the reviewer layout at 390 CSS pixels with 200% zoom. A separate HTTP-fixture suite exercised citizen keyboard and axe checks at desktop and mobile sizes. Synthetic event dispatch and actual navigation do not establish that Chrome admitted each document to BFCache.
+
+These are partial checks. Wall-clock expiry was not waited out in a browser. The original combined axe and independent human screen-reader criterion remains open. Real Login.gov MFA, redirect/return/cancel accessibility, and a second authorized account need a human-operated record; the fixture is not evidence of those gates. Record browser and assistive-technology versions, sanitized CAX findings, and third-party observations separately. ID.me live work remains on hold.
+
+Production builds are generated into each frontend's `dist` directory. The shared deployment asset packaging gap is tracked separately as T14; these local build results do not establish deployed asset availability.
+
+## State-to-copy matrix
+
+The same public bundle copy applies to `retirement-demo`, `college-student-demo`, `veteran-demo`, `parent-caregiver-demo` and `job-transition-demo`. Their recommendations are editable, do not assert demographic status or eligibility, and do not connect a service without a separate status permission. The catalog's bundle-to-service mapping is in [demo catalog](demo-v2-catalog.md).
+
+| State or outcome | Citizen copy and next step | Reviewer or agency response |
+| --- | --- | --- |
+| Recommended | Public recommendation; edit choices and review permission. | No request exists merely from a recommendation. |
+| Unconnected | Not connected at agency; request access when offered, or use agency support. | Queue shows a request only after submission. |
+| Active | Ready to use; open only when the current agency decision offers launch. | Approved request; grant list shows state, dates and available review decisions. |
+| Pending | In progress; check or cancel the request when available. | Pending queue row offers authorized decisions. |
+| Information required | Action required / Request information required; respond at the agency or cancel. | Information required; reviewer can inspect the structured prompt and answer. The agency page presents a required yes/no response. |
+| Denied | Request denied; consult agency support or request again if offered. | Denied queue row is terminal. |
+| Suspended | Suspended; contact agency support or follow the displayed agency action. | Grant row exposes only decisions offered by agency policy. |
+| Expired | Expired; a new approved request may be needed, or contact agency support. | Grant row shows expiry and current permitted actions. |
+| Unavailable / indeterminate | Service unavailable; retry a status check or contact agency support. | Loading/decision failures announce a retry; no access is inferred. |
+| Insufficient assurance | Additional verification required; use the available verification or support route. | No approval is inferred from sign-in alone. |
+
+Every rendered connected card names its agency, last check time and support link; the agency's decision and allowed actions remain separate. [Rendered status cases](../web/src/App.test.tsx), [status precedence cases](../web/src/display.test.ts), [reviewer interactions](../agency-web/src/App.test.tsx) and the [native journey](../web/e2e/fullstack.spec.ts) exercise these mappings. Reviewer and citizen views have different source data; the table does not imply that every citizen status is a reviewer request state.
+
+The native history test also checks citizen withdrawal, reviewer logout, and agency response denial after withdrawal and logout in separate tabs. Server tests cover reviewer idle/absolute expiry and agency response expiry with injected test clocks; component tests exercise expired-session recovery and late-response guards. Those checks do not claim that wall-clock expiry was waited out in Chrome.
+
+The native keyboard journey tabs through reviewer sign-in, request-more-information, approval and denial. It verifies the agency response required radio validation and uses Tab and Space to select an answer, then Tab and Enter to submit. The same run scans reviewer and agency response views, including mobile, and verifies reviewer and grant decision announcements. Reviewer sign-in failures are associated with both credential fields.
+
+Review follow-up: grant-list responses are checked against component lifetime and request order before handling expiry, and the parent also checks its reviewer-session generation. Reviewer decision announcements change on each successive decision. Citizen history restoration binds retained local retry and withdrawal state to the current validated session token: same-session recovery retains those protections, while a replacement session receives its own revision and state. Focused component tests cover late responses, a lower revision in a replacement session, and both same-session protections.

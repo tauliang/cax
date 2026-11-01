@@ -84,6 +84,14 @@ func (s *Server) informationComplete(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/information", http.StatusSeeOther)
 }
 
+// informationLifecycle clears the response document before a BFCache snapshot and
+// reloads it on restoration so the server checks current authority again.
+func (s *Server) informationLifecycle(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	io.WriteString(w, `window.addEventListener('pagehide', function(event) { if (event.persisted) { document.querySelector('main').textContent = 'Checking your session when you return.'; } }); window.addEventListener('pageshow', function(event) { if (event.persisted) location.reload(); });`)
+}
+
 func (s *Server) informationPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	cookie, err := r.Cookie("cax_" + s.opts.ID + "_information_session")
@@ -131,7 +139,7 @@ func (s *Server) informationPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		io.WriteString(w, "<!doctype html><html lang=\"en\"><title>Response received</title><main><h1>Response received</h1><p>Your synthetic response was submitted to the agency.</p></main></html>")
+		io.WriteString(w, "<!doctype html><html lang=\"en\"><title>Response received</title><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><script src=\"/information/lifecycle.js\" defer></script><main><h1>Response received</h1><p>Your synthetic response was submitted to the agency.</p></main></html>")
 		return
 	}
 	current, err := s.opts.Store.GetVersionedRequest(r.Context(), session.Subject, session.RequestID)
@@ -145,5 +153,5 @@ func (s *Server) informationPage(w http.ResponseWriter, r *http.Request) {
 	}
 	key := randomToken()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprintf(w, `<!doctype html><html lang="en"><title>Agency information request</title><main><h1>Agency information request</h1><p>This synthetic demo asks you to confirm eligibility. Do not submit real confidential information.</p><form method="post" action="/information"><input type="hidden" name="csrf" value="%s"><input type="hidden" name="key" value="%s"><fieldset><legend>Confirm synthetic eligibility</legend><label><input type="radio" name="answer" value="yes" required>Yes</label><label><input type="radio" name="answer" value="no">No</label></fieldset><button type="submit">Submit response</button></form></main></html>`, session.CSRF, key)
+	fmt.Fprintf(w, `<!doctype html><html lang="en"><title>Agency information request</title><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/information/lifecycle.js" defer></script><main><h1>Agency information request</h1><p>This synthetic demo asks you to confirm eligibility. Do not submit real confidential information.</p><form method="post" action="/information"><input type="hidden" name="csrf" value="%s"><input type="hidden" name="key" value="%s"><fieldset><legend>Confirm synthetic eligibility</legend><label><input type="radio" name="answer" value="yes" required>Yes</label><label><input type="radio" name="answer" value="no">No</label></fieldset><button type="submit">Submit response</button></form></main></html>`, session.CSRF, key)
 }

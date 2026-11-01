@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { components } from './api/generated';
 import { api, APIError, type Fetcher } from './api/client';
 import { approvedInformationURL, approvedLaunchURL, describeStatus, formatTime, type Group } from './display';
@@ -35,6 +36,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [busy, setBusy] = useState<string[]>([]);
   const running = useRef(new Set<string>());
   const epoch = useRef(0);
+  const sessionScope = useRef<string | null>(null);
   const [masked, setMasked] = useState(false);
   const [list, setList] = useState(false);
   const [filter, setFilter] = useState('all');
@@ -48,9 +50,21 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const requestProtocols = useRef(new Map<string,OperationProtocol>());
   const [confirmation, setConfirmation] = useState<{ service: S['Service']; action: 'request_access' | 'launch' } | null>(null);
 
+  function resetSessionRefs() {
+    connectedRef.current = []; manualSelections.current.clear(); selectionRevision.current = 0;
+    localWithdrawals.current.clear(); serviceVersions.current.clear(); cancellationKeys.current.clear();
+    requestKeys.current.clear(); requestProtocols.current.clear(); running.current.clear(); setBusy([]);
+    idleDeadline.current = 0; setMasked(false); setList(false); setFilter('all');
+    setRequests({}); setVersionedRequests({}); setUnknownRequests([]); setWithdrawals([]); setConfirmation(null);
+  }
+  function bindSession(value: S['Session']) {
+    if (!value.csrf_token) throw new Error('Missing session token');
+    if (sessionScope.current !== value.csrf_token) resetSessionRefs();
+    sessionScope.current = value.csrf_token;
+  }
   function clearPrivate(message: string) {
     epoch.current++;
-    connectedRef.current = [];
+    resetSessionRefs(); sessionScope.current = null;
     setSession(null); setConnected([]); setStatuses([]); setSelected([]);
     setRecommendations({}); setActiveBundles({}); setNotice(''); setError(message);
     setRequests({}); setVersionedRequests({}); cancellationKeys.current.clear(); setUnknownRequests([]); requestKeys.current.clear(); requestProtocols.current.clear(); localWithdrawals.current.clear(); setConfirmation(null);
@@ -68,9 +82,9 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     catch { setCatalogError(true); }
   }
   useEffect(() => {
-    let live = true;
+    let live = true; const captured=epoch.current;
     void loadCatalog();
-    void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live) { if (value.authenticated) { rememberServerActivity(); setSession(value); const captured=epoch.current; const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live) setCheckingSession(false); });
+    void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live && captured===epoch.current) { if (value.authenticated) { bindSession(value); rememberServerActivity(); setSession(value); const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live && captured===epoch.current) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live && captured===epoch.current) setCheckingSession(false); });
     return () => { live = false; epoch.current++; };
   }, [fetcher]);
   useEffect(() => {
@@ -90,9 +104,27 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     return () => window.clearTimeout(timer);
   }, [statuses, statusVersion]);
   useEffect(() => {
-    function restored(event: PageTransitionEvent) { if (event.persisted) clearPrivate('Your session must be checked again after returning to this page. Sign in and choose your services.'); }
-    window.addEventListener('pageshow', restored);
-    return () => window.removeEventListener('pageshow', restored);
+    function hide(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      epoch.current++;
+      flushSync(() => { setSession(null); setConnected([]); setStatuses([]); setSelected([]); setRecommendations({}); setActiveBundles({}); setRequests({}); setVersionedRequests({}); setUnknownRequests([]); setWithdrawals([]); setConfirmation(null); setNotice(''); setError(''); setCheckingSession(true); });
+    }
+    function restored(event: PageTransitionEvent) {
+      if (!event.persisted || logoutToken.current) return;
+      const generation=++epoch.current;
+      setCheckingSession(true); setSession(null); setConnected([]); setStatuses([]); setRequests({}); setVersionedRequests({}); setNotice('');
+      void api<S['Session']>(fetcher, '/api/session').then(async value => {
+        if (generation!==epoch.current) return;
+        if (!value.authenticated) { clearPrivate('Your session ended. Sign in again and choose your services.'); setCheckingSession(false); return; }
+        bindSession(value);
+        const choices=await api<S['SelectionState']>(fetcher,'/api/selections');
+        if (generation!==epoch.current) return;
+        rememberServerActivity(); setSession(value); installSelections(choices,true);
+        if (connectedRef.current.length) await refresh(generation);
+      }).catch(() => { if(generation===epoch.current) { clearPrivate('Unable to check your session. Sign in again.'); setCheckingSession(false); } }).finally(() => { if(generation===epoch.current) setCheckingSession(false); });
+    }
+    window.addEventListener('pagehide', hide); window.addEventListener('pageshow', restored);
+    return () => { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', restored); };
   }, []);
 
   async function run(key: string, action: (generation: number) => Promise<void>) {
@@ -100,19 +132,20 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     if (!session || !(Math.min(Date.parse(session.expires_at), idleDeadline.current) > Date.now())) { clearPrivate('Your session ended. Sign in again and choose your services.'); return; }
     rememberServerActivity();
     running.current.add(key); setBusy([...running.current]); setError('');
-    const generation = epoch.current;
+    const generation = epoch.current, scope = sessionScope.current;
     try { await action(generation); }
     catch (cause) {
       if (generation !== epoch.current) return;
       if (cause instanceof APIError && cause.status === 401) clearPrivate('Your session ended. Sign in again and choose your services.');
       else setError('This operation could not be completed. Try again manually or contact the agency support route.');
-    } finally { running.current.delete(key); setBusy([...running.current]); }
+    } finally { if (scope===sessionScope.current) { running.current.delete(key); setBusy([...running.current]); } }
   }
   async function signOut() {
     if (running.current.has('logout')) return;
     logoutToken.current = logoutToken.current ?? session!.csrf_token;
+    clearPrivate('');
     running.current.add('logout'); setBusy([...running.current]); setLogoutUnconfirmed(true);
-    clearPrivate(''); setNotice('Signing out. Private details have been cleared from this page.');
+    setNotice('Signing out. Private details have been cleared from this page.');
     try {
       await api(fetcher, '/api/logout', { method: 'POST', csrf: logoutToken.current });
       logoutToken.current = null; setLogoutUnconfirmed(false);
