@@ -252,6 +252,8 @@ func (s *Server) finishVerification(r *http.Request, id string, state session, h
 			return current
 		}
 		current = clone(current)
+		current.Subscriptions = nil
+		current.RetiredSubscriptions = nil
 		current.Context = result.ContextHandle
 		current.UnresolvedVerification = verificationRecovery{}
 		current.Generation++
@@ -273,6 +275,10 @@ func (s *Server) finishVerification(r *http.Request, id string, state session, h
 	if !installed {
 		_ = post(r.Context(), s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: result.ContextHandle}, nil)
 		return
+	}
+	s.retireSubscriptions(r.Context(), state)
+	for service := range next.Consents {
+		s.registerSubscription(r.Context(), id, service)
 	}
 	v.Completing = true
 	v.Context = next.Context

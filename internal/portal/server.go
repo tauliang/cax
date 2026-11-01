@@ -22,6 +22,7 @@ import (
 
 	"github.com/tauliang/cax/api"
 	"github.com/tauliang/cax/internal/contracts"
+	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/transient"
 	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
@@ -33,6 +34,7 @@ type Agency struct {
 	Signing                               *ecdsa.PublicKey
 }
 type Options struct {
+	LifecycleEvents                         bool
 	CSPID                                   string
 	VerificationContinuation                bool
 	FederationV2                            bool
@@ -63,6 +65,10 @@ type cachedStatus struct {
 	ExpiresAt time.Time
 }
 type session struct {
+	// RetiredSubscriptions are cleanup receipts, never active event routes.
+	// At most one receipt per configured service, bounded by parent session expiry.
+	RetiredSubscriptions   map[string]federation.Subscription
+	Subscriptions          map[string]federation.Subscription
 	Verification           string
 	UnresolvedVerification verificationRecovery
 	OperationGenerations   map[string]uint64
@@ -265,6 +271,7 @@ func forbidden(w http.ResponseWriter) { transport.Error(w, 403, "forbidden", "No
 func (s *Server) Handler() http.Handler { return s.handler }
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("POST /internal/v1/events", s.receiveEvent)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		transport.JSON(w, 200, map[string]string{"status": "ok"})
 	})
@@ -375,6 +382,17 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 	transport.JSON(w, 200, result)
 }
 func clone(state session) session {
+	subscriptions := make(map[string]federation.Subscription, len(state.Subscriptions))
+	for service, sub := range state.Subscriptions {
+		subscriptions[service] = sub
+	}
+	state.Subscriptions = subscriptions
+	retired := make(map[string]federation.Subscription, len(state.RetiredSubscriptions))
+	for service, sub := range state.RetiredSubscriptions {
+		retired[service] = sub
+	}
+	state.RetiredSubscriptions = retired
+
 	generations := make(map[string]uint64, len(state.OperationGenerations))
 	for key, value := range state.OperationGenerations {
 		generations[key] = value

@@ -44,10 +44,12 @@ type Agency struct {
 	ActionRequirements     []federation.ActionRequirement
 	ServiceID              string
 	InformationResponse    bool
+	LifecycleEvents        bool
 	Encryption             *rsa.PublicKey
 	Derivation             []byte
 }
 type Options struct {
+	MetadataExpiresAt        time.Time
 	VerificationContinuation bool
 	CSPID                    string
 	Client                   Client

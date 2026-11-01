@@ -29,6 +29,7 @@ import (
 )
 
 type Options struct {
+	LifecycleEvents                                 bool
 	CSPID                                           string
 	TimedGrants                                     bool
 	InformationResponse                             bool
@@ -123,6 +124,10 @@ func New(opts Options) (*Server, error) {
 	s.informationIntents = transient.New[informationIntent](transient.Options{Capacity: 10000, Lifetime: 30 * time.Second, Now: opts.Now})
 	s.informationSessions = transient.New[informationSession](transient.Options{Capacity: 10000, Lifetime: 5 * time.Minute, Now: opts.Now})
 	mux := http.NewServeMux()
+	if opts.LifecycleEvents {
+		mux.HandleFunc("POST /federation/v2/subscriptions", s.subscribe)
+		mux.HandleFunc("POST /federation/v2/subscriptions/unsubscribe", s.unsubscribe)
+	}
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /readyz", s.health)
 	mux.HandleFunc("POST /federation/v1/access-status:batch", s.federation("status"))

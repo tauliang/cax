@@ -17,3 +17,105 @@ Login and launch completion codes are random, single use, and bound to the relev
 Session limits are 15 minutes idle and 60 minutes absolute. Assertions live for at most 60 seconds and no longer than supporting context. Status cache lives for at most 120 seconds and no longer than agency validity, session, or consent. Withdrawal changes the session generation, so late responses cannot repopulate state.
 
 Configuration is signed, versioned, expiry-bounded, and allowlisted. Provider-specific assurance claims remain unknown until the real sandbox profile supplies approved evidence. Test fixtures cannot become staging configuration.
+
+## Custom agency lifecycle invalidations (E12.1)
+
+`api/events.yaml` generates the strict `LifecycleInvalidation` and `Subscription`
+models. `request-changed` and `grant-changed` are custom CAX invalidations, not
+standard CAEP events. No Login.gov incoming event feed, global SSO logout, or
+SSF/CAEP conformance is implemented. Login.gov remains authentication only.
+
+Signed v5 metadata negotiates `lifecycle_events_v1` after the existing capabilities
+and requires `cax_internal_url`, an independently validated HTTPS origin. Setup
+`--lifecycle-events` enables this for ordinary ID.me-compatible or Login.gov
+profiles with simulated agencies; the explicit synthetic profile enables it by
+default. Existing v1–v4 and existing five-capability v5 deployments stay compatible.
+New setup refuses overwriting private state. Delivery is fixed to the trusted
+metadata origin plus `/internal/v1/events`; subscribe accepts no callback URL.
+
+After explicit service consent, CAX preallocates a random handle per service in
+its bounded server session (10,000 sessions, at most four configured services per
+session). `POST /federation/v2/subscriptions` requires the CAX mTLS role, an opaque
+gateway-signed/agency-encrypted assertion, nonce, action `subscribe`, service ID,
+and `subscription:{handle,generation,expires_at}`. Ownership comes exclusively
+from the private assertion; caller-supplied subjects are rejected. A private
+`subscription_lease` inside that assertion carries the consent ID/generation and
+trusted expiry: the minimum of gateway context absolute expiry, current consent,
+signed metadata expiry, and the current 15-minute idle cap. The assertion remains
+a <=60-second credential. The agency also introspects the agency session before
+registration and rejects a requested expiry beyond the private lease. Identical
+registrations are idempotent; changing a handle's owner/session/consent/generation
+or expiry conflicts. No event renews this lease or touches citizen idle time.
+
+`POST /federation/v2/subscriptions/unsubscribe` accepts the subscription object
+under the CAX mTLS role. The handle is a delivery address, never a login credential.
+Retirement creates a bounded-lifetime tombstone even when registration has not
+arrived, preventing late registration from restoring a withdrawn generation.
+CAX invalidates local consent/epoch before remote retirement, prioritizes gateway
+authority retirement, and does not let failed agency cleanup keep an acknowledged
+withdrawal pending. Unknown gateway outcomes remain pending. Withdrawal retires
+only that service; logout, context replacement, expiry, and failed/unknown
+registration retire the captured routing. Network failure cannot restore local
+authority; the agency's independently enforced lease expiry bounds the residual
+mapping. Registration failures leave authoritative foreground status available;
+there is no business replay or background browser polling.
+
+Migration 004 preserves populated accounts, aliases, requests, grants, audit and
+idempotency. Request/grant row triggers append minimal outbox JSON in the same
+transaction as business state and agency audit. Separate account/service/type
+stream counters remain monotonic across new requests (whose row versions reset).
+Grant stream versions are not `approval_version`. The event contains only ID,
+schema version, issuer/audience, service/type, security-clock occurrence/expiry,
+stream version, opaque subscription handle and consent generation. Each fanout
+has a unique `(handle,type,aggregate_version)`; retries emit no duplicate logical
+transition. An unchanged grant after request denial emits no grant event.
+Scheduled activation, review due, and expiry are materialized lazily exactly once
+with audit and outbox; an injected business clock never controls event validity.
+
+Agency transactions acquire the database-local capacity advisory lock first,
+then reviewer idempotency admission, then account and request/grant locks. SQL
+statement triggers also take capacity before row writes, including direct
+request/grant/account/subscription/outbox SQL writes. Arbitrary operator SQL that
+manually locks rows before acquiring admission is not a supported writer path.
+The single-agency serialization deliberately favors simple atomic admission in
+this demo; T15 must measure its contention. A successful transaction cannot exceed
+10,000 pending rows; required fanout that cannot fit aborts the complete business,
+audit and outbox transaction with retryable unavailable (HTTP 503). A database
+constraint/statement guard also protects direct outbox writes. Expired pending
+rows are excluded from delivery and reclaimed on admission/`CleanupEvents`;
+dead rows require `retain_until <= dead_at+24h`. `CleanupEvents` is scoped to the
+owning agency and uses security time. No process can deliver expired rows even
+before physical cleanup after downtime. Events expire at the earlier of five
+minutes and subscription expiry, and payload/transport limits are <=64 KiB.
+
+The private CAX receiver authenticates the actual agency mTLS role, verifies its
+pinned ES256 key and protected document type `cax-lifecycle+jws`, then checks the
+strict required-field schema, audience, issuer/service, validity and byte limit.
+Identity/profile/evidence/grant fields are rejected. T10 deliberately returns
+`503`/`Retry-After: 1` for valid events: T11 owns delivery workers, deduplication,
+monotonic receiver application and cache invalidation. It must install processing
+before any successful acknowledgment; reading `PendingEvents` does not acknowledge
+or delete events. Events can be reordered across delivery; T11 must compare the
+per-type stream version within the active handle/generation, never a request row
+version. The next story must retain <=4 workers, 2-second attempts, bounded jittered
+backoff and bounded deduplication, without extending any session idle deadline.
+
+T10 review corrections: subscription acknowledgments and receipt comparisons use
+handle/generation plus `ExpiresAt.Equal`, so equivalent UTC instants survive JSON
+round trips even when Go location objects differ. The initial withdrawal CAS moves
+the handle out of active `Subscriptions` into a separate per-service
+`RetiredSubscriptions` cleanup receipt before any remote call. Receipts are bounded
+by the configured services and parent session, never used as event routing, and
+retained on unknown gateway outcomes. A stale cleanup targets only its captured
+old handle; matching epoch/binding/receipt checks cannot delete a reconnected route.
+
+Migration 005 pins `agency_metadata.agency_id` from explicitly configured trusted
+`Store.Options.AgencyID`, rejects a later explicit different identity, and permits
+an omitted identity to reuse an existing pin. Legacy databases without an explicit
+identity retain NULL until a later trusted bind; the compatibility reviewer/policy
+fallback to service ID is not an event issuer. Legacy non-event operations continue,
+but subscription admission and required fanout fail closed while identity is
+unbound. Direct SQL event writers read only the persisted pin, ignoring any
+`cax.agency_id` setting. Existing queued payloads and expiries are not rewritten:
+a malformed pre-upgrade issuer remains invalid and expires under its original
+five-minute bound. Populated schema-4 upgrades and reruns preserve existing data.

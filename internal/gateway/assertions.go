@@ -21,7 +21,7 @@ func allowedAction(action string) bool {
 	}
 }
 func agencyAllowsAction(agency Agency, action string) bool {
-	return allowedAction(action) && (action != "information_handoff" || agency.InformationResponse)
+	return (allowedAction(action) || action == "subscribe" && agency.LifecycleEvents) && (action != "information_handoff" || agency.InformationResponse)
 }
 
 func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
@@ -78,6 +78,23 @@ func (g *Gateway) assertion(w http.ResponseWriter, r *http.Request) {
 		expiry = consent.ExpiresAt
 	}
 	assertion := trust.Assertion{Claims: jwt.Claims{Issuer: federation.GatewayIssuer, Subject: subject, Audience: jwt.Audience{request.AgencyId}, IssuedAt: jwt.NewNumericDate(now), NotBefore: jwt.NewNumericDate(now), Expiry: jwt.NewNumericDate(expiry), ID: opaque()}, CSPID: g.opts.CSPID, AgencyID: request.AgencyId, ServiceID: request.ServiceId, Action: request.Action, Purpose: request.Purpose, Nonce: request.Nonce, SessionID: sid, Assurance: ctx.Identity.Assurance, Confirmation: trust.Confirmation{Thumbprint: caller}}
+	if request.Action == "subscribe" {
+		leaseExpiry := now.Add(contextIdle).Truncate(time.Second)
+		for _, bound := range []time.Time{ctx.ExpiresAt, current.ExpiresAt, g.opts.MetadataExpiresAt} {
+			if bound.IsZero() {
+				invalidConsent(w)
+				return
+			}
+			if bound.Before(leaseExpiry) {
+				leaseExpiry = bound
+			}
+		}
+		if !now.Before(leaseExpiry) {
+			invalidConsent(w)
+			return
+		}
+		assertion.SubscriptionLease = &trust.SubscriptionLease{ConsentID: current.ConsentID, Generation: int64(current.Generation), ExpiresAt: leaseExpiry}
+	}
 	envelope, err := trust.Seal(assertion, g.opts.Keys.Signing, agency.Encryption)
 	if err != nil {
 		unavailable(w)

@@ -72,23 +72,24 @@ type GrantDecision struct {
 	Action string `json:"action"`
 }
 type ReviewedGrant struct {
-	ApprovalVersion int64     `json:"-"`
-	AccountID       string    `json:"account_id"`
-	State           string    `json:"state"`
-	StartsAt        time.Time `json:"starts_at"`
-	ExpiresAt       time.Time `json:"expires_at"`
-	ReviewDueAt     time.Time `json:"review_due_at"`
-	Version         int64     `json:"version"`
-	ReviewID        string    `json:"review_id,omitempty"`
-	ReviewState     string    `json:"review_state,omitempty"`
-	Actions         []string  `json:"actions"`
+	ActivationObserved bool      `json:"-"`
+	ApprovalVersion    int64     `json:"-"`
+	AccountID          string    `json:"account_id"`
+	State              string    `json:"state"`
+	StartsAt           time.Time `json:"starts_at"`
+	ExpiresAt          time.Time `json:"expires_at"`
+	ReviewDueAt        time.Time `json:"review_due_at"`
+	Version            int64     `json:"version"`
+	ReviewID           string    `json:"review_id,omitempty"`
+	ReviewState        string    `json:"review_state,omitempty"`
+	Actions            []string  `json:"actions"`
 }
 
 func readGrant(ctx context.Context, tx pgx.Tx, account string) (g ReviewedGrant, err error) {
 	var starts, expires, due *time.Time
 	g.AccountID = account
 	g.Actions = []string{}
-	err = tx.QueryRow(ctx, `SELECT state,starts_at,expires_at,review_due_at,version,approval_version FROM grants WHERE account_id=$1 FOR UPDATE`, account).Scan(&g.State, &starts, &expires, &due, &g.Version, &g.ApprovalVersion)
+	err = tx.QueryRow(ctx, `SELECT state,starts_at,expires_at,review_due_at,version,approval_version,activation_observed FROM grants WHERE account_id=$1 FOR UPDATE`, account).Scan(&g.State, &starts, &expires, &due, &g.Version, &g.ApprovalVersion, &g.ActivationObserved)
 	if starts != nil {
 		g.StartsAt = starts.UTC()
 	}
@@ -108,6 +109,16 @@ func (s *Store) materializeGrant(ctx context.Context, tx pgx.Tx, account string,
 	if err != nil {
 		return g, err
 	}
+	if (g.State == "active" || g.State == "suspended") && !g.ActivationObserved && !now.Before(g.StartsAt) && now.Before(g.ExpiresAt) {
+		if _, err = tx.Exec(ctx, `UPDATE grants SET activation_observed=true,version=version+1 WHERE account_id=$1`, account); err != nil {
+			return g, dbError(err)
+		}
+		g.ActivationObserved = true
+		g.Version++
+		if err = s.audit(ctx, tx, account, "agency-clock", "activate_grant", "scheduled", g.State, opaque("dec_")); err != nil {
+			return g, err
+		}
+	}
 	if (g.State == "active" || g.State == "suspended") && !now.Before(g.ExpiresAt) {
 		prior := g.State
 		g.State = "expired"
@@ -124,8 +135,18 @@ func (s *Store) materializeGrant(ctx context.Context, tx pgx.Tx, account string,
 		if g.State == "expired" {
 			state = "expired"
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO grant_reviews(id,account_id,due_at,state,approval_version) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id,approval_version) DO NOTHING`, opaque("grev_"), account, g.ReviewDueAt, state, g.ApprovalVersion); err != nil {
-			return g, dbError(err)
+		inserted, e := tx.Exec(ctx, `INSERT INTO grant_reviews(id,account_id,due_at,state,approval_version) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id,approval_version) DO NOTHING`, opaque("grev_"), account, g.ReviewDueAt, state, g.ApprovalVersion)
+		if e != nil {
+			return g, dbError(e)
+		}
+		if inserted.RowsAffected() > 0 && state == "due" {
+			if _, err = tx.Exec(ctx, `UPDATE grants SET version=version+1 WHERE account_id=$1`, account); err != nil {
+				return g, dbError(err)
+			}
+			g.Version++
+			if err = s.audit(ctx, tx, account, "agency-clock", "review_due", g.State, g.State, opaque("dec_")); err != nil {
+				return g, err
+			}
 		}
 	}
 	if g.State == "expired" || g.State == "revoked" {

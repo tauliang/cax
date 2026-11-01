@@ -49,7 +49,7 @@ func build(s runtimeapp.Settings, getenv func(string) string) ([]runtimeapp.List
 			v2 = true
 		}
 	}
-	p, err := portal.New(portal.Options{VerificationContinuation: slices.Contains(s.Manifest.FederationCapabilities, "verification_continuation_v1"), FederationV2: v2, TimedGrants: slices.Contains(s.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(s.Manifest.FederationCapabilities, "information_response_v1"), CSPID: s.Manifest.CSPID, Keys: keys, Identity: identity, GatewayURL: s.Manifest.GatewayInternalURL, GatewayPublicURL: s.Manifest.GatewayPublicURL, PortalURL: s.Manifest.PortalURL, Agencies: routes, Catalog: s.Manifest.Catalog, WebDir: web, ValidUntil: s.Manifest.ExpiresAt})
+	p, err := portal.New(portal.Options{LifecycleEvents: slices.Contains(s.Manifest.FederationCapabilities, "lifecycle_events_v1"), VerificationContinuation: slices.Contains(s.Manifest.FederationCapabilities, "verification_continuation_v1"), FederationV2: v2, TimedGrants: slices.Contains(s.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(s.Manifest.FederationCapabilities, "information_response_v1"), CSPID: s.Manifest.CSPID, Keys: keys, Identity: identity, GatewayURL: s.Manifest.GatewayInternalURL, GatewayPublicURL: s.Manifest.GatewayPublicURL, PortalURL: s.Manifest.PortalURL, Agencies: routes, Catalog: s.Manifest.Catalog, WebDir: web, ValidUntil: s.Manifest.ExpiresAt})
 	if err != nil {
 		return nil, errors.New("CAX routing configuration unavailable")
 	}
@@ -61,7 +61,15 @@ func build(s runtimeapp.Settings, getenv func(string) string) ([]runtimeapp.List
 	if strings.HasPrefix(s.Manifest.PortalURL, "https://") {
 		listener.TLS = identity.ServerTLS()
 	}
-	return []runtimeapp.Listener{listener}, nil
+	listeners := []runtimeapp.Listener{listener}
+	if slices.Contains(s.Manifest.FederationCapabilities, "lifecycle_events_v1") {
+		internal, err := runtimeapp.Address(s.Manifest.CAXInternalURL, s.Manifest.Mode)
+		if err != nil {
+			return nil, err
+		}
+		listeners = append(listeners, runtimeapp.Listener{Addr: internal, Handler: runtimeapp.Fresh(p.EventHandler(), s.Manifest.ExpiresAt, nil), TLS: identity.ServerTLS()})
+	}
+	return listeners, nil
 }
 func run(ctx context.Context, getenv func(string) string) error {
 	s, err := runtimeapp.Load(getenv)

@@ -245,8 +245,23 @@ func TestConfigurationFailuresDoNotLeakSecrets(t *testing.T) {
 
 func TestRunGracefullyStopsAndReportsListenerFailure(t *testing.T) {
 	f := agencyFixtureFor(t)
-	f.manifest.Agencies[0].PublicURL = "http://agency-a.localhost:0"
-	f.manifest.Agencies[0].InternalURL = "https://agency-a.localhost:0"
+	// Signed origins require a real port; reserve two ephemeral loopback ports
+	// before exercising the cancelled runtime and deliberate listener collision.
+	public, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	internal, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		public.Close()
+		t.Fatal(err)
+	}
+	_, publicPort, _ := net.SplitHostPort(public.Addr().String())
+	_, internalPort, _ := net.SplitHostPort(internal.Addr().String())
+	public.Close()
+	internal.Close()
+	f.manifest.Agencies[0].PublicURL = "http://agency-a.localhost:" + publicPort
+	f.manifest.Agencies[0].InternalURL = "https://agency-a.localhost:" + internalPort
 	f.manifest.Catalog.Services[0].SupportUrl = f.manifest.Agencies[0].PublicURL + "/support"
 	f.write(t)
 	ctx, cancel := context.WithCancel(context.Background())

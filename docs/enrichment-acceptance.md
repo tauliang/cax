@@ -15,7 +15,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
 | [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
 | [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
-| [E12.1](stories/E12.1.md) | T10 | Pending | Pending applicable criteria |
+| [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
 | [E12.2](stories/E12.2.md) | T11 | Pending | Pending applicable criteria |
 | [E12.3](stories/E12.3.md) | T12 | Pending | Pending applicable criteria |
 | [E13.1](stories/E13.1.md) | T13 | Pending | Pending applicable criteria |
@@ -155,14 +155,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E12.1
 
-- [ ] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: pending.
-- [ ] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: pending.
-- [ ] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: pending.
-- [ ] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: pending.
-- [ ] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: pending.
-- [ ] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: pending.
-- [ ] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: pending.
-- [ ] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: pending.
+- [x] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
 - [ ] **E12.1.LG01** — Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending.
 - [ ] **E12.1.LG02** — Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending.
 - [ ] **E12.1.LG03** — Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending.

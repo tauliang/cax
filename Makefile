@@ -6,6 +6,7 @@ build:
 	npm --prefix agency-web run build
 
 generate:
+	go tool oapi-codegen -generate types,skip-prune -package federation -o internal/federation/events_generated.go api/events.yaml
 	go tool oapi-codegen -generate types -package contracts -o internal/contracts/generated.go api/public.yaml
 	go tool oapi-codegen -generate types,skip-prune -package federation -o internal/federation/generated.go api/internal.yaml
 	npm --prefix web run generate

@@ -28,7 +28,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			unavailable(w)
 			return
 		}
-		if err := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: previous.Context}, nil); err != nil {
+		retireErr := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: previous.Context}, nil)
+		s.retireSubscriptions(ctx, previous)
+		if retireErr != nil {
 			unavailable(w)
 			return
 		}
@@ -88,7 +90,9 @@ func (s *Server) complete(w http.ResponseWriter, r *http.Request) {
 			unavailable(w)
 			return
 		}
-		if err := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: previous.Context}, nil); err != nil {
+		retireErr := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: previous.Context}, nil)
+		s.retireSubscriptions(ctx, previous)
+		if retireErr != nil {
 			unavailable(w)
 			return
 		}
@@ -122,6 +126,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 	err := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/logout", federation.ContextRequest{ContextHandle: state.Context}, nil)
+	s.retireSubscriptions(ctx, state)
 	if err != nil {
 		unavailable(w)
 		return
@@ -146,6 +151,8 @@ func (s *Server) markClosing(id string) bool {
 		current.SelectionRevision++
 		current.Generation++
 		current.Consents = map[string]consent{}
+		current.Subscriptions = nil
+		current.RetiredSubscriptions = nil
 		current.PendingConsents = map[string]bool{}
 		current.Cache = map[string]cachedStatus{}
 		return current
@@ -240,6 +247,7 @@ func (s *Server) grantConsent(w http.ResponseWriter, r *http.Request) {
 			forbidden(w)
 			return
 		}
+		s.registerSubscription(ctx, id, service)
 	}
 	transport.JSON(w, 200, contracts.Consent{Id: consentID, ServiceIds: input.ServiceIds, Purpose: contracts.ConsentPurposeStatus, ExpiresAt: state.ExpiresAt})
 }

@@ -242,7 +242,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); actual Login.gov observations remain open.
 - [x] **E11.2** — bounded, negotiated verification continuations with same-account gateway replacement, recoverable results, fresh agency decisions and separate reconfirmation. [Evidence](docs/evidence/enrichment/E11.2.md); actual Login.gov human/second-account gates remain open.
 - [x] **E11.3** — clearly synthetic stronger-assurance scenarios, explicit local profile, bound step-up and fresh agency decisions. [Evidence](docs/evidence/enrichment/E11.3.md) and [scenario instructions](docs/synthetic-assurance.md); actual Login.gov LG01/LG02 remain open.
-- [ ] **E12.1** — agency subscriptions and transactional outbox.
+- [x] **E12.1** — agency subscriptions and transactional outbox; [automated evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov gates remain open; T11 delivery/cache processing is pending.
 - [ ] **E12.2** — bounded event delivery and cache invalidation.
 - [ ] **E12.3** — loss/replay/partition/recovery evidence.
 - [ ] **E13.1** — executable agency adapter conformance kit.
@@ -264,3 +264,12 @@ An expired or revoked grant cannot resume. Refresh the citizen status and, after
 Migration 003 caps formerly unbounded active/suspended legacy grants once at the original `updated_at + 24 hours`; old rows may immediately expire. It preserves every existing non-NULL expiry exactly. When `updated_at` is at or after a fixed expiry, only the new migration activation is normalized to one microsecond before that expiry. Terminal, denied and unconnected states remain unchanged. Upgrading/restarting never renews a deadline. Due review items are persisted per approval version, including after restart, and authorization needs no scheduler or browser polling.
 
 Only signed v4 metadata advertising `timed_grants_v1` and v2 federation exposes the sanitized current display deadline and next action. V1 replies retain their existing shape. Test-only `BusinessNow` requires an explicit synthetic label and is separate from security time; no runtime endpoint, environment override or real-provider clock control is provided. Actual Login.gov demonstrations use short wall-clock schedules, the one authorized account, and human-operated MFA. Live provider criteria remain open in the [E9.3 evidence and criterion map](docs/evidence/enrichment/E9.3.md).
+
+E12.1 subscription profiles use signed v5 `lifecycle_events_v1` metadata and the
+fixed private CAX mTLS event origin. New local setup can opt in with
+`--lifecycle-events`; the explicit synthetic profile enables it automatically.
+Existing deployment keys/configuration are never overwritten. The receiver
+verifies events but returns retryable 503 until T11 connects delivery and cache
+processing. See [the subscription contract](docs/contracts.md#custom-agency-lifecycle-invalidations-e121)
+and [scoped evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov retirement
+and continuity checks require a separate human-operated run.

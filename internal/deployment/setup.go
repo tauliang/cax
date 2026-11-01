@@ -34,6 +34,7 @@ func SetupLocalWithBasePort(rootDir, manifestPath string, base int) (Manifest, e
 }
 
 type SetupOptions struct {
+	LifecycleEvents                                                                                                 bool
 	SyntheticProfile                                                                                                string
 	VerificationContinuation                                                                                        bool
 	LoginGovCertificateFile                                                                                         string
@@ -44,11 +45,15 @@ type SetupOptions struct {
 
 func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Manifest, error) {
 	base := opts.BasePort
+	if opts.LifecycleEvents {
+		opts.VerificationContinuation = true
+	}
 	if (opts.Provider == "synthetic" && (opts.SyntheticProfile != "synthetic-validated-v1" || opts.LoginGovIssuer != "" || opts.LoginGovClientID != "" || opts.LoginGovPrivateKeyFile != "" || opts.LoginGovCertificateFile != "" || opts.LoginGovRedirectURI != "")) || (opts.Provider != "synthetic" && opts.SyntheticProfile != "") {
 		return Manifest{}, ErrInvalid
 	}
 	if opts.Provider == "synthetic" {
 		opts.VerificationContinuation = true
+		opts.LifecycleEvents = true
 	}
 	if opts.Provider == "" {
 		opts.Provider = "idme"
@@ -200,6 +205,10 @@ func SetupLocalWithOptions(rootDir, manifestPath string, opts SetupOptions) (Man
 	if opts.VerificationContinuation {
 		m.Version = "5.0.0"
 		m.FederationCapabilities = append(m.FederationCapabilities, "verification_continuation_v1")
+	}
+	if opts.LifecycleEvents {
+		m.FederationCapabilities = append(m.FederationCapabilities, "lifecycle_events_v1")
+		m.CAXInternalURL = origin("https", "cax.localhost", 1360)
 	}
 	for i := range m.Agencies {
 		m.Agencies[i].ReviewerURL = origin("http", "review-"+m.Agencies[i].ID+".localhost", 20+i)

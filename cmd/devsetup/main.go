@@ -17,6 +17,7 @@ func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("devsetup", flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	syntheticProfile := flags.String("synthetic-profile", "", "explicit local synthetic-validated-v1 evidence profile")
+	events := flags.Bool("lifecycle-events", false, "negotiate agency lifecycle subscriptions; no upstream provider feed")
 	verification := flags.Bool("verification-continuation", false, "negotiate bounded verification support; does not upgrade provider evidence")
 	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
@@ -62,7 +63,7 @@ func run(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "Explicit --local-fixture is required. This command provisions local synthetic fixtures only.")
 		return 2
 	}
-	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{SyntheticProfile: *syntheticProfile, VerificationContinuation: *verification, LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
+	if _, err := deployment.SetupLocalWithOptions(*root, *manifest, deployment.SetupOptions{LifecycleEvents: *events, SyntheticProfile: *syntheticProfile, VerificationContinuation: *verification, LoginGovCertificateFile: *lgCert, BasePort: *base, Provider: *provider, LoginGovIssuer: *lgIssuer, LoginGovClientID: *lgClient, LoginGovRedirectURI: *lgRedirect, LoginGovScope: *lgScope, LoginGovACRValues: *lgACR, LoginGovPrivateKeyFile: *lgKey}); err != nil {
 		fmt.Fprintln(errOut, "Local setup failed. Existing keys or configuration are preserved.")
 		return 1
 	}

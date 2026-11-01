@@ -34,11 +34,18 @@ var workflowMigration string
 //go:embed migrations/003_timed_grants.sql
 var grantsMigration string
 
+//go:embed migrations/004_lifecycle_events.sql
+var eventsMigration string
+
+//go:embed migrations/005_agency_event_issuer.sql
+var eventIssuerMigration string
+
 type Store struct {
-	pool      *pgxpool.Pool
-	serviceID string
-	policy    *policy
-	opts      Options
+	eventIssuer string
+	pool        *pgxpool.Pool
+	serviceID   string
+	policy      *policy
+	opts        Options
 }
 
 func NewStore(ctx context.Context, dsn, serviceID string) (*Store, error) {
@@ -49,6 +56,10 @@ func NewStore(ctx context.Context, dsn, serviceID string) (*Store, error) {
 // already bound to another service. Supply a distinct database role per agency.
 func NewStoreWithOptions(ctx context.Context, dsn, serviceID string, opts Options) (*Store, error) {
 	if !validText(serviceID, 64) {
+		return nil, ErrConflict
+	}
+	configuredIssuer := opts.AgencyID
+	if configuredIssuer != "" && !validText(configuredIssuer, 64) {
 		return nil, ErrConflict
 	}
 	if opts.AgencyID == "" {
@@ -74,7 +85,7 @@ func NewStoreWithOptions(ctx context.Context, dsn, serviceID string, opts Option
 	if err != nil {
 		return nil, ErrUnavailable
 	}
-	s := &Store{pool: pool, serviceID: serviceID, policy: p, opts: opts}
+	s := &Store{eventIssuer: configuredIssuer, pool: pool, serviceID: serviceID, policy: p, opts: opts}
 	if err = s.migrate(ctx); err != nil {
 		pool.Close()
 		return nil, err
@@ -103,7 +114,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return ErrUnavailable
 	}
-	if version < 0 || version > 3 {
+	if version < 0 || version > 5 {
 		return ErrConflict
 	}
 	if version == 0 {
@@ -131,16 +142,36 @@ func (s *Store) migrate(ctx context.Context) error {
 			return ErrUnavailable
 		}
 	}
-	if _, err = tx.Exec(ctx, "INSERT INTO agency_metadata(singleton,service_id) VALUES(true,$1) ON CONFLICT DO NOTHING", s.serviceID); err != nil {
+	if version <= 3 {
+		if _, err = tx.Exec(ctx, eventsMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(4)"); err != nil {
+			return ErrUnavailable
+		}
+	}
+	if version <= 4 {
+		if _, err = tx.Exec(ctx, eventIssuerMigration); err != nil {
+			return ErrUnavailable
+		}
+		if _, err = tx.Exec(ctx, "INSERT INTO agency_schema_version(version) VALUES(5)"); err != nil {
+			return ErrUnavailable
+		}
+	}
+	if _, err = tx.Exec(ctx, "INSERT INTO agency_metadata(singleton,service_id,agency_id) VALUES(true,$1,NULLIF($2,'')) ON CONFLICT DO NOTHING", s.serviceID, s.eventIssuer); err != nil {
 		return ErrUnavailable
 	}
-	var serviceID string
-	if err = tx.QueryRow(ctx, "SELECT service_id FROM agency_metadata WHERE singleton").Scan(&serviceID); err != nil {
+	if _, err = tx.Exec(ctx, "UPDATE agency_metadata SET agency_id=$1 WHERE singleton AND agency_id IS NULL AND $1<>''", s.eventIssuer); err != nil {
 		return ErrUnavailable
 	}
-	if serviceID != s.serviceID {
+	var serviceID, pinnedIssuer string
+	if err = tx.QueryRow(ctx, "SELECT service_id,COALESCE(agency_id,'') FROM agency_metadata WHERE singleton").Scan(&serviceID, &pinnedIssuer); err != nil {
+		return ErrUnavailable
+	}
+	if serviceID != s.serviceID || (s.eventIssuer != "" && s.eventIssuer != pinnedIssuer) {
 		return ErrConflict
 	}
+	s.eventIssuer = pinnedIssuer
 	return dbError(tx.Commit(ctx))
 }
 
@@ -170,6 +201,18 @@ func (s *Store) transaction(ctx context.Context, work func(pgx.Tx) error) error 
 		return ErrUnavailable
 	}
 	defer tx.Rollback(ctx)
+	// Single agency admission order: capacity, reviewer idempotency, account,
+	// request/grant. Includes lazy materialization and multi-account review pages.
+	if _, err = tx.Exec(ctx, "SELECT pg_advisory_xact_lock(1790634828)"); err != nil {
+		return ErrUnavailable
+	}
+	businessStamp := ""
+	if s.opts.BusinessNow != nil || s.opts.SecurityNow != nil {
+		businessStamp = s.businessNow(s.securityNow()).Format(time.RFC3339Nano)
+	}
+	if _, err = tx.Exec(ctx, "SELECT set_config('cax.security_now',$1,true),set_config('cax.business_now',$2,true)", s.securityNow().Format(time.RFC3339Nano), businessStamp); err != nil {
+		return ErrUnavailable
+	}
 	if err = work(tx); err != nil {
 		return err
 	}

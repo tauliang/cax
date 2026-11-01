@@ -88,7 +88,7 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	server, err := agencyhttp.New(agencyhttp.Options{CSPID: settings.Manifest.CSPID, TimedGrants: slices.Contains(settings.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1"), Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
+	server, err := agencyhttp.New(agencyhttp.Options{LifecycleEvents: slices.Contains(settings.Manifest.FederationCapabilities, "lifecycle_events_v1"), CSPID: settings.Manifest.CSPID, TimedGrants: slices.Contains(settings.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1"), Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
 	if err != nil {
 		store.Close()
 		return nil, nil, errConfig

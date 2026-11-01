@@ -7,7 +7,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
-//go:embed public.yaml internal.yaml
+//go:embed public.yaml internal.yaml events.yaml
 var files embed.FS
 
 func Load() (*openapi3.T, error) {

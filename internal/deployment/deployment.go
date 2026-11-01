@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -37,6 +38,7 @@ type Upstream struct {
 }
 
 type Manifest struct {
+	CAXInternalURL         string            `json:"cax_internal_url,omitempty"`
 	SyntheticProfile       string            `json:"synthetic_profile,omitempty"`
 	SyntheticIssuer        string            `json:"synthetic_issuer,omitempty"`
 	FederationCapabilities []string          `json:"federation_capabilities,omitempty"`
@@ -180,7 +182,11 @@ func origin(raw, mode string, internal bool) (string, bool) {
 			port = "80"
 		}
 	}
-	return u.Scheme + "://" + net.JoinHostPort(strings.ToLower(u.Hostname()), port), true
+	number, err := strconv.Atoi(port)
+	if err != nil || number < 1 || number > 65535 {
+		return "", false
+	}
+	return u.Scheme + "://" + net.JoinHostPort(strings.ToLower(u.Hostname()), strconv.Itoa(number)), true
 }
 
 func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bool {
@@ -244,6 +250,18 @@ func validate(m Manifest, signer jose.JSONWebKey, mode string, now time.Time) bo
 		return true
 	}
 	if !checkOrigin(m.PortalURL, false) || !checkOrigin(m.GatewayPublicURL, false) || !checkOrigin(m.GatewayInternalURL, true) {
+		return false
+	}
+	events := len(m.FederationCapabilities) == 6 && m.FederationCapabilities[5] == "lifecycle_events_v1"
+	if events {
+		if m.Version != "5.0.0" || !checkOrigin(m.CAXInternalURL, true) {
+			return false
+		}
+		u, _ := url.Parse(m.CAXInternalURL)
+		if mode == "local" && !loopback(u.Hostname()) {
+			return false
+		}
+	} else if m.CAXInternalURL != "" {
 		return false
 	}
 	kids := map[string]bool{}
@@ -511,6 +529,9 @@ func validateActionPolicies(c contracts.Catalog, agencies map[string]Agency, csp
 }
 
 func validFederationCapabilities(c []string) bool {
+	if len(c) == 6 && c[5] == "lifecycle_events_v1" {
+		c = c[:5]
+	}
 	if len(c) == 5 && c[4] == "verification_continuation_v1" {
 		c = c[:4]
 	}
@@ -566,7 +587,7 @@ func validInformationFeature(c []string, catalog contracts.Catalog, agencies map
 // v1-v4 never infer support from richer rules or a successful authentication.
 func validVerificationFeature(m Manifest) bool {
 	enabled := m.Version == "5.0.0"
-	has := len(m.FederationCapabilities) == 5 && m.FederationCapabilities[4] == "verification_continuation_v1"
+	has := len(m.FederationCapabilities) >= 5 && m.FederationCapabilities[4] == "verification_continuation_v1"
 	if enabled != has {
 		return false
 	}

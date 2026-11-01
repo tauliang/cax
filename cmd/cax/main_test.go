@@ -151,3 +151,34 @@ func TestConfiguredRunAndIdentityErrors(t *testing.T) {
 		t.Fatal("missing TLS key accepted")
 	}
 }
+
+func TestLifecycleReceiverUsesSignedPrivateMutualTLSListener(t *testing.T) {
+	root := t.TempDir()
+	keys := filepath.Join(root, "keys")
+	m, err := deployment.SetupLocalWithOptions(keys, filepath.Join(root, "config.jws"), deployment.SetupOptions{Provider: "idme", BasePort: 36080, LifecycleEvents: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	listeners, err := build(runtimeapp.Settings{Manifest: m, KeysDir: keys}, func(key string) string {
+		if key == "CAX_WEB_DIR" {
+			return root
+		}
+		return ""
+	})
+	if err != nil || len(listeners) != 2 {
+		t.Fatalf("private listener missing: %v", err)
+	}
+	if listeners[1].Addr != "127.0.0.1:37440" || listeners[1].TLS == nil {
+		t.Fatal("event transport not pinned to signed private TLS origin")
+	}
+	w := httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("POST", "/internal/v1/events", nil))
+	if w.Code != 403 {
+		t.Fatal("anonymous event accepted")
+	}
+	w = httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	if w.Code != 404 {
+		t.Fatal("public API mounted on delivery listener")
+	}
+}

@@ -137,6 +137,11 @@ func (s *Server) selections(w http.ResponseWriter, r *http.Request) {
 
 // retireService invalidates local authority before the network retirement starts.
 func retireService(current *session, service string) {
+	if sub, active := current.Subscriptions[service]; active {
+		current.RetiredSubscriptions[service] = sub
+		delete(current.Subscriptions, service)
+	}
+
 	_, connected := current.Consents[service]
 	if connected || current.PendingConsents[service] {
 		binding := current.Bindings[service]
@@ -153,13 +158,20 @@ func retireService(current *session, service string) {
 	delete(current.Cache, service)
 }
 func (s *Server) finishRetirement(ctx context.Context, id string, captured session, service string) error {
-	if err := s.syncConsent(ctx, id, captured, service, false); err != nil {
-		return err
+	// Gateway authority retirement has priority over best-effort agency cleanup:
+	// an agency outage must not consume its deadline and keep old contexts active.
+	consentErr := s.syncConsent(ctx, id, captured, service, false)
+	_ = s.unregisterSubscription(ctx, service, captured.RetiredSubscriptions[service])
+	if consentErr != nil {
+		return consentErr
 	}
 	s.sessions.Update(id, func(current session) session {
 		if current.Generation == captured.Generation && current.Bindings[service] == captured.Bindings[service] {
 			current = clone(current)
 			delete(current.PendingConsents, service)
+			if sameSubscription(current.RetiredSubscriptions[service], captured.RetiredSubscriptions[service]) {
+				delete(current.RetiredSubscriptions, service)
+			}
 			current.SelectionRevision++
 		}
 		return current

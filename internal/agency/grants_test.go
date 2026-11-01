@@ -83,11 +83,11 @@ func TestReviewGrantDecisionsRestartAndSecurityIsolation(t *testing.T) {
 	if err != nil || len(page) != 1 || page[0].ReviewState != "due" {
 		t.Fatalf("due %+v %v", page, err)
 	}
-	first, err := s.ReviewGrant(ctx, p, i.AccountID, i.Grant.Version, "keep", GrantDecision{Action: "keep"})
+	first, err := s.ReviewGrant(ctx, p, i.AccountID, page[0].Version, "keep", GrantDecision{Action: "keep"})
 	if err != nil || !first.ExpiresAt.Equal(*i.Grant.ExpiresAt) {
 		t.Fatalf("keep %+v %v", first, err)
 	}
-	repeat, err := s.ReviewGrant(ctx, p, i.AccountID, i.Grant.Version, "keep", GrantDecision{Action: "keep"})
+	repeat, err := s.ReviewGrant(ctx, p, i.AccountID, page[0].Version, "keep", GrantDecision{Action: "keep"})
 	if err != nil || repeat.Version != first.Version {
 		t.Fatal("retry", repeat, err)
 	}

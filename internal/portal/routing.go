@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/tauliang/cax/api"
 	"github.com/tauliang/cax/internal/contracts"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/transport"
@@ -19,6 +20,7 @@ import (
 )
 
 type operation struct {
+	subscription                                                        *federation.Subscription
 	intent                                                              string
 	generation                                                          uint64
 	action, purpose, path, schema, requestID, idempotencyKey, challenge string
@@ -205,10 +207,14 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	}
 	var envelope federation.Envelope
 	version := "v1"
-	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize" || op.path == "/information-intents" || op.versioned) {
+	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize" || op.path == "/information-intents" || op.versioned || op.subscription != nil) {
 		version = "v2"
 	}
-	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, input, &envelope); err != nil {
+	var inputValue any = input
+	if op.subscription != nil {
+		inputValue = federation.SubscribeRequest{AgencyRequest: input, Subscription: *op.subscription}
+	}
+	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, inputValue, &envelope); err != nil {
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
 		}
@@ -231,6 +237,12 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		return time.Time{}, upstreamError{503}
 	}
 	validator := s.validator
+	if op.schema == "Subscription" {
+		validator, err = api.NewEventsValidator()
+		if err != nil {
+			return time.Time{}, err
+		}
+	}
 	if op.schema == "LaunchIntent" {
 		validator = s.internalValidator
 	}
