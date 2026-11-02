@@ -19,6 +19,7 @@ const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const execute = promisify(execFile);
 const names = { retirement: 'Retirement Services Demo', health: 'Health Coverage Demo', fafsa: 'FAFSA Application Demo', 'irs-tax': 'IRS Tax Records Demo' } as const;
 type Service = keyof typeof names;
+const agencyDsn: Record<string, string> = { 'agency-a': 'CAX_AGENCY_A_DSN', 'agency-b': 'CAX_AGENCY_B_DSN', 'agency-c': 'CAX_AGENCY_C_DSN', 'agency-d': 'CAX_AGENCY_D_DSN' };
 
 // Real CAX, gateway, PostgreSQL-backed agencies, mTLS, and local synthetic OIDC.
 // Responses use real handlers; the retry-loss test deliberately drops completed responses.
@@ -26,6 +27,13 @@ type Service = keyof typeof names;
 // Source dedicated local.env (operator keys/config/tokens) before enabling.
 test.skip(process.env.CAX_FULLSTACK !== '1', 'Requires enabled running local services and dedicated agency databases.');
 test.describe.configure({ mode: 'serial' });
+test.afterEach(async () => {
+  if (process.env.CAX_FULLSTACK !== '1') return;
+  for (const agency of Object.keys(agencyDsn)) {
+    await resetPerson(agency as keyof typeof agencyDsn, 'person-a');
+    await resetPerson(agency as keyof typeof agencyDsn, 'person-b');
+  }
+});
 const network = { completed_requests: 0, unmeasured_requests: 0, request_header_bytes: 0, request_body_bytes: 0, response_header_bytes: 0, response_body_bytes: 0, total_http_bytes: 0 };
 const measurements: Promise<void>[] = [];
 function measure(page: Page) {
@@ -71,6 +79,17 @@ async function operator(agency: 'agency-a' | 'agency-b' | 'agency-c' | 'agency-d
   } catch {
     throw new Error('Local operator ' + operation + ' failed for ' + agency + '. Build democtl and source the dedicated deployment environment.');
   }
+}
+async function resetPerson(agency: keyof typeof agencyDsn, person: string) {
+  try {
+    const dsn = process.env[agencyDsn[agency]];
+    if (!dsn) return;
+    const snapshot = await execute(process.env.CAX_DEMOCTL ?? resolve(repository, 'bin/democtl'), ['--agency', agency, 'inspect', '--person', person], { cwd: repository, env: { ...process.env, CAX_MODE: 'local' }, timeout: 20_000, maxBuffer: 65_536 });
+    const parsed = JSON.parse(snapshot.stdout);
+    if (!parsed.account_id) return;
+    const acct = String(parsed.account_id).replace(/'/g, "''");
+    await execute('psql', [dsn, '-v', 'ON_ERROR_STOP=1', '-q', '-c', `BEGIN; DELETE FROM event_outbox WHERE subscription_handle IN (SELECT handle FROM subscriptions WHERE account_id='${acct}'); DELETE FROM information_responses WHERE request_id IN (SELECT id FROM requests WHERE account_id='${acct}'); DELETE FROM workflow_idempotency WHERE request_id IN (SELECT id FROM requests WHERE account_id='${acct}'); DELETE FROM idempotency WHERE account_id='${acct}'; DELETE FROM subscriptions WHERE account_id='${acct}'; DELETE FROM requests WHERE account_id='${acct}'; DELETE FROM audit WHERE account_id='${acct}'; DELETE FROM event_streams WHERE account_id='${acct}'; DELETE FROM grant_idempotency WHERE account_id='${acct}'; DELETE FROM grant_reviews WHERE account_id='${acct}'; DELETE FROM grants WHERE account_id='${acct}'; DELETE FROM reviewer_identities WHERE applicant_account_id='${acct}'; DELETE FROM subject_aliases WHERE account_id='${acct}'; DELETE FROM accounts WHERE id='${acct}'; COMMIT;`], { timeout: 30_000, maxBuffer: 65_536 });
+  } catch { /* best-effort cleanup */ }
 }
 async function approve(page: Page, agency: 'agency-a'|'agency-b'|'agency-c'|'agency-d', service: Service, id: string, label: string) {
   const response = await page.request.get(portal + '/api/v2/services/' + service + '/requests/' + id);
