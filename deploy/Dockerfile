@@ -23,6 +23,9 @@ ARG SERVICE=cax
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w -buildid=' -o /service ./cmd/${SERVICE}
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+ARG CAX_PROJECT
+ARG CAX_RUN_ID
+LABEL org.cax.local.project="${CAX_PROJECT}" org.cax.local.run="${CAX_RUN_ID}" org.cax.local.build="source-multistage"
 WORKDIR /app
 COPY --from=go /service /app/service
 COPY --from=web /build/web/dist /app/web/dist

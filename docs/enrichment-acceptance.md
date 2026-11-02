@@ -19,7 +19,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | [Evidence](evidence/enrichment/E12.2.md); LG01/LG02 actual-human gates open |
 | [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
 | [E13.1](stories/E13.1.md) | T13 | Verified: executable seven-profile wire matrix and reference; [evidence](evidence/enrichment/E13.1.md) | Documentary LG01 and offline LG02 verified; actual human LG03 open |
-| [E13.2](stories/E13.2.md) | T14 | Pending | Pending applicable criteria |
+| [E13.2](stories/E13.2.md) | T14 | AC01–08 verified locally; [evidence](evidence/enrichment/E13.2.md) | AC09 human conjunct and LG01–03 pending |
 | [E13.3](stories/E13.3.md) | T15 | Pending | Pending applicable criteria |
 
 ## Criterion evidence
@@ -211,14 +211,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E13.2
 
-- [ ] **E13.2.AC01** — Named versioned full scenario inventory and reproducible runner reports. Evidence: pending.
-- [ ] **E13.2.AC02** — Local marker/operator gate; staging/citizen route rejection. Evidence: pending.
-- [ ] **E13.2.AC03** — Real mode allows explicit agency-only actions but rejects fixture identity/evidence/time. Evidence: pending.
-- [ ] **E13.2.AC04** — Business/security/fixture clock separation and immutable trust tests. Evidence: pending.
-- [ ] **E13.2.AC05** — Per-run private keys/origins/credentials and role-environment leak tests. Evidence: pending.
-- [ ] **E13.2.AC06** — Fixture seeding isolated; real grant comes from owned request and reviewer approval. Evidence: pending.
-- [ ] **E13.2.AC07** — Dry-run/reset ownership/path/running-project/unrelated-volume sentinel tests. Evidence: pending.
-- [ ] **E13.2.AC08** — Sanitized inspect/status plus no-overwrite/owned-process stop checks. Evidence: pending.
+- [x] **E13.2.AC01** — Named versioned full scenario inventory and reproducible runner reports. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC02** — Local marker/operator gate; staging/citizen route rejection. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC03** — Real mode allows explicit agency-only actions but rejects fixture identity/evidence/time. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC04** — Business/security/fixture clock separation and immutable trust tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC05** — Per-run private keys/origins/credentials and role-environment leak tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC06** — Fixture seeding isolated; real grant comes from owned request and reviewer approval. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC07** — Dry-run/reset ownership/path/running-project/unrelated-volume sentinel tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC08** — Sanitized inspect/status plus no-overwrite/owned-process stop checks. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
 - [ ] **E13.2.AC09** — Unattended fixture versus human-assisted live run with separate evidence. Evidence: pending.
 - [ ] **E13.2.LG01** — Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending.
 - [ ] **E13.2.LG02** — Human MFA/no provider account manipulation/no secret artifacts. Evidence: pending.

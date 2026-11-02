@@ -84,6 +84,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		return 2
 	}
 	operation := remaining[0]
+	if operation == "scenario" {
+		return runScenario(ctx, *agencyID, remaining[1:], getenv, out, errOut)
+	}
 	if operation != "enroll" && operation != "review" && operation != "grant" && operation != "migrate" && operation != "subject" && operation != "inspect" {
 		fmt.Fprintln(errOut, "Unknown operator operation.")
 		return 2
@@ -141,6 +144,10 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	if err != nil {
 		fmt.Fprintln(errOut, "Operator configuration rejected.")
 		return 1
+	}
+	if operation == "enroll" && settings.Manifest.Upstream != nil && settings.Manifest.Upstream.Issuer == logingov.SandboxIssuer {
+		fmt.Fprintln(errOut, "Real-provider grants require an owned applicant request and explicit reviewer decision; fixture enrollment is disabled.")
+		return 2
 	}
 	var metadata deployment.Agency
 	for _, a := range settings.Manifest.Agencies {

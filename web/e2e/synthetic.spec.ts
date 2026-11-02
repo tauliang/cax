@@ -6,7 +6,7 @@ const execute=promisify(execFile),portal=process.env.CAX_FULLSTACK_URL!;
 const retirement='Retirement Services Demo',health='Health Coverage Demo';
 test.skip(process.env.CAX_TEST_PROVIDER!=='synthetic','Requires a fresh owned synthetic native stack.');
 test.describe.configure({mode:'serial'});
-async function operator(args:string[]){try{return await execute(resolve('../bin/democtl'),args,{env:process.env});}catch{throw new Error('Local agency operator command failed; inspect private logs.');}}
+async function operator(args:string[]){try{return await execute(process.env.CAX_DEMOCTL??resolve('../bin/democtl'),args,{env:process.env});}catch{throw new Error('Local agency operator command failed; inspect private logs.');}}
 test.beforeAll(async()=>{for(const agency of ['agency-a','agency-b'])await operator(['--agency',agency,'enroll','--person','person-a','--state','active']);});
 async function signin(page:Page,scenario='unknown'){
  await page.goto(portal);await page.getByRole('link',{name:'Sign in with Local stronger assurance simulation'}).click();

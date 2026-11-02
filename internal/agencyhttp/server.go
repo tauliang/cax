@@ -29,6 +29,7 @@ import (
 )
 
 type Options struct {
+	RejectFixtureEnrollment                         bool
 	LifecycleEvents                                 bool
 	CSPID                                           string
 	TimedGrants                                     bool
@@ -626,6 +627,10 @@ func (s *Server) operator(operation string) http.HandlerFunc {
 		}
 		supplied, bearer := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !bearer || subtle.ConstantTimeCompare([]byte(supplied), []byte(s.opts.OperatorToken)) != 1 {
+			denied(w)
+			return
+		}
+		if s.opts.RejectFixtureEnrollment && operation == "enroll" {
 			denied(w)
 			return
 		}

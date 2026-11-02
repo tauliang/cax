@@ -72,7 +72,7 @@ func TestComposeReviewerPortsFollowSignedCapability(t *testing.T) {
 			if err = os.WriteFile(filepath.Join(root, "config/config.jws"), token, 0600); err != nil {
 				t.Fatal(err)
 			}
-			cmd := exec.Command("bash", filepath.Join(repo, "scripts/compose-local.sh"), "config")
+			cmd := exec.Command("bash", filepath.Join(repo, "scripts/compose-local.sh"), "legacy-inspect")
 			cmd.Dir = repo
 			cmd.Env = append(os.Environ(), "CAX_COMPOSE_DIR="+root, "CAX_COMPOSE_BASE_PORT=30080", "CAX_COMPOSE_PROJECT=cax-reviewer-test")
 			out, err := cmd.CombinedOutput()

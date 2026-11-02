@@ -17,3 +17,6 @@ agency-web/dist/
 agency-web/coverage/
 agency-web/test-results/
 agency-web/playwright-report/
+
+# Local Python tooling bytecode.
+__pycache__/

@@ -1,0 +1,42 @@
+import importlib.util
+import json
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+REPO=Path(__file__).resolve().parents[2]
+
+class FixtureDriverCleanupTests(unittest.TestCase):
+    def test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume(self):
+        spec=importlib.util.spec_from_file_location('fixture_driver',REPO/'scripts/scenario-fixture.py')
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as temp:
+            root=Path(temp)/'state';evidence=Path(temp)/'evidence'
+            calls=[];nonce=''
+            def docker(*args):
+                nonlocal nonce
+                calls.append(args)
+                if args[:2]==('volume','create'):
+                    nonce=args[3].split('=',1)[1];return args[-1]
+                if args[0]=='run':raise RuntimeError('injected sentinel writer failure')
+                if args[:2]==('volume','inspect'):
+                    # Repeated termination during cleanup must not abort it.
+                    m.CANCEL.signal(signal.SIGTERM,None)
+                    return json.dumps([{'Labels':{'org.cax.test.run':nonce}}])
+                if args[:2]==('volume','rm'):return args[-1]
+                raise AssertionError(args)
+            old={sig:signal.getsignal(sig) for sig in (signal.SIGTERM,signal.SIGINT)}
+            try:
+                with patch.object(sys,'argv',['fixture','--mode','native','--root',str(root),'--project','cax-test','--base','53080','--evidence',str(evidence),'--exercise-reset']),patch.object(m,'docker',side_effect=docker),patch.object(m,'assets',return_value={}),patch.object(m,'source',return_value={}),patch.object(m,'run',return_value=subprocess.CompletedProcess([],0,'test-head')):
+                    with self.assertRaisesRegex(RuntimeError,'injected sentinel'):m.main()
+            finally:
+                for sig,handler in old.items():signal.signal(sig,handler)
+            self.assertEqual(calls[-1][:2],('volume','rm'))
+            self.assertFalse(root.exists())
+            result=json.loads((evidence/'provenance.json').read_text())
+            self.assertFalse(result['cleanup_complete'])
+            self.assertEqual(result['cleanup_errors'],[])

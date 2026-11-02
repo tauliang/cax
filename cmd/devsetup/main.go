@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,9 +17,14 @@ import (
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("devsetup", flag.ContinueOnError)
 	flags.SetOutput(errOut)
+	projectAction := flags.String("project-action", "", "init, inspect or seal a signed local project")
+	projectName := flags.String("project-name", "", "dedicated local project name")
+	projectReal := flags.Bool("project-real", false, "explicit agency-only controls for registered real Login.gov")
+	resources := flags.String("resource-file", "", "owned non-secret resource inventory for seal")
 	syntheticProfile := flags.String("synthetic-profile", "", "explicit local synthetic-validated-v1 evidence profile")
 	events := flags.Bool("lifecycle-events", false, "negotiate agency lifecycle subscriptions; no upstream provider feed")
 	verification := flags.Bool("verification-continuation", false, "negotiate bounded verification support; does not upgrade provider evidence")
+	inspectLocal := flags.Bool("inspect-local", false, "inspect only signed local provider profile and reviewer capability")
 	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
 	root := flags.String("keys-dir", "var/keys", "directory for local private keys")
@@ -42,7 +48,14 @@ func run(args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "Unexpected positional arguments.")
 		return 2
 	}
-	if *inspect {
+	if *projectAction != "" {
+		if *local || *inspect || *inspectLocal {
+			fmt.Fprintln(errOut, "Project operations cannot provision or inspect routing metadata.")
+			return 2
+		}
+		return projectCommand(*projectAction, *projectName, *root, *manifest, *resources, *projectReal, out, errOut)
+	}
+	if *inspect || *inspectLocal {
 		if *local {
 			fmt.Fprintln(errOut, "Inspection cannot provision a deployment.")
 			return 2
@@ -51,6 +64,17 @@ func run(args []string, out, errOut io.Writer) int {
 		if err != nil {
 			fmt.Fprintln(errOut, "Signed deployment inspection failed.")
 			return 1
+		}
+		if *inspectLocal {
+			profile := deployment.LocalProviderProfile(m)
+			if profile == "" {
+				fmt.Fprintln(errOut, "Local profile rejected.")
+				return 1
+			}
+			if json.NewEncoder(out).Encode(map[string]any{"version": m.Version, "profile": profile, "reviewers": m.Version == "3.0.0" || m.Version == "4.0.0" || m.Version == "5.0.0"}) != nil {
+				return 1
+			}
+			return 0
 		}
 		if m.Version == "3.0.0" || m.Version == "4.0.0" || m.Version == "5.0.0" {
 			fmt.Fprintln(out, "enabled")

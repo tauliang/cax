@@ -222,7 +222,7 @@ def service_env(values, name):
     common = ['PATH', 'CAX_MODE', 'CAX_SYNTHETIC_PROFILE', 'CAX_KEYS_DIR', 'CAX_CONFIG_FILE', 'CAX_CONFIG_SIGNER']
     if name.startswith('agency-'):
         suffix = name[-1].upper()
-        common += ['CAX_AGENCY_' + suffix + '_DSN', 'CAX_OPERATOR_TOKEN_' + suffix, 'CAX_REVIEWER_WEB_DIR']
+        common += ['CAX_AGENCY_' + suffix + '_DSN', 'CAX_OPERATOR_TOKEN_' + suffix, 'CAX_REVIEWER_WEB_DIR', 'CAX_LOCAL_PROJECT_FILE']
     elif name == 'gateway':
         common += ['CAX_ALLOW_FIXTURE', 'IDME_CLIENT_ID', 'IDME_CLIENT_SECRET', 'IDME_SCOPE', 'LOGIN_GOV_PRIVATE_KEY_FILE']
     elif name == 'fixture-idp':
@@ -261,12 +261,14 @@ class Stack:
         self.closed = False
         self.cancellation = cancellation or Cancellation()
         env = {**os.environ, 'GOCACHE': '/tmp/cax-go-cache', 'CAX_LOCAL_DIR': str(root), 'CAX_PG_PORT': str(pgport)}
-        env.pop('FORCE_COLOR', None)
-        env['NO_COLOR'] = '1'
+        env.pop('NO_COLOR', None)
+        env['FORCE_COLOR'] = '0'
         try:
             (root / 'bin').mkdir()
             for name in ('devsetup', 'fixture-idp', 'gateway', 'cax', 'mock-agency'):
                 self.run_setup('build-'+name, ['go', 'build', '-trimpath', '-o', str(root / 'bin' / name), './cmd/' + name], env)
+            for ui in ('web', 'agency-web'):
+                self.run_setup('build-'+ui, ['npm', '--prefix', ui, 'run', 'build'], {**env, 'CAX_BUILD_OUT_DIR': str(root / 'assets' / ui)}, timeout=120)
             self.run_setup('metadata', setup_args(root, base, profile), env)
             # The helper can fail after pg_ctl starts the daemon. Acquisition
             # intent, not helper success, determines whether cleanup must probe.
@@ -277,7 +279,7 @@ class Stack:
             self.cancellation.check()
             self.env = load_env(root)
             self.cancellation.check()
-            self.env.update(CAX_WEB_DIR=str(REPO / 'web/dist'), CAX_REVIEWER_WEB_DIR=str(REPO / 'agency-web/dist'))
+            self.env.update(CAX_WEB_DIR=str(root / 'assets/web'), CAX_REVIEWER_WEB_DIR=str(root / 'assets/agency-web'))
             for name in ('fixture-idp', 'gateway', 'agency-a', 'agency-b', 'agency-c', 'agency-d', 'cax'):
                 self.start(name)
             processes = self.group.snapshot(self.cancellation.check)

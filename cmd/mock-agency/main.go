@@ -24,6 +24,7 @@ import (
 	"github.com/tauliang/cax/internal/agency"
 	"github.com/tauliang/cax/internal/agencyhttp"
 	"github.com/tauliang/cax/internal/deployment"
+	"github.com/tauliang/cax/internal/logingov"
 	"github.com/tauliang/cax/internal/runtimeapp"
 	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
@@ -84,11 +85,27 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, agency.Options{AllowSyntheticEvidence: settings.Manifest.Mode == "local" && settings.Manifest.CSPID == "synthetic" && settings.Manifest.SyntheticProfile == "synthetic-validated-v1", AgencyID: id, PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL, CSPID: settings.Manifest.CSPID, ActionRequirements: metadata.ActionRequirements})
+	var scenario *agencyhttp.ScenarioControl
+	if marker := getenv("CAX_LOCAL_PROJECT_FILE"); marker != "" {
+		project, e := deployment.LoadLocalProject(marker, getenv("CAX_CONFIG_FILE"), getenv("CAX_CONFIG_SIGNER"))
+		if e != nil {
+			return nil, nil, errConfig
+		}
+		scenario, e = agencyhttp.NewScenarioControl(settings.Manifest, project, id, token)
+		if e != nil {
+			return nil, nil, errConfig
+		}
+	}
+	options := agency.Options{AllowSyntheticEvidence: settings.Manifest.Mode == "local" && settings.Manifest.CSPID == "synthetic" && settings.Manifest.SyntheticProfile == "synthetic-validated-v1", AgencyID: id, PolicyVersion: "demo-policy-v1", MinIAL: metadata.MinIAL, MinAAL: metadata.MinAAL, MinFAL: metadata.MinFAL, CSPID: settings.Manifest.CSPID, ActionRequirements: metadata.ActionRequirements}
+	if scenario != nil && scenario.Fixture() {
+		options.AllowSyntheticBusinessClock = true
+		options.BusinessNow = scenario.BusinessNow
+	}
+	store, err := agency.NewStoreWithOptions(context.Background(), dsn, metadata.ServiceID, options)
 	if err != nil {
 		return nil, nil, errConfig
 	}
-	server, err := agencyhttp.New(agencyhttp.Options{LifecycleEvents: slices.Contains(settings.Manifest.FederationCapabilities, "lifecycle_events_v1"), CSPID: settings.Manifest.CSPID, TimedGrants: slices.Contains(settings.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1"), Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
+	server, err := agencyhttp.New(agencyhttp.Options{RejectFixtureEnrollment: settings.Manifest.CSPID == "logingov" && settings.Manifest.Upstream != nil && settings.Manifest.Upstream.Issuer == logingov.SandboxIssuer, LifecycleEvents: slices.Contains(settings.Manifest.FederationCapabilities, "lifecycle_events_v1"), CSPID: settings.Manifest.CSPID, TimedGrants: slices.Contains(settings.Manifest.FederationCapabilities, "timed_grants_v1"), InformationResponse: slices.Contains(settings.Manifest.FederationCapabilities, "information_response_v1"), Store: store, ID: id, ServiceID: metadata.ServiceID, PublicURL: metadata.PublicURL, PortalURL: settings.Manifest.PortalURL, GatewayURL: settings.Manifest.GatewayInternalURL, Keys: keys, GatewaySigning: settings.Manifest.GatewaySigning.Key.(*ecdsa.PublicKey), GatewayClient: identity.Client("gateway"), OperatorToken: token})
 	if err != nil {
 		store.Close()
 		return nil, nil, errConfig
@@ -150,12 +167,21 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 		}
 		listeners = append(listeners, runtimeapp.Listener{Addr: reviewerAddr, Handler: transport.Secure(runtimeapp.Fresh(reviewerMux, settings.Manifest.ExpiresAt, time.Now)), TLS: reviewerTLS})
 	}
+	private := http.NewServeMux()
+	internalHandler := http.Handler(handler)
+	if scenario != nil {
+		private.Handle("/operator/scenarios/v1/", scenario.Handler(store))
+		internalHandler = scenario.Wrap(handler)
+	}
 	if slices.Contains(settings.Manifest.FederationCapabilities, "lifecycle_events_v1") {
+		deliveryClient := identity.Client("cax")
+		if scenario != nil {
+			deliveryClient.Transport = scenario.DeliveryTransport(deliveryClient.Transport)
+		}
 		listeners[1].Start = func(ctx context.Context) error {
-			return store.RunDelivery(ctx, agency.DeliveryOptions{URL: settings.Manifest.CAXInternalURL, Client: identity.Client("cax"), Signing: keys.Signing, ValidUntil: settings.Manifest.ExpiresAt})
+			return store.RunDelivery(ctx, agency.DeliveryOptions{URL: settings.Manifest.CAXInternalURL, Client: deliveryClient, Signing: keys.Signing, ValidUntil: settings.Manifest.ExpiresAt})
 		}
 		// Metrics are served only on the internal mTLS listener to the CAX role.
-		private := http.NewServeMux()
 		private.HandleFunc("GET /internal/v1/delivery-metrics", func(w http.ResponseWriter, r *http.Request) {
 			if _, err := transport.Caller(r, "cax"); err != nil {
 				transport.Error(w, 403, "forbidden", "Not authorized.")
@@ -163,9 +189,9 @@ func build(getenv func(string) string) ([]runtimeapp.Listener, func(), error) {
 			}
 			transport.JSON(w, 200, store.DeliveryMetrics())
 		})
-		private.Handle("/", handler)
-		listeners[1].Handler = transport.Secure(runtimeapp.Fresh(private, settings.Manifest.ExpiresAt, time.Now))
 	}
+	private.Handle("/", internalHandler)
+	listeners[1].Handler = transport.Secure(runtimeapp.Fresh(private, settings.Manifest.ExpiresAt, time.Now))
 	return listeners, store.Close, nil
 }
 
