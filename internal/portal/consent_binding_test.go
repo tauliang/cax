@@ -247,17 +247,21 @@ func TestMutationALeavesBInFlightAndRejectsLateAStatus(t *testing.T) {
 		}
 	}
 	status(t, f.headers(t, "POST", "/api/services/demo-a/requests", contracts.TransactionInput{Confirmed: true, Purpose: "request_access"}, cookie, csrf, map[string]string{"Idempotency-Key": "mutation-original-key"}), 200)
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStatePending
+	f.status.Effect = contracts.EffectDeny
+	f.mu.Unlock()
 	release()
 	w := <-done
 	status(t, w, 200)
 	var dashboard contracts.Dashboard
 	decode(t, w, &dashboard)
-	if len(dashboard.Statuses) != 1 || dashboard.Statuses[0].ServiceId != "demo-b" || dashboard.Statuses[0].State != "active" {
-		t.Fatal("A mutation invalidated B or delivered stale A")
+	if len(dashboard.Statuses) != 2 || dashboard.Statuses[0].ServiceId != "demo-a" || dashboard.Statuses[0].State != "pending" || dashboard.Statuses[1].ServiceId != "demo-b" || dashboard.Statuses[1].State != "active" {
+		t.Fatal("mutation did not refresh A while preserving B")
 	}
 	after, _ := f.s.load(cookie.Value)
-	if _, cached := after.Cache["demo-a"]; cached {
-		t.Fatal("late A repopulated cache")
+	if cached, ok := after.Cache["demo-a"]; !ok || cached.Status.State != "pending" {
+		t.Fatal("A cache retained the pre-mutation status")
 	}
 	if after.Generation != before.Generation || after.Bindings["demo-a"] != before.Bindings["demo-a"] || after.Bindings["demo-b"] != before.Bindings["demo-b"] {
 		t.Fatal("data changed consent authority")

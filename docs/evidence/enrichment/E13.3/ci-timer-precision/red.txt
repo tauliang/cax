@@ -1,0 +1,7 @@
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+    delivery_test.go:177: committed notification failed 59.999999211s
+--- FAIL: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.33s)
+FAIL
+FAIL	github.com/tauliang/cax/internal/agency	0.807s
+FAIL
+Owned synthetic processes stopped and verified; private keys/data removed.

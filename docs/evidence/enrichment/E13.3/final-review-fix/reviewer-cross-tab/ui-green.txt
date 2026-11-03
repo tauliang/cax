@@ -1,0 +1,12 @@
+
+> agency-reviewer-web@0.1.0 test
+> vitest run --run -t session binding
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 44 skipped (46)
+   Start at  01:06:30
+   Duration  545ms (transform 68ms, setup 0ms, import 177ms, tests 146ms, environment 547ms)

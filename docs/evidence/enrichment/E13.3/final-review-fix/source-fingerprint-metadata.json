@@ -1,0 +1,14 @@
+{
+  "source_commit": "f2aa547cc27cc74829ff16b5d9c1790a445aa8ce",
+  "date_utc": "2026-11-02",
+  "scope": "318 candidate code/build/test inputs plus four structured criterion/result/gate metadata JSON inputs",
+  "file_count": 322,
+  "aggregate_sha256": "3825f78f5a3aa91e6acc26c85ec78d0294e7282d536cc1ef20a459ff08f8030c",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "6ef8fac00336f9e35fddfed2a770921e0938361d0f48453ff15b1bd27a9b7694",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "b74eb3d2c414ba0c7573d64ac75ddab387333c86f7c6fca1e9d17d04ad733cdd"
+  },
+  "method": "SHA-256 of sorted UTF-8 path, NUL, lowercase file SHA-256, LF"
+}

@@ -1,0 +1,198 @@
+idme: real local stack: anonymous five-bundle discovery
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:169:1 › real local stack: anonymous five-bundle discovery
+  1 passed (1.2s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: real local stack: public catalog and cancelled OIDC sign-in remain private
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:195:1 › real local stack: public catalog and cancelled OIDC sign-in remain private
+  1 passed (1.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:221:1 › real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+  1 passed (4.1s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: college student bundle: isolated consent, requests, approval, launch and revocation
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:299:1 › college student bundle: isolated consent, requests, approval, launch and revocation
+  1 passed (3.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: synthetic lifecycle: information response, approval and rediscovery
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:353:1 › synthetic lifecycle: information response, approval and rediscovery
+  1 passed (3.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: synthetic lifecycle: denial and information cancellation block late responses
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:392:1 › synthetic lifecycle: denial and information cancellation block late responses
+  1 passed (2.7s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: all five bundle reviews edit before consent and isolate overlapping connections
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:409:1 › all five bundle reviews edit before consent and isolate overlapping connections
+  1 passed (2.6s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: native retry generation survives two lost portal responses and a reload
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:446:1 › native retry generation survives two lost portal responses and a reload
+  1 passed (1.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+idme: withdrawal prevents an agency response from returning through browser history
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:474:1 › withdrawal prevents an agency response from returning through browser history
+  1 passed (2.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: real local stack: anonymous five-bundle discovery
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:169:1 › real local stack: anonymous five-bundle discovery
+  1 passed (1.0s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: real local stack: public catalog and cancelled OIDC sign-in remain private
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:195:1 › real local stack: public catalog and cancelled OIDC sign-in remain private
+  1 passed (1.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:221:1 › real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+  1 passed (4.0s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: college student bundle: isolated consent, requests, approval, launch and revocation
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:299:1 › college student bundle: isolated consent, requests, approval, launch and revocation
+  1 passed (3.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: synthetic lifecycle: information response, approval and rediscovery
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:353:1 › synthetic lifecycle: information response, approval and rediscovery
+  1 passed (5.0s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: synthetic lifecycle: denial and information cancellation block late responses
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:392:1 › synthetic lifecycle: denial and information cancellation block late responses
+  1 passed (2.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: all five bundle reviews edit before consent and isolate overlapping connections
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:409:1 › all five bundle reviews edit before consent and isolate overlapping connections
+  1 passed (2.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: native retry generation survives two lost portal responses and a reload
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:446:1 › native retry generation survives two lost portal responses and a reload
+  1 passed (1.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: withdrawal prevents an agency response from returning through browser history
+
+Running 1 test using 1 worker
+
+[1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:474:1 › withdrawal prevents an agency response from returning through browser history
+  1 passed (2.2s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: reviewer
+
+Running 2 tests using 1 worker
+
+[1/2] [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+[2/2] [reviewer-native] › web/e2e/reviewer.spec.ts:56:1 › credential entry failures expose only a sanitized error
+  2 passed (2.4s)
+Validated 2 passed, 0 skipped, 0 unexpected, 0 flaky.
+logingov: timed
+
+Running 1 test using 1 worker
+
+[1/1] [timed-native] › web/e2e/timed-grants.spec.ts:9:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+  1 passed (20.4s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+synthetic: synthetic
+
+Running 9 tests using 1 worker
+
+[1/9] [synthetic-native] › web/e2e/synthetic.spec.ts:27:1 › native step-up obtains fresh agency decision and requires explicit reconfirmation
+[2/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native unknown blocks strong launch while basic service works
+[3/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native insufficient blocks strong launch while basic service works
+[4/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native stale blocks strong launch while basic service works
+[5/9] [synthetic-native] › web/e2e/synthetic.spec.ts:40:42 › native provider cancel never submits protected operation
+[6/9] [synthetic-native] › web/e2e/synthetic.spec.ts:40:42 › native provider error never submits protected operation
+[7/9] [synthetic-native] › web/e2e/synthetic.spec.ts:44:1 › native different synthetic person cannot replace continuation account
+[8/9] [synthetic-native] › web/e2e/synthetic.spec.ts:48:1 › native sufficient initial evidence supports strong launch
+[9/9] [synthetic-native] › web/e2e/synthetic.spec.ts:51:1 › native agency revocation during step-up remains denied after strong proof
+  9 passed (9.0s)
+Validated 9 passed, 0 skipped, 0 unexpected, 0 flaky.
+synthetic: events
+
+Running 1 test using 1 worker
+
+[1/1] [events-native] › web/e2e/events.spec.ts:10:1 › native explicit consent creates private subscriptions and atomic workflow events; withdrawal/logout retire mappings
+  1 passed (1.7s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+synthetic: delivery
+
+Running 1 test using 1 worker
+
+[1/1] [delivery-native] › web/e2e/delivery.spec.ts:12:1 › warm cache, reviewer approval and revocation, event delivery, normal interaction and manual refresh
+  1 passed (1.9s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+failure: synthetic
+
+Running 1 test using 1 worker
+
+[1/1] [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:19:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery
+[owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:19:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery
+Combined lost-event denial: suspended
+
+Combined lost-event denial: revoked
+
+Combined lost-event denial: expired
+
+Recover surviving events and test independent outage
+
+Fixed workload:20 cycles
+
+Native introspection partition and restart
+
+  1 passed (18.7s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+failure: logingov-fixture
+
+Running 1 test using 1 worker
+
+[1/1] [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:97:1 › Login.gov-profile fixture is explicitly separate from actual human provider evidence
+  1 passed (1.6s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-j.vwCvua

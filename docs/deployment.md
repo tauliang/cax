@@ -64,18 +64,23 @@ with still-valid trust material, and rerun readiness/authorization smoke tests.
 Memory sessions are deliberately lost and participants sign in again. A CAX
 startup reset invalidates prior gateway roots. Do not restore process snapshots.
 
-Agency schema setup uses an advisory-locked transaction with additive
-`CREATE TABLE IF NOT EXISTS`/indexes. This initial release has no destructive
-down migration. Rollback to a compatible binary retains durable agency data;
-restore a database backup into a separate database when compatibility is unknown,
-then switch that agency's credential/configuration after verification. Never
+Agency schema upgrades use numbered transactions protected by an advisory lock.
+There is no destructive down migration. Legacy active or suspended grants with
+no expiry are capped once at their existing `updated_at` plus 24 hours; existing
+non-null expiries and terminal states remain unchanged. An older unversioned
+writer is not safe against the scheduled-grant schema. Stop admission and use
+only a binary whose schema and mutation semantics have been verified compatible;
+when compatibility is unknown, restore a backup into a separate database and
+verify it before switching that agency's credentials and configuration. Never
 drop a shared database as a rollback shortcut.
 
 For signing/encryption/TLS rotation, provision independent keys/certificates,
 publish matching signed metadata and pinned CA/signing material, restart the
 single-instance services, and require fresh login. This MVP has no overlapping
 multi-key rollover window; availability during rotation is not guaranteed.
-Derivation-key rotation additionally requires an agency-controlled old-to-new
+This local agency/TLS rotation is separate from the registered Login.gov client
+certificate overlap and retirement exercise, which remains an actual-provider
+gate until independently recorded. Derivation-key rotation additionally requires an agency-controlled old-to-new
 pairwise-subject migration via `democtl migrate` **before** using the new root.
 Do not simply replace an HMAC key: it would produce new subjects. Migration
 preserves the account/requests/grants and retires the old alias; merging accounts

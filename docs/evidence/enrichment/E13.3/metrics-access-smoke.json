@@ -1,0 +1,8 @@
+{
+  "scope": "owned local Login.gov-profile fixture",
+  "internal_no_client_certificate": 403,
+  "internal_agency_certificate": 403,
+  "internal_operator_certificate": 200,
+  "public_route": 404,
+  "actual_provider_or_staging": "not exercised; opt-in rejected by guard tests"
+}

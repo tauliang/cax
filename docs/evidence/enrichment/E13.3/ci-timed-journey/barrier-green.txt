@@ -1,0 +1,8 @@
+logingov: timed
+
+Running 1 test using 1 worker
+
+[1/1] [timed-native] › web/e2e/timed-grants.spec.ts:39:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+  1 passed (20.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-timed-barrier-green-UKJ5SPcK

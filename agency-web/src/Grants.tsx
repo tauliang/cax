@@ -7,7 +7,7 @@ export default function Grants({csrf,onExpired=()=>{}}:{csrf:string;onExpired?:(
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;serial.current++}},[]);
  async function load(after=''){
   const request=++serial.current;
-  try {const r=await fetch(`/api/reviewer/v2/grants?cursor=${encodeURIComponent(after)}`);if(!alive.current || request!==serial.current)return;if(r.status===401){onExpired();return}if(!r.ok)throw new Error();const page=await r.json();if(alive.current && request===serial.current){setItems(page.items);setCursor(page.next_cursor)}}
+  try {const r=await fetch(`/api/reviewer/v2/grants?cursor=${encodeURIComponent(after)}`,{headers:{'X-CSRF-Token':csrf}});if(!alive.current || request!==serial.current)return;if(r.status===401){onExpired();return}if(!r.ok)throw new Error();const page=await r.json();if(alive.current && request===serial.current){setItems(page.items);setCursor(page.next_cursor)}}
   catch {if(alive.current && request===serial.current)setError('Unable to load grants. Retry.');}
  }
  async function decide(g:Grant,decision:string){

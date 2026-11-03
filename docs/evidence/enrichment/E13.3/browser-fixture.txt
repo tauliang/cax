@@ -1,0 +1,35 @@
+
+> cax-web@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:84507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 7 workers
+
+(node:84514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84509) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  7 [desktop-chromium] › e2e/fixture.spec.ts:158:1 › HTTP fixture: anonymous discovery shows all five bundles without protected calls (627ms)
+(node:84575) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 [desktop-chromium] › e2e/fixture.spec.ts:116:1 › HTTP fixture: session expiry clears consent and never silently resubmits (1.5s)
+  ✓  1 [mobile-chromium] › e2e/fixture.spec.ts:116:1 › HTTP fixture: session expiry clears consent and never silently resubmits (1.5s)
+  ✓  5 [mobile-chromium] › e2e/fixture.spec.ts:133:1 › HTTP fixture: independent college bundle at desktop and mobile widths (1.8s)
+  ✓  3 [desktop-chromium] › e2e/fixture.spec.ts:133:1 › HTTP fixture: independent college bundle at desktop and mobile widths (2.0s)
+  ✓  8 [mobile-chromium] › e2e/fixture.spec.ts:158:1 › HTTP fixture: anonymous discovery shows all five bundles without protected calls (331ms)
+  ✓  2 [mobile-chromium] › e2e/fixture.spec.ts:51:1 › HTTP fixture: keyboard journey, private state, confirmations, and accessible views (3.1s)
+  ✓  6 [desktop-chromium] › e2e/fixture.spec.ts:51:1 › HTTP fixture: keyboard journey, private state, confirmations, and accessible views (3.3s)
+
+  8 passed (4.5s)

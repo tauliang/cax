@@ -116,6 +116,9 @@ class NativeStack(Stack):
                 raise RuntimeError('Environment is not bound to this local state')
             self.env.update(CAX_WEB_DIR=str(self.root/'assets/web'),CAX_REVIEWER_WEB_DIR=str(self.root/'assets/agency-web'))
             self.profile='fixture' if self.env.get('CAX_ALLOW_FIXTURE')=='true' else 'actual-provider'
+            if os.environ.get('CAX_PERFORMANCE_METRICS') == 'true':
+                if self.profile != 'fixture': raise RuntimeError('Performance metrics require a local fixture')
+                self.env['CAX_PERFORMANCE_METRICS'] = 'true'
             if project:
                 marker=self.root/'local-project.jws'
                 projectargs=args+['--project-action','inspect' if marker.exists() else 'init','--project-name',project]

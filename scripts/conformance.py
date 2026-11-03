@@ -44,7 +44,7 @@ def main():
     cancellation = supervisor.Cancellation()
     signal.signal(signal.SIGTERM, cancellation.signal)
     signal.signal(signal.SIGINT, cancellation.signal)
-    root = Path(tempfile.mkdtemp(prefix='cax-conformance-', dir='/private/tmp'))
+    root = Path(tempfile.mkdtemp(prefix='cax-conformance-', dir=supervisor.short_temp_parent()))
     original = (root.stat().st_dev, root.stat().st_ino, root.stat().st_uid)
     children = supervisor.Children(root, grace=10)
     code = 1

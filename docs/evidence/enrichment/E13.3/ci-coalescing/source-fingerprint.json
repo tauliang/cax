@@ -1,0 +1,6 @@
+{
+  "base_commit": "8046e751a6749391b09edb2ad62481b4ec18549f",
+  "scope": "tracked and unignored candidate files under api, cmd, internal, scripts, tests, examples, web, agency-web, deploy, .github plus go.mod, go.sum, Makefile, .gitleaks.toml, .dockerignore, .gitignore and this fingerprint helper; excludes other docs/evidence and private or build state",
+  "file_count": 322,
+  "aggregate_sha256": "7bb0f763db70ff617958f2b82cc186b4889dee0b9d95492f78403ec73be085c1"
+}

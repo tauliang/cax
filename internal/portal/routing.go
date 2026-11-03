@@ -214,6 +214,9 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if op.subscription != nil {
 		inputValue = federation.SubscribeRequest{AgencyRequest: input, Subscription: *op.subscription}
 	}
+	if s.opts.PerformanceMetrics && op.action == "status" {
+		route.performance.agencyHTTPAttempts.Add(1)
+	}
 	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, inputValue, &envelope); err != nil {
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
@@ -277,12 +280,52 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	return response.ExpiresAt, nil
 }
 
-func (s *Server) status(ctx context.Context, id string, state session, service string) contracts.ServiceStatus {
-	if cached, ok := state.Cache[service]; ok && s.opts.Now().Before(cached.ExpiresAt) {
+func (s *Server) status(ctx context.Context, id string, state session, service string, force bool) contracts.ServiceStatus {
+	if cached, ok := state.Cache[service]; !force && ok && s.opts.Now().Before(cached.ExpiresAt) {
+		if s.opts.PerformanceMetrics {
+			s.agencies[service].performance.cacheHits.Add(1)
+		}
 		return cached.Status
 	}
+	if s.opts.PerformanceMetrics {
+		s.agencies[service].performance.cacheMisses.Add(1)
+	}
 	key := id + ":" + strconv.FormatUint(state.Generation, 10) + ":" + service + ":" + strconv.FormatUint(state.Bindings[service].Generation, 10) + ":" + strconv.FormatUint(state.Revisions[service], 10)
+	// A manual refresh must not join a cache-only late-miss flight.
+	if force {
+		key += ":fresh"
+	}
 	done := s.group.DoChan(key, func() (any, error) {
+		// A caller can capture a miss before the previous flight finishes, then
+		// reach singleflight after it has retired. Recheck without touching idle.
+		live, ok := s.load(id)
+		bound, consented := live.Consents[service]
+		captured, wasConsented := state.Consents[service]
+		now := s.opts.Now()
+		if !ok || !s.ready.Load() || !now.Before(s.opts.ValidUntil) || !sameData(live, state, service) || !consented || !wasConsented || bound.ConsentBinding != captured.ConsentBinding || bound.ConsentBinding != live.Bindings[service] || !now.Before(bound.ExpiresAt) || live.UnresolvedVerification != (verificationRecovery{}) {
+			return nil, upstreamError{403}
+		}
+		if cached, ok := live.Cache[service]; !force && ok && now.Before(cached.ExpiresAt) {
+			value := cached.Status
+			value.ValidUntil = earliest(value.ValidUntil, cached.ExpiresAt, bound.ExpiresAt, live.ExpiresAt, s.opts.ValidUntil)
+			if now.Before(value.ValidUntil) {
+				// This request already counted its captured-cache miss above.
+				return value, nil
+			}
+		}
+		// A later-started successful fetch must win even when an older response
+		// arrives last. Saturate rather than wrap the process-local order.
+		s.statusSequenceMu.Lock()
+		if s.statusSequence == ^uint64(0) {
+			s.statusSequenceMu.Unlock()
+			return nil, upstreamError{503}
+		}
+		s.statusSequence++
+		sequence := s.statusSequence
+		s.statusSequenceMu.Unlock()
+		if s.opts.PerformanceMetrics {
+			s.agencies[service].performance.fetchExecutions.Add(1)
+		}
 		var status contracts.ServiceStatus
 		expiry, err := s.invoke(ctx, id, state, service, operation{action: "status", purpose: "status", path: "/access-status:batch", schema: "ServiceStatus"}, &status)
 		if err != nil {
@@ -293,24 +336,33 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 		}
 		expires := earliest(s.opts.Now().Add(120*time.Second), expiry, status.ValidUntil, state.ExpiresAt, state.Consents[service].ExpiresAt, s.opts.ValidUntil)
 		status.ValidUntil = expires
-		stored := false
-		s.sessions.Update(id, func(current session) session {
-			if !sameData(current, state, service) {
+		delivered := false
+		result := status
+		s.sessions.UpdatePassive(id, func(current session, _ time.Time) session {
+			now := s.opts.Now()
+			bound, ok := current.Consents[service]
+			if !sameData(current, state, service) || !ok || bound.ConsentBinding != captured.ConsentBinding || !s.ready.Load() || !now.Before(bound.ExpiresAt) || !now.Before(current.ExpiresAt) || !now.Before(s.opts.ValidUntil) || current.UnresolvedVerification != (verificationRecovery{}) {
 				return current
 			}
-			bound, ok := current.Consents[service]
-			if !ok || !s.opts.Now().Before(bound.ExpiresAt) {
+			if newer, ok := current.Cache[service]; ok && newer.FetchSequence > sequence {
+				result = newer.Status
+				result.ValidUntil = earliest(result.ValidUntil, newer.ExpiresAt, bound.ExpiresAt, current.ExpiresAt, s.opts.ValidUntil)
+				delivered = now.Before(result.ValidUntil)
+				return current
+			}
+			result.ValidUntil = earliest(result.ValidUntil, bound.ExpiresAt, current.ExpiresAt, s.opts.ValidUntil)
+			if !now.Before(result.ValidUntil) {
 				return current
 			}
 			current = clone(current)
-			current.Cache[service] = cachedStatus{Status: status, ExpiresAt: expires}
-			stored = true
+			current.Cache[service] = cachedStatus{Status: result, ExpiresAt: result.ValidUntil, FetchSequence: sequence}
+			delivered = true
 			return current
 		})
-		if !stored {
+		if !delivered {
 			return nil, upstreamError{403}
 		}
-		return status, nil
+		return result, nil
 	})
 	select {
 	case result := <-done:
@@ -320,6 +372,20 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 	case <-ctx.Done():
 	}
 	return contracts.ServiceStatus{ServiceId: service, State: contracts.ServiceStateUnavailable, Effect: contracts.EffectIndeterminate, AllowedActions: []string{}, ReasonCode: "agency_unavailable", PolicyVersion: "unavailable", CheckedAt: s.opts.Now(), ValidUntil: s.opts.Now().Add(time.Second)}
+}
+
+// A dashboard may have waited for an agency while verification completion
+// entered recovery or the server lost readiness. Do not deliver prior tiles.
+func (s *Server) dashboardDeliveryAllowed(w http.ResponseWriter, state session) bool {
+	if !s.ready.Load() {
+		unavailable(w)
+		return false
+	}
+	if state.UnresolvedVerification != (verificationRecovery{}) {
+		transport.Error(w, 409, "verification_recovery_required", "Verification return needs recovery. Retry verification recovery before viewing private details.")
+		return false
+	}
+	return true
 }
 
 func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
@@ -350,11 +416,12 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	}
 	// Browser fetch(cache:"no-store") requests use these directives for manual
 	// refresh; coalescing and per-agency limits still apply to the fresh work.
+	force := false
 	for _, header := range []string{r.Header.Get("Cache-Control"), r.Header.Get("Pragma")} {
 		for _, directive := range strings.Split(strings.ToLower(header), ",") {
 			switch strings.TrimSpace(directive) {
 			case "no-cache", "no-store", "max-age=0":
-				state.Cache = nil
+				force = true
 			}
 		}
 	}
@@ -370,7 +437,14 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	var pending sync.WaitGroup
 	for i, service := range services {
 		pending.Add(1)
-		go func(i int, service string) { defer pending.Done(); statuses[i] = s.status(ctx, id, state, service) }(i, service)
+		go func(i int, service string) {
+			defer pending.Done()
+			statuses[i] = s.status(ctx, id, state, service, force)
+		}(i, service)
+		if s.opts.LifecycleEvents {
+			pending.Add(1)
+			go func(service string) { defer pending.Done(); s.registerSubscription(ctx, id, service) }(service)
+		}
 	}
 	pending.Wait()
 	live, ok := s.load(id)
@@ -378,12 +452,62 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}
-	filtered := []contracts.ServiceStatus{}
-	for _, result := range statuses {
-		if sameData(live, state, result.ServiceId) {
-			if _, ok := live.Consents[result.ServiceId]; ok {
-				filtered = append(filtered, result)
+	if !s.dashboardDeliveryAllowed(w, live) {
+		return
+	}
+	// Every result carries the session revision under which it was obtained.
+	// A sibling refetch can race expiry or withdrawal of an earlier result, so
+	// revisit stale results at most once each before a final no-I/O sweep.
+	captured := make([]session, len(statuses))
+	retried := make([]bool, len(statuses))
+	for i := range captured {
+		captured[i] = state
+	}
+	for {
+		madeRetry := false
+		for i, result := range statuses {
+			live, ok := s.load(id)
+			if !ok {
+				break
 			}
+			if !s.dashboardDeliveryAllowed(w, live) {
+				return
+			}
+			service := result.ServiceId
+			bound, consented := live.Consents[service]
+			now := s.opts.Now()
+			if !consented || live.Closing || live.Generation != state.Generation || live.Bindings[service] != state.Bindings[service] || !now.Before(bound.ExpiresAt) || !now.Before(s.opts.ValidUntil) {
+				continue
+			}
+			if sameData(live, captured[i], service) && now.Before(result.ValidUntil) {
+				continue
+			}
+			if retried[i] {
+				continue
+			}
+			retried[i] = true
+			madeRetry = true
+			captured[i] = live
+			statuses[i] = s.status(ctx, id, live, service, false)
+		}
+		if !madeRetry {
+			break
+		}
+	}
+	filtered := []contracts.ServiceStatus{}
+	live, ok = s.load(id)
+	if !ok {
+		transport.Error(w, 401, "session_expired", "Sign in again.")
+		return
+	}
+	if !s.dashboardDeliveryAllowed(w, live) {
+		return
+	}
+	now := s.opts.Now()
+	for i, result := range statuses {
+		bound, consented := live.Consents[result.ServiceId]
+		if consented && sameData(live, captured[i], result.ServiceId) && now.Before(bound.ExpiresAt) && now.Before(result.ValidUntil) && now.Before(s.opts.ValidUntil) {
+			filtered = append(filtered, result)
 		}
 	}
 	statuses = filtered

@@ -1,0 +1,10 @@
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult/newer-succeeds
+    boundaries_test.go:404: wrong cached decision after out-of-order completion: got active, want suspended, calls 2
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult/newer-fails
+--- FAIL: TestOlderFlightCannotOverwriteNewerManualResult (0.48s)
+    --- FAIL: TestOlderFlightCannotOverwriteNewerManualResult/newer-succeeds (0.16s)
+    --- PASS: TestOlderFlightCannotOverwriteNewerManualResult/newer-fails (0.32s)
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.797s
+FAIL

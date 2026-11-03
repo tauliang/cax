@@ -33,6 +33,10 @@ type grantReviewerStore interface {
 type reviewerDetailStore interface {
 	GetReviewDetail(context.Context, agency.ReviewerPrincipal, string) (agency.ReviewDetail, error)
 }
+
+// Match the bounded capacity of the other in-memory browser session stores.
+const reviewerSessionCapacity = 10000
+
 type reviewerSession struct {
 	principal     agency.ReviewerPrincipal
 	csrf          string
@@ -77,26 +81,31 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unauthorized", 401)
 		return
 	}
-	now := h.now()
 	h.mu.Lock()
+	now := h.now()
 	session, ok := h.sessions[cookie.Value]
 	if ok && (now.Sub(session.last) >= 15*time.Minute || now.Sub(session.created) >= time.Hour || now.Before(session.last)) {
 		delete(h.sessions, cookie.Value)
 		ok = false
 	}
-	if ok {
+	// Session GET is the only bootstrap read. Every other operation binds the
+	// caller's session value to the browser cookie before recording activity.
+	bootstrap := r.URL.Path == "/api/reviewer/session" && r.Method == http.MethodGet
+	bound := ok && (bootstrap || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(session.csrf)) == 1)
+	originOK := r.Method == http.MethodGet || r.Header.Get("Origin") == h.origin
+	if ok && bound && originOK {
 		session.last = now
 		h.sessions[cookie.Value] = session
 	}
 	h.mu.Unlock()
-	if !ok {
+	if !ok || !bound {
 		h.store.SecurityAudit(r.Context(), "anonymous", "reviewer_access", "denied")
-		http.Error(w, "Unauthorized", 401)
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
-	if r.Method != "GET" && (r.Header.Get("Origin") != h.origin || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(session.csrf)) != 1) {
+	if !originOK {
 		h.store.SecurityAudit(r.Context(), session.principal.ID, "csrf", "denied")
-		http.Error(w, "Forbidden", 403)
+		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
 	}
 	if r.URL.Path == "/api/reviewer/session" {
@@ -349,6 +358,17 @@ func (h *reviewerHandler) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.mu.Lock()
+	now = h.now()
+	for key, session := range h.sessions {
+		if now.Before(session.last) || now.Before(session.created) || now.Sub(session.last) >= 15*time.Minute || now.Sub(session.created) >= time.Hour {
+			delete(h.sessions, key)
+		}
+	}
+	if _, exists := h.sessions[token]; exists || len(h.sessions) >= reviewerSessionCapacity {
+		h.mu.Unlock()
+		http.Error(w, "Unavailable", http.StatusServiceUnavailable)
+		return
+	}
 	h.sessions[token] = reviewerSession{p, csrf, now, now}
 	h.mu.Unlock()
 	http.SetCookie(w, &http.Cookie{Name: "reviewer_session", Value: token, Path: "/", HttpOnly: true, Secure: strings.HasPrefix(h.origin, "https:"), SameSite: http.SameSiteStrictMode})

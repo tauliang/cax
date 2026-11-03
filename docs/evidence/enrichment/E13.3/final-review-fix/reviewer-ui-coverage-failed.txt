@@ -1,0 +1,30 @@
+
+> agency-reviewer-web@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+      Coverage enabled with v8
+
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  00:24:53
+   Duration  1.26s (transform 71ms, setup 0ms, import 304ms, tests 842ms, environment 702ms)
+
+ % Coverage report from v8
+------------|---------|----------|---------|---------|--------------------------
+File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+------------|---------|----------|---------|---------|--------------------------
+All files   |   90.69 |    84.34 |   97.87 |     100 |
+ App.tsx    |   88.88 |    84.02 |     100 |     100 | ...84,88-90,93-95,99,103
+ Grants.tsx |   98.27 |    86.11 |    90.9 |     100 | 4,10-11,16-17
+------------|---------|----------|---------|---------|--------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 90.69% ( 273/301 )
+Branches     : 84.34% ( 194/230 )
+Functions    : 97.87% ( 46/47 )
+Lines        : 100% ( 84/84 )
+================================================================================
+ERROR: Coverage for branches (84.34%) does not meet global threshold (85%)

@@ -1,6 +1,3 @@
-title = "CAX source secret scan"
+title = "CAX candidate source secret scan"
 [extend]
 useDefault = true
-[[allowlists]]
-description = "Generated local state and dependency/build artifacts are never source inputs"
-paths = ['''(^|/)(var(?:-[^/]+)?|node_modules|\.git|coverage|test-results|playwright-report|bin)/''']

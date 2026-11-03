@@ -1,0 +1,29 @@
+PROXY_TRACE {"stage":"identity-setup","statuses":[200,204,204]}
+PROXY_TRACE {"case":"first","stage":"case-start"}
+PROXY_TRACE {"stage":"identity-setup","statuses":[200,204,204]}
+PROXY_TRACE {"case":"first","stage":"identity-ready"}
+PROXY_TRACE {"case":"first","stage":"pages-ready"}
+PROXY_TRACE {"case":"first","stage":"held-wait"}
+PROXY_TRACE {"stage":"login-response","role":"held","status":200,"elapsed_ms":257}
+PROXY_TRACE {"case":"first","stage":"held-ready"}
+PROXY_TRACE {"stage":"login-response","role":"other","status":200,"elapsed_ms":370}
+PROXY_TRACE {"case":"first","stage":"other-signed-in"}
+PROXY_TRACE {"case":"first","stage":"late-signed-in"}
+PROXY_TRACE {"case":"first","stage":"stale-checks-passed"}
+PROXY_TRACE {"case":"first","stage":"cleanup-start"}
+PROXY_TRACE {"case":"first","stage":"cleanup-complete"}
+PROXY_TRACE {"case":"second","stage":"case-start"}
+PROXY_TRACE {"stage":"identity-setup","statuses":[200,204,204]}
+PROXY_TRACE {"case":"second","stage":"identity-ready"}
+PROXY_TRACE {"case":"second","stage":"pages-ready"}
+PROXY_TRACE {"case":"second","stage":"held-wait"}
+PROXY_TRACE {"stage":"login-response","role":"held","status":200,"elapsed_ms":245}
+PROXY_TRACE {"case":"second","stage":"held-ready"}
+PROXY_TRACE {"stage":"login-response","role":"other","status":200,"elapsed_ms":356}
+PROXY_TRACE {"case":"second","stage":"other-signed-in"}
+PROXY_TRACE {"case":"second","stage":"late-signed-in"}
+PROXY_TRACE {"case":"second","stage":"stale-checks-passed"}
+PROXY_TRACE {"case":"second","stage":"cleanup-start"}
+PROXY_TRACE {"case":"second","stage":"cleanup-complete"}
+  3 passed (3.0s)
+Validated 3 passed, 0 skipped, 0 unexpected, 0 flaky.

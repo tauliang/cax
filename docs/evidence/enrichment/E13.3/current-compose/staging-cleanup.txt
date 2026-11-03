@@ -1,0 +1,1 @@
+Owned private evidence staging root: canonical path, owner and mode 0700 verified; no symlinks or live process command references; removed after evidence was copied. Fixture project root had already been removed by the successful stopped reset.

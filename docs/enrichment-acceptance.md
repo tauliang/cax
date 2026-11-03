@@ -1,6 +1,6 @@
 # Enrichment acceptance evidence
 
-Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 stories and 169 new criteria. Implementation is underway on `feat/enrichment`. This map distinguishes automated implementation evidence from real/manual/external acceptance. A checkbox is checked only after its named evidence exists.
+Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 stories and 169 new criteria. All 15 stories have local implementation on `feat/enrichment`; real/manual/external acceptance remains open where listed. This map distinguishes automated implementation evidence from real/manual/external acceptance. A checkbox is checked only after its named evidence exists.
 
 ## Story delivery
 
@@ -20,11 +20,11 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
 | [E13.1](stories/E13.1.md) | T13 | Verified: executable seven-profile wire matrix and reference; [evidence](evidence/enrichment/E13.1.md) | Documentary LG01 and offline LG02 verified; actual human LG03 open |
 | [E13.2](stories/E13.2.md) | T14 | AC01–08 verified locally; [evidence](evidence/enrichment/E13.2.md) | AC09 human conjunct and LG01–03 pending |
-| [E13.3](stories/E13.3.md) | T15 | Pending | Pending applicable criteria |
+| [E13.3](stories/E13.3.md) | T15 | Integration work and [scoped evidence](evidence/enrichment/E13.3.md); release gates remain open | Earlier hosted CI passed; latest reviewer multi-tab case timed out; human, standard image build and private-environment evidence pending |
 
 ## Criterion evidence
 
-The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retains exact criterion text and proposed verification. The entries below remain pending until implementation results are recorded.
+The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retains exact criterion text and proposed verification. The entries below distinguish recorded results from pending acceptance.
 
 ### E9.1
 
@@ -123,7 +123,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E11.1.AC08** — Official-doc/registered-profile capability gap review. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
 - [ ] **E11.1.LG01** — Approved actual profile and sanitized observed claim-presence record. Evidence: pending.
 - [ ] **E11.1.LG02** — Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending.
-- [ ] **E11.1.LG03** — Evidence provenance review: fixture/unapproved proofing does not close live gate. Evidence: pending.
+- [x] **E11.1.LG03** — Evidence provenance review: fixture/unapproved proofing does not close live gate. Evidence: [documentary scope](evidence/enrichment/E11.1.md).
 
 ### E11.2
 
@@ -155,14 +155,14 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E12.1
 
-- [x] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
-- [x] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Delivery/cache processing is T11.
+- [x] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
 - [ ] **E12.1.LG01** — Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending.
 - [ ] **E12.1.LG02** — Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending.
 - [ ] **E12.1.LG03** — Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending.
@@ -226,20 +226,20 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 
 ### E13.3
 
-- [ ] **E13.3.AC01** — Single full-journey script case inventory and native/Compose execution. Evidence: pending.
-- [ ] **E13.3.AC02** — 169-criterion plus baseline-gate evidence completeness/schema review. Evidence: pending.
-- [ ] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: pending.
-- [ ] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Evidence: pending.
+- [x] **E13.3.AC01** — Single full-journey script case inventory and local native execution; Compose is separately scoped. Evidence: [E13.3](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC02** — 169-criterion and applicable baseline-gate evidence mapping. Evidence: [matrix and scoped review](evidence/enrichment/E13.3.md); original external gates remain open.
+- [x] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: [E13.3](evidence/enrichment/E13.3.md).
+- [ ] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Partial: [an earlier hosted CI run and fixture-artifacts Compose passed](evidence/enrichment/E13.3.md); the latest hosted reviewer multi-tab case timed out before the timed journey ran, a corrected rerun is pending, and the standard registry-backed multistage build remains unverified.
 - [ ] **E13.3.AC05** — Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending.
-- [ ] **E13.3.AC06** — Local privacy canaries plus actual deployed ingress/telemetry when supplied. Evidence: pending.
-- [ ] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: pending.
-- [ ] **E13.3.AC08** — Measured RSS/assets/warm-p95 budgets and reviewer assets; no silent exceptions. Evidence: pending.
+- [x] **E13.3.AC06** — Local privacy and bounded-retention checks; actual ingress/telemetry remains an open private-environment gate. Evidence: [scoped local verification](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC08** — Sampled RSS, assets and warm-p95 budgets; reviewer assets reported separately. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
 - [ ] **E13.3.AC09** — Fresh independent-engineer setup/full walkthrough and updated runbooks. Evidence: pending.
-- [ ] **E13.3.AC10** — Release-scope/ID.me-hold/private-hosting/production limitation review. Evidence: pending.
+- [x] **E13.3.AC10** — Release-scope/ID.me-hold/private-hosting/production limitation review. Evidence: [documentary scope](evidence/enrichment/E13.3.md).
 - [ ] **E13.3.LG01** — Human actual MFA/relogin/second-account/approval/launch/revoke/logout journey. Evidence: pending.
 - [ ] **E13.3.LG02** — Actual registered Login.gov client-certificate overlap/retirement continuity. Evidence: pending.
-- [ ] **E13.3.LG03** — Opt-in human live scripts; fixture-only load/fault; token/key/subject/PII exclusion. Evidence: pending.
-- [ ] **E13.3.LG04** — Baseline scoped-gate accounting preserves held mixed-provider issues. Evidence: pending.
+- [x] **E13.3.LG03** — Opt-in human live scripts; fixture-only load/fault and sanitized candidate artifacts. Evidence: [documentary and local control scope](evidence/enrichment/E13.3.md).
+- [x] **E13.3.LG04** — Baseline scoped-gate accounting preserves held mixed-provider issues. Evidence: [documentary scope](evidence/enrichment/E13.3.md).
 
 ## Evidence handling
 

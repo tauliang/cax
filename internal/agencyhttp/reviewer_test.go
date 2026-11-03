@@ -73,7 +73,7 @@ func TestReviewerSessionCSRFLogoutAndExpiry(t *testing.T) {
 	r.Header.Set("Origin", "http://review-agency-a.localhost")
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	if w.Code != 403 {
+	if w.Code != 401 {
 		t.Fatalf("missing csrf %d", w.Code)
 	}
 
@@ -481,8 +481,15 @@ func TestReviewerDetailRouteRequiresReviewerSession(t *testing.T) {
 		login.Header.Set("Origin", origin)
 		w = httptest.NewRecorder()
 		h.ServeHTTP(w, login)
+		var authenticated struct {
+			CSRF string `json:"csrf"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &authenticated); err != nil {
+			t.Fatal(err)
+		}
 		request = httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/owned", nil)
 		request.AddCookie(w.Result().Cookies()[0])
+		request.Header.Set("X-CSRF-Token", authenticated.CSRF)
 		w = httptest.NewRecorder()
 		h.ServeHTTP(w, request)
 		if w.Code != tc.want {
@@ -502,6 +509,7 @@ func TestReviewerDetailRouteRequiresReviewerSession(t *testing.T) {
 			}
 			missing := httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/unknown", nil)
 			missing.AddCookie(request.Cookies()[0])
+			missing.Header.Set("X-CSRF-Token", authenticated.CSRF)
 			denied = httptest.NewRecorder()
 			h.ServeHTTP(denied, missing)
 			if denied.Code != 404 {
@@ -543,6 +551,7 @@ func TestReviewerDetailFinishingAfterLogoutIsNotDelivered(t *testing.T) {
 	cookie := w.Result().Cookies()[0]
 	get := httptest.NewRequest("GET", origin+"/api/reviewer/v2/requests/owned", nil)
 	get.AddCookie(cookie)
+	get.Header.Set("X-CSRF-Token", session.CSRF)
 	done := make(chan *httptest.ResponseRecorder, 1)
 	go func() { result := httptest.NewRecorder(); h.ServeHTTP(result, get); done <- result }()
 	select {
@@ -611,7 +620,7 @@ func TestReviewerGrantAPIUsesRealStoreAndPreconditions(t *testing.T) {
 	}
 	path := "/api/reviewer/v2/grants/" + i.AccountID + "/decision"
 	body := fmt.Sprintf(`{"decision":"suspend","expected_version":%d,"idempotency_key":"suspend-key"}`, i.Grant.Version)
-	if w = invoke("POST", path, body, "forged"); w.Code != 403 {
+	if w = invoke("POST", path, body, "forged"); w.Code != 401 {
 		t.Fatal("csrf", w.Code)
 	}
 	if w = invoke("POST", path, body, session.CSRF); w.Code != 200 {
@@ -650,5 +659,160 @@ func TestReviewerGrantAPIUsesRealStoreAndPreconditions(t *testing.T) {
 	status, err := f.store.Authorize(ctx, "alice-secret", "view_resource", federation.Assurance{})
 	if err != nil || status.Effect != "deny" {
 		t.Fatal("suspension ineffective", status, err)
+	}
+}
+
+func TestReviewerAdmissionReclaimsExpiredSessionsAndNeverEvictsLive(t *testing.T) {
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	h := NewReviewerHandler(reviewerTestStore{}, "http://review-agency-a.localhost", false, func() time.Time { return now }).(*reviewerHandler)
+	for i := 0; i < 10000; i++ {
+		h.sessions[fmt.Sprintf("live-%d", i)] = reviewerSession{created: now, last: now}
+	}
+	login := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+		r.Header.Set("Origin", "http://review-agency-a.localhost")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if w := login(); w.Code != 503 || len(h.sessions) != 10000 {
+		t.Fatalf("full admission: status=%d sessions=%d", w.Code, len(h.sessions))
+	}
+	now = now.Add(15 * time.Minute)
+	if w := login(); w.Code != 200 || len(h.sessions) != 1 {
+		t.Fatalf("expired cleanup: status=%d sessions=%d", w.Code, len(h.sessions))
+	}
+}
+
+func TestConcurrentReviewerAdmissionAndLogoutPreservesOtherSession(t *testing.T) {
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	const origin = "http://review-agency-a.localhost"
+	h := NewReviewerHandler(reviewerTestStore{}, origin, false, func() time.Time { return now }).(*reviewerHandler)
+	for i := 0; i < 9999; i++ {
+		h.sessions[fmt.Sprintf("live-%d", i)] = reviewerSession{created: now, last: now}
+	}
+	login := func(ip string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
+		r.Header.Set("Origin", origin)
+		r.RemoteAddr = ip + ":1234"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	results := make(chan *httptest.ResponseRecorder, 2)
+	for _, ip := range []string{"127.0.0.1", "127.0.0.2"} {
+		go func(ip string) { results <- login(ip) }(ip)
+	}
+	a, b := <-results, <-results
+	if a.Code != 200 {
+		a, b = b, a
+	}
+	if a.Code != 200 || b.Code != 503 || len(h.sessions) != 10000 {
+		t.Fatalf("concurrent capacity: %d %d %d", a.Code, b.Code, len(h.sessions))
+	}
+	var session struct {
+		CSRF string `json:"csrf"`
+	}
+	if err := json.Unmarshal(a.Body.Bytes(), &session); err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest("DELETE", "/api/reviewer/session", nil)
+	r.AddCookie(a.Result().Cookies()[0])
+	r.Header.Set("Origin", origin)
+	r.Header.Set("X-CSRF-Token", session.CSRF)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 204 {
+		t.Fatalf("logout %d", w.Code)
+	}
+	if w = login("127.0.0.3"); w.Code != 200 {
+		t.Fatalf("admission after logout %d", w.Code)
+	}
+	if _, ok := h.sessions["live-0"]; !ok {
+		t.Fatal("admission evicted other live session")
+	}
+	now = now.Add(16 * time.Minute)
+	for i := 0; i < 3; i++ {
+		w = login(fmt.Sprintf("127.0.1.%d", i))
+		if w.Code != 200 {
+			t.Fatalf("renewed login %d", w.Code)
+		}
+		now = now.Add(16 * time.Minute)
+		if len(h.sessions) != 1 {
+			t.Fatalf("expired sessions accumulated: %d", len(h.sessions))
+		}
+	}
+}
+
+func TestReviewerBindingRejectsStaleCookieAcrossTabsWithoutTouchingIdle(t *testing.T) {
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	const origin = "http://review-agency-a.localhost"
+	h := NewReviewerHandler(reviewerTestStore{}, origin, false, func() time.Time { return now })
+	login := func(id string) (*http.Cookie, string) {
+		r := httptest.NewRequest("POST", origin+"/api/reviewer/session", strings.NewReader(`{"id":"`+id+`","password":"secret"}`))
+		r.Header.Set("Origin", origin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 200 {
+			t.Fatalf("login %s: %d", id, w.Code)
+		}
+		var s struct {
+			CSRF string `json:"csrf"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &s); err != nil {
+			t.Fatal(err)
+		}
+		return w.Result().Cookies()[0], s.CSRF
+	}
+	_, a := login("reviewer")
+	cookie, b := login("viewer")
+	call := func(method, path, token string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, origin+path, nil)
+		r.AddCookie(cookie)
+		r.Header.Set("X-CSRF-Token", token)
+		if method != "GET" {
+			r.Header.Set("Origin", origin)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	for _, path := range []string{"/api/reviewer/requests", "/api/reviewer/v2/requests/owned", "/api/reviewer/v2/grants"} {
+		w := call("GET", path, a)
+		if w.Code != 401 || len(w.Result().Cookies()) != 0 {
+			t.Fatalf("stale read %s: %d cookie=%v", path, w.Code, w.Result().Cookies())
+		}
+	}
+	if w := call("POST", "/api/reviewer/v2/requests/owned/decision", a); w.Code != 401 || len(w.Result().Cookies()) != 0 {
+		t.Fatalf("stale mutation %d", w.Code)
+	}
+	if w := call("DELETE", "/api/reviewer/session", a); w.Code != 401 || len(w.Result().Cookies()) != 0 {
+		t.Fatalf("stale logout altered active session: %d", w.Code)
+	}
+	if w := call("GET", "/api/reviewer/requests", ""); w.Code != 401 {
+		t.Fatalf("missing binding: %d", w.Code)
+	}
+	if w := call("GET", "/api/reviewer/session", ""); w.Code != 200 {
+		t.Fatalf("bootstrap session: %d", w.Code)
+	}
+	wrongOrigin := httptest.NewRequest("DELETE", origin+"/api/reviewer/session", nil)
+	wrongOrigin.AddCookie(cookie)
+	wrongOrigin.Header.Set("Origin", "http://other.example")
+	wrongOrigin.Header.Set("X-CSRF-Token", b)
+	denied := httptest.NewRecorder()
+	h.ServeHTTP(denied, wrongOrigin)
+	if denied.Code != 403 {
+		t.Fatalf("wrong origin: %d", denied.Code)
+	}
+	if w := call("GET", "/api/reviewer/requests", b); w.Code != 200 {
+		t.Fatalf("valid B unavailable: %d", w.Code)
+	}
+	now = now.Add(14 * time.Minute)
+	if w := call("GET", "/api/reviewer/requests", a); w.Code != 401 {
+		t.Fatalf("stale late request %d", w.Code)
+	}
+	now = now.Add(time.Minute)
+	if w := call("GET", "/api/reviewer/requests", b); w.Code != 401 {
+		t.Fatalf("mismatch extended idle: %d", w.Code)
 	}
 }

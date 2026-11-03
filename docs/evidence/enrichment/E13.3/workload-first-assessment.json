@@ -1,0 +1,39 @@
+{
+  "passes": false,
+  "checks": {
+    "fixture_and_rate": true,
+    "sessions": true,
+    "five_bundles": true,
+    "phases_present": true,
+    "all_phases": false,
+    "ten_minute_warm": true,
+    "warm_p95_budget": true
+  },
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "valid": false,
+      "scheduled": 12000,
+      "completed": 12000,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 599.996442,
+      "p95_ms": 10.538292,
+      "decoded_response_body_bytes": 10303504
+    },
+    {
+      "name": "uncached",
+      "valid": true,
+      "scheduled": 1200,
+      "completed": 1200,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 60.001478,
+      "p95_ms": 11.25,
+      "decoded_response_body_bytes": 1030728
+    }
+  ],
+  "scope": "local synthetic sessions; decoded response-body bytes only; app RSS and asset budgets assessed separately"
+}

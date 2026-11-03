@@ -70,7 +70,7 @@ class OwnershipTests(unittest.TestCase):
                       CAX_AGENCY_A_DSN='a-private', CAX_AGENCY_B_DSN='b-private',
                       CAX_OPERATOR_TOKEN_A='operator-a', CAX_OPERATOR_TOKEN_B='operator-b',
                       LOGIN_GOV_PRIVATE_KEY_FILE='gateway-only', IDME_CLIENT_SECRET='fixture-only',
-                      CAX_WEB_DIR='citizen', CAX_REVIEWER_WEB_DIR='reviewer')
+                      CAX_WEB_DIR='citizen', CAX_REVIEWER_WEB_DIR='reviewer', CAX_ALLOW_FIXTURE='true', CAX_PERFORMANCE_METRICS='true')
         agency = m.service_env(values, 'agency-a')
         self.assertEqual(agency['CAX_AGENCY_A_DSN'], 'a-private')
         self.assertNotIn('CAX_AGENCY_B_DSN', agency)
@@ -81,6 +81,9 @@ class OwnershipTests(unittest.TestCase):
         self.assertEqual(gateway['LOGIN_GOV_PRIVATE_KEY_FILE'], 'gateway-only')
         self.assertNotIn('CAX_AGENCY_A_DSN', gateway)
         self.assertNotIn('LOGIN_GOV_PRIVATE_KEY_FILE', m.service_env(values, 'cax'))
+        self.assertEqual(m.service_env(values, 'cax')['CAX_PERFORMANCE_METRICS'], 'true')
+        for role in ('gateway', 'fixture-idp', 'agency-a'):
+            self.assertNotIn('CAX_PERFORMANCE_METRICS', m.service_env(values, role))
         self.assertNotIn('LOGIN_GOV_PRIVATE_KEY_FILE', m.service_env(values, 'fixture-idp'))
 
     def test_bounded_cleanup_escalates_only_owned_child(self):
@@ -152,7 +155,7 @@ class StartupLifecycleTests(unittest.TestCase):
     def owned_root(self, prefix):
         import shutil
         # Short private paths also stay within PostgreSQL's Unix socket limit.
-        parent = Path(tempfile.mkdtemp(prefix=prefix, dir='/private/tmp'))
+        parent = Path(tempfile.mkdtemp(prefix=prefix, dir=m.short_temp_parent()))
         root = parent/'stack'
         try:
             yield root

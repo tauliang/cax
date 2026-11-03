@@ -1,0 +1,10 @@
+=== RUN   TestDiagnosticCompletionEventInterleaving
+=== RUN   TestDiagnosticCompletionEventInterleaving/control
+    completion_diagnostic_test.go:13: grant_event=false event_status=0 revision_delta=0 completion=303
+=== RUN   TestDiagnosticCompletionEventInterleaving/event
+    completion_diagnostic_test.go:13: grant_event=true event_status=204 revision_delta=1 completion=503
+--- PASS: TestDiagnosticCompletionEventInterleaving (0.56s)
+    --- PASS: TestDiagnosticCompletionEventInterleaving/control (0.24s)
+    --- PASS: TestDiagnosticCompletionEventInterleaving/event (0.32s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	1.905s

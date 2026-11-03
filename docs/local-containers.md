@@ -1,14 +1,17 @@
 # Local fixture containers
 
-This stack runs CAX, the gateway, two simulated agencies, a synthetic OIDC provider, and PostgreSQL. It makes no ID.me requests. Staging uses [compose.staging.yaml](../deploy/compose.staging.yaml) with separately managed keys, databases, and approved sandbox credentials.
+This stack runs CAX, the gateway, four simulated agencies, a synthetic OIDC provider, and PostgreSQL. It makes no ID.me requests. Staging uses [compose.staging.yaml](../deploy/compose.staging.yaml) with separately managed keys, databases, and approved sandbox credentials.
 
-From a fresh checkout, install Docker with Compose, Go, Python 3, and curl, then run:
+From a fresh checkout, install Docker with Compose, Go, Node 24+, Python 3, and curl, then run:
 
 ```sh
+git switch feat/enrichment
+npm --prefix web ci
+npm --prefix agency-web ci
 ./scripts/compose-local.sh up
 ```
 
-Open [the local CAX demo](http://cax.localhost:18080). Public ports are 18080–18083; the synthetic sign-in provider uses 18089. Internal TLS ports 19441–19443 and PostgreSQL 5432 are not published. Published ports bind only to host loopback. Signed metadata retains separate `*.localhost` origins; containers share the CAX container's network namespace so gateway calls, browser redirects, and pairwise agency assertions use those same origins.
+Open [the local CAX demo](http://cax.localhost:18080). With the default base of 18080, CAX and the gateway use 18080–18081, agencies A–D use 18082–18085, reviewer listeners A–D use 18100–18103 (base + 20–23), and the synthetic sign-in provider uses 18089. Internal TLS and PostgreSQL ports are not published. Published ports bind only to host loopback. Signed metadata retains separate `*.localhost` origins; containers share the CAX container's network namespace so gateway calls, browser redirects, and pairwise agency assertions use those same origins.
 
 The explicit `CAX_LOCAL_CONTAINER=true` setting permits local services to bind container interfaces. Local mode remains mandatory. This setting must never be used as a staging fixture fallback.
 

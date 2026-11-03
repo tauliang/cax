@@ -1,0 +1,16 @@
+{
+  "scope": "reviewer-only private build; gzip mtime=0",
+  "initial_index_references": [
+    {
+      "path": "/assets/index-CtXjsvl3.js",
+      "bytes": 231050,
+      "gzip_bytes": 71046
+    },
+    {
+      "path": "/assets/index-5snlKmmg.css",
+      "bytes": 631,
+      "gzip_bytes": 365
+    }
+  ],
+  "initial_gzip_bytes": 71411
+}

@@ -1,0 +1,29 @@
+{
+  "comparison_commit": "a23c1dbbf9bc572f04a3353697b7474517a7f924",
+  "measured_source_aggregate": "304146cfd009c6702c8db66cdb4c10f82f5f5c3db12346690fbedfe9a702b16f",
+  "measured_input_count": 317,
+  "changed_original_inputs": [
+    "scripts/criteria-matrix.py"
+  ],
+  "added_code_inputs": [
+    "tests/failure/test_criteria_matrix.py"
+  ],
+  "removed_inputs": [],
+  "added_metadata_inputs": [
+    "docs/evidence/enrichment/criterion-metadata.json",
+    "docs/evidence/enrichment/mvp-dispositions.json",
+    "docs/evidence/enrichment/mvp-gates.json",
+    "docs/evidence/enrichment/result-contexts.json"
+  ],
+  "updated_input_count": 322,
+  "updated_aggregate_sha256": "9aa64cb823cd423e4681b834c3b78bfee9ab17d934c4901355760dfcf5a794ce",
+  "delta_sha256": {
+    "scripts/criteria-matrix.py": "09ee46aacca4163837134e8118a9b1e921c3bf26e91ca70fe0ba89e3f16ecdd0",
+    "tests/failure/test_criteria_matrix.py": "2f4d8df97cc74dffbd6fc178ab9cf8a7f0a9ed3e38cb6f43e1a92b87a6df9a1c",
+    "docs/evidence/enrichment/criterion-metadata.json": "1e197e949fcd4e64b91f9a3b2c458b3ef026503614efa6a6e7c1d0f8b14a44bf",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "ccc825982e68090b59dc38ba2115fe326562faddb842098e74c8d02f303735cd"
+  },
+  "method": "SHA-256 over sorted UTF-8 path, NUL, lowercase SHA-256 of file bytes, LF"
+}

@@ -1,0 +1,6 @@
+Root observed this compiler output from setup-artifact-web.log before the failed project was removed:
+
+> tsc --noEmit && vite build && node scripts/compress.mjs
+src/privacy-scan.test.ts(18,11): error TS2339: Property privacyRoute does not exist on the privacy-scan module.
+
+The helper export was being added concurrently; this was not a frozen-source run. No Compose runtime or browser test started. Full original runtime/provenance files remain in this directory; this text is an observed excerpt, not a full original compiler-log copy.

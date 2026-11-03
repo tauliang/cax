@@ -9,7 +9,7 @@ test('loads finite grants, keeps with version/key and refreshes on conflict',asy
  render(<Grants csrf="token"/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));
  expect(await screen.findByText('Review: due')).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'keep'}));expect(await screen.findByRole('alert')).toHaveTextContent('Grant changed');
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/grants/acct/decision',expect.objectContaining({body:expect.stringContaining('"expected_version":2')})));
- fireEvent.click(screen.getByRole('button',{name:'suspend'}));await waitFor(()=>expect(posts).toBe(2));fireEvent.click(screen.getByRole('button',{name:'Next grants'}));await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=acct')));
+ fireEvent.click(screen.getByRole('button',{name:'suspend'}));await waitFor(()=>expect(posts).toBe(2));fireEvent.click(screen.getByRole('button',{name:'Next grants'}));await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=acct'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
 });
 test('retains retry key after uncertainty and handles load/decision failure',async()=>{
  let calls=0;const bodies:string[]=[];vi.stubGlobal('fetch',vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>{
@@ -42,4 +42,10 @@ test('ignores a 401 from an unmounted grant list',async()=>{
 test('ignores an older grant list 401 after a newer request succeeds',async()=>{
  let finish!:(r:Response)=>void;let count=0;const expired=vi.fn();vi.stubGlobal('fetch',vi.fn(()=>++count===1?new Promise<Response>(resolve=>{finish=resolve}):Promise.resolve(Response.json({items:[item],next_cursor:''}))));
  render(<Grants csrf="token" onExpired={expired}/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));await screen.findByText('Review: due');await act(async()=>{finish(new Response('',{status:401}));await Promise.resolve()});expect(expired).not.toHaveBeenCalled();
+});
+
+test('grant list sends its reviewer session binding',async()=>{
+ const fetcher=vi.fn(async()=>Response.json({items:[],next_cursor:''}));vi.stubGlobal('fetch',fetcher);
+ render(<Grants csrf="bound-token"/>);fireEvent.click(screen.getByRole('button',{name:'Load grants and reviews'}));
+ await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/grants?cursor=',expect.objectContaining({headers:{'X-CSRF-Token':'bound-token'}})));
 });

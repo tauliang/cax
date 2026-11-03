@@ -1165,7 +1165,7 @@ func TestFederationV2CancellationUsesVersionAndKey(t *testing.T) {
 	in.RequestId = &req.Id
 	v := int64(1)
 	in.ExpectedVersion = &v
-	key := "cancellation-key-123456"
+	key := "cancellation-" + strings.Repeat("x", 12)
 	in.IdempotencyKey = &key
 	w := f.post(t, "/federation/v2/access-requests/"+req.Id+"/cancel", in, f.caller)
 	var got agency.VersionedRequest
@@ -1261,7 +1261,7 @@ func TestInformationPageRejectsMalformedAndExpiredOperations(t *testing.T) {
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "Confirm synthetic eligibility") {
 		t.Fatalf("page: %d", w.Code)
 	}
-	for _, body := range []string{"csrf=" + csrf + "&answer=yes&key=valid-key-123456&extra=secret", "csrf=" + csrf + "&answer=" + strings.Repeat("x", 4096) + "&key=valid-key-123456", "csrf=" + csrf + "&answer=yes&answer=no&key=valid-key-123456"} {
+	for _, body := range []string{"csrf=" + csrf + "&answer=yes&key=valid-key-xxxxxxxxxxxx&extra=secret", "csrf=" + csrf + "&answer=" + strings.Repeat("x", 4096) + "&key=valid-key-xxxxxxxxxxxx", "csrf=" + csrf + "&answer=yes&answer=no&key=valid-key-xxxxxxxxxxxx"} {
 		r := httptest.NewRequest("POST", f.opts.PublicURL+"/information", strings.NewReader(body))
 		r.AddCookie(cookie)
 		r.Header.Set("Origin", f.opts.PublicURL)

@@ -1,0 +1,2 @@
+Both owned reviewer fixture groups stopped and their PostgreSQL status returned 3; isolated baseline test checkout exited.
+Owned native reviewer and baseline test roots removed.

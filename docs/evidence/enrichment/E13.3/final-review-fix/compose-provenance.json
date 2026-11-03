@@ -1,0 +1,30 @@
+{
+  "date_utc": "2026-11-02T05:28:05Z",
+  "commit": "e94fcabacb13834e21337417e64689b2990b6f18",
+  "profile": "synthetic-validated-v1",
+  "mode": "compose",
+  "project": "cax-final-fix-e94",
+  "human_real_provider": "not exercised",
+  "compose_build_mode": "fixture-artifacts",
+  "checks": {
+    "running_reset_refused": true,
+    "unknown_volume_refused": true,
+    "named_scenarios_browser": true,
+    "wrong_confirmation_refused": true,
+    "explicit_stopped_reset": true,
+    "shared_assets_bytes_and_mtimes_unchanged": true,
+    "unrelated_process_and_volume_untouched": true
+  },
+  "artifact_build": {
+    "mode": "explicit-local-fixture-artifacts",
+    "go_version": "go version go1.26.10 darwin/arm64",
+    "goos": "linux",
+    "goarch": "arm64",
+    "cgo_enabled": false,
+    "system_ca_required": false,
+    "system_ca_scope": "local fixture upstream is HTTP; internal mTLS uses explicitly mounted pinned roots"
+  },
+  "cleanup_complete": true,
+  "cleanup_errors": [],
+  "source_aggregate": "48704a4e63df771db39fc74a240c913cc5f1824833d53a03efed92a6f7f13ee0"
+}

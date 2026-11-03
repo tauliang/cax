@@ -1,0 +1,9 @@
+# Final hosted provenance correction review
+
+Reviewed the data-only `526252ace85b3f0c5e06e2c6b0fac0fffe35a3b2` → `987ec063da4cf29bf99083cd75c3a75604bfaad6` diff and the corrected generated criterion contexts. Scope is the prior stale-current provenance finding and direct new data breakage only.
+
+**Finding: ADDRESSED.** The native, workload and coverage contexts retain their exact `32405b90...` measured source and now identify it as historical. AC01 and AC03 cite the named hosted run at `956798e`; AC07 and AC08 cite the later authority-final `b6ec3d2c...` workload and its actual assessment and resource evidence. I checked the workload assessment's warm and uncached counts, elapsed times and p95 values against the new scope. AC06 keeps its historical privacy evidence scoped and labels the hosted failure-recovery journey supplementary, without claiming a new heap or ingress canary. The generated matrix reflects these distinctions.
+
+The requirements CSV remains byte-identical to the previous candidate with LF endings. The 104 baseline gate rows retain their fields and statuses except the embedded `#36.LG02` result context's disclosed historical annotation. The public copy of the prior review is byte-identical. No application, test, tooling or workflow paths changed relative to hosted `956798e`.
+
+**SPEC: APPROVED. QUALITY: APPROVED.** Direct new findings: 0 Critical, 0 Important. This approves branch delivery within the reviewed scope, not release acceptance. The named hosted success applies to `956798e`; no CI success is asserted for a subsequent documentation-only commit. Standard registry build, actual-provider/human/independent/private acceptance and held ID.me gates remain open. I did not rerun suites, workload or hosted CI, or inspect actual providers or private environments; conclusions about them are limited to the retained evidence and its stated scope.

@@ -1,0 +1,234 @@
+Local fixture configuration created: /Users/tau/Documents/ChatGPT/Enterprise/cax/var-current-compose-952fab1d31e8/config.jws
+#1 [internal] load local bake definitions
+#1 reading from stdin 4.13kB done
+#1 DONE 0.0s
+
+#2 [fixture internal] load build definition from Dockerfile
+#2 transferring dockerfile: 548B done
+#2 DONE 0.0s
+
+#3 [cax internal] load .dockerignore
+#3 transferring context: 315B done
+#3 DONE 0.0s
+
+#4 [fixture 1/4] WORKDIR /app
+#4 DONE 0.0s
+
+#5 [cax internal] load build context
+#5 ...
+
+#6 [fixture internal] load build context
+#6 transferring context: 12.45MB 0.5s done
+#6 DONE 0.5s
+
+#4 [agency-a 1/4] WORKDIR /app
+#4 CACHED
+
+#5 [cax internal] load build context
+#5 transferring context: 13.63MB 0.5s done
+#5 DONE 0.5s
+
+#7 [gateway internal] load build context
+#7 transferring context: 13.73MB 0.5s done
+#7 DONE 0.5s
+
+#8 [agency-a internal] load build context
+#8 ...
+
+#9 [fixture 2/4] COPY --chmod=0555 bin/fixture-idp /app/service
+#9 DONE 0.1s
+
+#10 [cax 2/4] COPY --chmod=0555 bin/cax /app/service
+#10 DONE 0.1s
+
+#8 [agency-a internal] load build context
+#8 transferring context: 37.94MB 0.8s done
+#8 DONE 0.8s
+
+#11 [gateway 2/4] COPY --chmod=0555 bin/gateway /app/service
+#11 DONE 0.2s
+
+#12 [operator internal] load build context
+#12 transferring context: 26.68MB 0.7s done
+#12 DONE 0.7s
+
+#13 [fixture 3/4] COPY assets/web /app/web/dist
+#13 DONE 0.1s
+
+#14 [cax 3/4] COPY assets/web /app/web/dist
+#14 DONE 0.1s
+
+#15 [cax 4/4] COPY assets/agency-web /app/agency-web/dist
+#15 DONE 0.1s
+
+#16 [operator 2/4] COPY --chmod=0555 bin/democtl /app/service
+#16 DONE 0.1s
+
+#17 [gateway 3/4] COPY assets/web /app/web/dist
+#17 DONE 0.1s
+
+#18 [fixture 4/4] COPY assets/agency-web /app/agency-web/dist
+#18 DONE 0.1s
+
+#19 [operator 3/4] COPY assets/web /app/web/dist
+#19 DONE 0.1s
+
+#20 [gateway 4/4] COPY assets/agency-web /app/agency-web/dist
+#20 DONE 0.1s
+
+#21 [agency-a 2/4] COPY --chmod=0555 bin/mock-agency /app/service
+#21 DONE 0.1s
+
+#22 [operator 4/4] COPY assets/agency-web /app/agency-web/dist
+#22 DONE 0.1s
+
+#23 [gateway] exporting to image
+#23 exporting layers
+#23 ...
+
+#24 [agency-a 3/4] COPY assets/web /app/web/dist
+#24 DONE 0.1s
+
+#25 [agency-a 4/4] COPY assets/agency-web /app/agency-web/dist
+#25 DONE 0.1s
+
+#26 [fixture] exporting to image
+#26 exporting layers 0.3s done
+#26 exporting manifest sha256:7d933c3606fec60ec8d67c8d943f6685988ba8e332aa906e9244882a9cb82c47 done
+#26 exporting config sha256:1f032d6b0801fe69f813f445aeff505109971b1a81941643fcd622725db132f6 done
+#26 exporting attestation manifest sha256:4a7ca7a952d82b016e9b4b4a8b93547c5c0501a93280d43bad9e8484be162dd5 done
+#26 exporting manifest list sha256:59c83403045799d9c99d4a4a9cbc92eaac4e7a20e3343dbd8ef43dfcb5f11296 done
+#26 naming to docker.io/library/cax-current-compose-952fab1d31e8-fixture:local done
+#26 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-fixture:local
+#26 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-fixture:local 0.1s done
+#26 DONE 0.5s
+
+#27 [fixture] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#23 [gateway] exporting to image
+#23 exporting layers 0.4s done
+#23 exporting manifest sha256:3818ddbc8db1f621c8ef180ca1bb437b0f6a7a745db766489253e3d31940d7d4 0.0s done
+#23 exporting config sha256:faee96f827e64ffa1b23e91d34583ba9e7732e755fbf4bc2703b767872ea694b 0.0s done
+#23 exporting attestation manifest sha256:b7029418f41ce00a31ce9c8f8dcd35acfe01cd8577b6c453fdd53b23def7e1de 0.0s done
+#23 exporting manifest list sha256:ca4adc6289b5ae6c64dc6b3554a3b2daee4263ef896660f47d4b795cf2309399 done
+#23 naming to docker.io/library/cax-current-compose-952fab1d31e8-gateway:local done
+#23 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-gateway:local 0.1s done
+#23 DONE 0.6s
+
+#28 [cax] exporting to image
+#28 exporting layers 0.3s done
+#28 exporting manifest sha256:823559ed99ff735a7d6a97263cb0224b5f22c3fdf37ae88c654b835e8dc700cc done
+#28 exporting config sha256:7032331ef3e1b43885e1a2300512a90565908914fa20b656d05761afd1a54389 0.0s done
+#28 exporting attestation manifest sha256:a81434abed441d19415a8e57fe4e0ebe4b5b1081705b6b152d19ed29499008b2 0.1s done
+#28 exporting manifest list sha256:4b0653326bb243c044004cce83f1db3980620cbe7ea9f197cbd26ea8622f2de0 done
+#28 naming to docker.io/library/cax-current-compose-952fab1d31e8-cax:local done
+#28 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-cax:local 0.1s done
+#28 DONE 0.6s
+
+#29 [cax] resolving provenance for metadata file
+#29 DONE 0.0s
+
+#30 [gateway] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [operator] exporting to image
+#31 exporting layers 0.5s done
+#31 exporting manifest sha256:a01689176db31071d1bf927e38380c277bdfdcff6cac48cdb34e84212ab35916 done
+#31 exporting config sha256:be4a4b04351816a2c22a7572a56d46557ce0632953b0aa7a183b2a267105b538 done
+#31 exporting attestation manifest sha256:e7d54034bc02f49b4cbe777d172ce6b3c632dfc4ba2d350bdf5314f04a3abd22 0.0s done
+#31 exporting manifest list sha256:847d9ccbb1c578c327c0aca68782362a69adf0cc590788d39c7a78e9ebe19439 done
+#31 naming to docker.io/library/cax-current-compose-952fab1d31e8-operator:local done
+#31 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-operator:local 0.1s done
+#31 DONE 0.7s
+
+#32 [operator] resolving provenance for metadata file
+#32 DONE 0.0s
+
+#33 [agency-a] exporting to image
+#33 exporting layers 0.7s done
+#33 exporting manifest sha256:328acb2d4da2190310f184202549c1f30a6d57431d59765ada15968c26b22caf
+#33 exporting manifest sha256:328acb2d4da2190310f184202549c1f30a6d57431d59765ada15968c26b22caf done
+#33 exporting config sha256:9d4d39c16cccbc1e36b596d8ad431fcfc4cbc12f3024055c7e25f958c30c402b done
+#33 exporting attestation manifest sha256:c752324438de7f248e1c59e60f8dd1210ffd1d7d4134e7d7ddbe31b386b63f06 done
+#33 exporting manifest list sha256:b9804b72357e780989ec3f4b0f61e8bc2fcf2939b370ea705e72bfb490bb632a done
+#33 naming to docker.io/library/cax-current-compose-952fab1d31e8-agency:local done
+#33 unpacking to docker.io/library/cax-current-compose-952fab1d31e8-agency:local 0.1s done
+#33 DONE 0.9s
+
+#34 [agency-a] resolving provenance for metadata file
+#34 DONE 0.0s
+ cax-current-compose-952fab1d31e8-cax:local  Built
+ cax-current-compose-952fab1d31e8-fixture:local  Built
+ cax-current-compose-952fab1d31e8-gateway:local  Built
+ cax-current-compose-952fab1d31e8-agency:local  Built
+ cax-current-compose-952fab1d31e8-operator:local  Built
+ Network cax-current-compose-952fab1d31e8_local  Creating
+ Network cax-current-compose-952fab1d31e8_local  Created
+ Volume "cax-current-compose-952fab1d31e8_postgres"  Creating
+ Volume "cax-current-compose-952fab1d31e8_postgres"  Created
+ Container cax-current-compose-952fab1d31e8-cax-1  Creating
+ Container cax-current-compose-952fab1d31e8-cax-1  Created
+ Container cax-current-compose-952fab1d31e8-postgres-1  Creating
+ Container cax-current-compose-952fab1d31e8-fixture-1  Creating
+ Container cax-current-compose-952fab1d31e8-fixture-1  Created
+ Container cax-current-compose-952fab1d31e8-postgres-1  Created
+ Container cax-current-compose-952fab1d31e8-cax-1  Starting
+ Container cax-current-compose-952fab1d31e8-cax-1  Started
+ Container cax-current-compose-952fab1d31e8-postgres-1  Starting
+ Container cax-current-compose-952fab1d31e8-fixture-1  Starting
+ Container cax-current-compose-952fab1d31e8-postgres-1  Started
+ Container cax-current-compose-952fab1d31e8-fixture-1  Started
+ Container cax-current-compose-952fab1d31e8-cax-1  Running
+ Container cax-current-compose-952fab1d31e8-fixture-1  Running
+ Container cax-current-compose-952fab1d31e8-postgres-1  Running
+ Container cax-current-compose-952fab1d31e8-gateway-1  Creating
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Creating
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Creating
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Creating
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Creating
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Created
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Created
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Created
+ Container cax-current-compose-952fab1d31e8-gateway-1  Created
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Created
+ Container cax-current-compose-952fab1d31e8-postgres-1  Waiting
+ Container cax-current-compose-952fab1d31e8-postgres-1  Waiting
+ Container cax-current-compose-952fab1d31e8-postgres-1  Waiting
+ Container cax-current-compose-952fab1d31e8-gateway-1  Starting
+ Container cax-current-compose-952fab1d31e8-postgres-1  Waiting
+ Container cax-current-compose-952fab1d31e8-gateway-1  Started
+ Container cax-current-compose-952fab1d31e8-postgres-1  Healthy
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Starting
+ Container cax-current-compose-952fab1d31e8-postgres-1  Healthy
+ Container cax-current-compose-952fab1d31e8-postgres-1  Healthy
+ Container cax-current-compose-952fab1d31e8-postgres-1  Healthy
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Starting
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Starting
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Starting
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Started
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Started
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Started
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Started
+Local Compose readiness, public catalog, and agency database isolation passed.
+Local synthetic CAX: http://cax.localhost:57080
+Owned Compose operation rejected; private state and unresolved resources are retained.
+Owned Compose operation rejected; private state and unresolved resources are retained.
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Stopping
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Stopping
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Stopping
+ Container cax-current-compose-952fab1d31e8-gateway-1  Stopping
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Stopping
+ Container cax-current-compose-952fab1d31e8-agency-b-1  Stopped
+ Container cax-current-compose-952fab1d31e8-agency-d-1  Stopped
+ Container cax-current-compose-952fab1d31e8-agency-c-1  Stopped
+ Container cax-current-compose-952fab1d31e8-gateway-1  Stopped
+ Container cax-current-compose-952fab1d31e8-fixture-1  Stopping
+ Container cax-current-compose-952fab1d31e8-agency-a-1  Stopped
+ Container cax-current-compose-952fab1d31e8-postgres-1  Stopping
+ Container cax-current-compose-952fab1d31e8-fixture-1  Stopped
+ Container cax-current-compose-952fab1d31e8-postgres-1  Stopped
+ Container cax-current-compose-952fab1d31e8-cax-1  Stopping
+ Container cax-current-compose-952fab1d31e8-cax-1  Stopped
+Owned Compose operation rejected; private state and unresolved resources are retained.
+{"destroyed": "cax-current-compose-952fab1d31e8", "provider_accounts_unchanged": true}

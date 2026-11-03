@@ -533,3 +533,242 @@ func TestTimedGrantDisplayFieldsRequireNegotiation(t *testing.T) {
 		}
 	}
 }
+
+func TestDashboardRefetchesStatusAfterConcurrentInvalidation(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	f.mu.Lock()
+	f.block = make(chan struct{})
+	f.entered = make(chan struct{}, 1)
+	block := f.block
+	entered := f.entered
+	f.mu.Unlock()
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("agency not reached")
+	}
+	f.s.sessions.Update(cookie.Value, func(current session) session { current = clone(current); current.Revisions["demo-a"]++; return current })
+	f.mu.Lock()
+	f.block = nil
+	f.mu.Unlock()
+	close(block)
+	w := <-done
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 1 || dashboard.Statuses[0].State != "active" || f.count("demo-a") != 2 {
+		t.Fatalf("invalidated status was not refreshed: %+v calls=%d", dashboard, f.count("demo-a"))
+	}
+}
+
+func TestDashboardDropsCachedStatusWhenConsentExpiresDuringSiblingCall(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a", "demo-b")
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		bound := current.Consents["demo-a"]
+		bound.ExpiresAt = f.now().Add(10 * time.Second)
+		current.Consents["demo-a"] = bound
+		return current
+	})
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		delete(current.Cache, "demo-b")
+		return current
+	})
+	f.mu.Lock()
+	f.block = make(chan struct{})
+	f.entered = make(chan struct{}, 1)
+	block, entered := f.block, f.entered
+	f.mu.Unlock()
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("sibling status did not start")
+	}
+	f.advance(10 * time.Second)
+	close(block)
+	w := <-done
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 1 || dashboard.Statuses[0].ServiceId != "demo-b" {
+		t.Fatalf("expired consent returned a cached private status: %+v", dashboard)
+	}
+}
+
+func TestDashboardRefetchesCachedStatusExpiredDuringSiblingCall(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a", "demo-b")
+	f.mu.Lock()
+	f.status.ValidUntil = f.now().Add(10 * time.Second)
+	f.mu.Unlock()
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		delete(current.Cache, "demo-b")
+		return current
+	})
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStatePending
+	f.status.Effect = contracts.EffectActionRequired
+	f.status.ValidUntil = f.now().Add(time.Minute)
+	f.block = make(chan struct{})
+	f.entered = make(chan struct{}, 1)
+	block, entered := f.block, f.entered
+	f.mu.Unlock()
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("sibling status did not start")
+	}
+	f.advance(10 * time.Second)
+	f.mu.Lock()
+	f.block = nil
+	f.mu.Unlock()
+	close(block)
+	w := <-done
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 2 || dashboard.Statuses[0].ServiceId != "demo-a" || dashboard.Statuses[0].State != contracts.ServiceStatePending || dashboard.Statuses[1].ServiceId != "demo-b" || f.count("demo-a") != 2 || f.count("demo-b") != 2 {
+		t.Fatalf("expired A was not refreshed with current authority: %+v calls A=%d B=%d", dashboard, f.count("demo-a"), f.count("demo-b"))
+	}
+}
+
+func TestDashboardRechecksEarlierStatusAfterSiblingRetry(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a", "demo-b")
+	aEntered, releaseA := make(chan struct{}), make(chan struct{})
+	bFirstDone, bSecondEntered, releaseB := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	var bCalls atomic.Int32
+	wrapper := roundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path == "/federation/v1/access-status:batch" {
+			switch r.URL.Host {
+			case "agency-a.internal":
+				close(aEntered)
+				<-releaseA
+			case "agency-b.internal":
+				if bCalls.Add(1) == 2 {
+					close(bSecondEntered)
+					<-releaseB
+				} else {
+					defer close(bFirstDone)
+				}
+			}
+		}
+		return f.transport(r)
+	})
+	client := &http.Client{Transport: wrapper}
+	f.s.agencies["demo-a"].client = client
+	f.s.agencies["demo-b"].client = client
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	for _, ch := range []<-chan struct{}{aEntered, bFirstDone} {
+		select {
+		case <-ch:
+		case <-time.After(time.Second):
+			t.Fatal("initial agency call did not reach barrier")
+		}
+	}
+	f.s.sessions.Update(cookie.Value, func(current session) session { current = clone(current); current.Revisions["demo-b"]++; return current })
+	close(releaseA)
+	select {
+	case <-bSecondEntered:
+	case <-time.After(time.Second):
+		t.Fatal("B retry did not reach barrier")
+	}
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		delete(current.Consents, "demo-a")
+		delete(current.Cache, "demo-a")
+		current.Revisions["demo-a"]++
+		return current
+	})
+	close(releaseB)
+	w := <-done
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 1 || dashboard.Statuses[0].ServiceId != "demo-b" {
+		t.Fatalf("withdrawn A returned after sibling retry: %+v", dashboard)
+	}
+	status(t, f.call(t, "POST", "/api/services/demo-a/launch", contracts.TransactionInput{Confirmed: true, Purpose: "launch"}, cookie, csrf), 403)
+}
+
+func TestDashboardRefetchesEarlierStatusExpiredDuringSiblingRetry(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a", "demo-b")
+	f.mu.Lock()
+	f.status.ValidUntil = f.now().Add(10 * time.Second)
+	f.mu.Unlock()
+	aEntered, releaseA := make(chan struct{}), make(chan struct{})
+	bFirstDone, bSecondEntered, releaseB := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	var aCalls, bCalls atomic.Int32
+	wrapper := roundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path == "/federation/v1/access-status:batch" {
+			switch r.URL.Host {
+			case "agency-a.internal":
+				if aCalls.Add(1) == 1 {
+					close(aEntered)
+					<-releaseA
+				}
+			case "agency-b.internal":
+				if bCalls.Add(1) == 2 {
+					close(bSecondEntered)
+					<-releaseB
+				} else {
+					defer close(bFirstDone)
+				}
+			}
+		}
+		return f.transport(r)
+	})
+	client := &http.Client{Transport: wrapper}
+	f.s.agencies["demo-a"].client = client
+	f.s.agencies["demo-b"].client = client
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	for _, ch := range []<-chan struct{}{aEntered, bFirstDone} {
+		select {
+		case <-ch:
+		case <-time.After(time.Second):
+			t.Fatal("initial agency call did not reach barrier")
+		}
+	}
+	f.s.sessions.Update(cookie.Value, func(current session) session { current = clone(current); current.Revisions["demo-b"]++; return current })
+	close(releaseA)
+	select {
+	case <-bSecondEntered:
+	case <-time.After(time.Second):
+		t.Fatal("B retry did not reach barrier")
+	}
+	f.advance(10 * time.Second)
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStatePending
+	f.status.Effect = contracts.EffectActionRequired
+	f.status.CheckedAt = f.now()
+	f.status.ValidUntil = f.now().Add(time.Minute)
+	f.mu.Unlock()
+	close(releaseB)
+	w := <-done
+	status(t, w, 200)
+	var dashboard contracts.Dashboard
+	decode(t, w, &dashboard)
+	if len(dashboard.Statuses) != 2 || dashboard.Statuses[0].ServiceId != "demo-a" || dashboard.Statuses[0].State != contracts.ServiceStatePending || dashboard.Statuses[1].ServiceId != "demo-b" || aCalls.Load() != 2 || bCalls.Load() != 2 {
+		t.Fatalf("earlier expired A was not refreshed: %+v calls A=%d B=%d", dashboard, aCalls.Load(), bCalls.Load())
+	}
+}

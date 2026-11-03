@@ -1,0 +1,33 @@
+go build ./cmd/...
+go: writing stat cache: open /Users/tau/go/pkg/mod/cache/download/github.com/tauliang/cax/@v/v0.0.0-20261102025900-c49453165cde.info367396577.tmp: operation not permitted
+npm --prefix web run build
+
+> cax-web@0.1.0 build
+> tsc --noEmit && vite build && node scripts/compress.mjs
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                      0.63 kB │ gzip:  0.36 kB
+dist/assets/cax-logo-C6i1A5LZ.svg   11.04 kB │ gzip:  3.03 kB
+dist/assets/index-WVhbXSRq.css       7.91 kB │ gzip:  2.52 kB
+dist/assets/index-CDnqq1FH.js      253.63 kB │ gzip: 77.92 kB
+
+✓ built in 66ms
+npm --prefix agency-web run build
+
+> agency-reviewer-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.35 kB │ gzip:  0.26 kB
+dist/assets/index-5snlKmmg.css    0.63 kB │ gzip:  0.36 kB
+dist/assets/index-BKNxk1eX.js   229.59 kB │ gzip: 71.61 kB
+
+✓ built in 65ms

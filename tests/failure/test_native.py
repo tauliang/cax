@@ -4,12 +4,13 @@ import os
 import subprocess
 import tempfile
 import unittest
+from supervisor import short_temp_parent
 
 REPO=Path(__file__).resolve().parents[2]
 
 class NativeStartupTests(unittest.TestCase):
     def test_running_database_is_refused_before_build_or_signal(self):
-        with tempfile.TemporaryDirectory(prefix='cax-t14-native-',dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-native-',dir=short_temp_parent()) as tmp:
             root=Path(tmp)/'state';root.mkdir(mode=0o700)
             binary=Path(tmp)/'devsetup'
             subprocess.run(['go','build','-o',str(binary),'./cmd/devsetup'],cwd=REPO,env={**os.environ,'GOCACHE':'/tmp/cax-go-cache'},check=True)
@@ -35,7 +36,7 @@ class NativeStartupTests(unittest.TestCase):
                 pg.terminate();pg.wait(timeout=10)
 
     def test_symlink_state_is_refused_without_writing_target(self):
-        with tempfile.TemporaryDirectory(prefix='cax-t14-link-',dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-link-',dir=short_temp_parent()) as tmp:
             root=Path(tmp);target=root/'target';target.mkdir(mode=0o700);link=root/'link';link.symlink_to(target)
             fake=root/'tools';fake.mkdir();(fake/'go').write_text('#!/bin/sh\nexit 1\n');(fake/'go').chmod(0o700)
             result=subprocess.run(['bash','scripts/dev.sh'],cwd=REPO,env={**os.environ,'PATH':str(fake)+':'+os.environ['PATH'],'CAX_LOCAL_DIR':str(link),'GOCACHE':'/tmp/cax-go-cache'},capture_output=True,text=True,timeout=30)
@@ -45,7 +46,7 @@ class NativeStartupTests(unittest.TestCase):
     def test_partial_provision_failure_stops_only_acquired_database(self):
         spec=importlib.util.spec_from_file_location('native_local',REPO/'scripts/native-local.py')
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-        with tempfile.TemporaryDirectory(prefix='cax-t14-partial-',dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-partial-',dir=short_temp_parent()) as tmp:
             root=Path(tmp)/'stack'
             observed=[]
             class Failing(m.NativeStack):
@@ -71,7 +72,7 @@ class NativeStartupTests(unittest.TestCase):
                     observed[0].terminate();observed[0].wait(timeout=10)
 
     def test_unknown_existing_state_is_preserved(self):
-        with tempfile.TemporaryDirectory(prefix='cax-t14-unknown-',dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-unknown-',dir=short_temp_parent()) as tmp:
             root=Path(tmp)
             (root/'unrelated').write_text('preserve me')
             original={p.name:p.read_bytes() for p in root.iterdir()}

@@ -1,0 +1,6 @@
+=== RUN   TestLateCapturedCacheMissReusesCompletedFlight
+    boundaries_test.go:290: late captured miss repeated completed fetch: active, calls 2
+--- FAIL: TestLateCapturedCacheMissReusesCompletedFlight (0.16s)
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.476s
+FAIL

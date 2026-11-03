@@ -118,6 +118,26 @@ func (s *Store[T]) Update(key string, f func(T) T) bool {
 	s.entries[key] = e
 	return true
 }
+
+// UpdatePassive updates one live entry without recording user activity.
+// The callback receives its existing idle/absolute validity bound.
+func (s *Store[T]) UpdatePassive(key string, f func(T, time.Time) T) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.entries[key]
+	now := s.opts.Now()
+	if !ok || s.expired(e, now) {
+		delete(s.entries, key)
+		return false
+	}
+	until := e.created.Add(s.opts.Lifetime)
+	if s.opts.Idle > 0 && e.touched.Add(s.opts.Idle).Before(until) {
+		until = e.touched.Add(s.opts.Idle)
+	}
+	e.value = f(e.value, until)
+	s.entries[key] = e
+	return true
+}
 func (s *Store[T]) Delete(key string) { s.mu.Lock(); defer s.mu.Unlock(); delete(s.entries, key) }
 func (s *Store[T]) Clear() {
 	s.mu.Lock()

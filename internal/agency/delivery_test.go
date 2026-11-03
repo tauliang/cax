@@ -126,75 +126,105 @@ func awaitDelivery(t *testing.T, condition func() bool) {
 	}
 }
 func TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown(t *testing.T) {
-	var clock atomic.Int64
-	clock.Store(time.Now().UTC().UnixNano())
-	now := func() time.Time { return time.Unix(0, clock.Load()).UTC() }
-	s := store(t, "demo-a", Options{AgencyID: "agency-a", SecurityNow: now})
-	keys, err := trust.NewKeys()
-	if err != nil {
-		t.Fatal(err)
-	}
-	timers := make(chan scheduledTimer, 20)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	done := make(chan error, 1)
-	go func() {
-		done <- s.RunDelivery(ctx, DeliveryOptions{URL: "https://cax.invalid", Client: &http.Client{}, Signing: keys.Signing, ValidUntil: now().Add(time.Hour), timer: func(d time.Duration) deliveryTimer {
-			v := &observedTimer{c: make(chan time.Time, 1)}
-			timers <- scheduledTimer{v, d}
-			return v
-		}})
-	}()
-	first := <-timers
-	if first.delay != time.Hour {
-		t.Fatal("idle timer not validity bound", first.delay)
-	}
-	time.Sleep(40 * time.Millisecond)
-	if len(timers) != 0 || s.DeliveryMetrics().Attempts != 0 {
-		t.Fatal("idle work polled")
-	}
-	// A rolled-back direct SQL producer must not wake LISTEN.
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = tx.Exec(ctx, `INSERT INTO subscriptions(handle,service_id,session_id,consent_id,generation,expires_at,retired) VALUES(repeat('r',43),'demo-a','','',1,$1,true)`, now().Add(time.Minute))
-	if err != nil {
-		t.Fatal(err)
-	}
-	tx.Rollback(ctx)
-	select {
-	case <-timers:
-		t.Fatal("rollback woke delivery")
-	case <-time.After(40 * time.Millisecond):
-	}
-	_, err = s.pool.Exec(ctx, `INSERT INTO subscriptions(handle,service_id,session_id,consent_id,generation,expires_at,retired) VALUES(repeat('r',43),'demo-a','','',1,$1,true)`, now().Add(time.Minute))
-	if err != nil {
-		t.Fatal(err)
-	}
-	next := <-timers
-	if next.delay != time.Minute || !first.timer.stopped.Load() {
-		t.Fatal("committed notification failed", next.delay)
-	}
-	clock.Add(int64(time.Minute))
-	next.timer.c <- now()
-	after := <-timers
-	if after.delay != 59*time.Minute {
-		t.Fatal("expiry failed to return to idle", after.delay)
-	}
-	var n int
-	s.pool.QueryRow(ctx, `SELECT count(*) FROM subscriptions`).Scan(&n)
-	if n != 0 {
-		t.Fatal("expiry did not clean subscription")
-	}
-	cancel()
-	select {
-	case err = <-done:
-		if err != nil {
-			t.Fatal(err)
-		}
-	case <-time.After(time.Second):
-		t.Fatal("shutdown failed to join")
+	for _, tc := range []struct {
+		name        string
+		nanoseconds int
+	}{
+		{"microsecond-aligned", 123456000},
+		{"sub-microsecond", 123456789},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var clock atomic.Int64
+			clock.Store(time.Date(2026, 11, 2, 0, 0, 0, tc.nanoseconds, time.UTC).UnixNano())
+			now := func() time.Time { return time.Unix(0, clock.Load()).UTC() }
+			s := store(t, "demo-a", Options{AgencyID: "agency-a", SecurityNow: now})
+			keys, err := trust.NewKeys()
+			if err != nil {
+				t.Fatal(err)
+			}
+			timers := make(chan scheduledTimer, 20)
+			awaitTimer := func() scheduledTimer {
+				t.Helper()
+				select {
+				case timer := <-timers:
+					return timer
+				case <-time.After(4 * time.Second):
+					t.Fatal("delivery timer was not scheduled")
+					return scheduledTimer{}
+				}
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			done := make(chan error, 1)
+			validUntil := now().Add(time.Hour)
+			go func() {
+				done <- s.RunDelivery(ctx, DeliveryOptions{URL: "https://cax.invalid", Client: &http.Client{}, Signing: keys.Signing, ValidUntil: validUntil, timer: func(d time.Duration) deliveryTimer {
+					v := &observedTimer{c: make(chan time.Time, 1)}
+					timers <- scheduledTimer{v, d}
+					return v
+				}})
+			}()
+			first := awaitTimer()
+			if first.delay != time.Hour {
+				t.Fatal("idle timer not validity bound", first.delay)
+			}
+			time.Sleep(40 * time.Millisecond)
+			if len(timers) != 0 || s.DeliveryMetrics().Attempts != 0 {
+				t.Fatal("idle work polled")
+			}
+			// A rolled-back direct SQL producer must not wake LISTEN.
+			tx, err := s.pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = tx.Exec(ctx, `INSERT INTO subscriptions(handle,service_id,session_id,consent_id,generation,expires_at,retired) VALUES(repeat('r',43),'demo-a','','',1,$1,true)`, now().Add(time.Minute))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = tx.Rollback(ctx); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-timers:
+				t.Fatal("rollback woke delivery")
+			case <-time.After(40 * time.Millisecond):
+			}
+			requestedDeadline := now().Add(time.Minute)
+			var persistedDeadline time.Time
+			err = s.pool.QueryRow(ctx, `INSERT INTO subscriptions(handle,service_id,session_id,consent_id,generation,expires_at,retired) VALUES(repeat('r',43),'demo-a','','',1,$1,true) RETURNING expires_at`, requestedDeadline).Scan(&persistedDeadline)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !persistedDeadline.Equal(requestedDeadline.Truncate(time.Microsecond)) {
+				t.Fatalf("unexpected persisted deadline: got %s, requested %s", persistedDeadline, requestedDeadline)
+			}
+			next := awaitTimer()
+			if want := persistedDeadline.Sub(now()); next.delay != want || !first.timer.stopped.Load() {
+				t.Fatalf("committed notification failed: got %v, want %v", next.delay, want)
+			}
+			clock.Store(persistedDeadline.UnixNano())
+			next.timer.c <- now()
+			after := awaitTimer()
+			if want := validUntil.Sub(persistedDeadline); after.delay != want {
+				t.Fatalf("expiry failed to return to idle: got %v, want %v", after.delay, want)
+			}
+			var n int
+			if err = s.pool.QueryRow(ctx, `SELECT count(*) FROM subscriptions`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if n != 0 {
+				t.Fatal("expiry did not clean subscription")
+			}
+			cancel()
+			select {
+			case err = <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("shutdown failed to join")
+			}
+		})
 	}
 }
 func TestDeliveryMTLSRetryPersistentAndSlowCallbackBusinessLiveness(t *testing.T) {

@@ -1,0 +1,562 @@
+
+> agency-reviewer-web@0.1.0 test
+> vitest run --run src/App.test.tsx -t rejected sign in clears the password and offers retry|queue parse failure offers an explicit retry|lost decision response requires explicit retry with identical payload
+
+
+ RUN  v4.1.12 /private/tmp/cax-final-checkout.uqS9Ez/repo/agency-web
+
+ ❯ src/App.test.tsx (35 tests | 3 failed | 32 skipped) 3114ms
+   × rejected sign in clears the password and offers retry 1070ms
+   × queue parse failure offers an explicit retry 1009ms
+   × lost decision response requires explicit retry with identical payload 1034ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > rejected sign in clears the password and offers retry
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mReviewer ID[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"username"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mvalue[39m=[32m"reviewer"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mPassword[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"secret"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button>[39m
+          [0mSign in[0m
+        [36m</button>[39m
+      [36m</form>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mReviewer ID[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"username"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mvalue[39m=[32m"reviewer"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mPassword[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m"secret"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button>[39m
+          [0mSign in[0m
+        [36m</button>[39m
+      [36m</form>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:290:22
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/App.test.tsx > queue parse failure offers an explicit retry
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<p>[39m
+        [0mSigned in as [0m
+        [0mreviewer[0m
+      [36m</p>[39m
+      [36m<button>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul />[39m
+      [36m</section>[39m
+      [36m<h2>[39m
+        [0mRequests[0m
+      [36m</h2>[39m
+      [36m<label>[39m
+        [0mStatus[0m
+        [36m<select>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mAll[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pending"[39m
+          [36m>[39m
+            [0mPending[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"information_required"[39m
+          [36m>[39m
+            [0mInformation required[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"approved"[39m
+          [36m>[39m
+            [0mApproved[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"denied"[39m
+          [36m>[39m
+            [0mDenied[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"cancelled"[39m
+          [36m>[39m
+            [0mCancelled[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</label>[39m
+      [36m<ul />[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<p>[39m
+        [0mSigned in as [0m
+        [0mreviewer[0m
+      [36m</p>[39m
+      [36m<button>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul />[39m
+      [36m</section>[39m
+      [36m<h2>[39m
+        [0mRequests[0m
+      [36m</h2>[39m
+      [36m<label>[39m
+        [0mStatus[0m
+        [36m<select>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mAll[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pending"[39m
+          [36m>[39m
+            [0mPending[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"information_required"[39m
+          [36m>[39m
+            [0mInformation required[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"approved"[39m
+          [36m>[39m
+            [0mApproved[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"denied"[39m
+          [36m>[39m
+            [0mDenied[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"cancelled"[39m
+          [36m>[39m
+            [0mCancelled[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</label>[39m
+      [36m<ul />[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:295:37
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/App.test.tsx > lost decision response requires explicit retry with identical payload
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<p>[39m
+        [0mSigned in as [0m
+        [0mreviewer[0m
+      [36m</p>[39m
+      [36m<button>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul />[39m
+      [36m</section>[39m
+      [36m<h2>[39m
+        [0mRequests[0m
+      [36m</h2>[39m
+      [36m<label>[39m
+        [0mStatus[0m
+        [36m<select>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mAll[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pending"[39m
+          [36m>[39m
+            [0mPending[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"information_required"[39m
+          [36m>[39m
+            [0mInformation required[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"approved"[39m
+          [36m>[39m
+            [0mApproved[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"denied"[39m
+          [36m>[39m
+            [0mDenied[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"cancelled"[39m
+          [36m>[39m
+            [0mCancelled[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</label>[39m
+      [36m<ul>[39m
+        [36m<li>[39m
+          [36m<strong>[39m
+            [0mreq[0m
+          [36m</strong>[39m
+          [0m — [0m
+          [0mpending[0m
+          [0m — account [0m
+          [0macct[0m
+          [0m — age [0m
+          [0m0[0m
+          [0m days (received [0m
+          [0m10/30/2026[0m
+          [0m)[0m
+          [36m<button[39m
+            [33maria-label[39m=[32m"View information for req"[39m
+          [36m>[39m
+            [0mView information[0m
+          [36m</button>[39m
+          [36m<button>[39m
+            [0mapprove[0m
+          [36m</button>[39m
+          [36m<button>[39m
+            [0mdeny[0m
+          [36m</button>[39m
+        [36m</li>[39m
+      [36m</ul>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+      [36m<p>[39m
+        [0mSigned in as [0m
+        [0mreviewer[0m
+      [36m</p>[39m
+      [36m<button>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul />[39m
+      [36m</section>[39m
+      [36m<h2>[39m
+        [0mRequests[0m
+      [36m</h2>[39m
+      [36m<label>[39m
+        [0mStatus[0m
+        [36m<select>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mAll[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pending"[39m
+          [36m>[39m
+            [0mPending[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"information_required"[39m
+          [36m>[39m
+            [0mInformation required[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"approved"[39m
+          [36m>[39m
+            [0mApproved[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"denied"[39m
+          [36m>[39m
+            [0mDenied[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"cancelled"[39m
+          [36m>[39m
+            [0mCancelled[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</label>[39m
+      [36m<ul>[39m
+        [36m<li>[39m
+          [36m<strong>[39m
+            [0mreq[0m
+          [36m</strong>[39m
+          [0m — [0m
+          [0mpending[0m
+          [0m — account [0m
+          [0macct[0m
+          [0m — age [0m
+          [0m0[0m
+          [0m days (received [0m
+          [0m10/30/2026[0m
+          [0m)[0m
+          [36m<button[39m
+            [33maria-label[39m=[32m"View information for req"[39m
+          [36m>[39m
+            [0mView information[0m
+          [36m</button>[39m
+          [36m<button>[39m
+            [0mapprove[0m
+          [36m</button>[39m
+          [36m<button>[39m
+            [0mdeny[0m
+          [36m</button>[39m
+        [36m</li>[39m
+      [36m</ul>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:304:109
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: offline
+ ❯ src/App.test.tsx:288:110
+
+ ❯ Mock node_modules/@vitest/spy/dist/index.js:332:34
+ ❯ login src/App.tsx:49:17
+ ❯ executeDispatch node_modules/react-dom/cjs/react-dom-client.development.js:20804:9
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ processDispatchQueue node_modules/react-dom/cjs/react-dom-client.development.js:20854:19
+ ❯ node_modules/react-dom/cjs/react-dom-client.development.js:21423:9
+ ❯ batchedUpdates$1 node_modules/react-dom/cjs/react-dom-client.development.js:3437:40
+ ❯ dispatchEventForPluginEventSystem node_modules/react-dom/cjs/react-dom-client.development.js:21008:7
+ ❯ dispatchEvent node_modules/react-dom/cjs/react-dom-client.development.js:26142:11
+
+This error originated in "src/App.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "rejected sign in clears the password and offers retry". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
+ ❯ parseJSONFromBytes node:internal/deps/undici/undici:4255:19
+ ❯ successSteps node:internal/deps/undici/undici:6902:27
+ ❯ readAllBytes node:internal/deps/undici/undici:5825:13
+
+This error originated in "src/App.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "queue parse failure offers an explicit retry". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: response lost
+ ❯ src/App.test.tsx:302:100
+
+ ❯ Mock node_modules/@vitest/spy/dist/index.js:332:34
+ ❯ decide src/App.tsx:81:17
+ ❯ onClick src/App.tsx:86:2383
+ ❯ executeDispatch node_modules/react-dom/cjs/react-dom-client.development.js:20804:9
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ processDispatchQueue node_modules/react-dom/cjs/react-dom-client.development.js:20854:19
+ ❯ node_modules/react-dom/cjs/react-dom-client.development.js:21423:9
+ ❯ batchedUpdates$1 node_modules/react-dom/cjs/react-dom-client.development.js:3437:40
+ ❯ dispatchEventForPluginEventSystem node_modules/react-dom/cjs/react-dom-client.development.js:21008:7
+
+This error originated in "src/App.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "lost decision response requires explicit retry with identical payload". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 32 skipped (35)
+     Errors  3 errors
+   Start at  00:49:36
+   Duration  3.77s (transform 34ms, setup 0ms, import 115ms, tests 3.11s, environment 430ms)

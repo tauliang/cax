@@ -1,0 +1,109 @@
+
+Running 7 tests using 1 worker
+
+  ✘  1 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed portal before traffic (149ms)
+  ✘  2 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed reviewer before traffic (156ms)
+  ✘  3 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed agency before traffic (153ms)
+  ✘  4 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed database before traffic (169ms)
+  ✘  5 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed signer before traffic (148ms)
+  ✓  6 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed keys before traffic (128ms)
+  ✓  7 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed config before traffic (98ms)
+
+
+  1) [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed portal before traffic
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"drain": [Function drain], "settle": [Function settle]}
+
+      48 |  if(scenario==='keys')process.env.CAX_KEYS_DIR=old.keys+'/../keys';
+      49 |  if(scenario==='config')process.env.CAX_CONFIG_FILE=old.config+'.other';
+    > 50 |  try {await expect(fixtureDeliveryObserver()).rejects.toThrow();}finally{
+         |                                                       ^
+      51 |   portal=old.portal;reviewer=old.reviewer;agency=old.agency;process.env.CAX_AGENCY_A_DSN=old.dsn;process.env.CAX_CONFIG_SIGNER=old.signer;process.env.CAX_KEYS_DIR=old.keys;process.env.CAX_CONFIG_FILE=old.config;
+      52 |   expect(browserRequests).toBe(0);await expect(readFile(process.env.CAX_GUARD_PROBE!,'utf8')).rejects.toThrow();
+      53 |  }
+        at /private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:55
+
+    Error Context: test-results/guard-reject-mixed-portal-before-traffic-guard/error-context.md
+
+  2) [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed reviewer before traffic
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"drain": [Function drain], "settle": [Function settle]}
+
+      48 |  if(scenario==='keys')process.env.CAX_KEYS_DIR=old.keys+'/../keys';
+      49 |  if(scenario==='config')process.env.CAX_CONFIG_FILE=old.config+'.other';
+    > 50 |  try {await expect(fixtureDeliveryObserver()).rejects.toThrow();}finally{
+         |                                                       ^
+      51 |   portal=old.portal;reviewer=old.reviewer;agency=old.agency;process.env.CAX_AGENCY_A_DSN=old.dsn;process.env.CAX_CONFIG_SIGNER=old.signer;process.env.CAX_KEYS_DIR=old.keys;process.env.CAX_CONFIG_FILE=old.config;
+      52 |   expect(browserRequests).toBe(0);await expect(readFile(process.env.CAX_GUARD_PROBE!,'utf8')).rejects.toThrow();
+      53 |  }
+        at /private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:55
+
+    Error Context: test-results/guard-reject-mixed-reviewer-before-traffic-guard/error-context.md
+
+  3) [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed agency before traffic
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"drain": [Function drain], "settle": [Function settle]}
+
+      48 |  if(scenario==='keys')process.env.CAX_KEYS_DIR=old.keys+'/../keys';
+      49 |  if(scenario==='config')process.env.CAX_CONFIG_FILE=old.config+'.other';
+    > 50 |  try {await expect(fixtureDeliveryObserver()).rejects.toThrow();}finally{
+         |                                                       ^
+      51 |   portal=old.portal;reviewer=old.reviewer;agency=old.agency;process.env.CAX_AGENCY_A_DSN=old.dsn;process.env.CAX_CONFIG_SIGNER=old.signer;process.env.CAX_KEYS_DIR=old.keys;process.env.CAX_CONFIG_FILE=old.config;
+      52 |   expect(browserRequests).toBe(0);await expect(readFile(process.env.CAX_GUARD_PROBE!,'utf8')).rejects.toThrow();
+      53 |  }
+        at /private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:55
+
+    Error Context: test-results/guard-reject-mixed-agency-before-traffic-guard/error-context.md
+
+  4) [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed database before traffic
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"drain": [Function drain], "settle": [Function settle]}
+
+      48 |  if(scenario==='keys')process.env.CAX_KEYS_DIR=old.keys+'/../keys';
+      49 |  if(scenario==='config')process.env.CAX_CONFIG_FILE=old.config+'.other';
+    > 50 |  try {await expect(fixtureDeliveryObserver()).rejects.toThrow();}finally{
+         |                                                       ^
+      51 |   portal=old.portal;reviewer=old.reviewer;agency=old.agency;process.env.CAX_AGENCY_A_DSN=old.dsn;process.env.CAX_CONFIG_SIGNER=old.signer;process.env.CAX_KEYS_DIR=old.keys;process.env.CAX_CONFIG_FILE=old.config;
+      52 |   expect(browserRequests).toBe(0);await expect(readFile(process.env.CAX_GUARD_PROBE!,'utf8')).rejects.toThrow();
+      53 |  }
+        at /private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:55
+
+    Error Context: test-results/guard-reject-mixed-database-before-traffic-guard/error-context.md
+
+  5) [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed signer before traffic
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"drain": [Function drain], "settle": [Function settle]}
+
+      48 |  if(scenario==='keys')process.env.CAX_KEYS_DIR=old.keys+'/../keys';
+      49 |  if(scenario==='config')process.env.CAX_CONFIG_FILE=old.config+'.other';
+    > 50 |  try {await expect(fixtureDeliveryObserver()).rejects.toThrow();}finally{
+         |                                                       ^
+      51 |   portal=old.portal;reviewer=old.reviewer;agency=old.agency;process.env.CAX_AGENCY_A_DSN=old.dsn;process.env.CAX_CONFIG_SIGNER=old.signer;process.env.CAX_KEYS_DIR=old.keys;process.env.CAX_CONFIG_FILE=old.config;
+      52 |   expect(browserRequests).toBe(0);await expect(readFile(process.env.CAX_GUARD_PROBE!,'utf8')).rejects.toThrow();
+      53 |  }
+        at /private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:55
+
+    Error Context: test-results/guard-reject-mixed-signer-before-traffic-guard/error-context.md
+
+  5 failed
+    [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed portal before traffic
+    [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed reviewer before traffic
+    [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed agency before traffic
+    [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed database before traffic
+    [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:41:37 › reject mixed signer before traffic
+  2 passed (4.7s)

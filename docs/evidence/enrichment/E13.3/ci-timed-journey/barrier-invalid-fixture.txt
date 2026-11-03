@@ -1,0 +1,2 @@
+TIMED_BARRIER invalid-fixture-rejected-before-browser-traffic
+  1 passed (882ms)

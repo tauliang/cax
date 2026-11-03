@@ -1,0 +1,41 @@
+test_helper_command_uses_selected_canonical_temporary_parent (test_fixture_driver.FixtureDriverCleanupTests.test_helper_command_uses_selected_canonical_temporary_parent) ... FAIL
+test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume (test_fixture_driver.FixtureDriverCleanupTests.test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume) ... ERROR
+
+======================================================================
+ERROR: test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume (test_fixture_driver.FixtureDriverCleanupTests.test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_fixture_driver.py", line 35, in test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume
+    with self.assertRaisesRegex(RuntimeError,'injected sentinel'):m.main()
+                                                                  ~~~~~~^^
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/scenario-fixture.py", line 87, in main
+    probe.bind(('127.0.0.1',args.base+offset))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+FAIL: test_helper_command_uses_selected_canonical_temporary_parent (test_fixture_driver.FixtureDriverCleanupTests.test_helper_command_uses_selected_canonical_temporary_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_fixture_driver.py", line 57, in test_helper_command_uses_selected_canonical_temporary_parent
+    result=m.run([sys.executable,'-c','print("portable-fixture")'])
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/scenario-fixture.py", line 30, in run
+    temporary=Path(tempfile.mkdtemp(prefix='cax-fixture-command-',dir='/private/tmp'))
+                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_fixture_driver.py", line 52, in allocate
+    self.assertEqual(Path(dir),parent)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/tmp') != PosixPath('/private/var/folders/lc/0ycv5b8x6nzgv7bvhs8tltcr00[15 chars]7ck')
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+FAILED (failures=1, errors=1)

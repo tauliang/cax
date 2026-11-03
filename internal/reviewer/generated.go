@@ -421,6 +421,7 @@ type CreateReviewerIdentityJSONBody struct {
 
 // CreateReviewerIdentityParams defines parameters for CreateReviewerIdentity.
 type CreateReviewerIdentityParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
@@ -432,6 +433,9 @@ type ListReviewRequestsParams struct {
 	Cursor *string                         `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Status *ListReviewRequestsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 	Limit  *int                            `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
 // ListReviewRequestsParamsStatus defines parameters for ListReviewRequests.
@@ -444,6 +448,7 @@ type DecideReviewRequestJSONBody struct {
 
 // DecideReviewRequestParams defines parameters for DecideReviewRequest.
 type DecideReviewRequestParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
@@ -452,6 +457,7 @@ type DecideReviewRequestJSONBodyDecision string
 
 // LogoutReviewerParams defines parameters for LogoutReviewer.
 type LogoutReviewerParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
@@ -465,6 +471,9 @@ type AuthenticateReviewerJSONBody struct {
 type ListReviewGrantsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
 // ReviewGrantJSONBody defines parameters for ReviewGrant.
@@ -476,11 +485,18 @@ type ReviewGrantJSONBody struct {
 
 // ReviewGrantParams defines parameters for ReviewGrant.
 type ReviewGrantParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
 // ReviewGrantJSONBodyDecision defines parameters for ReviewGrant.
 type ReviewGrantJSONBodyDecision string
+
+// GetReviewDetailParams defines parameters for GetReviewDetail.
+type GetReviewDetailParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
 
 // DecideVersionedReviewRequestJSONBody defines parameters for DecideVersionedReviewRequest.
 type DecideVersionedReviewRequestJSONBody struct {
@@ -495,6 +511,7 @@ type DecideVersionedReviewRequestJSONBody struct {
 
 // DecideVersionedReviewRequestParams defines parameters for DecideVersionedReviewRequest.
 type DecideVersionedReviewRequestParams struct {
+	// XCSRFToken Session binding required on all private operations; mutations additionally require the configured Origin.
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 

@@ -1,0 +1,111 @@
+
+> agency-reviewer-web@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+      Coverage enabled with v8
+
+ ❯ src/App.test.tsx (37 tests | 1 failed) 1759ms
+   × sign-in remains serialized until its response body has been parsed 1073ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > sign-in remains serialized until its response body has been parsed
+TestingLibraryElementError: Unable to find an element with the text: Signed in as reviewer. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mYour reviewer session expired. Sign in again.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mReviewer ID[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"username"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mPassword[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button>[39m
+          [0mSign in[0m
+        [36m</button>[39m
+      [36m</form>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main>[39m
+      [36m<h1>[39m
+        [0mAgency reviewer[0m
+      [36m</h1>[39m
+      [36m<p>[39m
+        [0mAgency-owned synthetic demo requests[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mYour reviewer session expired. Sign in again.[0m
+      [36m</p>[39m
+      [36m<form>[39m
+        [36m<label>[39m
+          [0mReviewer ID[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"username"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label>[39m
+          [0mPassword[0m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"current-password"[39m
+            [33mrequired[39m=[32m""[39m
+            [33mtype[39m=[32m"password"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button>[39m
+          [0mSign in[0m
+        [36m</button>[39m
+      [36m</form>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:386:126
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 43 passed (44)
+   Start at  00:57:18
+   Duration  2.33s (transform 69ms, setup 0ms, import 197ms, tests 2.02s, environment 591ms)

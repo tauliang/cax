@@ -33,6 +33,18 @@ def validate(root):
     return state
 
 
+def prepare_recreation(root):
+    # A rebuilt holder may receive a new container ID. Remove only verified,
+    # stopped dependent containers before that replacement so none can retain
+    # an obsolete shared-network ID. Volumes, keys and holder remain intact.
+    state = validate(root)
+    if any(container['running'] for container in state['containers']):
+        raise ValueError('Stop the legacy project before rebuilding')
+    for container in state['containers']:
+        if container['labels'].get('com.docker.compose.service') != 'cax':
+            own.docker('container', 'rm', container['id'])
+
+
 def main():
     root=Path(os.environ['CAX_COMPOSE_DIR'])
     action=sys.argv[1]
@@ -49,6 +61,8 @@ def main():
         if action=='reviewer':
             print('enabled' if profile['reviewers'] else 'disabled');return
         if action=='verify':return
+        if action=='prepare-recreation':
+            prepare_recreation(root);return
         if action=='legacy-inspect':
             model=subprocess.run(['bash',str(repo/'scripts/compose-runtime.sh'),'legacy-model-verified'],env={**os.environ,'CAX_COMPOSE_RUN_ID':''},capture_output=True,text=True,check=True)
             print(model.stdout.strip());return
@@ -57,6 +71,7 @@ def main():
                 if container['running']:own.docker('container','stop','--time','10',container['id'])
             state=validate(root)
         elif action=='legacy-up':
+            if any(container['running'] for container in state['containers']):raise ValueError('Stop the legacy project before rebuilding')
             childenv={**os.environ,'CAX_LEGACY_INSPECTOR':binary,'CAX_LEGACY_REVIEWERS':'enabled' if profile['reviewers'] else 'disabled','CAX_COMPOSE_RUN_ID':''}
             subprocess.run(['bash',str(repo/'scripts/compose-runtime.sh'),'legacy-start-verified'],env=childenv,check=True)
             state=validate(root)

@@ -33,9 +33,9 @@ test('restores a session, filters, pages and decides', async () => {
  }); vi.stubGlobal('fetch',fetcher); render(<App />);
  expect(await screen.findByText('req-2')).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'Next page'}));
- await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=req-2')));
+ await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=req-2'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
  fireEvent.change(screen.getByLabelText('Status'),{target:{value:'pending'}});
- await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('status=pending')));
+ await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('status=pending'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
  fireEvent.click(screen.getByRole('button',{name:'approve'}));
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/requests/req-2/decision',expect.objectContaining({method:'POST'})));
 });
@@ -228,8 +228,8 @@ test('sign-in error is associated with both credential fields', async () => {
  vi.stubGlobal('fetch',vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})));
  render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'wrong'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
  const error=await screen.findByRole('alert');expect(error).toHaveTextContent('Sign in failed.');
- expect(screen.getByLabelText('Reviewer ID')).toHaveAccessibleDescription('Sign in failed.');
- expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Sign in failed.');
+ expect(screen.getByLabelText('Reviewer ID')).toHaveAccessibleDescription('Sign in failed. Check your credentials or connection, then try again.');
+ expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Sign in failed. Check your credentials or connection, then try again.');
 });
 
 test('restoring an active reviewer session reloads its current queue', async () => {
@@ -282,4 +282,117 @@ test('a current grant-list 401 expires the active reviewer session',async()=>{
   if(String(url).includes('/grants'))return new Response('',{status:401});
   return Response.json({items:[]});
  }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Load grants and reviews'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeVisible();expect(screen.getByRole('status')).toHaveTextContent('session expired');
+});
+
+test('rejected sign in clears the password and offers retry', async () => {
+ vi.stubGlobal('fetch',vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{if(init?.method==='POST')throw new Error('offline');return new Response('',{status:401})}));
+ render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed');expect(screen.getByLabelText('Password')).toHaveValue('');
+});
+
+test('queue parse failure offers an explicit retry', async () => {
+ let calls=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>String(url)==='/api/reviewer/session'?Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}):++calls===1?new Response('invalid',{status:200}):Response.json({items:[]})));
+ render(<App/>);expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load requests');fireEvent.click(screen.getByRole('button',{name:'Retry loading requests'}));await waitFor(()=>expect(calls).toBe(2));
+});
+
+test('lost decision response requires explicit retry with identical payload', async () => {
+ const bodies:string[]=[];let committed=0;
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
+  if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1){committed++;throw new Error('response lost')}return Response.json({id:'req',state:'approved',version:2})}
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve','deny']}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');expect(bodies).toHaveLength(1);expect(screen.getByRole('button',{name:'deny'})).toBeDisabled();
+ fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);expect(committed).toBe(1);expect(await screen.findByText(/Decision recorded/)).toBeVisible();
+});
+
+test('duplicate login submission is blocked until failure, then retry succeeds', async () => {
+ let rejectFirst!:(error:Error)=>void;let logins=0;
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='POST'){if(++logins===1)return new Promise<Response>((_,reject)=>{rejectFirst=reject});return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'})}
+  if(String(url)==='/api/reviewer/session')return new Response('',{status:401});return Response.json({items:[]});
+ }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+ expect(screen.getByRole('button',{name:'Sign in'})).toBeDisabled();fireEvent.submit(screen.getByRole('button',{name:'Sign in'}).closest('form')!);expect(logins).toBe(1);
+ await act(async()=>{rejectFirst(new Error('offline'));await Promise.resolve()});expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed');expect(screen.getByRole('button',{name:'Sign in'})).toBeEnabled();
+ fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByText('Signed in as reviewer')).toBeVisible();expect(logins).toBe(2);
+});
+
+test('a pending queue cannot hold the sign-in lock after logout', async () => {
+ let finishQueue!:(r:Response)=>void;let posts=0;
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='DELETE')return new Response(null,{status:204});
+  if(init?.method==='POST'){posts++;return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'})}
+  if(String(url)==='/api/reviewer/session')return new Response('',{status:401});
+  return new Promise<Response>(resolve=>{finishQueue=resolve});
+ }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeEnabled();
+ fireEvent.change(screen.getByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await waitFor(()=>expect(posts).toBe(2));finishQueue(Response.json({items:[]}));
+});
+
+
+test('malformed decision response is unknown and retries the same operation', async () => {
+ const bodies:string[]=[];vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
+  if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('invalid',{status:200}):Response.json({id:'req',state:'approved',version:2})}
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
+});
+
+test('unreadable login response clears credentials and permits a new attempt', async () => {
+ let attempts=0;vi.stubGlobal('fetch',vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='POST')return ++attempts===1?new Response('invalid',{status:200}):Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});
+  if(attempts===0)return new Response('',{status:401});return Response.json({items:[]});
+ }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed');expect(screen.getByLabelText('Password')).toHaveValue('');fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByText('Signed in as reviewer')).toBeVisible();
+});
+
+test('queue network failure after logout cannot display an error or private data', async () => {
+ let rejectQueue!:(e:Error)=>void;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='DELETE')return new Response(null,{status:204});if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});return new Promise<Response>((_,reject)=>{rejectQueue=reject});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));await screen.findByRole('button',{name:'Sign in'});await act(async()=>{rejectQueue(new Error('offline'));await Promise.resolve()});expect(screen.queryByRole('alert')).toBeNull();expect(screen.queryByRole('heading',{name:'Requests'})).toBeNull();
+});
+
+test('server error during decision retains the same retry payload', async () => {
+ const bodies:string[]=[];vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
+  if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('',{status:503}):Response.json({id:'req',state:'approved',version:2})}
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
+});
+
+test('unknown decision is cleared on session expiry and never replayed after a new login', async () => {
+ const bodies:string[]=[];let sessions=0;
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(String(url)==='/api/reviewer/session')return ++sessions===1?Response.json({id:'first',roles:['reviewer'],csrf:'one'}):Response.json({id:'second',roles:['reviewer'],csrf:'two'});
+  if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1)throw new Error('response lost');return new Response('',{status:401})}
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeVisible();
+ fireEvent.change(screen.getByLabelText('Reviewer ID'),{target:{value:'second'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByText('Signed in as second')).toBeVisible();expect(screen.queryByRole('button',{name:'Retry decision'})).toBeNull();expect(bodies).toHaveLength(2);
+});
+
+test('signing out while a decision is unknown clears the retry without resubmitting', async () => {
+ let decisions=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='DELETE')return new Response(null,{status:204});
+  if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
+  if(init?.method==='POST'){decisions++;throw new Error('response lost')}
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Sign out'}));await screen.findByRole('button',{name:'Sign in'});expect(screen.queryByRole('button',{name:'Retry decision'})).toBeNull();expect(screen.queryByText('req')).toBeNull();expect(decisions).toBe(1);
+});
+
+test('sign-in remains serialized until its response body has been parsed', async () => {
+ let finishBody!:(session:{id:string;roles:string[];csrf:string})=>void;let calls=0;
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  if(init?.method==='POST'){calls++;return {ok:true,json:()=>new Promise(resolve=>{finishBody=resolve})} as Response}
+  if(String(url)==='/api/reviewer/session')return new Response('',{status:401});return Response.json({items:[]});
+ }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await waitFor(()=>expect(finishBody).toBeTypeOf('function'));
+ fireEvent.submit(screen.getByRole('button',{name:'Sign in'}).closest('form')!);expect(calls).toBe(1);expect(screen.getByRole('button',{name:'Sign in'})).toBeDisabled();
+ await act(async()=>{finishBody({id:'reviewer',roles:['viewer'],csrf:'token'});await Promise.resolve()});expect(await screen.findByText('Signed in as reviewer')).toBeVisible();
+});
+
+test('queue and request detail use the installed reviewer session binding',async()=>{
+ const calls:Array<{url:string;token:string|null}>=[];
+ vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+  const path=String(url);if(path==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'bound-token'});
+  calls.push({url:path,token:new Headers(init?.headers).get('X-CSRF-Token')});
+  if(path.startsWith('/api/reviewer/v2/requests/'))return Response.json({id:'req',state:'pending',version:1,prompt_version:0,prompt:'',response:''});
+  return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]});
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'View information for req'}));await screen.findByText('Prompt: None');
+ expect(calls.map(x=>x.token)).toEqual(['bound-token','bound-token']);
 });

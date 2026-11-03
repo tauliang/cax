@@ -1,0 +1,14 @@
+
+> agency-reviewer-web@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../../../../private/tmp/cax-reviewer-cookie.mSt3U5/assets/index.html                   0.35 kB │ gzip:  0.25 kB
+../../../../../../../private/tmp/cax-reviewer-cookie.mSt3U5/assets/assets/index-5snlKmmg.css    0.63 kB │ gzip:  0.36 kB
+../../../../../../../private/tmp/cax-reviewer-cookie.mSt3U5/assets/assets/index-CtXjsvl3.js   231.05 kB │ gzip: 71.97 kB
+
+[32m✓ built in 57ms[39m

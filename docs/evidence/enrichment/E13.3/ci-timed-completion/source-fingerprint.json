@@ -1,0 +1,6 @@
+{
+  "base_commit": "4e0f3a28b3f913732b2819ee9289d3cf037ed2b7",
+  "scope": "current code/build/test inventory; only timed browser test differs from the prior hosted source",
+  "file_count": 322,
+  "aggregate_sha256": "2b532cfdcdb73c65303f5bdafc8dd7491e88e061dc1c6d6d8807e097e6a14327"
+}

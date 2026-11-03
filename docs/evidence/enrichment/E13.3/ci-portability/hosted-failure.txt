@@ -1,0 +1,19 @@
+verify	Owned database conformance and complete Go coverage	﻿2026-11-02T06:35:11.3399062Z ##[group]Run python3 scripts/conformance.py --test-all --report /tmp/cax-conformance-summary.txt
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3399829Z [36;1mpython3 scripts/conformance.py --test-all --report /tmp/cax-conformance-summary.txt[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3400406Z [36;1mgo tool cover -func=coverage/go.out | tee coverage/go-summary.txt[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3401042Z [36;1mpython3 scripts/check-coverage.py coverage/go.out[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3421546Z shell: /usr/bin/bash -e {0}
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3421804Z env:
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3422002Z   USER: runner
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.3422203Z ##[endgroup]
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4633374Z Traceback (most recent call last):
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4635069Z   File "/home/runner/work/cax/cax/scripts/conformance.py", line 120, in <module>
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4638316Z     raise SystemExit(main())
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4638920Z                      ^^^^^^
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4639671Z   File "/home/runner/work/cax/cax/scripts/conformance.py", line 47, in main
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4640773Z     root = Path(tempfile.mkdtemp(prefix='cax-conformance-', dir='/private/tmp'))
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4642079Z                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4642802Z   File "/usr/lib/python3.12/tempfile.py", line 523, in mkdtemp
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4643406Z     _os.mkdir(file, 0o700)
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4644331Z FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/cax-conformance-r9sou4eq'
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:35:11.4848297Z ##[error]Process completed with exit code 1.

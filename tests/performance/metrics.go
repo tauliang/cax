@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"os/exec"
 	"strconv"
@@ -112,9 +113,8 @@ func resources(ctx context.Context, pids []int, label string) Resources {
 		return result
 	}
 	result.Processes, err = parsePS(string(output))
-	if err != nil {
-		result.Processes = []Process{}
-		result.Error = "process metrics unavailable"
+	if err != nil || len(result.Processes) != len(pids) {
+		result.Error = "one or more process metrics unavailable"
 	}
 	return result
 }
@@ -134,4 +134,70 @@ func idleBaseline(before, after Resources) []IdleProcess {
 		}
 	}
 	return result
+}
+
+// Metric snapshots are aggregate-only and scoped to the configured public services.
+type PerformanceValues struct {
+	CacheHits          uint64 `json:"cache_hits"`
+	CacheMisses        uint64 `json:"cache_misses"`
+	FetchExecutions    uint64 `json:"fetch_executions"`
+	AgencyHTTPAttempts uint64 `json:"agency_http_attempts"`
+}
+type PerformanceSnapshot struct {
+	At       time.Time                    `json:"at"`
+	Services map[string]PerformanceValues `json:"services"`
+}
+type PerformanceWindow struct {
+	Name   string              `json:"name"`
+	Before PerformanceSnapshot `json:"before"`
+	After  PerformanceSnapshot `json:"after"`
+}
+
+func readPerformanceMetrics(ctx context.Context, client *http.Client, origin string, allowed map[string]bool) (PerformanceSnapshot, error) {
+	result := PerformanceSnapshot{}
+	req, err := http.NewRequestWithContext(ctx, "GET", origin+"/internal/v1/performance-metrics", nil)
+	if err != nil {
+		return result, errors.New("invalid performance metrics origin")
+	}
+	response, err := client.Do(req)
+	if err != nil {
+		return result, errors.New("performance metrics unavailable")
+	}
+	type wireValues struct {
+		CacheHits          *uint64 `json:"cache_hits"`
+		CacheMisses        *uint64 `json:"cache_misses"`
+		FetchExecutions    *uint64 `json:"fetch_executions"`
+		AgencyHTTPAttempts *uint64 `json:"agency_http_attempts"`
+	}
+	var data struct {
+		Services map[string]wireValues `json:"services"`
+	}
+	if decodeResponse(response, &data) != nil || len(data.Services) != len(allowed) || len(data.Services) < 1 || len(data.Services) > 4 {
+		return result, errors.New("invalid performance metrics response")
+	}
+	result.Services = make(map[string]PerformanceValues, len(data.Services))
+	for id, value := range data.Services {
+		if !allowed[id] {
+			return result, errors.New("unexpected performance metric service")
+		}
+		if value.CacheHits == nil || value.CacheMisses == nil || value.FetchExecutions == nil || value.AgencyHTTPAttempts == nil {
+			return result, errors.New("missing performance metric counter")
+		}
+		result.Services[id] = PerformanceValues{*value.CacheHits, *value.CacheMisses, *value.FetchExecutions, *value.AgencyHTTPAttempts}
+	}
+	result.At = time.Now().UTC()
+	return result, nil
+}
+
+func validatePerformanceWindow(window PerformanceWindow) error {
+	if window.Name == "" || window.Before.At.IsZero() || window.After.At.Before(window.Before.At) || len(window.Before.Services) < 1 || len(window.Before.Services) > 4 || len(window.Before.Services) != len(window.After.Services) {
+		return errors.New("invalid performance counter window")
+	}
+	for id, before := range window.Before.Services {
+		after, ok := window.After.Services[id]
+		if !ok || after.CacheHits < before.CacheHits || after.CacheMisses < before.CacheMisses || after.FetchExecutions < before.FetchExecutions || after.AgencyHTTPAttempts < before.AgencyHTTPAttempts {
+			return errors.New("performance counters reset or changed")
+		}
+	}
+	return nil
 }

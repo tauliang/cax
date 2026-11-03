@@ -4,12 +4,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from supervisor import short_temp_parent
 
 REPO=Path(__file__).resolve().parents[2]
 
 class RealProfileGuardTests(unittest.TestCase):
     def test_human_script_rejects_fixture_without_provider_requests_or_mutating_state(self):
-        with tempfile.TemporaryDirectory(prefix='cax-t14-real-guard-',dir='/private/tmp') as temporary:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-real-guard-',dir=short_temp_parent()) as temporary:
             parent=Path(temporary);root=parent/'fixture';root.mkdir(mode=0o700)
             binary=parent/'devsetup'
             env={key:os.environ[key] for key in ('PATH','HOME','TMPDIR') if key in os.environ};env['GOCACHE']='/tmp/cax-go-cache'
@@ -25,7 +26,7 @@ class RealProfileGuardTests(unittest.TestCase):
 
     def test_operator_wrapper_excludes_provider_and_database_credentials(self):
         import json
-        with tempfile.TemporaryDirectory(prefix='cax-t14-role-',dir='/private/tmp') as temporary:
+        with tempfile.TemporaryDirectory(prefix='cax-t14-role-',dir=short_temp_parent()) as temporary:
             root=Path(temporary);(root/'bin').mkdir()
             (root/'local.env').write_text("export CAX_MODE='local'\nexport CAX_OPERATOR_TOKEN_A='synthetic-operator-only'\nexport LOGIN_GOV_PRIVATE_KEY_FILE='synthetic-gateway-only'\nexport CAX_AGENCY_A_DSN='synthetic-db-only'\n")
             (root/'local.env').chmod(0o600)

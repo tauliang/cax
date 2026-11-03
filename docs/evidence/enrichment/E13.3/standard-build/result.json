@@ -1,0 +1,11 @@
+{
+  "command": "docker build --progress=plain --build-arg SERVICE=cax --build-arg CAX_PROJECT=<unique> --build-arg CAX_RUN_ID=<unique> --tag <unique>:local --file <private-context>/deploy/Dockerfile <private-context>",
+  "timeout_seconds": 180,
+  "elapsed_seconds": 180.05299195900443,
+  "exit_code": 130,
+  "timed_out": true,
+  "image_tag": "cax-standard-current-48bf87727a9a:local",
+  "project": "cax-standard-current-48bf87727a9a",
+  "local_only": true,
+  "image_published": false
+}

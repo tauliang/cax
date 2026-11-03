@@ -1,0 +1,7 @@
+{
+  "private_context_owner_mode_and_processes_verified": true,
+  "private_root_removed": true,
+  "unique_image_tag_absent": true,
+  "unique_project_containers_volumes_networks_absent": true,
+  "shared_buildkit_cache_not_pruned": true
+}

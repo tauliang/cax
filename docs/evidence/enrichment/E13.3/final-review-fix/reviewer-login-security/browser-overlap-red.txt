@@ -1,0 +1,31 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:7:1 › overlapping successful sign-ins cannot mismatch displayed reviewer and browser cookie (293ms)
+
+
+  1) [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:7:1 › overlapping successful sign-ins cannot mismatch displayed reviewer and browser cookie
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "A",
+    +   "B",
+      ]
+
+      38 |   await expect(page.getByRole('heading',{name:'Requests'})).toBeVisible();
+      39 |   await page.getByLabel('Status').selectOption('pending');await expect(page.getByText('request-A')).toBeVisible();
+    > 40 |   expect(posts).toEqual(['A']);await expect(page.getByText('Signed in as A')).toBeVisible();
+         |                 ^
+      41 |   await page.getByRole('button',{name:'approve'}).click();await expect(page.getByText(/Decision recorded/)).toBeVisible();
+      42 |  } finally {release();await new Promise<void>((r,reject)=>server.close(e=>e?reject(e):r()))}
+      43 | });
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-login-race.spec.ts:40:17
+
+    Error Context: web/test-results/reviewer-login-race-overla-f1f83-reviewer-and-browser-cookie-reviewer-cookie-http/error-context.md
+
+  1 failed
+    [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:7:1 › overlapping successful sign-ins cannot mismatch displayed reviewer and browser cookie

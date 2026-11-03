@@ -35,6 +35,7 @@ type Agency struct {
 }
 type Options struct {
 	LifecycleEvents                         bool
+	PerformanceMetrics                      bool
 	CSPID                                   string
 	VerificationContinuation                bool
 	FederationV2                            bool
@@ -61,8 +62,9 @@ type consent struct {
 	ExpiresAt time.Time
 }
 type cachedStatus struct {
-	Status    contracts.ServiceStatus
-	ExpiresAt time.Time
+	Status        contracts.ServiceStatus
+	ExpiresAt     time.Time
+	FetchSequence uint64
 }
 type session struct {
 	EventStreams map[string]eventStream
@@ -112,12 +114,15 @@ type informationHandoff struct {
 }
 type route struct {
 	Agency
-	client    *http.Client
-	mu        sync.Mutex
-	failures  int
-	openUntil time.Time
+	client      *http.Client
+	mu          sync.Mutex
+	failures    int
+	openUntil   time.Time
+	performance performanceCounters
 }
 type Server struct {
+	statusSequenceMu             sync.Mutex
+	statusSequence               uint64
 	eventMu                      sync.Mutex
 	eventReceipts                map[string]eventReceipt
 	opts                         Options
@@ -325,7 +330,7 @@ func (s *Server) cookie(name, value string, lifetime time.Duration) *http.Cookie
 	return cookie
 }
 func (s *Server) load(id string) (session, bool) {
-	state, ok := s.sessions.Get(id)
+	state, ok := s.sessions.Peek(id)
 	if !ok {
 		return session{}, false
 	}
@@ -340,7 +345,11 @@ func (s *Server) browser(r *http.Request) (string, session, bool) {
 	if err != nil || !opaque(cookie.Value, 32, 128) {
 		return "", session{}, false
 	}
-	state, ok := s.load(cookie.Value)
+	state, ok := s.sessions.Get(cookie.Value)
+	if ok && !s.opts.Now().Before(state.ExpiresAt) {
+		s.sessions.Delete(cookie.Value)
+		return cookie.Value, session{}, false
+	}
 	return cookie.Value, state, ok
 }
 func (s *Server) authenticate(w http.ResponseWriter, r *http.Request, mutation bool) (string, session, bool) {

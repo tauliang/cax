@@ -1,0 +1,50 @@
+=== RUN   TestCacheCoalescingAndCircuitIsolation
+--- PASS: TestCacheCoalescingAndCircuitIsolation (0.52s)
+=== RUN   TestLateCapturedCacheMissReusesCompletedFlight
+--- PASS: TestLateCapturedCacheMissReusesCompletedFlight (0.17s)
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/revision
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/binding
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-withdrawn
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-expired
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/session-removed
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/service-not-ready
+--- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges (1.10s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/revision (0.16s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/binding (0.17s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-withdrawn (0.17s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-expired (0.23s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/session-removed (0.17s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/service-not-ready (0.20s)
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult/newer-succeeds
+=== RUN   TestOlderFlightCannotOverwriteNewerManualResult/newer-fails
+--- PASS: TestOlderFlightCannotOverwriteNewerManualResult (0.63s)
+    --- PASS: TestOlderFlightCannotOverwriteNewerManualResult/newer-succeeds (0.34s)
+    --- PASS: TestOlderFlightCannotOverwriteNewerManualResult/newer-fails (0.29s)
+=== RUN   TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache
+=== RUN   TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache/revision
+=== RUN   TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache/logout
+--- PASS: TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache (0.45s)
+    --- PASS: TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache/revision (0.23s)
+    --- PASS: TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache/logout (0.21s)
+=== RUN   TestStatusFetchSequenceExhaustionFailsClosed
+--- PASS: TestStatusFetchSequenceExhaustionFailsClosed (0.25s)
+=== RUN   TestManualRefreshDoesNotJoinCacheReuseFlight
+--- PASS: TestManualRefreshDoesNotJoinCacheReuseFlight (0.28s)
+=== RUN   TestLateCacheRecheckDoesNotExtendSessionIdle
+--- PASS: TestLateCacheRecheckDoesNotExtendSessionIdle (0.34s)
+=== RUN   TestManualRefreshBypassesCachedAgencyDecision
+--- PASS: TestManualRefreshBypassesCachedAgencyDecision (0.38s)
+=== RUN   TestFixturePerformanceMetricsCountCacheAndFailedAgencyAttempts
+--- PASS: TestFixturePerformanceMetricsCountCacheAndFailedAgencyAttempts (0.52s)
+=== RUN   TestFixturePerformanceMetricsRequireInternalOperator
+=== RUN   TestFixturePerformanceMetricsRequireInternalOperator/agency
+=== RUN   TestFixturePerformanceMetricsRequireInternalOperator/operator
+--- PASS: TestFixturePerformanceMetricsRequireInternalOperator (0.49s)
+    --- PASS: TestFixturePerformanceMetricsRequireInternalOperator/agency (0.01s)
+    --- PASS: TestFixturePerformanceMetricsRequireInternalOperator/operator (0.00s)
+=== RUN   TestFixturePerformanceMetricsCountSingleflightExecution
+--- PASS: TestFixturePerformanceMetricsCountSingleflightExecution (0.20s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	6.650s

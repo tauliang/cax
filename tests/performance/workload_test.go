@@ -23,7 +23,7 @@ func (f *localFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	switch r.URL.Path {
 	case "/api/catalog":
-		_ = json.NewEncoder(w).Encode(contracts.Catalog{Services: []contracts.Service{{Id: "retirement", Simulation: true}, {Id: "health", Simulation: true}}, Bundles: []contracts.Bundle{}})
+		_ = json.NewEncoder(w).Encode(contracts.Catalog{Services: []contracts.Service{{Id: "retirement", Simulation: true}, {Id: "health", Simulation: true}}, Bundles: []contracts.Bundle{{Id: "test", ServiceIds: []string{"retirement", "health"}}}})
 	case "/auth/login":
 		http.SetCookie(w, &http.Cookie{Name: "flow", Value: "private-flow", Path: "/"})
 		http.Redirect(w, r, f.gateway+"/auth/start?transaction=private-transaction", 302)
@@ -160,5 +160,79 @@ func TestPhaseMaintainsScheduledCountAndSeparatesColdRequests(t *testing.T) {
 	result = runPhase(ctx, []browserSession{browser}, f.base, "cancelled", false, 20, time.Second, 2)
 	if result.Completed != 0 {
 		t.Fatal("cancelled workload issued requests")
+	}
+}
+
+func TestPhaseRecordsExactScheduleAndActualWindow(t *testing.T) {
+	f := &localFixture{base: "http://cax.localhost:8080", gateway: "http://gateway.localhost:8081", provider: "http://127.0.0.1:8089"}
+	browser, err := authenticate(context.Background(), fixtureClient(t, f), f.base, []string{"retirement", "health"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := runPhase(context.Background(), []browserSession{browser}, f.base, "warm", false, 20, 200*time.Millisecond, 2)
+	if p.Scheduled != 4 || p.Scheduled != p.Completed+p.Dropped {
+		t.Fatalf("incorrect schedule: %+v", p)
+	}
+	if p.StartedAt.IsZero() || p.EndedAt.Sub(p.StartedAt) < 200*time.Millisecond || p.DrainedAt.Before(p.EndedAt) {
+		t.Fatalf("missing actual phase bounds: %+v", p)
+	}
+}
+
+func TestSetupReportsOnlySanitizedFailureStages(t *testing.T) {
+	transport := testTransport{http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusServiceUnavailable) })}
+	_, result := setupBrowsers(context.Background(), transport, "http://cax.localhost", []string{"a", "b"}, 2)
+	if result.Failures != 2 || result.FailureStages["fixture_selection_http_503"] != 2 {
+		t.Fatalf("unexpected setup failure aggregation: %+v", result)
+	}
+}
+
+func TestBundleSelectionsCoverEveryBundleAndRejectUnknownService(t *testing.T) {
+	catalog := contracts.Catalog{Services: []contracts.Service{{Id: "a", Simulation: true}, {Id: "b", Simulation: true}}, Bundles: []contracts.Bundle{{Id: "one", ServiceIds: []string{"a"}}, {Id: "two", ServiceIds: []string{"b"}}}}
+	selections, counts, err := bundleSelections(catalog, 4)
+	if err != nil || len(selections) != 4 || counts["one"] != 2 || counts["two"] != 2 || selections[0][0] != "a" || selections[1][0] != "b" {
+		t.Fatalf("bundle allocation: %v %v %v", selections, counts, err)
+	}
+	catalog.Bundles[1].ServiceIds = []string{"unknown"}
+	if _, _, err := bundleSelections(catalog, 4); err == nil {
+		t.Fatal("unknown service accepted")
+	}
+}
+
+func TestDashboardRecordsResponseBodyBytes(t *testing.T) {
+	f := &localFixture{base: "http://cax.localhost:8080", gateway: "http://gateway.localhost:8081", provider: "http://127.0.0.1:8089"}
+	browser, err := authenticate(context.Background(), fixtureClient(t, f), f.base, []string{"retirement", "health"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sample := dashboard(context.Background(), browser, f.base, false, 2)
+	if !sample.Success || sample.ResponseBodyBytes < 1 {
+		t.Fatalf("dashboard body was not measured: %+v", sample)
+	}
+}
+
+func TestPerformanceMetricsSnapshotRejectsMalformedAndUnexpectedServices(t *testing.T) {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"services":{"demo-a":{"cache_hits":2,"cache_misses":3,"fetch_executions":2,"agency_http_attempts":1}}}`))
+	})
+	client := &http.Client{Transport: testTransport{handler}}
+	got, err := readPerformanceMetrics(context.Background(), client, "https://cax.localhost:9443", map[string]bool{"demo-a": true})
+	if err != nil || got.Services["demo-a"].CacheHits != 2 || got.Services["demo-a"].AgencyHTTPAttempts != 1 {
+		t.Fatalf("snapshot: %+v %v", got, err)
+	}
+	if _, err = readPerformanceMetrics(context.Background(), client, "https://cax.localhost:9443", map[string]bool{"demo-b": true}); err == nil {
+		t.Fatal("unexpected service admitted")
+	}
+	bad := &http.Client{Transport: testTransport{http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"services":{"demo-a":{"secret":"private-canary"}}}`))
+	})}}
+	if _, err = readPerformanceMetrics(context.Background(), bad, "https://cax.localhost:9443", map[string]bool{"demo-a": true}); err == nil {
+		t.Fatal("unknown private metric admitted")
+	}
+	missing := &http.Client{Transport: testTransport{http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"services":{"demo-a":{"cache_hits":1}}}`))
+	})}}
+	if _, err = readPerformanceMetrics(context.Background(), missing, "https://cax.localhost:9443", map[string]bool{"demo-a": true}); err == nil {
+		t.Fatal("missing metric counters accepted")
 	}
 }

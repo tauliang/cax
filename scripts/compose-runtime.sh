@@ -215,6 +215,7 @@ case "$action" in
     if [ "${CAX_COMPOSE_FIXTURE_ARTIFACTS:-}" = true ]; then python3 scripts/compose-artifacts.py --legacy-fixture; fi
     compose config --quiet
     compose --profile tools build cax fixture gateway agency-a operator
+    python3 scripts/compose-legacy.py prepare-recreation
     compose up -d cax postgres fixture
     fixture_health
     if [ -f "$CAX_COMPOSE_DIR/env/agency-c.env" ]; then compose up -d gateway agency-a agency-b agency-c agency-d; else compose up -d gateway agency-a agency-b; fi

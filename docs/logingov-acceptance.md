@@ -1,5 +1,14 @@
 # Login.gov implementation and acceptance ledger
 
+This page and its 28-story table describe the historical MVP Login.gov
+increment, including the historical 218/245 baseline count. The current 15
+E9–E13 stories are tracked in the [enrichment acceptance ledger](enrichment-acceptance.md),
+[169-criterion matrix](evidence/enrichment/criterion-matrix.csv), and
+[integrated E13.3 evidence](evidence/enrichment/E13.3.md). Do not combine these
+unreconciled counts. Actual account continuity and certificate rotation,
+independent human review, hosted CI and private deployment remain open; ID.me
+live work remains on hold.
+
 This increment adds configurable Login.gov sandbox basic sign-in to PR #38.
 All 28 versioned stories now include explicit Login.gov acceptance criteria,
 and their GitHub issues share the same checklists. Pending ID.me requirements

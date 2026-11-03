@@ -1,0 +1,114 @@
+logingov: reviewer
+
+Running 5 tests using 1 worker
+
+[1/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:41:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+  1) [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:41:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   200,
+    -   204,
+    -   204,
+    +   400,
+    +   0,
+    +   0,
+      ]
+
+      20 |    const session=await login.json();const created=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},body:JSON.stringify({...second,roles:['reviewer']})});
+      21 |    const out=await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':session.csrf}});return [login.status,created.status,out.status];
+    > 22 |   },{admin,second});expect(result).toEqual([200,204,204]);
+         |                                    ^
+      23 |  } finally {await page.close()}
+      24 |  return [first,second];
+      25 | }
+        at identities (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:22:36)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:42:14
+
+    Error Context: web/test-results/reviewer-multitab-sequenti-faad0-ing-out-the-active-reviewer-reviewer-native/error-context.md
+
+
+[2/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+  2) [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   200,
+    -   204,
+    -   204,
+    +   400,
+    +   0,
+    +   0,
+      ]
+
+      20 |    const session=await login.json();const created=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},body:JSON.stringify({...second,roles:['reviewer']})});
+      21 |    const out=await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':session.csrf}});return [login.status,created.status,out.status];
+    > 22 |   },{admin,second});expect(result).toEqual([200,204,204]);
+         |                                    ^
+      23 |  } finally {await page.close()}
+      24 |  return [first,second];
+      25 | }
+        at identities (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:22:36)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:66:15
+
+    Error Context: web/test-results/reviewer-multitab-out-of-o-5eb73-when-first-response-is-late-reviewer-native/error-context.md
+
+
+[3/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+  3) [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   200,
+    -   204,
+    -   204,
+    +   400,
+    +   0,
+    +   0,
+      ]
+
+      20 |    const session=await login.json();const created=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},body:JSON.stringify({...second,roles:['reviewer']})});
+      21 |    const out=await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':session.csrf}});return [login.status,created.status,out.status];
+    > 22 |   },{admin,second});expect(result).toEqual([200,204,204]);
+         |                                    ^
+      23 |  } finally {await page.close()}
+      24 |  return [first,second];
+      25 | }
+        at identities (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:22:36)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-multitab.spec.ts:66:15
+
+    Error Context: web/test-results/reviewer-multitab-out-of-o-c1fc7-hen-second-response-is-late-reviewer-native/error-context.md
+
+
+[4/5] [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+[5/5] [reviewer-native] › web/e2e/reviewer.spec.ts:56:1 › credential entry failures expose only a sanitized error
+  3 failed
+    [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:41:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+    [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+    [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+  2 passed (4.8s)
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m133[0m, in [35m<module>[0m
+    if __name__ == '__main__': [31mmain[0m[1;31m()[0m
+                               [31m~~~~[0m[1;31m^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m121[0m, in [35mmain[0m
+    [31mrun_group[0m[1;31m(root, args.base_port, args.pg_port, provider, config)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m65[0m, in [35mrun_group[0m
+    [31mrun_browser[0m[1;31m(command, env, root, counts[config])[0m
+    [31m~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m44[0m, in [35mrun_browser[0m
+    raise RuntimeError('browser group failed or did not produce its private report')
+[1;35mRuntimeError[0m: [35mbrowser group failed or did not produce its private report[0m

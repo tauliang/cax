@@ -1,0 +1,71 @@
+verify	Owned database conformance and complete Go coverage	﻿2026-11-02T06:46:56.8547175Z ##[group]Run python3 scripts/conformance.py --test-all --report /tmp/cax-conformance-summary.txt
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8548388Z [36;1mpython3 scripts/conformance.py --test-all --report /tmp/cax-conformance-summary.txt[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8550111Z [36;1mgo tool cover -func=coverage/go.out | tee coverage/go-summary.txt[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8551156Z [36;1mpython3 scripts/check-coverage.py coverage/go.out[0m
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8574290Z shell: /usr/bin/bash -e {0}
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8574570Z env:
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8574769Z   USER: runner
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:46:56.8574983Z ##[endgroup]
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7780304Z go: downloading github.com/go-jose/go-jose/v4 v4.1.7
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7781480Z go: downloading github.com/jackc/pgx/v5 v5.12.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7782397Z go: downloading github.com/open-policy-agent/opa v1.22.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7783216Z go: downloading golang.org/x/crypto v0.57.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7783995Z go: downloading github.com/coreos/go-oidc/v3 v3.21.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7784770Z go: downloading golang.org/x/oauth2 v0.37.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7785607Z go: downloading github.com/jackc/puddle/v2 v2.2.3
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7786381Z go: downloading github.com/jackc/pgpassfile v1.0.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7787376Z go: downloading github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7788304Z go: downloading github.com/gobwas/glob v1.0.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7789295Z go: downloading github.com/lestrrat-go/jwx/v3 v3.3.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7790081Z go: downloading google.golang.org/protobuf v1.36.12
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7790844Z go: downloading github.com/cespare/xxhash/v2 v2.3.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7791640Z go: downloading github.com/vektah/gqlparser/v2 v2.5.58
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7792522Z go: downloading github.com/yashtewari/glob-intersection v0.2.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7793373Z go: downloading github.com/lestrrat-go/option/v2 v2.0.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7794152Z go: downloading github.com/lestrrat-go/dsig v1.4.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7794918Z go: downloading github.com/valyala/fastjson v1.6.10
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7795765Z go: downloading github.com/lestrrat-go/blackmagic v1.0.4
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7796573Z go: downloading github.com/lestrrat-go/httprc/v3 v3.0.6
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7797582Z go: downloading github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7798506Z go: downloading github.com/google/uuid v1.6.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7799510Z go: downloading github.com/lestrrat-go/httpcc v1.0.1
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7800547Z go: downloading github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7801525Z go: downloading github.com/sirupsen/logrus v1.10.2
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7802355Z go: downloading github.com/agnivade/levenshtein v1.2.1
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7803104Z go: downloading golang.org/x/sys v0.48.0
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7804014Z ok  	github.com/tauliang/cax/api	1.531s	coverage: 75.0% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7805021Z ok  	github.com/tauliang/cax/cmd/cax	5.779s	coverage: 86.8% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7806116Z ok  	github.com/tauliang/cax/cmd/conformance	17.277s	coverage: 71.4% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7807230Z ok  	github.com/tauliang/cax/cmd/democtl	20.774s	coverage: 88.9% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7808307Z ok  	github.com/tauliang/cax/cmd/devsetup	9.225s	coverage: 92.5% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7809613Z ok  	github.com/tauliang/cax/cmd/fixture-idp	1.657s	coverage: 90.8% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7810695Z ok  	github.com/tauliang/cax/cmd/gateway	10.969s	coverage: 93.3% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7811786Z ok  	github.com/tauliang/cax/cmd/mock-agency	23.823s	coverage: 85.6% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7812975Z ok  	github.com/tauliang/cax/examples/agency-adapter	1.799s	coverage: 68.8% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7814317Z --- FAIL: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.51s)
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7818132Z     delivery_test.go:177: committed notification failed 59.999999384s
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7819661Z FAIL
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7820753Z coverage: 86.1% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7821480Z FAIL	github.com/tauliang/cax/internal/agency	38.813s
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7822522Z ok  	github.com/tauliang/cax/internal/agencyhttp	27.756s	coverage: 85.2% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7823771Z ok  	github.com/tauliang/cax/internal/config	1.017s	coverage: 100.0% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7825151Z ok  	github.com/tauliang/cax/internal/contracts	1.017s	coverage: 15.4% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7826349Z ok  	github.com/tauliang/cax/internal/deployment	102.508s	coverage: 88.5% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7827606Z ok  	github.com/tauliang/cax/internal/federation	1.120s	coverage: 91.4% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7829082Z ok  	github.com/tauliang/cax/internal/fixtureidp	4.730s	coverage: 85.4% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7830315Z ok  	github.com/tauliang/cax/internal/gateway	111.402s	coverage: 90.9% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7831350Z ?   	github.com/tauliang/cax/internal/identity	[no test files]
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7832405Z ok  	github.com/tauliang/cax/internal/idme	4.472s	coverage: 84.5% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7833569Z ok  	github.com/tauliang/cax/internal/logingov	11.184s	coverage: 90.1% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7834759Z ok  	github.com/tauliang/cax/internal/portal	80.352s	coverage: 87.0% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7835961Z ok  	github.com/tauliang/cax/internal/reviewer	1.023s	coverage: 53.2% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7837133Z ok  	github.com/tauliang/cax/internal/runtimeapp	6.009s	coverage: 91.1% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7838398Z ok  	github.com/tauliang/cax/internal/synthetic	1.891s	coverage: 92.5% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7839917Z ok  	github.com/tauliang/cax/internal/transient	1.025s	coverage: 86.9% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7841209Z ok  	github.com/tauliang/cax/internal/transport	1.146s	coverage: 86.6% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7842456Z ok  	github.com/tauliang/cax/internal/trust	5.205s	coverage: 89.7% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7843686Z ok  	github.com/tauliang/cax/tests/conformance	22.538s	coverage: 83.9% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7844876Z ok  	github.com/tauliang/cax/tests/performance	1.793s	coverage: 81.9% of statements
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7845783Z FAIL
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7846751Z Owned synthetic processes stopped and verified; private keys/data removed.
+verify	Owned database conformance and complete Go coverage	2026-11-02T06:53:24.7931087Z ##[error]Process completed with exit code 1.

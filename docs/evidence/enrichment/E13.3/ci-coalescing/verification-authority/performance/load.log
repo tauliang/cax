@@ -1,0 +1,5 @@
+Local synthetic fixture workload; no real ID.me authentication. Measuring idle baseline.
+Authenticating 200 synthetic sessions and explicitly consenting to bundle-selected simulated services.
+Authenticated 200 sessions. Login setup 109.89s; cache warmup 0.36s. Starting warm-cache phase.
+Starting uncached phase with explicit no-cache directives.
+Workload complete. Raw timing/count/process results contain no cookies or authentication codes.

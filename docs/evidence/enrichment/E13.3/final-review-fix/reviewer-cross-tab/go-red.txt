@@ -1,0 +1,5 @@
+--- FAIL: TestReviewerBindingRejectsStaleCookieAcrossTabsWithoutTouchingIdle (0.00s)
+    reviewer_test.go:783: stale read /api/reviewer/requests: 200 cookie=[]
+FAIL
+FAIL	github.com/tauliang/cax/internal/agencyhttp	0.368s
+FAIL

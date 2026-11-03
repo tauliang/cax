@@ -1,0 +1,8 @@
+synthetic: delivery
+
+Running 1 test using 1 worker
+
+[1/1] [delivery-native] › web/e2e/delivery.spec.ts:12:1 › warm cache, reviewer approval and revocation, event delivery, normal interaction and manual refresh
+  1 passed (2.1s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-coal-journey-8jq7xE77

@@ -1,0 +1,198 @@
+verify	Isolated local full-stack journeys	﻿2026-11-02T09:53:21.2525670Z ##[group]Run python3 scripts/journeys.py
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2526012Z [36;1mpython3 scripts/journeys.py[0m
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2548399Z shell: /usr/bin/bash -e {0}
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2548638Z env:
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2548804Z   USER: runner
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2548986Z ##[endgroup]
+verify	Isolated local full-stack journeys	2026-11-02T09:53:21.2988597Z idme: real local stack: anonymous five-bundle discovery
+verify	Isolated local full-stack journeys	2026-11-02T09:53:33.5310257Z
+verify	Isolated local full-stack journeys	2026-11-02T09:53:33.5325907Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:53:33.5326187Z
+verify	Isolated local full-stack journeys	2026-11-02T09:53:33.8736780Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:169:1 › real local stack: anonymous five-bundle discovery
+verify	Isolated local full-stack journeys	2026-11-02T09:53:34.3028610Z   1 passed (990ms)
+verify	Isolated local full-stack journeys	2026-11-02T09:53:34.3215194Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:53:34.9362727Z idme: real local stack: public catalog and cancelled OIDC sign-in remain private
+verify	Isolated local full-stack journeys	2026-11-02T09:53:46.9838496Z
+verify	Isolated local full-stack journeys	2026-11-02T09:53:46.9853416Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:53:46.9853873Z
+verify	Isolated local full-stack journeys	2026-11-02T09:53:47.3059980Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:195:1 › real local stack: public catalog and cancelled OIDC sign-in remain private
+verify	Isolated local full-stack journeys	2026-11-02T09:53:48.4865190Z   1 passed (1.6s)
+verify	Isolated local full-stack journeys	2026-11-02T09:53:48.5037772Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:53:49.2684814Z idme: real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+verify	Isolated local full-stack journeys	2026-11-02T09:54:01.1118071Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:01.1121370Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:54:01.1121807Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:01.4360299Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:221:1 › real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+verify	Isolated local full-stack journeys	2026-11-02T09:54:08.6724236Z   1 passed (7.7s)
+verify	Isolated local full-stack journeys	2026-11-02T09:54:08.6894411Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:54:09.6579466Z idme: college student bundle: isolated consent, requests, approval, launch and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:54:21.9324774Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:21.9325753Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:54:21.9340516Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:22.2700246Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:299:1 › college student bundle: isolated consent, requests, approval, launch and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:54:26.0646444Z   1 passed (4.2s)
+verify	Isolated local full-stack journeys	2026-11-02T09:54:26.0812273Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:54:27.0465305Z idme: synthetic lifecycle: information response, approval and rediscovery
+verify	Isolated local full-stack journeys	2026-11-02T09:54:38.9217999Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:38.9229778Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:54:38.9230879Z
+verify	Isolated local full-stack journeys	2026-11-02T09:54:39.2670469Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:353:1 › synthetic lifecycle: information response, approval and rediscovery
+verify	Isolated local full-stack journeys	2026-11-02T09:54:45.0665047Z   1 passed (6.3s)
+verify	Isolated local full-stack journeys	2026-11-02T09:54:45.0824850Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:54:48.5556326Z idme: synthetic lifecycle: denial and information cancellation block late responses
+verify	Isolated local full-stack journeys	2026-11-02T09:55:00.8105760Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:00.8109894Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:55:00.8120651Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:01.1399600Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:392:1 › synthetic lifecycle: denial and information cancellation block late responses
+verify	Isolated local full-stack journeys	2026-11-02T09:55:04.1503328Z   1 passed (3.4s)
+verify	Isolated local full-stack journeys	2026-11-02T09:55:04.1666249Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:55:08.6389347Z idme: all five bundle reviews edit before consent and isolate overlapping connections
+verify	Isolated local full-stack journeys	2026-11-02T09:55:20.7168865Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:20.7184695Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:55:20.7185555Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:21.0734446Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:409:1 › all five bundle reviews edit before consent and isolate overlapping connections
+verify	Isolated local full-stack journeys	2026-11-02T09:55:24.7145509Z   1 passed (4.1s)
+verify	Isolated local full-stack journeys	2026-11-02T09:55:24.7316147Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:55:25.2978116Z idme: native retry generation survives two lost portal responses and a reload
+verify	Isolated local full-stack journeys	2026-11-02T09:55:37.6149456Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:37.6158511Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:55:37.6166150Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:37.9621021Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:446:1 › native retry generation survives two lost portal responses and a reload
+verify	Isolated local full-stack journeys	2026-11-02T09:55:39.4114560Z   1 passed (1.9s)
+verify	Isolated local full-stack journeys	2026-11-02T09:55:39.4273034Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:55:40.1436259Z idme: withdrawal prevents an agency response from returning through browser history
+verify	Isolated local full-stack journeys	2026-11-02T09:55:52.1889160Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:52.1902228Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:55:52.1916061Z
+verify	Isolated local full-stack journeys	2026-11-02T09:55:52.5376828Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:474:1 › withdrawal prevents an agency response from returning through browser history
+verify	Isolated local full-stack journeys	2026-11-02T09:55:55.4959956Z   1 passed (3.4s)
+verify	Isolated local full-stack journeys	2026-11-02T09:55:55.5126100Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:55:56.3799031Z logingov: real local stack: anonymous five-bundle discovery
+verify	Isolated local full-stack journeys	2026-11-02T09:56:08.6298062Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:08.6303816Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:56:08.6304373Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:08.9801431Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:169:1 › real local stack: anonymous five-bundle discovery
+verify	Isolated local full-stack journeys	2026-11-02T09:56:09.4408793Z   1 passed (907ms)
+verify	Isolated local full-stack journeys	2026-11-02T09:56:09.4578100Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:56:10.2728837Z logingov: real local stack: public catalog and cancelled OIDC sign-in remain private
+verify	Isolated local full-stack journeys	2026-11-02T09:56:22.5318180Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:22.5338504Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:56:22.5338770Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:22.8570163Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:195:1 › real local stack: public catalog and cancelled OIDC sign-in remain private
+verify	Isolated local full-stack journeys	2026-11-02T09:56:24.0595647Z   1 passed (1.6s)
+verify	Isolated local full-stack journeys	2026-11-02T09:56:24.0745831Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:56:24.8412023Z logingov: real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+verify	Isolated local full-stack journeys	2026-11-02T09:56:37.5118086Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:37.5119016Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:56:37.5119413Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:37.8627051Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:221:1 › real local stack: isolated people, pending request rediscovery, cancellation, approval, launches, revocation, and logout
+verify	Isolated local full-stack journeys	2026-11-02T09:56:43.0228797Z   1 passed (5.6s)
+verify	Isolated local full-stack journeys	2026-11-02T09:56:43.0399287Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:56:46.5614682Z logingov: college student bundle: isolated consent, requests, approval, launch and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:56:59.4273802Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:59.4288595Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:56:59.4293228Z
+verify	Isolated local full-stack journeys	2026-11-02T09:56:59.7630354Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:299:1 › college student bundle: isolated consent, requests, approval, launch and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:57:04.7049027Z   1 passed (5.4s)
+verify	Isolated local full-stack journeys	2026-11-02T09:57:04.7227335Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:57:09.2985810Z logingov: synthetic lifecycle: information response, approval and rediscovery
+verify	Isolated local full-stack journeys	2026-11-02T09:57:21.9433504Z
+verify	Isolated local full-stack journeys	2026-11-02T09:57:21.9434452Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:57:21.9435139Z
+verify	Isolated local full-stack journeys	2026-11-02T09:57:22.2712509Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:353:1 › synthetic lifecycle: information response, approval and rediscovery
+verify	Isolated local full-stack journeys	2026-11-02T09:57:27.4879716Z   1 passed (5.6s)
+verify	Isolated local full-stack journeys	2026-11-02T09:57:27.5063882Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:57:32.1324545Z logingov: synthetic lifecycle: denial and information cancellation block late responses
+verify	Isolated local full-stack journeys	2026-11-02T09:57:43.7768798Z
+verify	Isolated local full-stack journeys	2026-11-02T09:57:43.7778586Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:57:43.7783044Z
+verify	Isolated local full-stack journeys	2026-11-02T09:57:44.1034327Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:392:1 › synthetic lifecycle: denial and information cancellation block late responses
+verify	Isolated local full-stack journeys	2026-11-02T09:57:47.1672171Z   1 passed (3.5s)
+verify	Isolated local full-stack journeys	2026-11-02T09:57:47.1828321Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:57:51.7549283Z logingov: all five bundle reviews edit before consent and isolate overlapping connections
+verify	Isolated local full-stack journeys	2026-11-02T09:58:03.8425991Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:03.8426906Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:58:03.8427294Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:04.1923753Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:409:1 › all five bundle reviews edit before consent and isolate overlapping connections
+verify	Isolated local full-stack journeys	2026-11-02T09:58:07.8846664Z   1 passed (4.2s)
+verify	Isolated local full-stack journeys	2026-11-02T09:58:07.9010040Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:58:08.7165803Z logingov: native retry generation survives two lost portal responses and a reload
+verify	Isolated local full-stack journeys	2026-11-02T09:58:21.2077948Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:21.2098685Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:58:21.2099170Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:21.5470969Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:446:1 › native retry generation survives two lost portal responses and a reload
+verify	Isolated local full-stack journeys	2026-11-02T09:58:22.9951203Z   1 passed (1.9s)
+verify	Isolated local full-stack journeys	2026-11-02T09:58:23.0120197Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:58:23.8787647Z logingov: withdrawal prevents an agency response from returning through browser history
+verify	Isolated local full-stack journeys	2026-11-02T09:58:35.9640198Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:35.9655617Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:58:35.9657183Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:36.3130468Z [1/1] [local-fullstack-chrome] › web/e2e/fullstack.spec.ts:474:1 › withdrawal prevents an agency response from returning through browser history
+verify	Isolated local full-stack journeys	2026-11-02T09:58:39.2760040Z   1 passed (3.4s)
+verify	Isolated local full-stack journeys	2026-11-02T09:58:39.2935262Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:58:40.2092737Z logingov: reviewer
+verify	Isolated local full-stack journeys	2026-11-02T09:58:52.8983072Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:52.8984001Z Running 2 tests using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:58:52.8984379Z
+verify	Isolated local full-stack journeys	2026-11-02T09:58:53.1861473Z [1/2] [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+verify	Isolated local full-stack journeys	2026-11-02T09:58:54.9561983Z [2/2] [reviewer-native] › web/e2e/reviewer.spec.ts:56:1 › credential entry failures expose only a sanitized error
+verify	Isolated local full-stack journeys	2026-11-02T09:58:55.3025081Z   2 passed (2.5s)
+verify	Isolated local full-stack journeys	2026-11-02T09:58:55.3206227Z Validated 2 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:58:56.3380735Z logingov: reviewer-multitab
+verify	Isolated local full-stack journeys	2026-11-02T09:59:09.5106236Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:09.5107268Z Running 3 tests using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:59:09.5108131Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:09.8040292Z [1/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:42:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+verify	Isolated local full-stack journeys	2026-11-02T09:59:10.8933632Z [2/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:66:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+verify	Isolated local full-stack journeys	2026-11-02T09:59:11.6840446Z [3/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:66:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+verify	Isolated local full-stack journeys	2026-11-02T09:59:12.8097160Z   3 passed (3.4s)
+verify	Isolated local full-stack journeys	2026-11-02T09:59:12.8299603Z Validated 3 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:59:13.6966361Z logingov: timed
+verify	Isolated local full-stack journeys	2026-11-02T09:59:25.8693880Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:25.8694841Z Running 1 test using 1 worker
+verify	Isolated local full-stack journeys	2026-11-02T09:59:25.8695519Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:26.1521001Z [1/1] [timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.4636778Z [timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.4639818Z TIMED_JOURNEY_HTTP [{"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":200,"elapsed_ms":127},{"role":"portal","path":"/launch/retirement","method":"GET","status":303,"elapsed_ms":132},{"role":"agency","path":"/launch/start","method":"GET","status":302,"elapsed_ms":132},{"role":"portal","path":"/launch/complete","method":"GET","status":503,"elapsed_ms":138,"code":"unavailable"}]
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.4641644Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5160581Z   1) [timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5161285Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5170719Z     Error: expect(locator).toBeVisible() failed
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5171266Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5171600Z     Locator: getByRole('heading', { name: 'Demonstration resource' })
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5174337Z     Expected: visible
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5174762Z     Timeout: 5000ms
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5175097Z     Error: element(s) not found
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5175302Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5175453Z     Call log:
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5176042Z       - Expect "toBeVisible" getByRole('heading', { name: 'Demonstration resource' }) with timeout 5000ms
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5176731Z       - waiting for getByRole('heading', { name: 'Demonstration resource' })
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5177032Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5177097Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5180392Z       72 |   const observe=(r:Response)=>{const u=new URL(r.url()),path=u.pathname;if(!['/api/services/retirement/launch','/launch/retirement','/launch/start','/launch/complete','/resource'].includes(path))return;const item={role:u.origin===portal?'portal':u.origin===agency?'agency':'other',path,method:r.request().method(),status:r.status(),elapsed_ms:Date.now()-started} as typeof observed[number];observed.push(item);if(item.status>=400&&(r.headers()['content-type']??'').includes('json'))reads.push(r.json().then(v=>{if(['invalid_request','forbidden','session_expired','unavailable','conflict','not_found','agency_unavailable','verification_recovery_required'].includes(v?.code))item.code=v.code;}).catch(()=>{}));};
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5182530Z       73 |   p.on('response',observe);
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5184262Z     > 74 |   try{await p.getByRole('button',{name:'Open Retirement Services Demo'}).click();const pending=p.waitForResponse(r=>r.url().endsWith('/api/services/retirement/launch')&&r.request().method()==='POST');await p.getByRole('button',{name:'Confirm launch'}).click();expect((await pending).status()).toBe(200);await expect(p.getByRole('heading',{name:'Demonstration resource'})).toBeVisible();}
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5186599Z          |                                                                                                                                                                                                                                                                                                                                                                                     ^
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5188145Z       75 |   catch(error){await Promise.allSettled(reads);console.log('TIMED_JOURNEY_HTTP '+JSON.stringify(observed));throw error;}
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5188799Z       76 |   finally{p.off('response',observe);}
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5189146Z       77 |  }
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5189649Z         at launch (/home/runner/work/cax/cax/web/e2e/timed-grants.spec.ts:74:373)
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5190254Z         at /home/runner/work/cax/cax/web/e2e/timed-grants.spec.ts:85:109
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5190537Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5191127Z     Error Context: web/test-results/timed-grants-wall-clock-gr-a0fa6-nsion-expiry-and-revocation-timed-native/error-context.md
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5191620Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5191733Z
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5352414Z   1 failed
+verify	Isolated local full-stack journeys	2026-11-02T09:59:36.5353872Z     [timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4115100Z Traceback (most recent call last):
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4115995Z   File "/home/runner/work/cax/cax/scripts/journeys.py", line 133, in <module>
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4117090Z     if __name__ == '__main__': main()
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4117820Z                                ^^^^^^
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4118710Z   File "/home/runner/work/cax/cax/scripts/journeys.py", line 121, in main
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4119349Z     run_group(root, args.base_port, args.pg_port, provider, config)
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4119939Z   File "/home/runner/work/cax/cax/scripts/journeys.py", line 65, in run_group
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4120493Z     run_browser(command, env, root, counts[config])
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4121052Z   File "/home/runner/work/cax/cax/scripts/journeys.py", line 44, in run_browser
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4121725Z     raise RuntimeError('browser group failed or did not produce its private report')
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4122374Z RuntimeError: browser group failed or did not produce its private report
+verify	Isolated local full-stack journeys	2026-11-02T09:59:37.4308292Z ##[error]Process completed with exit code 1.

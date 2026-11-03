@@ -206,6 +206,7 @@ export interface components {
     };
     responses: never;
     parameters: {
+        /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
         CSRF: string;
     };
     requestBodies: never;
@@ -279,6 +280,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path?: never;
@@ -293,12 +295,20 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Session expired or binding did not match; cookie is not cleared. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     createReviewerIdentity: {
         parameters: {
             query?: never;
             header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path?: never;
@@ -322,6 +332,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Administrator role required */
             403: {
                 headers: {
@@ -338,7 +355,10 @@ export interface operations {
                 status?: "pending" | "information_required" | "approved" | "denied" | "cancelled";
                 limit?: number;
             };
-            header?: never;
+            header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -356,12 +376,22 @@ export interface operations {
                     };
                 };
             };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     getReviewDetail: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
             path: {
                 id: string;
             };
@@ -377,6 +407,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReviewDetail"];
                 };
+            };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Reviewer role required */
             403: {
@@ -398,6 +435,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path: {
@@ -436,6 +474,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Denied */
             403: {
                 headers: {
@@ -467,7 +512,10 @@ export interface operations {
                 cursor?: string;
                 limit?: number;
             };
-            header?: never;
+            header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -485,12 +533,20 @@ export interface operations {
                     };
                 };
             };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     reviewGrant: {
         parameters: {
             query?: never;
             header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path: {
@@ -526,6 +582,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Session expired or binding did not match. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Reviewer role and non-self review required. */
             403: {
                 headers: {
@@ -555,6 +618,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Session binding required on all private operations; mutations additionally require the configured Origin. */
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path: {

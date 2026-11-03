@@ -1,5 +1,14 @@
 # Acceptance ledger
 
+This page records the historical 28-story MVP baseline and its 218/245 count;
+it is not the consolidated E9–E13 total. For the current 15 enrichment stories,
+see the [enrichment acceptance ledger](enrichment-acceptance.md), the
+[169-criterion matrix](evidence/enrichment/criterion-matrix.csv), and
+[integrated E13.3 evidence](evidence/enrichment/E13.3.md). Their counts are not
+added to this historical baseline. Actual-provider, independent human, hosted CI
+and private-deployment gates remain open where their records say so; ID.me live
+work remains on hold.
+
 The [roadmap](roadmap.md), eight epics and all 28 [story checklists](stories)
 include the Login.gov integration directly in their acceptance criteria. The
 versioned files and linked GitHub issues are synchronized. Login.gov additions

@@ -1,0 +1,12 @@
+{
+  "base_commit": "956798e15a7caa2ca9e30e9682739652510be284",
+  "scope": "322 unchanged hosted code/build/test inputs plus four current mapping JSON files; evidence/docs changes excluded",
+  "file_count": 326,
+  "aggregate_sha256": "82499a2ac2cb829078a099e5d3fbb115dc19885a0a4ca19e4212bed41e2d545e",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "ce170177c644bdd2f8ed09f0f77df0ef8f160aef51315ffc8386b0ebf2b249fb",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "a4a6d9037adb1cd61cc4ffe3ef9241c1661479ba276f36e09dd0d7a03a42b1d5"
+  }
+}

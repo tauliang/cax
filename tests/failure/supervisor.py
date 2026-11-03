@@ -16,6 +16,18 @@ import urllib.request
 REPO = Path(__file__).resolve().parents[2]
 SETUP_TIMEOUT = 60
 
+
+def short_temp_parent(preferred=Path('/private/tmp'), fallback=Path('/tmp')):
+    """Choose a short, existing canonical parent for owned temporary roots.
+
+    PostgreSQL and control sockets need short paths. Ignore long TMPDIR values;
+    mkdtemp still creates a private 0700 directory inside this shared parent.
+    """
+    for candidate in (preferred, fallback):
+        if candidate.is_dir():
+            return candidate.resolve(strict=True)
+    raise RuntimeError('No short temporary parent available')
+
 class CleanupError(RuntimeError):
     def __init__(self, failures):
         self.failures = failures
@@ -228,7 +240,7 @@ def service_env(values, name):
     elif name == 'fixture-idp':
         common += ['CAX_ALLOW_FIXTURE', 'IDME_CLIENT_ID', 'IDME_CLIENT_SECRET', 'LOGIN_GOV_CLIENT_ID', 'FIXTURE_CLIENT_PUBLIC_KEY_FILE', 'FIXTURE_ISSUER', 'FIXTURE_REDIRECT_URI', 'CAX_FULLSTACK_URL']
     elif name == 'cax':
-        common += ['CAX_WEB_DIR']
+        common += ['CAX_WEB_DIR', 'CAX_ALLOW_FIXTURE', 'CAX_PERFORMANCE_METRICS']
     else:
         raise ValueError('Unknown role')
     result = {key: values[key] for key in common if key in values}

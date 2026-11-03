@@ -1,5 +1,7 @@
 # Citizen Access Exchange
 
+[![Branch verification](https://github.com/tauliang/cax/actions/workflows/verify.yml/badge.svg?branch=feat%2Fenrichment)](https://github.com/tauliang/cax/actions?query=branch%3Afeat%2Fenrichment)
+
 CAX is a private MVP of federated service discovery and agency-owned authorization.
 Go runs the gateway, portal backend, and four agency simulators. React/TypeScript
 provides the browser interface. The real-provider adapter accepts ID.me sandbox;
@@ -53,8 +55,9 @@ Install Go 1.26.10+, Node 24+, Python 3, curl, and Docker with Compose. From a f
 checkout:
 
 ```sh
-git switch feat/mvp
+git switch feat/enrichment
 npm --prefix web ci
+npm --prefix agency-web ci
 bash scripts/compose-local.sh up
 ```
 
@@ -161,8 +164,8 @@ Checked boxes mean verified evidence; missing external checks remain open.
 The [PR #38 follow-up audit](docs/pr38-audit.md) reviews every story against its
 GitHub acceptance criteria and names the remaining actions and responsible roles.
 Its OIDC boundary fix rejects discovery, token, and JWKS responses over 64 KiB
-before decoding, including streamed responses. The [current ledger](docs/acceptance.md)
-records **218/245 verified criteria**. The earlier audit recorded 180/201 before
+before decoding, including streamed responses. The [historical MVP ledger](docs/acceptance.md)
+records **218/245 verified criteria** for its 28-story scope. The earlier audit recorded 180/201 before
 Login.gov requirements were added; synthetic providers never satisfy live gates.
 
 - [x] Separate gateway/CAX/four agency Go runtimes and static TypeScript frontend.
@@ -186,11 +189,10 @@ Login.gov requirements were added; synthetic providers never satisfy live gates.
 - [ ] Human screen-reader walkthrough and deployed canary/ingress inspection.
 - [ ] Private staging deployment, key/certificate rollover/rollback, scheduled
   shutdown and independent human handoff.
-- [ ] Hosted GitHub Actions verification: currently blocked before startup by
-  the account's payment/spending restriction. Local checks passed.
+- [ ] Hosted GitHub Actions verification: [run 41418166787](https://github.com/tauliang/cax/actions/runs/41418166787) passed all steps on `956798e`; later [run 41427131920](https://github.com/tauliang/cax/actions/runs/41427131920) timed out in a reviewer multi-tab case on `58e3565` before the timed journey ran. The local proxy correction awaits a hosted rerun. [Evidence](docs/evidence/enrichment/E13.3.md) preserves the intervening timed failure, limits and unverified standard build. [Live branch checks](https://github.com/tauliang/cax/actions?query=branch%3Afeat%2Fenrichment) show subsequent results.
 
 All 28 story files and their GitHub issues now include Login.gov-specific
-acceptance criteria. The current ledger is **218/245 verified criteria**; open
+acceptance criteria. The historical MVP ledger records **218/245 verified criteria**; open
 ID.me gates and unperformed real/deployed checks remain visible.
 
 The remaining items are release acceptance gates. Stories/epics with unchecked
@@ -222,16 +224,16 @@ compliance assertion. Resource measurements are proxies, not carbon estimates.
 
 ### Agency reviewer demo
 
-Fresh local setup signs distinct reviewer origins into the v3 deployment manifest. For the default base port, agency A is at `http://review-agency-a.localhost:8100` (B–D use base + 21–23). The separate `agency-web` build is served only by each agency's reviewer listener. Existing v1/v2 manifests continue to load without a reviewer listener. `scripts/dev.sh` builds both frontends; Compose builds and publishes the reviewer ports as well.
+Fresh local setup signs distinct reviewer origins into the v3 deployment manifest. For the default base port, agency A is at `http://review-agency-a.localhost:18100` (B–D use base + 21–23). The separate `agency-web` build is served only by each agency's reviewer listener. Existing v1/v2 manifests continue to load without a reviewer listener. `scripts/dev.sh` builds both frontends; Compose builds and publishes the reviewer ports as well.
 
-Each fresh setup writes independent local reviewer and administrator credentials to `keys/agency-a/reviewer.json` and `keys/agency-a/reviewer-admin.json` (and the corresponding B–D directories), mode 0600. The administrator can create additional viewer, reviewer, or administrator identities through the CSRF-protected agency API; existing identities are never overwritten. Read the file privately to sign in; do not put it in source control, CAX, or shared logs. The identity is inserted only if absent, so restarting cannot replace an existing reviewer or agency record. For staging, provide an agency-controlled credential file with `source` set to `agency`; startup rejects `seeded-local`, and authentication also rejects previously seeded identities. Agency administrators should manage that file and database outside CAX. The reviewer session is host-only, HttpOnly, CSRF-protected, idle-limited to 15 minutes and absolutely limited to 60 minutes. The private operator CLI remains separate.
+Each fresh setup writes independent local reviewer and administrator credentials to `keys/agency-a/reviewer.json` and `keys/agency-a/reviewer-admin.json` (and the corresponding B–D directories), mode 0600. The administrator can create additional viewer, reviewer, or administrator identities through the CSRF-protected agency API; existing identities are never overwritten. Read the file privately to sign in; do not put it in source control, CAX, or shared logs. The identity is inserted only if absent, so restarting cannot replace an existing reviewer or agency record. For staging, provide an agency-controlled credential file with `source` set to `agency`; startup rejects `seeded-local`, and authentication also rejects previously seeded identities. Agency administrators should manage that file and database outside CAX. The reviewer session is host-only, HttpOnly, CSRF-protected, idle-limited to 15 minutes and absolutely limited to 60 minutes. Each agency permits up to 10,000 concurrent live reviewer sessions; expired sessions are removed on login and admission fails closed at capacity. Every private reviewer request carries the session’s `X-CSRF-Token` binding; a mismatch returns 401 without clearing another tab’s cookie. Session bootstrap is the only exempt read, and mutations also require the configured origin. The private operator CLI remains separate.
 
 The API boundary is documented in `api/reviewer.yaml`. Request summaries contain an agency-local account reference, status, creation time, and permitted actions; they contain no upstream subject, provider token or identity claim. The synthetic local browser test and real Login.gov sandbox acceptance are separate: live MFA and the real-provider request visibility check require a human-operated authorized sandbox session and remain pending.
 
 
 ## Enrichment story delivery
 
-Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 plan](docs/superpowers/plans/2026-10-31-demo-v2-e9-e13.md), [169-criterion source matrix](docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv), and [acceptance/evidence ledger](docs/enrichment-acceptance.md) distinguish automated implementation from actual-provider/manual/private-release acceptance. A checked implementation item below does not close pending live criteria.
+All 15 stories have local implementation on `feat/enrichment`, one commit per story; external acceptance gates remain open. The [E9–E13 plan](docs/superpowers/plans/2026-10-31-demo-v2-e9-e13.md), [169-criterion source matrix](docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv), and [acceptance/evidence ledger](docs/enrichment-acceptance.md) distinguish automated implementation from actual-provider/manual/private-release acceptance. A checked implementation item below does not close pending live criteria.
 
 - [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
 - [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); actual Login.gov criteria remain open.
@@ -247,7 +249,7 @@ Implementation runs on `feat/enrichment`, one commit per story. The [E9–E13 pl
 - [x] **E12.3** — [local loss/partition/recovery proof](docs/demo-v2-failure-recovery.md), measured 40-event drain and privacy scan; actual human Login.gov gates remain open.
 - [x] **E13.1** — [executable adapter conformance kit](docs/adapter-conformance.md), seven independently keyed profiles and separate reference executable. [Evidence](docs/evidence/enrichment/E13.1.md); documentary/offline LG01–02 verified, actual human LG03 remains open.
 - [x] **E13.2** — six signed, authenticated local scenarios, private build assets and scoped reset. [Runbook](docs/demo-v2-scenarios.md), [evidence](docs/evidence/enrichment/E13.2.md); human Login.gov gates remain open.
-- [ ] **E13.3** — integrated verification and independent handoff.
+- [ ] **E13.3** — [integrated local verification and mapping](docs/evidence/enrichment/E13.3.md) delivered; independent handoff and other external gates remain open. Current final-review fix evidence and synthetic workload are recorded at the top of that report.
 
 E9.1 verification: Go87.41% aggregate statement coverage; citizen frontend93.43/91.10/95.83/98.71%; reviewer frontend92.23/86.76/100/100%. Native and container synthetic reviewer journeys passed. ID.me live work remains on hold. Actual Login.gov MFA/two-account/certificate, manual accessibility, hosted/private and independent gates need separate evidence.
 
@@ -273,3 +275,11 @@ verifies events and atomically invalidates only the affected active service cach
 bounded delivery retries persist only in agency databases. See [the subscription contract](docs/contracts.md#custom-agency-lifecycle-invalidations-e121)
 and [scoped evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov retirement
 and continuity checks require a separate human-operated run.
+
+Integrated fixture and hosted verification, and the remaining human and private gates, are described
+in [verification](docs/verification.md) and the
+[enrichment acceptance map](docs/enrichment-acceptance.md). The native journey
+runner provisions separate private state for mutation-bearing cases; the
+performance runner targets only loopback synthetic services. ID.me live work,
+independent accessibility and handoff, private ingress, standard registry build and actual
+Login.gov account/certificate checks retain their own evidence requirements.

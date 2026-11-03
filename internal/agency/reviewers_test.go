@@ -233,9 +233,17 @@ func TestReviewerDetailIsScopedAndContainsCurrentAnswer(t *testing.T) {
 		t.Fatalf("missing: %v", err)
 	}
 	page, err := s.ListReviewRequests(ctx, reviewer, "", "", 10)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	encoded, err := json.Marshal(page)
-	if err != nil || strings.Contains(string(encoded), "confirm_synthetic_eligibility") || strings.Contains(string(encoded), `"response"`) { t.Fatalf("queue exposed detail: %s %v",encoded,err) }
-	if _, err = s.pool.Exec(ctx, `UPDATE requests SET response=$2 WHERE id=$1`, req.Id, strings.Repeat("private",1024)); err != nil { t.Fatal(err) }
-	if _, err = s.GetReviewDetail(ctx, reviewer, req.Id); err != ErrUnavailable { t.Fatalf("unbounded response: %v",err) }
+	if err != nil || strings.Contains(string(encoded), "confirm_synthetic_eligibility") || strings.Contains(string(encoded), `"response"`) {
+		t.Fatalf("queue exposed detail: %s %v", encoded, err)
+	}
+	if _, err = s.pool.Exec(ctx, `UPDATE requests SET response=$2 WHERE id=$1`, req.Id, strings.Repeat("private", 1024)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.GetReviewDetail(ctx, reviewer, req.Id); err != ErrUnavailable {
+		t.Fatalf("unbounded response: %v", err)
+	}
 }

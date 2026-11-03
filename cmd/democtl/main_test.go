@@ -233,7 +233,7 @@ func TestGrantRequiresExplicitPreconditionsAndApprovalSchedule(t *testing.T) {
 	if code := run(context.Background(), []string{"--agency", "agency-a", "grant", "--person", "person-a", "--state", "revoked"}, f.get, &out, &errs); code != 2 {
 		t.Fatal("unversioned grant accepted")
 	}
-	args := []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--expected-version", "1", "--idempotency-key", "schedule-key-123456", "--starts-at", "2026-10-31T00:00:00Z", "--expires-at", "2026-11-01T00:00:00Z", "--review-due-at", "2026-10-31T12:00:00Z"}
+	args := []string{"--agency", "agency-a", "review", "--request-id", "req_1234567890123456", "--decision", "approve", "--expected-version", "1", "--idempotency-key", "schedule-key-" + strings.Repeat("x", 12), "--starts-at", "2026-10-31T00:00:00Z", "--expires-at", "2026-11-01T00:00:00Z", "--review-due-at", "2026-10-31T12:00:00Z"}
 	if code := run(context.Background(), args, f.get, &out, &errs); code != 0 {
 		t.Fatal("explicit schedule", code, errs.String())
 	}

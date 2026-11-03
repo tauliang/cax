@@ -1,0 +1,139 @@
+{
+  "version": "1.0.0",
+  "local_fixture_only": true,
+  "started_at": "2026-11-02T02:56:49.014339Z",
+  "completed_at": "2026-11-02T02:57:00.625838Z",
+  "base_origin": "http://cax.localhost:41080",
+  "requested_rps": 20,
+  "requested_seconds": 600,
+  "idle_seconds": 10,
+  "idle_process_baseline": [
+    {
+      "pid": 22909,
+      "average_cpu_percent": 0,
+      "rss_kib": 21200
+    },
+    {
+      "pid": 22912,
+      "average_cpu_percent": 0,
+      "rss_kib": 29072
+    },
+    {
+      "pid": 22919,
+      "average_cpu_percent": 0,
+      "rss_kib": 28480
+    },
+    {
+      "pid": 22924,
+      "average_cpu_percent": 0,
+      "rss_kib": 28480
+    },
+    {
+      "pid": 22929,
+      "average_cpu_percent": 0,
+      "rss_kib": 28208
+    },
+    {
+      "pid": 22934,
+      "average_cpu_percent": 0,
+      "rss_kib": 22384
+    }
+  ],
+  "setup": {
+    "requested": 200,
+    "authenticated": 128,
+    "failures": 72,
+    "login_seconds": 1.581529875,
+    "warmup_seconds": 0,
+    "warmup_failures": 0
+  },
+  "phases": [],
+  "resources": [
+    {
+      "label": "idle_start",
+      "at": "2026-11-02T02:56:49.014345Z",
+      "processes": [
+        {
+          "pid": 22909,
+          "ps_cpu_percent": 0,
+          "rss_kib": 21200,
+          "cpu_seconds": 0.03
+        },
+        {
+          "pid": 22912,
+          "ps_cpu_percent": 0,
+          "rss_kib": 29072,
+          "cpu_seconds": 0.16
+        },
+        {
+          "pid": 22919,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28480,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22924,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28480,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22929,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28208,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22934,
+          "ps_cpu_percent": 0,
+          "rss_kib": 22384,
+          "cpu_seconds": 0.04
+        }
+      ]
+    },
+    {
+      "label": "idle_end",
+      "at": "2026-11-02T02:56:59.029205Z",
+      "processes": [
+        {
+          "pid": 22909,
+          "ps_cpu_percent": 0,
+          "rss_kib": 21200,
+          "cpu_seconds": 0.03
+        },
+        {
+          "pid": 22912,
+          "ps_cpu_percent": 0,
+          "rss_kib": 29072,
+          "cpu_seconds": 0.16
+        },
+        {
+          "pid": 22919,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28480,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22924,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28480,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22929,
+          "ps_cpu_percent": 0,
+          "rss_kib": 28208,
+          "cpu_seconds": 0.13
+        },
+        {
+          "pid": 22934,
+          "ps_cpu_percent": 0,
+          "rss_kib": 22384,
+          "cpu_seconds": 0.04
+        }
+      ]
+    }
+  ],
+  "cleanup_failures": 0,
+  "error": "required synthetic sessions could not be authenticated"
+}

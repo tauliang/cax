@@ -1,0 +1,25 @@
+go tool oapi-codegen -generate types,skip-prune -package federation -o internal/federation/events_generated.go api/events.yaml
+go tool oapi-codegen -generate types -package contracts -o internal/contracts/generated.go api/public.yaml
+go tool oapi-codegen -generate types,skip-prune -package federation -o internal/federation/generated.go api/internal.yaml
+npm --prefix web run generate
+
+> cax-web@0.1.0 generate
+> openapi-typescript ../api/public.yaml -o src/api/generated.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../api/public.yaml → src/api/generated.ts [31.2ms]
+npm --prefix web run generate:internal
+
+> cax-web@0.1.0 generate:internal
+> openapi-typescript ../api/internal.yaml -o src/api/internal.generated.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../api/internal.yaml → src/api/internal.generated.ts [25.5ms]
+go tool oapi-codegen -generate types -package reviewer -o internal/reviewer/generated.go api/reviewer.yaml
+npm --prefix agency-web run generate
+
+> agency-reviewer-web@0.1.0 generate
+> openapi-typescript ../api/reviewer.yaml -o src/generated.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../api/reviewer.yaml → src/generated.ts [24.4ms]

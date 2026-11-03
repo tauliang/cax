@@ -1,0 +1,101 @@
+
+> agency-reviewer-web@0.1.0 test
+> vitest run --run -t session binding
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+
+ ❯ src/App.test.tsx (38 tests | 1 failed | 37 skipped) 93ms
+   × queue and request detail use the installed reviewer session binding 92ms
+ ❯ src/Grants.test.tsx (8 tests | 1 failed | 7 skipped) 1073ms
+   × grant list sends its reviewer session binding 1071ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > queue and request detail use the installed reviewer session binding
+AssertionError: expected [ null, null ] to deeply equal [ 'bound-token', 'bound-token' ]
+
+- Expected
++ Received
+
+  [
+-   "bound-token",
+-   "bound-token",
++   null,
++   null,
+  ]
+
+ ❯ src/App.test.tsx:397:32
+    395|   return Response.json({items:[{id:'req',account_id:'acct',status:'pen…
+    396|  }));render(<App/>);fireEvent.click(await screen.findByRole('button',{…
+    397|  expect(calls.map(x=>x.token)).toEqual(['bound-token','bound-token']);
+       |                                ^
+    398| });
+    399|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/Grants.test.tsx > grant list sends its reviewer session binding
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "/api/reviewer/v2/grants?cursor=",
+-   ObjectContaining {
+-     "headers": {
+-       "X-CSRF-Token": "bound-token",
+-     },
+-   },
+  ]
+
+
+Number of calls: 1
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<ul />[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/Grants.test.tsx:50:36
+     48|  const fetcher=vi.fn(async()=>Response.json({items:[],next_cursor:''})…
+     49|  render(<Grants csrf="bound-token"/>);fireEvent.click(screen.getByRole…
+     50|  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer…
+       |                                    ^
+     51| });
+     52|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 44 skipped (46)
+   Start at  01:06:24
+   Duration  1.53s (transform 72ms, setup 0ms, import 175ms, tests 1.17s, environment 538ms)

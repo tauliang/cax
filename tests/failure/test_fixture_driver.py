@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from supervisor import short_temp_parent
 from unittest.mock import patch
 
 REPO=Path(__file__).resolve().parents[2]
@@ -14,7 +15,7 @@ class FixtureDriverCleanupTests(unittest.TestCase):
     def test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume(self):
         spec=importlib.util.spec_from_file_location('fixture_driver',REPO/'scripts/scenario-fixture.py')
         m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as temp:
+        with tempfile.TemporaryDirectory(dir=short_temp_parent()) as temp:
             root=Path(temp)/'state';evidence=Path(temp)/'evidence'
             calls=[];nonce=''
             def docker(*args):
@@ -40,3 +41,21 @@ class FixtureDriverCleanupTests(unittest.TestCase):
             result=json.loads((evidence/'provenance.json').read_text())
             self.assertFalse(result['cleanup_complete'])
             self.assertEqual(result['cleanup_errors'],[])
+
+    def test_helper_command_uses_selected_canonical_temporary_parent(self):
+        spec=importlib.util.spec_from_file_location('fixture_driver_portable',REPO/'scripts/scenario-fixture.py')
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        with tempfile.TemporaryDirectory() as temp:
+            parent=Path(temp).resolve()
+            real=tempfile.mkdtemp
+            observed=[]
+            def allocate(*,prefix,dir):
+                self.assertEqual(Path(dir),parent)
+                path=Path(real(prefix=prefix,dir=dir));observed.append(path)
+                self.assertEqual(path.stat().st_mode & 0o777,0o700)
+                return str(path)
+            with patch.object(m,'short_temp_parent',return_value=parent,create=True),patch.object(m.tempfile,'mkdtemp',side_effect=allocate):
+                result=m.run([sys.executable,'-c','print("portable-fixture")'])
+            self.assertEqual(result.stdout.strip(),'portable-fixture')
+            self.assertEqual(len(observed),1)
+            self.assertFalse(observed[0].exists())

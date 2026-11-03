@@ -1,0 +1,17 @@
+
+> cax-web@0.1.0 test:e2e
+> playwright test
+
+
+Running 8 tests using 7 workers
+
+  ✓  4 [desktop-chromium] › e2e/fixture.spec.ts:158:1 › HTTP fixture: anonymous discovery shows all five bundles without protected calls (1.1s)
+  ✓  5 [mobile-chromium] › e2e/fixture.spec.ts:116:1 › HTTP fixture: session expiry clears consent and never silently resubmits (2.1s)
+  ✓  3 [desktop-chromium] › e2e/fixture.spec.ts:116:1 › HTTP fixture: session expiry clears consent and never silently resubmits (2.1s)
+  ✓  1 [mobile-chromium] › e2e/fixture.spec.ts:133:1 › HTTP fixture: independent college bundle at desktop and mobile widths (2.4s)
+  ✓  7 [desktop-chromium] › e2e/fixture.spec.ts:133:1 › HTTP fixture: independent college bundle at desktop and mobile widths (2.3s)
+  ✓  8 [mobile-chromium] › e2e/fixture.spec.ts:158:1 › HTTP fixture: anonymous discovery shows all five bundles without protected calls (338ms)
+  ✓  2 [mobile-chromium] › e2e/fixture.spec.ts:51:1 › HTTP fixture: keyboard journey, private state, confirmations, and accessible views (3.2s)
+  ✓  6 [desktop-chromium] › e2e/fixture.spec.ts:51:1 › HTTP fixture: keyboard journey, private state, confirmations, and accessible views (3.5s)
+
+  8 passed (5.3s)

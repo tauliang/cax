@@ -1,0 +1,102 @@
+{
+  "passes": true,
+  "checks": {
+    "fixture_and_rate": true,
+    "sessions": true,
+    "five_bundles": true,
+    "phases_present": true,
+    "measured_counters": true,
+    "all_phases": true,
+    "ten_minute_warm": true,
+    "warm_p95_budget": true
+  },
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "valid": true,
+      "scheduled": 12020,
+      "completed": 12020,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 601.000396667,
+      "p95_ms": 13.542625,
+      "decoded_response_body_bytes": 10325110
+    },
+    {
+      "name": "uncached",
+      "valid": true,
+      "scheduled": 1200,
+      "completed": 1200,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 60.002148958,
+      "p95_ms": 13.30775,
+      "decoded_response_body_bytes": 1031154
+    }
+  ],
+  "counter_windows": [
+    {
+      "name": "warmed_cache",
+      "valid": true,
+      "deltas": {
+        "fafsa": {
+          "cache_hits": 1720,
+          "cache_misses": 686,
+          "fetch_executions": 686,
+          "agency_http_attempts": 686
+        },
+        "health": {
+          "cache_hits": 7067,
+          "cache_misses": 2808,
+          "fetch_executions": 2808,
+          "agency_http_attempts": 2808
+        },
+        "irs-tax": {
+          "cache_hits": 7092,
+          "cache_misses": 2810,
+          "fetch_executions": 2810,
+          "agency_http_attempts": 2810
+        },
+        "retirement": {
+          "cache_hits": 3446,
+          "cache_misses": 1375,
+          "fetch_executions": 1375,
+          "agency_http_attempts": 1375
+        }
+      }
+    },
+    {
+      "name": "uncached",
+      "valid": true,
+      "deltas": {
+        "fafsa": {
+          "cache_hits": 0,
+          "cache_misses": 240,
+          "fetch_executions": 240,
+          "agency_http_attempts": 240
+        },
+        "health": {
+          "cache_hits": 0,
+          "cache_misses": 960,
+          "fetch_executions": 960,
+          "agency_http_attempts": 960
+        },
+        "irs-tax": {
+          "cache_hits": 0,
+          "cache_misses": 960,
+          "fetch_executions": 960,
+          "agency_http_attempts": 960
+        },
+        "retirement": {
+          "cache_hits": 0,
+          "cache_misses": 480,
+          "fetch_executions": 480,
+          "agency_http_attempts": 480
+        }
+      }
+    }
+  ],
+  "scope": "local synthetic sessions; decoded response-body bytes only; app RSS and asset budgets assessed separately"
+}

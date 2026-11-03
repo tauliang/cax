@@ -1,0 +1,29 @@
+
+> agency-reviewer-web@0.1.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+      Coverage enabled with v8
+
+
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+   Start at  00:31:12
+   Duration  1.49s (transform 63ms, setup 0ms, import 256ms, tests 958ms, environment 982ms)
+
+ % Coverage report from v8
+------------|---------|----------|---------|---------|--------------------------
+File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+------------|---------|----------|---------|---------|--------------------------
+All files   |   91.69 |    85.65 |   97.87 |     100 |
+ App.tsx    |   90.12 |    85.56 |     100 |     100 | ...81-84,89,93-95,99,103
+ Grants.tsx |   98.27 |    86.11 |    90.9 |     100 | 4,10-11,16-17
+------------|---------|----------|---------|---------|--------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 91.69% ( 276/301 )
+Branches     : 85.65% ( 197/230 )
+Functions    : 97.87% ( 46/47 )
+Lines        : 100% ( 84/84 )
+================================================================================

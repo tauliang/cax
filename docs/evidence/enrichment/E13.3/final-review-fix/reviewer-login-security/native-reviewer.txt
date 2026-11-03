@@ -1,0 +1,9 @@
+logingov: reviewer
+
+Running 2 tests using 1 worker
+
+[1/2] [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+[2/2] [reviewer-native] › web/e2e/reviewer.spec.ts:56:1 › credential entry failures expose only a sanitized error
+  2 passed (2.4s)
+Validated 2 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-rj.GlLjqq

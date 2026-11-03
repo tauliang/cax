@@ -175,22 +175,35 @@ func TestLateStatusCannotOverwriteInvalidation(t *testing.T) {
 	}
 	done := make(chan *httptest.ResponseRecorder, 1)
 	go func() { done <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
-	select {
-	case <-entered:
-	case <-time.After(time.Second):
-		t.Fatal("status gate not entered")
+	for range 2 {
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			t.Fatal("both status responses were not captured")
+		}
 	}
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStateSuspended
+	f.status.Effect = contracts.EffectDeny
+	f.status.AllowedActions = []string{"request_access"}
+	f.mu.Unlock()
 	if send(e) != 204 {
 		t.Fatal("event failed")
 	}
 	close(block)
 	<-done
 	after, _ := f.s.sessions.Peek(cookie.Value)
-	if _, ok := after.Cache["demo-a"]; ok {
-		t.Fatal("late status restored invalidated cache")
+	if current, ok := after.Cache["demo-a"]; !ok || current.Status.State != contracts.ServiceStateSuspended {
+		t.Fatal("affected cache was not refreshed to the new authority")
 	}
-	if _, ok := after.Cache["demo-b"]; !ok {
-		t.Fatal("unrelated service reply invalidated")
+	if other, ok := after.Cache["demo-b"]; !ok || other.Status.State != contracts.ServiceStateActive {
+		t.Fatal("unrelated service reply changed")
+	}
+	f.mu.Lock()
+	a, b := f.agencyCalls["demo-a:/federation/v2/access-status:batch"], f.agencyCalls["demo-b:/federation/v2/access-status:batch"]
+	f.mu.Unlock()
+	if a != 2 || b != 1 {
+		t.Fatalf("expected affected retry only, got A=%d B=%d", a, b)
 	}
 }
 func TestEventDedupSaturationRejectsWithoutApplyingAndRecovers(t *testing.T) {

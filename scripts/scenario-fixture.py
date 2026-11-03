@@ -17,7 +17,7 @@ import uuid
 
 REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO/'tests/failure'))
-from supervisor import Cancellation
+from supervisor import Cancellation, short_temp_parent
 CANCEL=Cancellation()
 POSTGRES='postgres:17@sha256:d74eeac9a635390a49bc21bd49fccd973de707e2a53a76ac49b552b8712ec46f'
 
@@ -27,7 +27,7 @@ def run(command,env=None,log=None,check=True,timeout=900):
     # finished. A timed-out npm/Compose helper cannot leave untracked children.
     sys.path.insert(0,str(REPO/'tests/failure'))
     from supervisor import Children,wait_setup_exit
-    temporary=Path(tempfile.mkdtemp(prefix='cax-fixture-command-',dir='/private/tmp'))
+    temporary=Path(tempfile.mkdtemp(prefix='cax-fixture-command-',dir=short_temp_parent()))
     group=Children(temporary)
     capture=None
     try:

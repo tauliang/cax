@@ -1,0 +1,14 @@
+{
+  "base_commit": "76af7aff3dceac404326f65df111974248a56fb8",
+  "date_utc": "2026-11-02",
+  "scope": "current 322 code/build/test inputs including reviewer-binding working-tree changes, plus four structured criterion/result/gate metadata JSON inputs",
+  "file_count": 326,
+  "aggregate_sha256": "c82d103187f4491ea9f63c3de140d5aa58143106c6b6a020f4cdaf01e34f80f8",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "40ea250fc782d9a43fb419434630d329b02ebbd3c02a141b34451ab1ac1795e7",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "cb83fe15709d6c271f4b1ee4a75816d54f1e56f00af37f8430b623ad7a0d6984"
+  },
+  "method": "SHA-256 of sorted UTF-8 path, NUL, lowercase file SHA-256, LF"
+}

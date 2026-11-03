@@ -458,3 +458,107 @@ func TestVerificationCancelWinsBeforeCallbackClaim(t *testing.T) {
 	}
 	status(t, f.call(t, "GET", "/api/selections", nil, cookie, ""), 200)
 }
+
+func TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss(t *testing.T) {
+	for _, action := range []string{"unknown-verification", "recovered-before-release", "not-ready", "unchanged"} {
+		t.Run(action, func(t *testing.T) {
+			f := newFixture(t)
+			f.s.opts.PerformanceMetrics = true
+			cookie, csrf := f.loggedIn(t)
+			f.consent(t, cookie, csrf, "demo-a", "demo-b")
+			handle := offer(t, f, cookie, csrf)
+			verificationTransport(f, "unknown")
+			status(t, f.call(t, "POST", "/api/v2/verifications/"+handle+"/begin", nil, cookie, csrf), 200)
+			f.mu.Lock()
+			f.status.Effect = contracts.EffectAllow
+			f.status.VerificationRequirements = nil
+			f.status.NextSteps = nil
+			f.mu.Unlock()
+			captured, ok := f.s.load(cookie.Value)
+			if !ok {
+				t.Fatal("missing session")
+			}
+			first := f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+			late := f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+			metrics := f.s.performanceSnapshot()["demo-a"]
+			if first.State != contracts.ServiceStateActive || late.State != contracts.ServiceStateActive || metrics.CacheMisses != 2 || metrics.FetchExecutions != 1 {
+				t.Fatalf("inside-flight cache reuse was not exercised: %+v", metrics)
+			}
+			entered, release := make(chan struct{}), make(chan struct{})
+			var firstSibling atomic.Bool
+			original := f.s.agencies["demo-b"].client.Transport
+			f.s.agencies["demo-b"].client = &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+				if strings.Contains(r.URL.Path, "/access-status:batch") && firstSibling.CompareAndSwap(false, true) {
+					close(entered)
+					select {
+					case <-release:
+					case <-r.Context().Done():
+						return nil, r.Context().Err()
+					}
+				}
+				return original.RoundTrip(r)
+			})}
+			result := make(chan *httptest.ResponseRecorder, 1)
+			go func() { result <- f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+			select {
+			case <-entered:
+			case <-time.After(time.Second):
+				t.Fatal("sibling request did not block")
+			}
+			switch action {
+			case "unknown-verification", "recovered-before-release":
+				status(t, f.call(t, "GET", "/verification/complete?state="+handle+"&code="+strings.Repeat("k", 43), nil, cookie, ""), 303)
+				current, ok := f.s.load(cookie.Value)
+				if !ok || current.UnresolvedVerification == (verificationRecovery{}) || current.Generation != captured.Generation {
+					t.Fatal("unknown completion did not retain predecessor block")
+				}
+				if action == "recovered-before-release" {
+					status(t, f.call(t, "POST", "/api/v2/verifications/recover", nil, cookie, csrf), 200)
+					rebound, ok := f.s.load(cookie.Value)
+					if !ok || rebound.UnresolvedVerification != (verificationRecovery{}) || rebound.Generation != captured.Generation+1 {
+						t.Fatal("recovery did not rebind")
+					}
+				}
+			case "not-ready":
+				f.s.ready.Store(false)
+			}
+			close(release)
+			var response *httptest.ResponseRecorder
+			select {
+			case response = <-result:
+			case <-time.After(3 * time.Second):
+				t.Fatal("dashboard did not finish")
+			}
+			switch action {
+			case "unknown-verification":
+				status(t, response, 409)
+				if strings.Contains(response.Body.String(), "current_grant") || strings.Contains(response.Body.String(), "demo-a") {
+					t.Fatal("cached private status escaped recovery block")
+				}
+				status(t, f.call(t, "POST", "/api/v2/verifications/recover", nil, cookie, csrf), 200)
+				after, ok := f.s.load(cookie.Value)
+				if !ok || after.UnresolvedVerification != (verificationRecovery{}) || after.Generation != captured.Generation+1 {
+					t.Fatal("recovery did not rebind session")
+				}
+				status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+			case "recovered-before-release":
+				status(t, response, 200)
+				var dashboard contracts.Dashboard
+				decode(t, response, &dashboard)
+				if len(dashboard.Statuses) != 0 {
+					t.Fatal("prior generation status survived recovery")
+				}
+				status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+			case "not-ready":
+				status(t, response, 503)
+			case "unchanged":
+				status(t, response, 200)
+				var dashboard contracts.Dashboard
+				decode(t, response, &dashboard)
+				if len(dashboard.Statuses) != 2 {
+					t.Fatalf("valid dashboard lost statuses: %d", len(dashboard.Statuses))
+				}
+			}
+		})
+	}
+}

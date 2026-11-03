@@ -1,0 +1,6 @@
+=== RUN   TestManualRefreshDoesNotJoinCacheReuseFlight
+--- PASS: TestManualRefreshDoesNotJoinCacheReuseFlight (0.20s)
+=== RUN   TestLateCacheRecheckDoesNotExtendSessionIdle
+--- PASS: TestLateCacheRecheckDoesNotExtendSessionIdle (0.27s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	1.789s

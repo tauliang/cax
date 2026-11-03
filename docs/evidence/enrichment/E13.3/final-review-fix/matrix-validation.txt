@@ -1,0 +1,3 @@
+169 unique criteria and MVP gates mapped to scoped evidence.
+169 rows preserve every non-status field against f70373c; current source uses LF. Baseline was CRLF.
+104 original MVP gate/roadmap entries; generator validates original checkbox wording and status.

@@ -35,7 +35,7 @@ audit:
 	go vet ./...
 	npm --prefix web audit --audit-level=low
 	go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
-	go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir --redact --no-banner .
+	python3 scripts/scan-secrets.py
 
 dev:
 	bash scripts/dev.sh

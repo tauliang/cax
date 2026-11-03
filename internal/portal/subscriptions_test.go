@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/tauliang/cax/internal/contracts"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
@@ -360,5 +361,147 @@ func TestRetiredReceiptRetriesOldHandleWithoutTouchingReconnectedRoute(t *testin
 	}
 	if len(live.RetiredSubscriptions) != 0 {
 		t.Fatal("acknowledged receipt retained")
+	}
+}
+
+func TestForegroundDashboardRetriesFailedSubscriptionAndRenewsActiveLease(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, true)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	before, _ := f.s.sessions.Peek(cookie.Value)
+	if len(before.Subscriptions) != 0 {
+		t.Fatal("failure installed subscription")
+	}
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, false)
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	first, _ := f.s.sessions.Peek(cookie.Value)
+	if first.Subscriptions["demo-a"].Handle == "" {
+		t.Fatal("foreground did not retry")
+	}
+	f.advance(10 * time.Minute)
+	status(t, f.call(t, "GET", "/api/session", nil, cookie, ""), 200)
+	f.advance(5 * time.Minute)
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	renewed, _ := f.s.sessions.Peek(cookie.Value)
+	if renewed.Subscriptions["demo-a"].Handle == "" || renewed.Subscriptions["demo-a"].Handle == first.Subscriptions["demo-a"].Handle || !renewed.Subscriptions["demo-a"].ExpiresAt.After(f.now()) {
+		t.Fatal("active session did not renew expired lease")
+	}
+}
+
+func TestForegroundRegistrationCoalescesAndLogoutRetiresLateResult(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, true)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	entered, release := make(chan struct{}), make(chan struct{})
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, entered, release, false)
+	done := make(chan struct{})
+	go func() { defer close(done); f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	<-entered
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	status(t, f.call(t, "POST", "/api/logout", nil, cookie, csrf), 204)
+	close(release)
+	<-done
+	if _, ok := f.s.sessions.Peek(cookie.Value); ok {
+		t.Fatal("late registration restored logged-out session")
+	}
+}
+
+func TestLateRegistrationDoesNotExtendIdle(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	entered, release := make(chan struct{}), make(chan struct{})
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, entered, release, false)
+	cookie, csrf := f.loggedIn(t)
+	done := make(chan struct{})
+	go func() { defer close(done); f.consent(t, cookie, csrf, "demo-a") }()
+	<-entered
+	f.advance(15 * time.Minute)
+	close(release)
+	<-done
+	if _, ok := f.s.sessions.Peek(cookie.Value); ok {
+		t.Fatal("late registration extended idle session")
+	}
+}
+
+func TestRenewalInvalidatesStatusCachedBeforeMissedEvent(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, false)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	f.advance(13*time.Minute + 59*time.Second)
+	status(t, f.call(t, "GET", "/api/session", nil, cookie, ""), 200)
+	f.mu.Lock()
+	f.status.CheckedAt = f.now()
+	f.status.ValidUntil = f.now().Add(2 * time.Minute)
+	f.mu.Unlock()
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	f.advance(61 * time.Second)
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStateSuspended
+	f.status.Effect = contracts.EffectDeny
+	f.status.AllowedActions = []string{}
+	f.status.CheckedAt = f.now()
+	f.status.ValidUntil = f.now().Add(2 * time.Minute)
+	f.mu.Unlock()
+	w := f.call(t, "GET", "/api/my-services", nil, cookie, "")
+	status(t, w, 200)
+	var result contracts.Dashboard
+	decode(t, w, &result)
+	if len(result.Statuses) != 1 || result.Statuses[0].State != contracts.ServiceStateSuspended {
+		t.Fatalf("stale cached state after renewal: %+v", result.Statuses)
+	}
+}
+
+func TestFailedEarlyRenewalPreservesUnexpiredLease(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, false)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	first, _ := f.s.sessions.Peek(cookie.Value)
+	old := first.Subscriptions["demo-a"]
+	f.advance(14*time.Minute + 30*time.Second)
+	status(t, f.call(t, "GET", "/api/session", nil, cookie, ""), 200)
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, true)
+	status(t, f.call(t, "GET", "/api/my-services", nil, cookie, ""), 200)
+	after, _ := f.s.sessions.Peek(cookie.Value)
+	if !sameSubscription(after.Subscriptions["demo-a"], old) {
+		t.Fatal("failed renewal discarded still-live lease")
+	}
+}
+
+func TestWithdrawalDuringForegroundRenewalCannotRestoreSubscription(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.LifecycleEvents = true
+	f.s.opts.FederationV2 = true
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, nil, nil, false)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	f.advance(14*time.Minute + 30*time.Second)
+	status(t, f.call(t, "GET", "/api/session", nil, cookie, ""), 200)
+	entered, release := make(chan struct{}), make(chan struct{})
+	f.s.agencies["demo-a"].client = subscriptionTransport(t, f, entered, release, false)
+	done := make(chan struct{})
+	go func() { defer close(done); f.call(t, "GET", "/api/my-services", nil, cookie, "") }()
+	<-entered
+	status(t, f.call(t, "DELETE", "/api/consents/demo-a", nil, cookie, csrf), 204)
+	close(release)
+	<-done
+	after, _ := f.s.sessions.Peek(cookie.Value)
+	if _, ok := after.Subscriptions["demo-a"]; ok {
+		t.Fatal("late renewal restored withdrawn subscription")
+	}
+	if _, ok := after.Consents["demo-a"]; ok {
+		t.Fatal("late renewal restored consent")
 	}
 }

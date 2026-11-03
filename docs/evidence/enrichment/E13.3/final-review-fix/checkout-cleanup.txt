@@ -1,0 +1,2 @@
+Post-removal check: no live process other than the checker/parent references the removed owned checkout; its path is absent. Native and Compose fixture-specific cleanup was separately verified.
+Pre-removal check mistakenly included the checker process and failed; the shell lacked set -e and nevertheless removed this owned checkout. No claim is made that the pre-removal check passed.

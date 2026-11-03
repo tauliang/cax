@@ -1,0 +1,1 @@
+Owned launcher reports all children reaped, PostgreSQL stopped, cleanup complete and no unresolved processes; independent pg_ctl status 3; private diagnostic source and fixture root removed.
