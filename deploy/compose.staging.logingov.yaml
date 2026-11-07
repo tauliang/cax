@@ -1,0 +1,15 @@
+# Explicit Login.gov sandbox override for compose.staging.yaml.
+# Supply signed staging metadata and private ingress/egress separately.
+services:
+  gateway:
+    env_file: !reset []
+    environment:
+      CAX_ALLOW_FIXTURE: 'false'
+      LOGIN_GOV_PRIVATE_KEY_FILE: /run/logingov/private.pem
+    volumes:
+      - type: bind
+        source: ${CAX_SECRETS_DIR:?required}/login.gov/private.pem
+        target: /run/logingov/private.pem
+        read_only: true
+        bind:
+          create_host_path: false

@@ -215,7 +215,9 @@ revocation limits described in [security/privacy](docs/security-and-privacy.md).
 
 Real sandbox mode requires partner-approved scope/callback/client configuration,
 TLS identities, signed metadata and separately injected secrets. Staging rejects
-production ID.me and fixtures. See [provider readiness](docs/idme-sandbox-profile.md),
+production identity providers and fixtures. See the
+[private Login.gov staging profile](docs/deployment.md#logingov-sandbox-profile),
+[provider readiness](docs/idme-sandbox-profile.md),
 [deployment/rollback](docs/deployment.md), and [architecture](docs/implementation-plan.md).
 
 This MVP has no live federal agency integration, eligibility determination,

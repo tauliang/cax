@@ -117,6 +117,18 @@ func TestSignedManifestValidatesTrustAndCatalogBeforeRouting(t *testing.T) {
 	}
 }
 
+func useStagingOrigins(m *Manifest) {
+	m.Mode = "staging"
+	m.PortalURL = "https://cax.example"
+	m.GatewayPublicURL = "https://gateway.example"
+	m.GatewayInternalURL = "https://gateway-internal.example"
+	for i := range m.Agencies {
+		m.Agencies[i].PublicURL = "https://" + m.Agencies[i].ID + ".example"
+		m.Agencies[i].InternalURL = "https://" + m.Agencies[i].ID + "-internal.example"
+		m.Catalog.Services[i].SupportUrl = m.Agencies[i].PublicURL + "/support"
+	}
+}
+
 func TestManifestRejectsUnsafeOriginsAndStagingFixture(t *testing.T) {
 	f := validFixture(t)
 	for _, origin := range []string{"http://public.example", "https://user:secret@agency.example", "https://agency.example/path", "https://agency.example?redirect=evil", "https://agency.example#fragment", "file:///tmp/site", "%invalid"} {
@@ -126,16 +138,8 @@ func TestManifestRejectsUnsafeOriginsAndStagingFixture(t *testing.T) {
 		}
 	}
 	stage := func(m *Manifest) {
-		m.Mode = "staging"
+		useStagingOrigins(m)
 		m.IDMEIssuer = "https://api.idmelabs.com/oidc"
-		m.PortalURL = "https://cax.example"
-		m.GatewayPublicURL = "https://gateway.example"
-		m.GatewayInternalURL = "https://gateway-internal.example"
-		for i := range m.Agencies {
-			m.Agencies[i].PublicURL = "https://" + m.Agencies[i].ID + ".example"
-			m.Agencies[i].InternalURL = "https://" + m.Agencies[i].ID + "-internal.example"
-			m.Catalog.Services[i].SupportUrl = m.Agencies[i].PublicURL + "/support"
-		}
 	}
 	f.write(t, stage, "cax-config+jws")
 	if _, err := Load(f.manifestPath, f.signerPath, "staging", f.now); err != nil {
