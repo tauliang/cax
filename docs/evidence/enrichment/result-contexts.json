@@ -1847,5 +1847,16 @@
     "evidence": [
       "docs/evidence/enrichment/E10.1-logingov-catalog.md"
     ]
+  },
+  {
+    "result_id": "E9.1-nov7-real-reviewer-denial",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "All nine reviewer routes denied a real citizen with copied CAX cookies and forged headers. Owning reviewer request and grant state and versions matched before and after.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md"
+    ]
   }
 ]

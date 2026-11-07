@@ -124,25 +124,45 @@ test('registered application reaches Login.gov sign-in and cancellation returns 
 
 test('human-assisted citizen sign-in grants no reviewer privileges', async ({ page, request }) => {
   test.skip(process.env.CAX_LIVE_LOGINGOV_REVIEWER !== '1', 'Requires a human sandbox sign-in and an owned synthetic request.');
-  test.setTimeout(360_000);
+  test.setTimeout(600_000);
   const credential = process.env.CAX_LIVE_REVIEWER_CREDENTIAL_FILE;
-  const requestID = process.env.CAX_LIVE_REVIEW_REQUEST_ID;
-  if (!credential || !requestID) throw new Error('Set the private owning reviewer credential path and synthetic request reference.');
+  if (!credential) throw new Error('Set the private owning reviewer credential path.');
   const reviewer = new URL(portal);
   reviewer.hostname = 'review-agency-a.localhost';
   reviewer.port = String(Number(reviewer.port) + 20);
   if (reviewer.protocol !== 'http:' || new URL(portal).hostname !== 'cax.localhost' || !new URL(portal).port)
     throw new Error('Use an owned local registered sandbox with an explicit CAX port.');
   const reviewerOrigin = reviewer.origin;
-  const control = await reviewerControl(request, reviewerOrigin, credential, requestID);
-  const before = await control.snapshot();
   await page.goto(portal + '/');
-  console.log('In this browser, use Sign in with Login.gov sandbox and complete your own MFA. Leave the browser on My Services.');
+  console.log('CAX_BROWSER_READY: Use Sign in with Login.gov sandbox and complete MFA in this Chrome window.');
   try {
-    await page.waitForURL(url => url.origin === new URL(portal).origin && url.pathname === '/my-services', { timeout: 300_000 });
+    await page.waitForURL(url => url.origin === new URL(portal).origin && url.pathname === '/my-services', { timeout: 480_000 });
+    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
   } catch {
     throw new Error('No human-assisted return to the local CAX My Services page was observed.');
   }
+  console.log('CAX_REAL_SESSION: authenticated portal return observed');
+  const requestID = process.env.CAX_LIVE_REVIEW_REQUEST_ID || await openRetirementRequest(page);
+  const control = await reviewerControl(request, reviewerOrigin, credential, requestID);
+  const before = await control.snapshot();
+  expect(before.state === 'pending', 'The reviewer test requires a pending synthetic request.').toBe(true);
   await expectEveryReviewerRouteDeniesCitizen(page, portal, reviewerOrigin, requestID, control.accountID);
   expect(await control.snapshot()).toEqual(before);
+  console.log('CAX_REVIEWER_DENIAL: nine protected operations rejected');
 });
+
+async function openRetirementRequest(page: Page) {
+  await page.getByRole('checkbox', { name: 'Select Retirement Services Demo', exact: true }).check();
+  await page.getByRole('button', { name: 'Allow selected status checks' }).click();
+  await page.getByRole('button', { name: 'Request access to Retirement Services Demo' }).click();
+  const response = page.waitForResponse(result => {
+    const url = new URL(result.url());
+    return url.origin === new URL(portal).origin && url.pathname === '/api/services/retirement/requests' && result.request().method() === 'POST';
+  });
+  await page.getByRole('button', { name: 'Confirm request access' }).click();
+  const request = await (await response).json();
+  if (request.state !== 'pending' || typeof request.id !== 'string') {
+    throw new Error('CAX did not return a pending synthetic request.');
+  }
+  return request.id as string;
+}

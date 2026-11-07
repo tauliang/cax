@@ -106,9 +106,10 @@ does not cover these signed-in steps.
 
 ### Real citizen reviewer denial (E9.1.LG02)
 
-Prepare an owned, pending synthetic Retirement Services Demo request and keep
-its agency-local request reference and the owning reviewer credential file in
-private local state. Run this separate headed test from the repository. The
+Run the headed test from the repository with the owning reviewer credential
+file in private local state. The browser creates a pending synthetic Retirement
+Services Demo request after sign-in. To reuse an owned pending request, set
+`CAX_LIVE_REVIEW_REQUEST_ID` privately before running the test. The
 reviewer control reads the request and grant state in its own HTTP context.
 The participant signs in to Login.gov and completes MFA in the test browser.
 The test then attempts every privileged reviewer operation from that citizen
@@ -122,7 +123,6 @@ CAX_LIVE_LOGINGOV=1 CAX_LIVE_LOGINGOV_REVIEWER=1 \
 CAX_FULLSTACK_URL=http://cax.localhost:18080 \
 LOGIN_GOV_CLIENT_ID="$REGISTERED_CLIENT_ID" \
 CAX_LIVE_REVIEWER_CREDENTIAL_FILE="$OWNED_REVIEWER_CREDENTIAL_FILE" \
-CAX_LIVE_REVIEW_REQUEST_ID="$OWNED_PENDING_REQUEST_ID" \
 web/node_modules/.bin/playwright test --config web/playwright.logingov-sandbox.config.ts \
   --headed --grep 'human-assisted citizen'
 ```

@@ -243,19 +243,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/reviewer-denials.ts"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Native synthetic profile and local Compose Login.gov-profile fixture",
-    "scope": "NOT RUN or PARTIAL: Real citizen attempting every privileged route is denied. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "All nine reviewer routes denied a real citizen with copied CAX cookies and forged headers. Owning reviewer request and grant state and versions matched before and after.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.1-local",
-      "not-run"
+      "E9.1-nov7-real-reviewer-denial"
     ]
   },
   {
