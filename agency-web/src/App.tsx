@@ -8,6 +8,7 @@ type Detail = components['schemas']['ReviewDetail'];
 type Page = {items:Item[]; next_cursor?:string};
 type PendingDecision = {url:string; body:string};
 const pendingKey='reviewer-pending-logout';
+const queueLoadError = 'Unable to load requests. Retry loading requests.';
 function pendingLogout(): {csrf:string}|null {
  try {const csrf=sessionStorage.getItem(pendingKey);return csrf ? {csrf} : null} catch {return null}
 }
@@ -17,6 +18,8 @@ export default function App() {
  const [detail,setDetail]=useState<Detail|null>(null), [notice,setNotice]=useState('');
  const [revoking,setRevoking]=useState<{csrf:string}|null>(pendingLogout), [busy,setBusy]=useState(false);
  const epoch=useRef(0), blocked=useRef(revoking!==null), revokingBusy=useRef(false);
+ const queueFilter = useRef('');
+ const queueSerial = useRef(0);
  const detailSerial=useRef(0), loginBusy=useRef(false), hasSession=useRef(false), activeSession=useRef<Session|null>(null);
  const [signingIn,setSigningIn]=useState(false);
  const pending=useRef<PendingDecision|null>(null), decisionBusy=useRef(false);
@@ -24,14 +27,38 @@ export default function App() {
  function clearSession(message:string) {
   epoch.current++; detailSerial.current++; hasSession.current=false; activeSession.current=null; pending.current=null; decisionBusy.current=false; setUnknownDecision(false); setQueueRetry(null); setSession(null); setDetail(null); setPage({items:[]}); setID(''); setPassword(''); setError(''); setNotice(message);
  }
- async function queue(filter:string,cursor='') {
-  if(blocked.current || !activeSession.current)return; const generation=epoch.current, binding=activeSession.current.csrf; detailSerial.current++; setDetail(null); setQueueRetry(null);
+ async function queue(filter = queueFilter.current, cursor = '') {
+  if (blocked.current || !activeSession.current) return;
+  const generation = epoch.current;
+  const binding = activeSession.current.csrf;
+  const serial = ++queueSerial.current;
+  const isCurrent = () => !blocked.current && generation === epoch.current && serial === queueSerial.current;
+  if (filter !== queueFilter.current) {
+   queueFilter.current = filter;
+   setStatus(filter);
+   setPage({items: []});
+  }
+  detailSerial.current++;
+  setDetail(null);
+  setQueueRetry(null);
+  setError(message => message === queueLoadError ? '' : message);
   try {
-   const p=new URLSearchParams({status:filter,cursor}); const r=await fetch(`/api/reviewer/requests?${p}`,{headers:{'X-CSRF-Token':binding}});
-   if(blocked.current || generation!==epoch.current)return;
-   if(r.status===401){clearSession('Your reviewer session expired. Sign in again.');return} if(!r.ok)throw new Error('queue failed'); const data=await r.json();
-   if(!blocked.current && generation===epoch.current){setPage(data);if(queueRetry)setError('')}
-  } catch {if(!blocked.current && generation===epoch.current){setError('Unable to load requests. Retry loading requests.');setQueueRetry({filter,cursor})}}
+   const query = new URLSearchParams({status: filter, cursor});
+   const response = await fetch(`/api/reviewer/requests?${query}`, {headers: {'X-CSRF-Token': binding}});
+   if (!isCurrent()) return;
+   if (response.status === 401) {
+    clearSession('Your reviewer session expired. Sign in again.');
+    return;
+   }
+   if (!response.ok) throw new Error('queue failed');
+   const data: Page = await response.json();
+   if (isCurrent()) setPage(data);
+  } catch {
+   if (isCurrent()) {
+    setError(queueLoadError);
+    setQueueRetry({filter, cursor});
+   }
+  }
  }
  useEffect(()=>{if(blocked.current)return;const generation=epoch.current;fetch('/api/reviewer/session').then(r=>r.ok?r.json():null).then(s=>{if(s && !blocked.current && generation===epoch.current){hasSession.current=true;activeSession.current=s;setSession(s);void queue('')}}).catch(()=>{if(!blocked.current && generation===epoch.current)setError('Unable to connect.')})},[]);
  useEffect(()=>{
@@ -89,12 +116,12 @@ export default function App() {
    const r=await fetch(request.url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf},body:request.body});
    if(blocked.current || generation!==epoch.current)return;
    if(r.status===401){clearSession('Your reviewer session expired. Sign in again.');return}
-   if(r.status===409){await r.json();if(blocked.current || generation!==epoch.current)return;pending.current=null;setUnknownDecision(false);setError('Request changed. The current state is shown below.');await queue(status);return}
+   if(r.status===409){await r.json();if(blocked.current || generation!==epoch.current)return;pending.current=null;setUnknownDecision(false);setError('Request changed. The current state is shown below.');await queue();return}
    if(r.status>=500)throw new Error('unknown outcome');
    if(!r.ok){pending.current=null;setUnknownDecision(false);setError('Decision failed.');return}
    if(r.status!==204)await r.json();
    if(blocked.current || generation!==epoch.current)return;
-   pending.current=null;setUnknownDecision(false);setNotice('Decision recorded. The request queue has been refreshed.');await queue(status);
+   pending.current=null;setUnknownDecision(false);setNotice('Decision recorded. The request queue has been refreshed.');await queue();
   } catch {if(!blocked.current && generation===epoch.current){setUnknownDecision(true);setError('The decision outcome is unknown. Retry decision to safely check its result.')}}
   finally {if(generation===epoch.current)decisionBusy.current=false}
  }
@@ -103,5 +130,5 @@ export default function App() {
   const request={url:`/api/reviewer/v2/requests/${encodeURIComponent(item.id)}/decision`,body:JSON.stringify({decision,expected_version:item.version,idempotency_key:crypto.randomUUID(),prompt:decision==='request_information'?'confirm_synthetic_eligibility':''})};
   pending.current=request;await sendDecision(request);
  }
- return <main><h1>Agency reviewer</h1><p>Agency-owned synthetic demo requests</p><p role="status" aria-live="polite">{notice}</p>{error && <p id="reviewer-error" role="alert">{error}</p>}{queueRetry && session && <button onClick={()=>void queue(queueRetry.filter,queueRetry.cursor)}>Retry loading requests</button>}{unknownDecision && session && <button onClick={()=>{if(pending.current)void sendDecision(pending.current)}}>Retry decision</button>}{revoking ? <button disabled={busy} onClick={()=>void revoke(revoking)}>Retry sign out</button> : !session ? <form onSubmit={login}><label>Reviewer ID<input aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={id} onChange={e=>setID(e.target.value)} autoComplete="username" required /></label><label>Password<input type="password" aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label><button disabled={signingIn}>Sign in</button></form> : <><p>Signed in as {session.id}</p><button onClick={logout}>Sign out</button><Grants csrf={session.csrf} onExpired={((generation)=>()=>{if(!blocked.current && generation===epoch.current)clearSession('Your reviewer session expired. Sign in again.')})(epoch.current)}/><h2>Requests</h2><label>Status<select value={status} onChange={e=>{setStatus(e.target.value);void queue(e.target.value)}}><option value="">All</option><option value="pending">Pending</option><option value="information_required">Information required</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="cancelled">Cancelled</option></select></label><ul>{page.items.map(item=><li key={item.id}><strong>{item.id}</strong> — {item.status === 'information_required' ? 'Information required' : item.status} — account {item.account_id} — age {Math.floor(item.age_seconds / 86400)} days (received {new Date(item.created_at).toLocaleDateString()}){session.roles.some(role=>role==='reviewer'||role==='agency-admin') && <button aria-label={'View information for '+item.id} onClick={()=>void showDetail(item)}>View information</button>}{detail?.id===item.id && <div><p>Request version: {detail.version}</p><p>Prompt version: {detail.prompt_version}</p><p>Prompt: {detail.prompt ? 'Confirm synthetic eligibility' : 'None'}</p><p>Answer: {detail.response === 'yes' ? 'Yes' : detail.response === 'no' ? 'No' : 'Not yet provided'}</p></div>}{item.actions.map(action=><button key={action} disabled={unknownDecision} onClick={()=>void decide(item,action)}>{action === 'request_information' ? 'Request information' : action}</button>)}</li>)}</ul>{page.next_cursor && <button onClick={()=>void queue(status,page.next_cursor)}>Next page</button>}</>}</main>
+ return <main><h1>Agency reviewer</h1><p>Agency-owned synthetic demo requests</p><p role="status" aria-live="polite">{notice}</p>{error && <p id="reviewer-error" role="alert">{error}</p>}{queueRetry && session && <button onClick={()=>void queue(queueRetry.filter,queueRetry.cursor)}>Retry loading requests</button>}{unknownDecision && session && <button onClick={()=>{if(pending.current)void sendDecision(pending.current)}}>Retry decision</button>}{revoking ? <button disabled={busy} onClick={()=>void revoke(revoking)}>Retry sign out</button> : !session ? <form onSubmit={login}><label>Reviewer ID<input aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={id} onChange={e=>setID(e.target.value)} autoComplete="username" required /></label><label>Password<input type="password" aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label><button disabled={signingIn}>Sign in</button></form> : <><p>Signed in as {session.id}</p><button onClick={logout}>Sign out</button><Grants csrf={session.csrf} onExpired={((generation)=>()=>{if(!blocked.current && generation===epoch.current)clearSession('Your reviewer session expired. Sign in again.')})(epoch.current)}/><h2>Requests</h2><label>Status<select value={status} onChange={e=>void queue(e.target.value)}><option value="">All</option><option value="pending">Pending</option><option value="information_required">Information required</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="cancelled">Cancelled</option></select></label><ul>{page.items.map(item=><li key={item.id}><strong>{item.id}</strong> — {item.status === 'information_required' ? 'Information required' : item.status} — account {item.account_id} — age {Math.floor(item.age_seconds / 86400)} days (received {new Date(item.created_at).toLocaleDateString()}){session.roles.some(role=>role==='reviewer'||role==='agency-admin') && <button aria-label={'View information for '+item.id} onClick={()=>void showDetail(item)}>View information</button>}{detail?.id===item.id && <div><p>Request version: {detail.version}</p><p>Prompt version: {detail.prompt_version}</p><p>Prompt: {detail.prompt ? 'Confirm synthetic eligibility' : 'None'}</p><p>Answer: {detail.response === 'yes' ? 'Yes' : detail.response === 'no' ? 'No' : 'Not yet provided'}</p></div>}{item.actions.map(action=><button key={action} disabled={unknownDecision} onClick={()=>void decide(item,action)}>{action === 'request_information' ? 'Request information' : action}</button>)}</li>)}</ul>{page.next_cursor && <button onClick={()=>void queue(status,page.next_cursor)}>Next page</button>}</>}</main>
 }

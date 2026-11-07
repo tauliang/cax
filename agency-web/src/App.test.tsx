@@ -40,6 +40,117 @@ test('restores a session, filters, pages and decides', async () => {
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/requests/req-2/decision',expect.objectContaining({method:'POST'})));
 });
 
+const reviewerQueueItem = {
+ account_id: 'synthetic-account',
+ version: 1,
+ created_at: '2026-10-31T00:00:00Z',
+ age_seconds: 5,
+ actions: [],
+};
+
+test('a late queue body cannot replace the selected filter rows or cursor', async () => {
+ let finishPending!: (value: unknown) => void;
+ const pendingBody = vi.fn(() => new Promise(resolve => { finishPending = resolve; }));
+ const fetcher = vi.fn(async (url: RequestInfo | URL) => {
+  const path = String(url);
+  if (path === '/api/reviewer/session') {
+   return Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'});
+  }
+  if (path.includes('status=pending')) {
+   return {ok: true, json: pendingBody} as unknown as Response;
+  }
+  if (path.includes('status=denied')) {
+   return Response.json({
+    items: [{...reviewerQueueItem, id: 'denied-request', status: 'denied'}],
+    next_cursor: 'denied-next',
+   });
+  }
+  return Response.json({items: []});
+ });
+ vi.stubGlobal('fetch', fetcher);
+ render(<App />);
+ const filter = await screen.findByLabelText('Status');
+ fireEvent.change(filter, {target: {value: 'pending'}});
+ await waitFor(() => expect(pendingBody).toHaveBeenCalledOnce());
+ fireEvent.change(filter, {target: {value: 'denied'}});
+ expect(await screen.findByText('denied-request')).toBeVisible();
+
+ await act(async () => finishPending({
+  items: [{...reviewerQueueItem, id: 'pending-request', status: 'pending'}],
+  next_cursor: 'pending-next',
+ }));
+ expect(filter).toHaveValue('denied');
+ expect(screen.queryByText('pending-request')).not.toBeInTheDocument();
+ expect(screen.getByText('denied-request')).toBeVisible();
+ fireEvent.click(screen.getByRole('button', {name: 'Next page'}));
+ expect(fetcher).toHaveBeenLastCalledWith(
+  '/api/reviewer/requests?status=denied&cursor=denied-next',
+  {headers: {'X-CSRF-Token': 'token'}},
+ );
+});
+
+test('an older filter failure cannot offer a retry for the current queue', async () => {
+ let finishPending!: (response: Response) => void;
+ const pending = new Promise<Response>(resolve => { finishPending = resolve; });
+ vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => {
+  const path = String(url);
+  if (path === '/api/reviewer/session') {
+   return Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'});
+  }
+  if (path.includes('status=pending')) return pending;
+  if (path.includes('status=denied')) {
+   return Response.json({items: [{...reviewerQueueItem, id: 'denied-request', status: 'denied'}]});
+  }
+  return Response.json({items: []});
+ }));
+ render(<App />);
+ const filter = await screen.findByLabelText('Status');
+ fireEvent.change(filter, {target: {value: 'pending'}});
+ fireEvent.change(filter, {target: {value: 'denied'}});
+ expect(await screen.findByText('denied-request')).toBeVisible();
+ await act(async () => finishPending(new Response(null, {status: 503})));
+ expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+ expect(screen.queryByRole('button', {name: 'Retry loading requests'})).not.toBeInTheDocument();
+});
+
+test.each([204, 409])('a decision returning %i refreshes the filter selected while it was in flight', async status => {
+ let finishDecision!: (response: Response) => void;
+ const decision = new Promise<Response>(resolve => { finishDecision = resolve; });
+ const queueFilters: string[] = [];
+ vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+  const path = String(url);
+  if (path === '/api/reviewer/session') {
+   return Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'});
+  }
+  if (init?.method === 'POST') return decision;
+  const filter = new URL(path, 'https://reviewer.example').searchParams.get('status') ?? '';
+  queueFilters.push(filter);
+  if (filter === 'pending') {
+   return Response.json({items: [{
+    ...reviewerQueueItem, id: 'pending-request', status: 'pending', actions: ['approve'],
+   }]});
+  }
+  if (filter === 'denied') {
+   return Response.json({items: [{...reviewerQueueItem, id: 'denied-request', status: 'denied'}]});
+  }
+  return Response.json({items: []});
+ }));
+ render(<App />);
+ const filter = await screen.findByLabelText('Status');
+ fireEvent.change(filter, {target: {value: 'pending'}});
+ fireEvent.click(await screen.findByRole('button', {name: 'approve'}));
+ fireEvent.change(filter, {target: {value: 'denied'}});
+ expect(await screen.findByText('denied-request')).toBeVisible();
+
+ await act(async () => finishDecision(status === 204
+  ? new Response(null, {status})
+  : Response.json({id: 'pending-request', state: 'denied', version: 2}, {status})));
+ expect(queueFilters).toEqual(['', 'pending', 'denied', 'denied']);
+ expect(filter).toHaveValue('denied');
+ expect(screen.getByText('denied-request')).toBeVisible();
+ expect(screen.queryByText('pending-request')).not.toBeInTheDocument();
+});
+
 test('reports sign-in and queue failures', async () => {
  const fetcher=vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})); vi.stubGlobal('fetch',fetcher); render(<App />);
  fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'wrong'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
