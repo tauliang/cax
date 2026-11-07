@@ -38,7 +38,15 @@ of that running stack, not an exact clean build of the final PR head.
   references were exported.
 - **Local sign-out.** After reconnecting the retirement demo, local
   sign-out cleared the private dashboard tile and returned the browser to
-  the Login.gov sign-in option. This does not assert provider-wide logout.
+  the Login.gov sign-in option.
+- **Same-account sign-in.** The account holder signed in again. My Services
+  started with no connections. After fresh status consent, the retirement
+  tile reported `grant_revoked`, required a new approved request and offered
+  no Launch action. The previous protected resource returned an authorization
+  denial. A read-only agency query matched the new denial to the retained
+  agency account and its earlier allowed launch. The account still had one
+  retirement request, the original approved request, and a revoked grant.
+  The query returned only booleans and counts.
 
 | Bundle | Selected agency | Before consent (all agencies) | After consent (A / B / C / D) |
 | --- | --- | ---: | --- |
@@ -48,12 +56,12 @@ of that running stack, not an exact clean build of the final PR head.
 | Parent/Caregiver | B | 0 | 0 / 1 / 0 / 0 |
 | Job Transition | A | 0 | 1 / 0 / 0 / 0 |
 
-This establishes E9.1.LG01, E9.2.LG01–LG02, E10.2.LG01, E12.2.LG01,
-E13.2.AC09 and E13.2.LG02. It adds partial evidence for E9.3.LG01 and
-E13.3.LG01. Scheduled expiry, repeat-login continuity, second-account
-isolation, stronger policy cases, fault injection and deployment checks
-remain separate. The approval/revocation observation covers what CAX showed on
-the next interaction; it is not a delivery fault or outbox-canary test.
+This establishes E9.1.LG01, E9.2.LG01–LG02, E9.3.LG03, E10.2.LG01, E12.2.LG01,
+E13.1.LG03, E13.2.AC09 and E13.2.LG02. The [adapter conformance
+report](../E13.1.md) covers the synthetic agency wire protocol. The approval
+and revocation observation covers the next CAX interaction. E9.3.LG01 and
+E13.3.LG01 remain partial. Scheduled expiry, second-account isolation,
+stronger policy cases, fault injection and deployment checks remain open.
 
 No credentials, provider subjects, tokens, authorization URLs, private
 identifiers, screenshots, or raw account data are included.

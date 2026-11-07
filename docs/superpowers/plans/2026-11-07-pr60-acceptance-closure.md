@@ -14,7 +14,7 @@ The reviewed head is `9ca7145f0370c0401b44e3a4144f235b267eddac`. Its [PR verific
 
 Start Tasks 1 and 2 while preparing the build environment for Task 3. Arrange a second account, a Partner Portal administrator, independent reviewers and private staging in parallel. The one-account walkthrough can begin as soon as the reviewer fixes pass fixture verification.
 
-The follow-up fixes and scoped results are in the [acceptance ledger](../../enrichment-acceptance.md). The standard Compose exercise passed. The subsequent hosted cookie-fixture failure passed after a local fixture correction; full hosted verification remains open. The [one-account signed-in walkthrough](../../evidence/enrichment/E13.2/pr60-real-signed-in.md) records human sign-in, five-bundle consent, the isolated reviewer queue, launch and revocation, denial and cancellation, and local sign-out. Repeat login, a second account, registered certificate retirement, independent accessibility and setup, and deployed staging remain open.
+Both hosted workflows and standard Compose passed on the corrected revision. The one-account walkthrough verified human sign-in, five-bundle consent, the isolated reviewer queue, launch and revocation, denial and cancellation, local sign-out and same-account continuity. Second-account isolation, registered certificate retirement, independent accessibility and setup, and deployed staging remain open. [Acceptance ledger](../../enrichment-acceptance.md) · [Sandbox evidence](../../evidence/enrichment/E13.2/pr60-real-signed-in.md)
 
 ## Global constraints
 
@@ -64,7 +64,7 @@ The follow-up fixes and scoped results are in the [acceptance ledger](../../enri
 - [x] Link the successful run on `9ca7145` in the current ledger and result contexts. Keep earlier timeouts in their dated records. Regenerate the matrix with `python3 scripts/criteria-matrix.py --write` and verify with the same command without `--write`.
 - [x] On a clean checkout with Docker and registry access, verify resolution of the pinned base images. Run the [Compose scenario](../../demo-v2-scenarios.md#unattended-fixture-exercise) in a fresh owned project with the standard build path selected. Build and start CAX, gateway, fixture provider and the four agency services using the registry-backed Dockerfile. Verify the packaged reviewer UI loads. Record source SHA, image IDs and base digests. Verify readiness and the full Compose scenario. Include the operator image if the walkthrough requires it.
 - [ ] If the build fails, retain the first failing stage and its sanitized output. Fix the source or pinned build input if needed, then rerun the standard path. Record the result separately from the existing fixture-artifact Compose run.
-- [ ] Run the full PR workflow on the resulting candidate. Confirm all coverage floors and the owned PostgreSQL, browser, contract, build and security checks pass. Record reviewer asset size and rerun the measured fixture workload if the changes affect its runtime or asset inputs. Close AC04 after the same candidate has both a successful hosted run and a successful standard Compose run.
+- [x] Run the full PR workflow on the resulting candidate. Confirm all coverage floors and the owned PostgreSQL, browser, contract, build and security checks pass. Record reviewer asset size and rerun the measured fixture workload if the changes affect its runtime or asset inputs. Close AC04 after the same candidate has both a successful hosted run and a successful standard Compose run.
 
 ## Task 4. Collect the one-account Login.gov evidence
 

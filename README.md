@@ -189,7 +189,7 @@ Login.gov requirements were added; synthetic providers never satisfy live gates.
 - [ ] Human screen-reader walkthrough and deployed canary/ingress inspection.
 - [ ] Private staging deployment, key/certificate rollover/rollback, scheduled
   shutdown and independent human handoff.
-- [ ] Complete hosted and standard Compose verification: [earlier hosted CI passed](https://github.com/tauliang/cax/actions/runs/41563425648), and the [standard Compose build and scenario](docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md) passed on `92e1d95`. A reviewer HTTP fixture failure on that candidate passed after a test correction; the full hosted rerun is pending in the [evidence ledger](docs/enrichment-acceptance.md#e133).
+- [x] Complete hosted and standard Compose verification. Both hosted workflows and the standard Compose scenario passed on the corrected revision `879eb87`. [Verification record](docs/evidence/enrichment/E13.3.md)
 
 All 28 story files and their GitHub issues now include Login.gov-specific
 acceptance criteria. The historical MVP ledger records **218/245 verified criteria**; open
@@ -249,7 +249,7 @@ All 15 stories have local implementation on `feat/enrichment`, one commit per st
 - [x] **E12.1** — agency subscriptions and transactional outbox; [automated evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov gates remain open; E12.2 now connects delivery and cache processing.
 - [x] **E12.2** — bounded persistent event delivery and atomic consent-bound cache invalidation. [Evidence](docs/evidence/enrichment/E12.2.md) and [delivery runbook](docs/event-delivery.md); the real sandbox run verified approval and revocation on the next CAX interaction. Different-account and delayed-delivery isolation remain open.
 - [x] **E12.3** — [local loss/partition/recovery proof](docs/demo-v2-failure-recovery.md), measured 40-event drain and privacy scan; actual human Login.gov gates remain open.
-- [x] **E13.1** — [executable adapter conformance kit](docs/adapter-conformance.md), seven independently keyed profiles and separate reference executable. [Evidence](docs/evidence/enrichment/E13.1.md); documentary/offline LG01–02 verified, actual human LG03 remains open.
+- [x] **E13.1** — executable adapter conformance kit, seven independently keyed profiles and separate reference executable. The human auth-only journey and repeat sign-in verified agency account continuity. [Adapter evidence](docs/evidence/enrichment/E13.1.md) · [Sandbox evidence](docs/evidence/enrichment/E13.2/pr60-real-signed-in.md)
 - [x] **E13.2** — six signed, authenticated local scenarios, private build assets and scoped reset. [Runbook](docs/demo-v2-scenarios.md), [evidence](docs/evidence/enrichment/E13.2.md); human Login.gov gates remain open.
 - [ ] **E13.3** — [integrated local verification and mapping](docs/evidence/enrichment/E13.3.md) delivered; independent handoff and other external gates remain open. Current final-review fix evidence and synthetic workload are recorded at the top of that report.
 

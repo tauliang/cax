@@ -1793,5 +1793,27 @@
     "evidence": [
       "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
     ]
+  },
+  {
+    "result_id": "E13.2-pr60-same-account-repeat-login",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 stack, browser and read-only agency database check",
+    "provider": "Registered actual Login.gov sandbox and synthetic retirement agency",
+    "source_revision": "CAX binary reports 92e1d95d97459384988963302f3fc2acd4d2725a with local modified-tree flag",
+    "scope": "Fresh same-account sign-in, no automatic connections, fresh status consent, earlier approved request and revoked grant preserved, prior resource denied. The agency check reported counts and booleans.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-corrected-hosted-compose",
+    "date": "2026-11-07",
+    "environment": "GitHub Actions Ubuntu and local registry-backed Compose",
+    "provider": "Synthetic fixtures",
+    "source_revision": "879eb8735d05b250510018cad7ffcea1e2f51fa9, Compose input aggregate e4f8a7b6958f9a63990c9707ca9dc375bc569f1056a414c0a0b99f18eefc228a",
+    "scope": "Complete hosted pull-request and push workflows and all seven standard Compose scenario and cleanup checks passed on the same corrected revision.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md"
+    ]
   }
 ]

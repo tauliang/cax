@@ -803,19 +803,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.3.LG03**"
+      "docs/enrichment-acceptance.md::**E9.3.LG03**",
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E9.3.LG03**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile OIDC; four simulated agencies",
-    "scope": "NOT RUN or PARTIAL: Real repeat-login continuity and no terminal revival without approval. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 stack, browser and count-only agency checks",
+    "provider": "Registered actual Login.gov sandbox with human sign-in and synthetic agencies",
+    "scope": "Verified: Same-account sandbox sign-in preserved the original approved request and revoked grant. The citizen had no Launch action and the prior resource denied access.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E9.3-local",
-      "not-run"
+      "E13.2-pr60-same-account-repeat-login"
     ]
   },
   {
@@ -3648,19 +3649,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E13.1.LG03**"
+      "docs/enrichment-acceptance.md::**E13.1.LG03**",
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.1.LG03**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64, clean clone, owned PostgreSQL, Go and mTLS conformance",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Offline Login.gov-profile and ID.me compatibility fixtures; no real-provider traffic",
-    "scope": "NOT RUN or PARTIAL: Human real-user request on conformant basic-policy agency and continuity evidence. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 stack, browser and count-only agency checks",
+    "provider": "Registered actual Login.gov sandbox with human sign-in and synthetic agencies",
+    "scope": "Verified: Human auth-only sandbox sign-in and approval used the conformant synthetic agency. A count-only agency query verified the same account and earlier approval history after a fresh sign-in.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E13.1.md::| LG03 |",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E13.1-local",
-      "not-run"
+      "E13.2-pr60-same-account-repeat-login"
     ]
   },
   {
@@ -4086,13 +4088,14 @@
       "docs/evidence/enrichment/E13.3.md::41563425648",
       "docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md",
       "docs/evidence/enrichment/E13.3.md::42403038852",
-      "web/e2e/reviewer-login-race.spec.ts"
+      "web/e2e/reviewer-login-race.spec.ts",
+      "docs/evidence/enrichment/E13.3.md"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.AC04**",
     "date": "2026-11-07",
-    "environment": "GitHub Actions Linux x64 and isolated standard Compose on macOS ARM64",
-    "provider": "Synthetic Login.gov-profile, ID.me-profile and local agency fixtures; no actual provider",
-    "scope": "PARTIAL: hosted CI passed on 9ca7145; standard Compose passed on 92e1d95. Hosted 92e1d95 passed coverage/build/security, then failed cookie isolation due to a missing lifetime header in the HTTP fixture. The correction passed locally; a complete hosted rerun is pending.",
+    "environment": "GitHub Actions Ubuntu and local registry-backed Compose",
+    "provider": "Synthetic fixtures",
+    "scope": "Verified: Both hosted workflows and the registry-backed standard Compose scenario passed on 879eb87. The subsequent evidence-only PR workflow passed and its separate push retry is tracked independently.",
     "mvp_gates": [
       {
         "gate_id": "#12.AC04",
@@ -4110,7 +4113,8 @@
       "E13.3-standard-build-pending",
       "E13.3-hosted-9ca7145",
       "E13.3-pr60-standard-92e1d95",
-      "E13.3-hosted-92e1d95-cookie-failure"
+      "E13.3-hosted-92e1d95-cookie-failure",
+      "E13.3-pr60-corrected-hosted-compose"
     ]
   },
   {
@@ -4368,9 +4372,9 @@
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.LG01**",
     "date": "2026-11-07",
-    "environment": "Owned native macOS v5 stack; browser, agency reviewer API and aggregate local database checks",
+    "environment": "Owned native macOS v5 stack, browser and count-only agency checks",
     "provider": "Registered actual Login.gov sandbox with human sign-in and synthetic agencies",
-    "scope": "PARTIAL: Human sandbox sign-in, simulated approval, protected launch, revocation and local logout observed; repeat login and second-account isolation remain open.",
+    "scope": "PARTIAL: Human sign-in, same-account continuity, simulated approval, launch, revocation and local logout verified. Second-account isolation remains open.",
     "mvp_gates": [
       {
         "gate_id": "#34.LG03",
@@ -4382,7 +4386,8 @@
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
       "not-run",
-      "E13.2-pr60-real-signed-in"
+      "E13.2-pr60-real-signed-in",
+      "E13.2-pr60-same-account-repeat-login"
     ]
   },
   {
