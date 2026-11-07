@@ -210,7 +210,10 @@ export interface components {
         CSRF: string;
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description Remaining server session lifetime in milliseconds at request acceptance. */
+        ReviewerSessionTTL: number;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -227,6 +230,7 @@ export interface operations {
             /** @description Current session */
             200: {
                 headers: {
+                    "X-CAX-Reviewer-Session-TTL-Ms": components["headers"]["ReviewerSessionTTL"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -261,6 +265,7 @@ export interface operations {
             /** @description Reviewer session and CSRF token */
             200: {
                 headers: {
+                    "X-CAX-Reviewer-Session-TTL-Ms": components["headers"]["ReviewerSessionTTL"];
                     [name: string]: unknown;
                 };
                 content: {

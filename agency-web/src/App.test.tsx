@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
-afterEach(() => { cleanup(); sessionStorage.clear(); });
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.useRealTimers(); });
 
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
@@ -13,7 +13,7 @@ test('reviewer signs in, sees a scoped queue and logs out', async () => {
   if (String(url).endsWith('/session') && init?.method === 'POST') return Response.json({id:'reviewer', roles:['reviewer'], csrf:'token'});
   if (String(url).includes('/requests')) return Response.json({items:[{id:'req-1',account_id:'acct-1',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:86400,actions:['approve','deny']}]});
   return new Response(null,{status:204});
- }); vi.stubGlobal('fetch',fetcher);
+ }); stubReviewerFetch(fetcher);
  render(<App />);
  fireEvent.change(await screen.findByLabelText('Reviewer ID'), {target:{value:'reviewer'}});
  fireEvent.change(screen.getByLabelText('Password'), {target:{value:'secret'}});
@@ -30,7 +30,7 @@ test('restores a session, filters, pages and decides', async () => {
   if(init?.method==='POST') return new Response(null,{status:204});
   requests++;
   return Response.json({items:[{id:'req-2',account_id:'acct-2',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:86400,actions:['approve']}],next_cursor:requests===1?'req-2':undefined});
- }); vi.stubGlobal('fetch',fetcher); render(<App />);
+ }); stubReviewerFetch(fetcher); render(<App />);
  expect(await screen.findByText('req-2')).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'Next page'}));
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=req-2'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
@@ -47,6 +47,105 @@ const reviewerQueueItem = {
  age_seconds: 5,
  actions: [],
 };
+
+const ttlHeader = 'X-CAX-Reviewer-Session-TTL-Ms';
+
+function stubReviewerFetch(fetcher: typeof fetch) {
+ vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+  const response = await fetcher(input, init);
+  if (response.status !== 401 && init?.method !== 'DELETE') {
+   if (!response.headers) Object.defineProperty(response, 'headers', {value: new Headers()});
+   response.headers.set(ttlHeader, '900000');
+  }
+  return response;
+ });
+}
+
+function timedResponse(data: unknown, remainingMs: number) {
+ return Response.json(data, {headers: {[ttlHeader]: String(remainingMs)}});
+}
+
+test('idle expiry clears loaded reviewer data and announces sign-in without a request', async () => {
+ vi.useFakeTimers({toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout']});
+ const fetcher = vi.fn(async (url: RequestInfo | URL) => {
+  const path = String(url);
+  if (path === '/api/reviewer/session') {
+   return timedResponse({id: 'reviewer', roles: ['reviewer'], csrf: 'token'}, 900_000);
+  }
+  if (path === '/api/reviewer/v2/requests/private-request') {
+   return timedResponse({
+    id: 'private-request', version: 1, prompt_version: 1, prompt: 'confirm_synthetic_eligibility', response: 'yes',
+   }, 900_000);
+  }
+  return timedResponse({items: [{...reviewerQueueItem, id: 'private-request', status: 'pending'}]}, 900_000);
+ });
+ vi.stubGlobal('fetch', fetcher);
+ await act(async () => { render(<App />); });
+ await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'View information for private-request'})); });
+ expect(screen.getByText('Answer: Yes')).toBeVisible();
+ await act(async () => { vi.advanceTimersByTime(900_000); });
+ expect(screen.queryByText('private-request')).not.toBeInTheDocument();
+ expect(screen.queryByText('Answer: Yes')).not.toBeInTheDocument();
+ expect(screen.getByRole('status')).toHaveTextContent('Your reviewer session expired.');
+ expect(screen.getByRole('button', {name: 'Sign in'})).toBeVisible();
+ expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
+test('refocusing a tab after the server cap clears its data before its timer fires', async () => {
+ vi.useFakeTimers({toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout']});
+ vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) =>
+  String(url) === '/api/reviewer/session'
+   ? timedResponse({id: 'reviewer', roles: ['reviewer'], csrf: 'token'}, 4_000)
+   : timedResponse({items: [{...reviewerQueueItem, id: 'private-request', status: 'pending'}]}, 4_000)
+ ));
+ await act(async () => { render(<App />); });
+ expect(screen.getByText('private-request')).toBeVisible();
+ vi.setSystemTime(Date.now() + 4_001);
+ fireEvent(window, new Event('focus'));
+ expect(screen.queryByText('private-request')).not.toBeInTheDocument();
+ expect(screen.getByRole('button', {name: 'Sign in'})).toBeVisible();
+});
+
+test('a delayed response from an expired reviewer cannot extend a replacement session', async () => {
+ vi.useFakeTimers({toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout']});
+ let releaseOld!: (response: Response) => void;
+ vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+  const path = String(url);
+  if (path === '/api/reviewer/session') {
+   return init?.method === 'POST'
+    ? timedResponse({id: 'second', roles: ['reviewer'], csrf: 'two'}, 4_000)
+    : timedResponse({id: 'first', roles: ['reviewer'], csrf: 'one'}, 2_000);
+  }
+  if (path.includes('status=pending')) return new Promise<Response>(resolve => { releaseOld = resolve; });
+  const id = new Headers(init?.headers).get('X-CSRF-Token') === 'one' ? 'first-request' : 'second-request';
+  return timedResponse({items: [{...reviewerQueueItem, id, status: 'pending'}]}, id === 'first-request' ? 2_000 : 4_000);
+ }));
+ await act(async () => { render(<App />); });
+ expect(screen.getByText('first-request')).toBeVisible();
+ fireEvent.change(screen.getByLabelText('Status'), {target: {value: 'pending'}});
+ await act(async () => { vi.advanceTimersByTime(2_000); });
+ fireEvent.change(screen.getByLabelText('Reviewer ID'), {target: {value: 'second'}});
+ fireEvent.change(screen.getByLabelText('Password'), {target: {value: 'secret'}});
+ await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'Sign in'})); });
+ expect(screen.getByText('second-request')).toBeVisible();
+ await act(async () => { releaseOld(timedResponse({items: [{...reviewerQueueItem, id: 'first-request', status: 'pending'}]}, 900_000)); });
+ expect(screen.queryByText('first-request')).not.toBeInTheDocument();
+ expect(screen.getByText('second-request')).toBeVisible();
+ await act(async () => { vi.advanceTimersByTime(4_000); });
+ expect(screen.queryByText('second-request')).not.toBeInTheDocument();
+ expect(screen.getByRole('button', {name: 'Sign in'})).toBeVisible();
+});
+
+test('a reviewer session without a lifetime header never loads private data', async () => {
+ const fetcher = vi.fn(async (url: RequestInfo | URL) => String(url) === '/api/reviewer/session'
+  ? Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'})
+  : Response.json({items: []}));
+ vi.stubGlobal('fetch', fetcher);
+ await act(async () => { render(<App />); });
+ expect(screen.queryByRole('heading', {name: 'Requests'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button', {name: 'Sign in'})).toBeVisible();
+ expect(fetcher).toHaveBeenCalledOnce();
+});
 
 test('a late queue body cannot replace the selected filter rows or cursor', async () => {
  let finishPending!: (value: unknown) => void;
@@ -67,7 +166,7 @@ test('a late queue body cannot replace the selected filter rows or cursor', asyn
   }
   return Response.json({items: []});
  });
- vi.stubGlobal('fetch', fetcher);
+ stubReviewerFetch(fetcher);
  render(<App />);
  const filter = await screen.findByLabelText('Status');
  fireEvent.change(filter, {target: {value: 'pending'}});
@@ -92,7 +191,7 @@ test('a late queue body cannot replace the selected filter rows or cursor', asyn
 test('an older filter failure cannot offer a retry for the current queue', async () => {
  let finishPending!: (response: Response) => void;
  const pending = new Promise<Response>(resolve => { finishPending = resolve; });
- vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => {
+ stubReviewerFetch(vi.fn(async (url: RequestInfo | URL) => {
   const path = String(url);
   if (path === '/api/reviewer/session') {
    return Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'});
@@ -117,7 +216,7 @@ test.each([204, 409])('a decision returning %i refreshes the filter selected whi
  let finishDecision!: (response: Response) => void;
  const decision = new Promise<Response>(resolve => { finishDecision = resolve; });
  const queueFilters: string[] = [];
- vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+ stubReviewerFetch(vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
   const path = String(url);
   if (path === '/api/reviewer/session') {
    return Response.json({id: 'reviewer', roles: ['reviewer'], csrf: 'token'});
@@ -152,14 +251,14 @@ test.each([204, 409])('a decision returning %i refreshes the filter selected whi
 });
 
 test('reports sign-in and queue failures', async () => {
- const fetcher=vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})); vi.stubGlobal('fetch',fetcher); render(<App />);
+ const fetcher=vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})); stubReviewerFetch(fetcher); render(<App />);
  fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'wrong'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed.');
 });
 
 test('reports a failed queue and a failed decision', async () => {
  let count=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url).endsWith('/session')) return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST') return new Response('',{status:403});
   if(++count===1) return new Response('',{status:503});
@@ -172,7 +271,7 @@ test('reports a failed queue and a failed decision', async () => {
 });
 
 test('reports a network failure when restoring a session', async () => {
- vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('offline'))); render(<App />);
+ stubReviewerFetch(vi.fn().mockRejectedValue(new Error('offline'))); render(<App />);
  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to connect.');
 });
 
@@ -184,7 +283,7 @@ test('failed logout hides private data, blocks actions, ignores late results and
   if(init?.method==='DELETE') return ++logoutCount===1 ? new Response('',{status:503}) : new Response(null,{status:204});
   if(String(url).includes('/requests')) return queue;
   return new Response(null,{status:204});
- });vi.stubGlobal('fetch',fetcher);render(<App />);
+ });stubReviewerFetch(fetcher);render(<App />);
  fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('Sign out failed');
  expect(screen.queryByRole('button',{name:'Sign in'})).toBeNull();
@@ -199,7 +298,7 @@ test('failed logout hides private data, blocks actions, ignores late results and
 
 test('a rejected logout remains retryable after a network failure', async () => {
  let calls=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url).endsWith('/session') && !init)return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});
   if(init?.method==='DELETE'){calls++;if(calls===1)return new Response('',{status:403});if(calls===2)throw new Error('offline');return new Response(null,{status:204})}
   return Response.json({items:[]});
@@ -211,7 +310,7 @@ test('a rejected logout remains retryable after a network failure', async () => 
 
 test('a decision response arriving after logout cannot reload private data', async () => {
  let finish!: (r:Response)=>void;const pending=new Promise<Response>(resolve=>{finish=resolve});let queues=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url).endsWith('/session') && !init)return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='DELETE')return new Response(null,{status:204});
   if(init?.method==='POST')return pending;
@@ -227,14 +326,14 @@ test('reload after failed logout preserves the revocation retry and does not res
   if(String(url).endsWith('/session') && !init){restores++;return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'})}
   if(init?.method==='DELETE')return ++deletes===1?new Response('',{status:503}):new Response(null,{status:204});
   return Response.json({items:[]});
- });vi.stubGlobal('fetch',fetcher);const first=render(<App />);fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));
+ });stubReviewerFetch(fetcher);const first=render(<App />);fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('Sign out failed');first.unmount();render(<App />);
  expect(await screen.findByRole('button',{name:'Retry sign out'})).toBeTruthy();expect(screen.queryByRole('heading',{name:'Requests'})).toBeNull();expect(restores).toBe(1);
  fireEvent.click(screen.getByRole('button',{name:'Retry sign out'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeTruthy();
 });
 
 test('a retry accepts an already absent session after a lost logout response', async () => {
- let deletes=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ let deletes=0;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='DELETE'){if(++deletes===1)throw new Error('response lost');return new Response('',{status:401})}
   if(String(url).endsWith('/session') && !init)return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});
   return Response.json({items:[]});
@@ -248,13 +347,13 @@ test('requests structured information with request version and retry key', async
   if(String(url).includes('/decision')) return Response.json({id:'req-3',state:'information_required',version:2,prompt_version:1});
   return Response.json({items:[{id:'req-3',account_id:'acct-3',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['request_information']}]});
  });
- vi.stubGlobal('fetch',fetcher); render(<App/>);
+ stubReviewerFetch(fetcher); render(<App/>);
  fireEvent.click(await screen.findByRole('button',{name:'Request information'}));
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/requests/req-3/decision',expect.objectContaining({method:'POST',body:expect.stringContaining('"expected_version":1')})));
 });
 
 test('reviewer opens current structured answer and versions', async () => {
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session') return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(String(url)==='/api/reviewer/v2/requests/req-detail') return Response.json({id:'req-detail',state:'pending',version:3,prompt_version:1,prompt:'confirm_synthetic_eligibility',response:'yes'});
   return Response.json({items:[{id:'req-detail',account_id:'acct',status:'pending',version:3,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
@@ -264,7 +363,7 @@ test('reviewer opens current structured answer and versions', async () => {
 
 test('detail arriving after logout cannot restore a private answer', async () => {
  let finish!: (r:Response)=>void; const pending=new Promise<Response>(resolve=>{finish=resolve});
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='DELETE') return new Response(null,{status:204});
   if(String(url)==='/api/reviewer/session') return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(String(url)==='/api/reviewer/v2/requests/req-detail') return pending;
@@ -280,14 +379,14 @@ test('reviewer sees a no answer or an unanswered prompt without exposing detail 
   if(String(url)==='/api/reviewer/session')return Response.json({id:'staff',roles:[role],csrf:'token'});
   if(String(url).startsWith('/api/reviewer/v2/requests/'))return Response.json({id:'req-detail',state:'pending',version:3,prompt_version:1,prompt:'confirm_synthetic_eligibility',response:answer});
   return Response.json({items:[{id:'req-detail',account_id:'acct',status:'pending',version:3,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]});
- }); vi.stubGlobal('fetch',fetcher);const view=render(<App/>); fireEvent.click(await screen.findByRole('button',{name:'View information for req-detail'})); expect(await screen.findByText('Answer: No')).toBeVisible();
+ }); stubReviewerFetch(fetcher);const view=render(<App/>); fireEvent.click(await screen.findByRole('button',{name:'View information for req-detail'})); expect(await screen.findByText('Answer: No')).toBeVisible();
  answer='';fireEvent.click(screen.getByRole('button',{name:'View information for req-detail'}));expect(await screen.findByText('Answer: Not yet provided')).toBeVisible();
  view.unmount(); role='viewer'; render(<App/>); await screen.findByText('req-detail'); expect(screen.queryByRole('button',{name:'View information for req-detail'})).toBeNull();
 });
 
 test('detail failures and stale versions do not display private content', async () => {
  let mode='http';
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(String(url).startsWith('/api/reviewer/v2/requests/')) { if(mode==='http')return new Response('',{status:503}); if(mode==='network')throw new Error('offline'); return Response.json({id:'req-detail',state:'pending',version:4,prompt_version:1,prompt:'confirm_synthetic_eligibility',response:'yes'}); }
   return Response.json({items:[{id:'req-detail',account_id:'acct',status:'pending',version:3,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
@@ -299,7 +398,7 @@ test('detail failures and stale versions do not display private content', async 
 
 test('a slower detail cannot replace a newer selection', async () => {
  let finish!: (r:Response)=>void;const slow=new Promise<Response>(resolve=>{finish=resolve});
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['agency-admin'],csrf:'token'});
   if(String(url)==='/api/reviewer/v2/requests/first')return slow;
   if(String(url)==='/api/reviewer/v2/requests/second')return Response.json({id:'second',state:'pending',version:1,prompt_version:0,prompt:'',response:''});
@@ -311,7 +410,7 @@ test('a slower detail cannot replace a newer selection', async () => {
 
 test('a restored history entry clears reviewer data and revalidates the session', async () => {
  let restore=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session') return ++restore===1 ? Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}) : new Response('',{status:401});
   return Response.json({items:[{id:'private-request',account_id:'private-account',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]});
  }));
@@ -324,7 +423,7 @@ test('a restored history entry clears reviewer data and revalidates the session'
 
 test('an expired reviewer session clears the queue and announces recovery', async () => {
  let queue=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   return ++queue===1?Response.json({items:[{id:'private-request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]}):new Response('',{status:401});
  }));
@@ -336,7 +435,7 @@ test('an expired reviewer session clears the queue and announces recovery', asyn
 });
 
 test('sign-in error is associated with both credential fields', async () => {
- vi.stubGlobal('fetch',vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})));
+ stubReviewerFetch(vi.fn(async (_:RequestInfo|URL,init?:RequestInit)=>new Response('',{status:init?.method==='POST'?401:503})));
  render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'wrong'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
  const error=await screen.findByRole('alert');expect(error).toHaveTextContent('Sign in failed.');
  expect(screen.getByLabelText('Reviewer ID')).toHaveAccessibleDescription('Sign in failed. Check your credentials or connection, then try again.');
@@ -345,7 +444,7 @@ test('sign-in error is associated with both credential fields', async () => {
 
 test('restoring an active reviewer session reloads its current queue', async () => {
  let queues=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>String(url)==='/api/reviewer/session'?Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}):Response.json({items:[{id:++queues===1?'old-request':'current-request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]})));
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>String(url)==='/api/reviewer/session'?Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}):Response.json({items:[{id:++queues===1?'old-request':'current-request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]})));
  render(<App/>);await screen.findByText('old-request');
  fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));expect(screen.queryByText('old-request')).toBeNull();
  fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
@@ -353,7 +452,7 @@ test('restoring an active reviewer session reloads its current queue', async () 
 });
 
 test('a failed session check on history return stays private', async () => {
- let sessions=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ let sessions=0;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session'){if(++sessions>1)throw new Error('offline');return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'})}
   return Response.json({items:[{id:'private-request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]});
  }));render(<App/>);await screen.findByText('private-request');fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
@@ -361,7 +460,7 @@ test('a failed session check on history return stays private', async () => {
 });
 
 test('sign out clears the entered reviewer identifier', async()=>{
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session'&&!init)return new Response('',{status:401});
   if(init?.method==='POST')return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});
   if(init?.method==='DELETE')return new Response(null,{status:204});
@@ -370,7 +469,7 @@ test('sign out clears the entered reviewer identifier', async()=>{
 });
 
 test('each successive decision changes the live announcement',async()=>{
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST')return new Response(null,{status:204});
   return Response.json({items:[{id:'request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['request_information','approve']}]});
@@ -379,7 +478,7 @@ test('each successive decision changes the live announcement',async()=>{
 });
 
 test('an old grant 401 cannot expire a restored reviewer session',async()=>{
- let finish!:(r:Response)=>void;let sessions=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ let finish!:(r:Response)=>void;let sessions=0;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:++sessions===1?'old-reviewer':'new-reviewer',roles:['reviewer'],csrf:sessions===1?'old':'new'});
   if(String(url).includes('/grants'))return new Promise<Response>(resolve=>{finish=resolve});
   return Response.json({items:[]});
@@ -388,7 +487,7 @@ test('an old grant 401 cannot expire a restored reviewer session',async()=>{
 });
 
 test('a current grant-list 401 expires the active reviewer session',async()=>{
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(String(url).includes('/grants'))return new Response('',{status:401});
   return Response.json({items:[]});
@@ -396,19 +495,19 @@ test('a current grant-list 401 expires the active reviewer session',async()=>{
 });
 
 test('rejected sign in clears the password and offers retry', async () => {
- vi.stubGlobal('fetch',vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{if(init?.method==='POST')throw new Error('offline');return new Response('',{status:401})}));
+ stubReviewerFetch(vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{if(init?.method==='POST')throw new Error('offline');return new Response('',{status:401})}));
  render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed');expect(screen.getByLabelText('Password')).toHaveValue('');
 });
 
 test('queue parse failure offers an explicit retry', async () => {
- let calls=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL)=>String(url)==='/api/reviewer/session'?Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}):++calls===1?new Response('invalid',{status:200}):Response.json({items:[]})));
+ let calls=0;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL)=>String(url)==='/api/reviewer/session'?Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'}):++calls===1?new Response('invalid',{status:200}):Response.json({items:[]})));
  render(<App/>);expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load requests');fireEvent.click(screen.getByRole('button',{name:'Retry loading requests'}));await waitFor(()=>expect(calls).toBe(2));
 });
 
 test('lost decision response requires explicit retry with identical payload', async () => {
  const bodies:string[]=[];let committed=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1){committed++;throw new Error('response lost')}return Response.json({id:'req',state:'approved',version:2})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve','deny']}]});
@@ -418,7 +517,7 @@ test('lost decision response requires explicit retry with identical payload', as
 
 test('duplicate login submission is blocked until failure, then retry succeeds', async () => {
  let rejectFirst!:(error:Error)=>void;let logins=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='POST'){if(++logins===1)return new Promise<Response>((_,reject)=>{rejectFirst=reject});return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'})}
   if(String(url)==='/api/reviewer/session')return new Response('',{status:401});return Response.json({items:[]});
  }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
@@ -429,7 +528,7 @@ test('duplicate login submission is blocked until failure, then retry succeeds',
 
 test('a pending queue cannot hold the sign-in lock after logout', async () => {
  let finishQueue!:(r:Response)=>void;let posts=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='DELETE')return new Response(null,{status:204});
   if(init?.method==='POST'){posts++;return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'})}
   if(String(url)==='/api/reviewer/session')return new Response('',{status:401});
@@ -440,7 +539,7 @@ test('a pending queue cannot hold the sign-in lock after logout', async () => {
 
 
 test('malformed decision response is unknown and retries the same operation', async () => {
- const bodies:string[]=[];vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ const bodies:string[]=[];stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('invalid',{status:200}):Response.json({id:'req',state:'approved',version:2})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
@@ -448,20 +547,20 @@ test('malformed decision response is unknown and retries the same operation', as
 });
 
 test('unreadable login response clears credentials and permits a new attempt', async () => {
- let attempts=0;vi.stubGlobal('fetch',vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{
+ let attempts=0;stubReviewerFetch(vi.fn(async (_url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='POST')return ++attempts===1?new Response('invalid',{status:200}):Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});
   if(attempts===0)return new Response('',{status:401});return Response.json({items:[]});
  }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByRole('alert')).toHaveTextContent('Sign in failed');expect(screen.getByLabelText('Password')).toHaveValue('');fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByText('Signed in as reviewer')).toBeVisible();
 });
 
 test('queue network failure after logout cannot display an error or private data', async () => {
- let rejectQueue!:(e:Error)=>void;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ let rejectQueue!:(e:Error)=>void;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='DELETE')return new Response(null,{status:204});if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['viewer'],csrf:'token'});return new Promise<Response>((_,reject)=>{rejectQueue=reject});
  }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Sign out'}));await screen.findByRole('button',{name:'Sign in'});await act(async()=>{rejectQueue(new Error('offline'));await Promise.resolve()});expect(screen.queryByRole('alert')).toBeNull();expect(screen.queryByRole('heading',{name:'Requests'})).toBeNull();
 });
 
 test('server error during decision retains the same retry payload', async () => {
- const bodies:string[]=[];vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ const bodies:string[]=[];stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('',{status:503}):Response.json({id:'req',state:'approved',version:2})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
@@ -470,7 +569,7 @@ test('server error during decision retains the same retry payload', async () => 
 
 test('unknown decision is cleared on session expiry and never replayed after a new login', async () => {
  const bodies:string[]=[];let sessions=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return ++sessions===1?Response.json({id:'first',roles:['reviewer'],csrf:'one'}):Response.json({id:'second',roles:['reviewer'],csrf:'two'});
   if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1)throw new Error('response lost');return new Response('',{status:401})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
@@ -479,7 +578,7 @@ test('unknown decision is cleared on session expiry and never replayed after a n
 });
 
 test('signing out while a decision is unknown clears the retry without resubmitting', async () => {
- let decisions=0;vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ let decisions=0;stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='DELETE')return new Response(null,{status:204});
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){decisions++;throw new Error('response lost')}
@@ -489,7 +588,7 @@ test('signing out while a decision is unknown clears the retry without resubmitt
 
 test('sign-in remains serialized until its response body has been parsed', async () => {
  let finishBody!:(session:{id:string;roles:string[];csrf:string})=>void;let calls=0;
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(init?.method==='POST'){calls++;return {ok:true,json:()=>new Promise(resolve=>{finishBody=resolve})} as Response}
   if(String(url)==='/api/reviewer/session')return new Response('',{status:401});return Response.json({items:[]});
  }));render(<App/>);fireEvent.change(await screen.findByLabelText('Reviewer ID'),{target:{value:'reviewer'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));await waitFor(()=>expect(finishBody).toBeTypeOf('function'));
@@ -499,7 +598,7 @@ test('sign-in remains serialized until its response body has been parsed', async
 
 test('queue and request detail use the installed reviewer session binding',async()=>{
  const calls:Array<{url:string;token:string|null}>=[];
- vi.stubGlobal('fetch',vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
+ stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   const path=String(url);if(path==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'bound-token'});
   calls.push({url:path,token:new Headers(init?.headers).get('X-CSRF-Token')});
   if(path.startsWith('/api/reviewer/v2/requests/'))return Response.json({id:'req',state:'pending',version:1,prompt_version:0,prompt:'',response:''});

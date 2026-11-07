@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Agency reviewer API
   version: 1.0.0
-  description: Agency-owned origin and session. Roles and agency scope are derived from local credentials; citizen sessions confer no reviewer access. Every private operation except session bootstrap requires the session CSRF value in X-CSRF-Token, including GETs; a missing or mismatched binding returns 401 without clearing another session cookie. Mutations also require the configured Origin.
+  description: Agency-owned origin and session. Roles and agency scope are derived from local credentials; citizen sessions confer no reviewer access. Every private operation except session bootstrap requires the session CSRF value in X-CSRF-Token, including GETs; a missing or mismatched binding returns 401 without clearing another session cookie. Mutations also require the configured Origin. Login and accepted session activity return X-CAX-Reviewer-Session-TTL-Ms with the remaining idle or absolute lifetime, whichever is shorter. Sign-out ends the session.
 paths:
   /api/reviewer/session:
     post:
@@ -20,6 +20,8 @@ paths:
       responses:
         '200':
           description: Reviewer session and CSRF token
+          headers:
+            X-CAX-Reviewer-Session-TTL-Ms: {$ref: '#/components/headers/ReviewerSessionTTL'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ReviewerSession'}
@@ -29,6 +31,8 @@ paths:
       responses:
         '200':
           description: Current session
+          headers:
+            X-CAX-Reviewer-Session-TTL-Ms: {$ref: '#/components/headers/ReviewerSessionTTL'}
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ReviewerSession'}
@@ -201,6 +205,10 @@ paths:
       responses:
         '428': {description: Retired; use the versioned decision endpoint with expected version and idempotency key}
 components:
+  headers:
+    ReviewerSessionTTL:
+      description: Remaining server session lifetime in milliseconds at request acceptance.
+      schema: {type: integer, minimum: 0, maximum: 900000}
   parameters:
     CSRF: {name: X-CSRF-Token, in: header, required: true, description: Session binding required on all private operations; mutations additionally require the configured Origin., schema: {type: string}}
   schemas:

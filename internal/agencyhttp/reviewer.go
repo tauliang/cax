@@ -36,12 +36,33 @@ type reviewerDetailStore interface {
 
 // Match the bounded capacity of the other in-memory browser session stores.
 const reviewerSessionCapacity = 10000
+const reviewerIdleLifetime = 15 * time.Minute
+const reviewerAbsoluteLifetime = time.Hour
+const reviewerSessionTTLHeader = "X-CAX-Reviewer-Session-TTL-Ms"
 
 type reviewerSession struct {
 	principal     agency.ReviewerPrincipal
 	csrf          string
 	created, last time.Time
 }
+
+func (s reviewerSession) expiresAt() time.Time {
+	idle := s.last.Add(reviewerIdleLifetime)
+	absolute := s.created.Add(reviewerAbsoluteLifetime)
+	if idle.Before(absolute) {
+		return idle
+	}
+	return absolute
+}
+
+func (s reviewerSession) expired(now time.Time) bool {
+	return now.Before(s.last) || !now.Before(s.expiresAt())
+}
+
+func (s reviewerSession) writeLifetime(w http.ResponseWriter, now time.Time) {
+	w.Header().Set(reviewerSessionTTLHeader, strconv.FormatInt(s.expiresAt().Sub(now).Milliseconds(), 10))
+}
+
 type reviewerHandler struct {
 	store               ReviewerStore
 	origin              string
@@ -84,7 +105,7 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.mu.Lock()
 	now := h.now()
 	session, ok := h.sessions[cookie.Value]
-	if ok && (now.Sub(session.last) >= 15*time.Minute || now.Sub(session.created) >= time.Hour || now.Before(session.last)) {
+	if ok && session.expired(now) {
 		delete(h.sessions, cookie.Value)
 		ok = false
 	}
@@ -118,10 +139,12 @@ func (h *reviewerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if r.Method == http.MethodGet {
+			session.writeLifetime(w, now)
 			writeReviewerJSON(w, map[string]any{"id": session.principal.ID, "roles": session.principal.Roles, "csrf": session.csrf})
 			return
 		}
 	}
+	session.writeLifetime(w, now)
 	if r.URL.Path == "/api/reviewer/identities" && r.Method == http.MethodPost {
 		if !session.principal.Can("configure") {
 			h.store.SecurityAudit(r.Context(), session.principal.ID, "configure", "denied")
@@ -360,7 +383,7 @@ func (h *reviewerHandler) login(w http.ResponseWriter, r *http.Request) {
 	h.mu.Lock()
 	now = h.now()
 	for key, session := range h.sessions {
-		if now.Before(session.last) || now.Before(session.created) || now.Sub(session.last) >= 15*time.Minute || now.Sub(session.created) >= time.Hour {
+		if session.expired(now) {
 			delete(h.sessions, key)
 		}
 	}
@@ -369,9 +392,11 @@ func (h *reviewerHandler) login(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	h.sessions[token] = reviewerSession{p, csrf, now, now}
+	session := reviewerSession{p, csrf, now, now}
+	h.sessions[token] = session
 	h.mu.Unlock()
 	http.SetCookie(w, &http.Cookie{Name: "reviewer_session", Value: token, Path: "/", HttpOnly: true, Secure: strings.HasPrefix(h.origin, "https:"), SameSite: http.SameSiteStrictMode})
+	session.writeLifetime(w, now)
 	writeReviewerJSON(w, map[string]any{"id": p.ID, "roles": p.Roles, "csrf": csrf})
 }
 func reviewerDecode(w http.ResponseWriter, r *http.Request, v any) bool {

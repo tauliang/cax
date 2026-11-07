@@ -209,12 +209,16 @@ func TestReviewerCitizenNegativeRouteMatrix(t *testing.T) {
 }
 
 func TestReviewerAbsoluteExpiryDespiteActivity(t *testing.T) {
+	const ttlHeader = "X-CAX-Reviewer-Session-TTL-Ms"
 	now := time.Now()
 	h := NewReviewerHandler(reviewerTestStore{}, "http://review-agency-a.localhost", false, func() time.Time { return now })
 	r := httptest.NewRequest("POST", "http://review-agency-a.localhost/api/reviewer/session", strings.NewReader(`{"id":"reviewer","password":"secret"}`))
 	r.Header.Set("Origin", "http://review-agency-a.localhost")
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
+	if got := w.Header().Get(ttlHeader); got != "900000" {
+		t.Fatalf("login TTL = %q, want 900000", got)
+	}
 	cookie := w.Result().Cookies()[0]
 	for i := 0; i < 4; i++ {
 		now = now.Add(14 * time.Minute)
@@ -225,6 +229,13 @@ func TestReviewerAbsoluteExpiryDespiteActivity(t *testing.T) {
 		if w.Code != 200 {
 			t.Fatalf("activity %d: %d", i, w.Code)
 		}
+		want := "900000"
+		if i == 3 {
+			want = "240000"
+		}
+		if got := w.Header().Get(ttlHeader); got != want {
+			t.Fatalf("activity %d TTL = %q, want %s", i, got, want)
+		}
 	}
 	now = now.Add(4 * time.Minute)
 	r = httptest.NewRequest("GET", "http://review-agency-a.localhost/api/reviewer/session", nil)
@@ -233,6 +244,9 @@ func TestReviewerAbsoluteExpiryDespiteActivity(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != 401 {
 		t.Fatalf("absolute expiry: %d", w.Code)
+	}
+	if got := w.Header().Get(ttlHeader); got != "" {
+		t.Fatalf("expired session sent TTL %q", got)
 	}
 }
 
