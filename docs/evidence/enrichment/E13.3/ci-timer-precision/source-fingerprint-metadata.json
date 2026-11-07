@@ -1,0 +1,12 @@
+{
+  "base_commit": "836d5b0d8255e3acf11e3c148639a61ef75be188",
+  "scope": "322 code/build/test inputs and four structured mapping inputs; only delivery test changed from base",
+  "file_count": 326,
+  "aggregate_sha256": "bf22506b8f2cda51a8542132b2b832228fbbe2fd8108993c5a14cff37c0d36d7",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "40ea250fc782d9a43fb419434630d329b02ebbd3c02a141b34451ab1ac1795e7",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "cb83fe15709d6c271f4b1ee4a75816d54f1e56f00af37f8430b623ad7a0d6984"
+  }
+}

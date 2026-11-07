@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-31 America/New_York",
+  "base_commit": "0dda4e14b406b78c0dc92b64b5b1ba129d83fdb4",
+  "provider": "synthetic Login.gov-profile OIDC; no actual provider",
+  "source_manifest": "E9.3-tested-source.sha256",
+  "source_manifest_sha256": "e5b27ccd949c54ac5c0d1d8e27b8eb210172995cb5fd34e353076589327003c5",
+  "source_files": 176,
+  "go_all_source": {
+    "covered": 5166,
+    "statements": 6007,
+    "percentage": 86.0,
+    "race": true,
+    "count": 1,
+    "profile": "coverage/go.out",
+    "log": "coverage/t06-go.log"
+  },
+  "citizen": {
+    "tests": 66,
+    "statements": 90.75,
+    "branches": 88.94,
+    "functions": 92.61,
+    "lines": 97.05,
+    "tested_source_commit": "09bb5f92a5d64c722f8289835e42ffbfbb804125",
+    "retained_evidence": "Not rerun for backend-only legacy-denial and grant-key serialization fixes; frontend/nominal native lifecycle paths unchanged."
+  },
+  "reviewer": {
+    "tests": 19,
+    "statements": 92.1,
+    "branches": 88.02,
+    "functions": 100,
+    "lines": 100,
+    "tested_source_commit": "09bb5f92a5d64c722f8289835e42ffbfbb804125",
+    "retained_evidence": "Not rerun for backend-only legacy-denial and grant-key serialization fixes; frontend/nominal native lifecycle paths unchanged."
+  },
+  "native_chrome": {
+    "passed": 1,
+    "duration_seconds": 19.7,
+    "profile": "fresh isolated native 32080 / PostgreSQL 62432",
+    "trace": false,
+    "screenshots": false,
+    "video": false,
+    "tested_source_commit": "09bb5f92a5d64c722f8289835e42ffbfbb804125",
+    "retained_evidence": "Not rerun for backend-only legacy-denial and grant-key serialization fixes; frontend/nominal native lifecycle paths unchanged."
+  },
+  "generated_drift_files": 6,
+  "builds": [
+    "all six Go commands",
+    "web production",
+    "agency-web production"
+  ],
+  "go_vet": "pass",
+  "live_acceptance": "open",
+  "review_fix": {
+    "reviewed_base_commit": "09bb5f92a5d64c722f8289835e42ffbfbb804125",
+    "findings": [
+      "Legacy denial overwrote existing grant",
+      "Concurrent actor/key conflict returned rolled-back grant state"
+    ],
+    "current_go_profile": "/private/tmp/cax-t06-fix-go.out",
+    "current_go_log": "/private/tmp/cax-t06-fix-go.log",
+    "focused_log": "/private/tmp/cax-t06-fix-focused.log",
+    "current_builds": [
+      "go build ./cmd/...",
+      "go vet ./..."
+    ],
+    "retained_builds": [
+      "web production on reviewed base",
+      "agency-web production on reviewed base"
+    ],
+    "generated_drift": "Six files reproduced unchanged after fix"
+  }
+}

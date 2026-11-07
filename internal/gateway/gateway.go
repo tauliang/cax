@@ -16,11 +16,13 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
+	"github.com/tauliang/cax/api"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/identity"
 	"github.com/tauliang/cax/internal/transient"
@@ -38,21 +40,28 @@ type Client interface {
 }
 
 type Agency struct {
-	ServiceID  string
-	Encryption *rsa.PublicKey
-	Derivation []byte
+	MinIAL, MinAAL, MinFAL int
+	ActionRequirements     []federation.ActionRequirement
+	ServiceID              string
+	InformationResponse    bool
+	LifecycleEvents        bool
+	Encryption             *rsa.PublicKey
+	Derivation             []byte
 }
 type Options struct {
-	CSPID                string
-	Client               Client
-	Keys                 trust.Keys
-	CAXSigning           *ecdsa.PublicKey
-	Agencies             map[string]Agency
-	PortalURL, PublicURL string
-	Now                  func() time.Time
+	MetadataExpiresAt        time.Time
+	VerificationContinuation bool
+	CSPID                    string
+	Client                   Client
+	Keys                     trust.Keys
+	CAXSigning               *ecdsa.PublicKey
+	Agencies                 map[string]Agency
+	PortalURL, PublicURL     string
+	Now                      func() time.Time
 }
 
 type loginTransaction struct {
+	Verification           string
 	State, Binding, Caller string
 	ExpiresAt              time.Time
 	Epoch                  uint64
@@ -66,17 +75,27 @@ type completion struct {
 	Identity identity.Identity
 }
 type privateContext struct {
-	Identity  identity.Identity
-	ExpiresAt time.Time
+	Verification      string
+	Replacement       string
+	ReplacementUntil  time.Time
+	ReplacementCaller string
+	Consents          map[string]federation.ConsentUpdate
+	Identity          identity.Identity
+	ExpiresAt         time.Time
 }
-type agencyContext struct{ ContextHandle, AgencyID string }
+type agencyContext struct {
+	ContextHandle, AgencyID, ServiceID, ConsentID string
+	Generation                                    uint64
+}
 
 type Gateway struct {
+	validator            *api.Validator
 	opts                 Options
 	transactions         *transient.Store[loginTransaction]
 	providerTransactions *transient.Store[providerTransaction]
 	completions          *transient.Store[completion]
 	contexts             *transient.Store[privateContext]
+	verifications        *transient.Store[verification]
 	agencySessions       *transient.Store[agencyContext]
 	resetMu              sync.Mutex
 	epoch                atomic.Uint64
@@ -90,7 +109,7 @@ func New(opts Options) (*Gateway, error) {
 	if opts.CSPID == "" {
 		opts.CSPID = "idme"
 	}
-	if opts.CSPID != "idme" && opts.CSPID != "logingov" {
+	if opts.CSPID != "idme" && opts.CSPID != "logingov" && opts.CSPID != "synthetic" {
 		return nil, errors.New("gateway: invalid provider")
 	}
 
@@ -127,12 +146,23 @@ func New(opts Options) (*Gateway, error) {
 		if transport.AgencySuffix(id) == "" || agency.ServiceID == "" || len(agency.Derivation) < 32 || agency.Encryption == nil || agency.Encryption.N == nil || agency.Encryption.N.BitLen() < 2048 || agency.Encryption.N.BitLen() > 8192 || agency.Encryption.E < 65537 || agency.Encryption.E%2 == 0 {
 			return nil, errors.New("gateway: invalid agency configuration")
 		}
+		agency.ActionRequirements = slices.Clone(agency.ActionRequirements)
+		for i, rule := range agency.ActionRequirements {
+			if !rule.Valid() || (rule.Version == "2.0.0" && !opts.VerificationContinuation) {
+				return nil, errors.New("gateway: unnegotiated verification policy")
+			}
+			agency.ActionRequirements[i].AcceptedCSPs = slices.Clone(rule.AcceptedCSPs)
+		}
 		agency.Derivation = bytes.Clone(agency.Derivation)
 		agencies[id] = agency
 	}
 	opts.Agencies = agencies
 	loginOpts := transient.Options{Capacity: 10000, Lifetime: loginLifetime, Now: opts.Now}
-	return &Gateway{opts: opts, transactions: transient.New[loginTransaction](loginOpts), providerTransactions: transient.New[providerTransaction](loginOpts), completions: transient.New[completion](loginOpts), contexts: transient.New[privateContext](transient.Options{Capacity: 10000, Idle: contextIdle, Lifetime: contextLifetime, Now: opts.Now}), agencySessions: transient.New[agencyContext](transient.Options{Capacity: 20000, Lifetime: contextLifetime, Now: opts.Now}), retiredInstances: make(map[string]struct{})}, nil
+	validator, err := api.NewInternalValidator()
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{validator: validator, opts: opts, transactions: transient.New[loginTransaction](loginOpts), providerTransactions: transient.New[providerTransaction](loginOpts), completions: transient.New[completion](loginOpts), verifications: transient.New[verification](loginOpts), contexts: transient.New[privateContext](transient.Options{Capacity: 10000, Idle: contextIdle, Lifetime: contextLifetime, Now: opts.Now}), agencySessions: transient.New[agencyContext](transient.Options{Capacity: 20000, Lifetime: contextLifetime, Now: opts.Now}), retiredInstances: make(map[string]struct{})}, nil
 }
 
 func origin(raw string) (string, error) {
@@ -155,6 +185,9 @@ func (g *Gateway) Handler() http.Handler {
 		}
 		transport.JSON(w, 200, map[string]string{"status": "ready"})
 	})
+	mux.HandleFunc("POST /internal/v2/verifications", g.beginVerification)
+	mux.HandleFunc("POST /internal/v2/verifications/complete", g.completeVerification)
+	mux.HandleFunc("POST /internal/v2/verifications/recover", g.recoverVerification)
 	mux.HandleFunc("POST /internal/v1/login-transactions", g.startTransaction)
 	mux.HandleFunc("GET /auth/start", g.startAuthentication)
 	mux.HandleFunc("GET /auth/"+g.opts.CSPID+"/callback", g.callback)
@@ -163,6 +196,7 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("POST /internal/v1/logout", g.logout)
 	mux.HandleFunc("POST /internal/v1/reset-contexts", g.resetContexts)
 	mux.HandleFunc("POST /internal/v1/context-status", g.contextStatus)
+	mux.HandleFunc("POST /internal/v1/consents", g.consentUpdate)
 	return transport.Secure(mux)
 }
 
@@ -194,8 +228,8 @@ func unavailable(w http.ResponseWriter) {
 	transport.Error(w, 503, "unavailable", "The service is temporarily unavailable.")
 }
 
-// GatewaySession only carries an opaque context and supported assurance. Its
+// GatewaySession carries only an opaque context and expiry. Its
 // expiry is absolute; the gateway independently enforces sliding idle expiry.
 func sessionResponse(handle string, ctx privateContext) federation.GatewaySession {
-	return federation.GatewaySession{ContextHandle: handle, ExpiresAt: ctx.ExpiresAt, Assurance: ctx.Identity.Assurance}
+	return federation.GatewaySession{ContextHandle: handle, ExpiresAt: ctx.ExpiresAt}
 }

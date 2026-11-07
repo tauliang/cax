@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/tauliang/cax/api"
 	"github.com/tauliang/cax/internal/contracts"
 	"github.com/tauliang/cax/internal/federation"
 	"github.com/tauliang/cax/internal/transport"
@@ -19,9 +20,24 @@ import (
 )
 
 type operation struct {
+	subscription                                                        *federation.Subscription
+	intent                                                              string
+	generation                                                          uint64
 	action, purpose, path, schema, requestID, idempotencyKey, challenge string
 	confirmed                                                           bool
+	expectedVersion                                                     int64
+	versioned                                                           bool
 }
+
+// composition bounds all sequential agency calls made by one browser request.
+func composition(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		handler(w, r.WithContext(ctx))
+	}
+}
+
 type upstreamError struct{ status int }
 
 func (e upstreamError) Error() string { return "upstream operation failed" }
@@ -96,12 +112,12 @@ func post(ctx context.Context, client *http.Client, address string, value, dst a
 	return nil
 }
 
-func (s *Server) current(id string, generation uint64, service string) bool {
+func (s *Server) current(id string, captured session, service string) bool {
 	if !s.ready.Load() || !s.opts.Now().Before(s.opts.ValidUntil) {
 		return false
 	}
 	state, ok := s.load(id)
-	if !ok || state.Closing || state.Generation != generation {
+	if !ok || state.Closing || state.Generation != captured.Generation || state.Bindings[service] != captured.Bindings[service] {
 		return false
 	}
 	consent, ok := state.Consents[service]
@@ -137,7 +153,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if !s.opts.Now().Before(s.opts.ValidUntil) || !route.available(s.opts.Now()) {
 		return time.Time{}, upstreamError{503}
 	}
-	if !s.current(id, state.Generation, service) {
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
@@ -151,7 +167,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	bound := state.Consents[service]
 	now := s.opts.Now()
 	expiry := earliest(now.Add(time.Minute), bound.ExpiresAt, state.ExpiresAt, s.opts.ValidUntil)
-	manifest, err := trust.Sign(federation.ConsentManifest{ContextHandle: state.Context, AgencyID: route.ID, ServiceID: service, Action: op.action, Purpose: op.purpose, ConsentID: bound.ID, Generation: state.Generation, IssuedAt: now, ExpiresAt: expiry}, s.opts.Keys.Signing, "cax-consent+jws")
+	manifest, err := trust.Sign(federation.ConsentManifest{ContextHandle: state.Context, AgencyID: route.ID, ServiceID: service, Action: op.action, Purpose: op.purpose, ConsentID: bound.ID, Generation: bound.Generation, IssuedAt: now, ExpiresAt: expiry}, s.opts.Keys.Signing, "cax-consent+jws")
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -159,7 +175,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	var assertion federation.Envelope
 	if err := post(ctx, s.gateway, s.opts.GatewayURL+"/internal/v1/assertions", federation.AssertionRequest{Action: op.action, AgencyId: route.ID, ConsentManifest: manifest, ContextHandle: state.Context, Nonce: nonce, Purpose: op.purpose, ServiceId: service}, &assertion); err != nil {
 		if errorStatus(err) == http.StatusUnauthorized {
-			s.sessions.Delete(id)
+			s.expireContext(id, state)
 		}
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
@@ -170,7 +186,7 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		route.record(s.opts.Now(), false)
 		return time.Time{}, upstreamError{503}
 	}
-	if !s.current(id, state.Generation, service) {
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	input := federation.AgencyRequest{Action: op.action, Assertion: assertion.Payload, Nonce: nonce, ServiceId: service}
@@ -186,8 +202,22 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 	if op.challenge != "" {
 		input.BrowserChallenge = &op.challenge
 	}
+	if op.expectedVersion > 0 {
+		input.ExpectedVersion = &op.expectedVersion
+	}
 	var envelope federation.Envelope
-	if err := post(ctx, route.client, route.InternalURL+"/federation/v1"+op.path, input, &envelope); err != nil {
+	version := "v1"
+	if s.opts.FederationV2 && (op.path == "/access-status:batch" || op.path == "/authorize" || op.path == "/information-intents" || op.versioned || op.subscription != nil) {
+		version = "v2"
+	}
+	var inputValue any = input
+	if op.subscription != nil {
+		inputValue = federation.SubscribeRequest{AgencyRequest: input, Subscription: *op.subscription}
+	}
+	if s.opts.PerformanceMetrics && op.action == "status" {
+		route.performance.agencyHTTPAttempts.Add(1)
+	}
+	if err := post(ctx, route.client, route.InternalURL+"/federation/"+version+op.path, inputValue, &envelope); err != nil {
 		if errorStatus(err) == 503 {
 			route.record(s.opts.Now(), false)
 		}
@@ -210,6 +240,12 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		return time.Time{}, upstreamError{503}
 	}
 	validator := s.validator
+	if op.schema == "Subscription" {
+		validator, err = api.NewEventsValidator()
+		if err != nil {
+			return time.Time{}, err
+		}
+	}
 	if op.schema == "LaunchIntent" {
 		validator = s.internalValidator
 	}
@@ -217,19 +253,79 @@ func (s *Server) invoke(parent context.Context, id string, state session, servic
 		route.record(now, false)
 		return time.Time{}, upstreamError{503}
 	}
-	if !s.current(id, state.Generation, service) {
+	if op.schema == "ServiceStatus" && !s.opts.TimedGrants {
+		if status, ok := dst.(*contracts.ServiceStatus); ok && (status.GrantDeadline != nil || status.GrantNextAction != nil) {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
+	}
+	if version == "v2" && op.schema == "ServiceStatus" {
+		status, ok := dst.(*contracts.ServiceStatus)
+		if !ok || (status.Effect == contracts.EffectAssuranceRequired && (status.VerificationRequirements == nil || len(*status.VerificationRequirements) == 0 || status.NextSteps == nil || len(*status.NextSteps) == 0)) {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
+	}
+	if version == "v1" && op.schema == "ServiceStatus" {
+		status, ok := dst.(*contracts.ServiceStatus)
+		if !ok || status.NextSteps != nil || status.VerificationRequirements != nil || status.GrantDeadline != nil || status.GrantNextAction != nil {
+			route.record(now, false)
+			return time.Time{}, upstreamError{503}
+		}
+	}
+	if !s.current(id, state, service) {
 		return time.Time{}, upstreamError{403}
 	}
 	route.record(now, true)
 	return response.ExpiresAt, nil
 }
 
-func (s *Server) status(ctx context.Context, id string, state session, service string) contracts.ServiceStatus {
-	if cached, ok := state.Cache[service]; ok && s.opts.Now().Before(cached.ExpiresAt) {
+func (s *Server) status(ctx context.Context, id string, state session, service string, force bool) contracts.ServiceStatus {
+	if cached, ok := state.Cache[service]; !force && ok && s.opts.Now().Before(cached.ExpiresAt) {
+		if s.opts.PerformanceMetrics {
+			s.agencies[service].performance.cacheHits.Add(1)
+		}
 		return cached.Status
 	}
-	key := id + ":" + strconv.FormatUint(state.Generation, 10) + ":" + service
+	if s.opts.PerformanceMetrics {
+		s.agencies[service].performance.cacheMisses.Add(1)
+	}
+	key := id + ":" + strconv.FormatUint(state.Generation, 10) + ":" + service + ":" + strconv.FormatUint(state.Bindings[service].Generation, 10) + ":" + strconv.FormatUint(state.Revisions[service], 10)
+	// A manual refresh must not join a cache-only late-miss flight.
+	if force {
+		key += ":fresh"
+	}
 	done := s.group.DoChan(key, func() (any, error) {
+		// A caller can capture a miss before the previous flight finishes, then
+		// reach singleflight after it has retired. Recheck without touching idle.
+		live, ok := s.load(id)
+		bound, consented := live.Consents[service]
+		captured, wasConsented := state.Consents[service]
+		now := s.opts.Now()
+		if !ok || !s.ready.Load() || !now.Before(s.opts.ValidUntil) || !sameData(live, state, service) || !consented || !wasConsented || bound.ConsentBinding != captured.ConsentBinding || bound.ConsentBinding != live.Bindings[service] || !now.Before(bound.ExpiresAt) || live.UnresolvedVerification != (verificationRecovery{}) {
+			return nil, upstreamError{403}
+		}
+		if cached, ok := live.Cache[service]; !force && ok && now.Before(cached.ExpiresAt) {
+			value := cached.Status
+			value.ValidUntil = earliest(value.ValidUntil, cached.ExpiresAt, bound.ExpiresAt, live.ExpiresAt, s.opts.ValidUntil)
+			if now.Before(value.ValidUntil) {
+				// This request already counted its captured-cache miss above.
+				return value, nil
+			}
+		}
+		// A later-started successful fetch must win even when an older response
+		// arrives last. Saturate rather than wrap the process-local order.
+		s.statusSequenceMu.Lock()
+		if s.statusSequence == ^uint64(0) {
+			s.statusSequenceMu.Unlock()
+			return nil, upstreamError{503}
+		}
+		s.statusSequence++
+		sequence := s.statusSequence
+		s.statusSequenceMu.Unlock()
+		if s.opts.PerformanceMetrics {
+			s.agencies[service].performance.fetchExecutions.Add(1)
+		}
 		var status contracts.ServiceStatus
 		expiry, err := s.invoke(ctx, id, state, service, operation{action: "status", purpose: "status", path: "/access-status:batch", schema: "ServiceStatus"}, &status)
 		if err != nil {
@@ -240,24 +336,33 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 		}
 		expires := earliest(s.opts.Now().Add(120*time.Second), expiry, status.ValidUntil, state.ExpiresAt, state.Consents[service].ExpiresAt, s.opts.ValidUntil)
 		status.ValidUntil = expires
-		stored := false
-		s.sessions.Update(id, func(current session) session {
-			if current.Generation != state.Generation {
+		delivered := false
+		result := status
+		s.sessions.UpdatePassive(id, func(current session, _ time.Time) session {
+			now := s.opts.Now()
+			bound, ok := current.Consents[service]
+			if !sameData(current, state, service) || !ok || bound.ConsentBinding != captured.ConsentBinding || !s.ready.Load() || !now.Before(bound.ExpiresAt) || !now.Before(current.ExpiresAt) || !now.Before(s.opts.ValidUntil) || current.UnresolvedVerification != (verificationRecovery{}) {
 				return current
 			}
-			bound, ok := current.Consents[service]
-			if !ok || !s.opts.Now().Before(bound.ExpiresAt) {
+			if newer, ok := current.Cache[service]; ok && newer.FetchSequence > sequence {
+				result = newer.Status
+				result.ValidUntil = earliest(result.ValidUntil, newer.ExpiresAt, bound.ExpiresAt, current.ExpiresAt, s.opts.ValidUntil)
+				delivered = now.Before(result.ValidUntil)
+				return current
+			}
+			result.ValidUntil = earliest(result.ValidUntil, bound.ExpiresAt, current.ExpiresAt, s.opts.ValidUntil)
+			if !now.Before(result.ValidUntil) {
 				return current
 			}
 			current = clone(current)
-			current.Cache[service] = cachedStatus{Status: status, ExpiresAt: expires}
-			stored = true
+			current.Cache[service] = cachedStatus{Status: result, ExpiresAt: result.ValidUntil, FetchSequence: sequence}
+			delivered = true
 			return current
 		})
-		if !stored {
+		if !delivered {
 			return nil, upstreamError{403}
 		}
-		return status, nil
+		return result, nil
 	})
 	select {
 	case result := <-done:
@@ -267,6 +372,20 @@ func (s *Server) status(ctx context.Context, id string, state session, service s
 	case <-ctx.Done():
 	}
 	return contracts.ServiceStatus{ServiceId: service, State: contracts.ServiceStateUnavailable, Effect: contracts.EffectIndeterminate, AllowedActions: []string{}, ReasonCode: "agency_unavailable", PolicyVersion: "unavailable", CheckedAt: s.opts.Now(), ValidUntil: s.opts.Now().Add(time.Second)}
+}
+
+// A dashboard may have waited for an agency while verification completion
+// entered recovery or the server lost readiness. Do not deliver prior tiles.
+func (s *Server) dashboardDeliveryAllowed(w http.ResponseWriter, state session) bool {
+	if !s.ready.Load() {
+		unavailable(w)
+		return false
+	}
+	if state.UnresolvedVerification != (verificationRecovery{}) {
+		transport.Error(w, 409, "verification_recovery_required", "Verification return needs recovery. Retry verification recovery before viewing private details.")
+		return false
+	}
+	return true
 }
 
 func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
@@ -297,11 +416,12 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	}
 	// Browser fetch(cache:"no-store") requests use these directives for manual
 	// refresh; coalescing and per-agency limits still apply to the fresh work.
+	force := false
 	for _, header := range []string{r.Header.Get("Cache-Control"), r.Header.Get("Pragma")} {
 		for _, directive := range strings.Split(strings.ToLower(header), ",") {
 			switch strings.TrimSpace(directive) {
 			case "no-cache", "no-store", "max-age=0":
-				state.Cache = nil
+				force = true
 			}
 		}
 	}
@@ -317,7 +437,14 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	var pending sync.WaitGroup
 	for i, service := range services {
 		pending.Add(1)
-		go func(i int, service string) { defer pending.Done(); statuses[i] = s.status(ctx, id, state, service) }(i, service)
+		go func(i int, service string) {
+			defer pending.Done()
+			statuses[i] = s.status(ctx, id, state, service, force)
+		}(i, service)
+		if s.opts.LifecycleEvents {
+			pending.Add(1)
+			go func(service string) { defer pending.Done(); s.registerSubscription(ctx, id, service) }(service)
+		}
 	}
 	pending.Wait()
 	live, ok := s.load(id)
@@ -325,8 +452,77 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 		transport.Error(w, 401, "session_expired", "Sign in again.")
 		return
 	}
-	if live.Generation != state.Generation {
-		statuses = []contracts.ServiceStatus{}
+	if !s.dashboardDeliveryAllowed(w, live) {
+		return
 	}
+	// Every result carries the session revision under which it was obtained.
+	// A sibling refetch can race expiry or withdrawal of an earlier result, so
+	// revisit stale results at most once each before a final no-I/O sweep.
+	captured := make([]session, len(statuses))
+	retried := make([]bool, len(statuses))
+	for i := range captured {
+		captured[i] = state
+	}
+	for {
+		madeRetry := false
+		for i, result := range statuses {
+			live, ok := s.load(id)
+			if !ok {
+				break
+			}
+			if !s.dashboardDeliveryAllowed(w, live) {
+				return
+			}
+			service := result.ServiceId
+			bound, consented := live.Consents[service]
+			now := s.opts.Now()
+			if !consented || live.Closing || live.Generation != state.Generation || live.Bindings[service] != state.Bindings[service] || !now.Before(bound.ExpiresAt) || !now.Before(s.opts.ValidUntil) {
+				continue
+			}
+			if sameData(live, captured[i], service) && now.Before(result.ValidUntil) {
+				continue
+			}
+			if retried[i] {
+				continue
+			}
+			retried[i] = true
+			madeRetry = true
+			captured[i] = live
+			statuses[i] = s.status(ctx, id, live, service, false)
+		}
+		if !madeRetry {
+			break
+		}
+	}
+	filtered := []contracts.ServiceStatus{}
+	live, ok = s.load(id)
+	if !ok {
+		transport.Error(w, 401, "session_expired", "Sign in again.")
+		return
+	}
+	if !s.dashboardDeliveryAllowed(w, live) {
+		return
+	}
+	now := s.opts.Now()
+	for i, result := range statuses {
+		bound, consented := live.Consents[result.ServiceId]
+		if consented && sameData(live, captured[i], result.ServiceId) && now.Before(bound.ExpiresAt) && now.Before(result.ValidUntil) && now.Before(s.opts.ValidUntil) {
+			filtered = append(filtered, result)
+		}
+	}
+	statuses = filtered
 	transport.JSON(w, 200, contracts.Dashboard{Statuses: statuses})
+}
+
+// sameData is also the extension point for service-scoped event invalidation.
+func sameData(current, captured session, service string) bool {
+	return !current.Closing && current.Generation == captured.Generation && current.Bindings[service] == captured.Bindings[service] && current.Revisions[service] == captured.Revisions[service]
+}
+
+func (s *Server) currentData(id string, captured session, service string) bool {
+	if !s.current(id, captured, service) {
+		return false
+	}
+	live, ok := s.load(id)
+	return ok && sameData(live, captured, service)
 }

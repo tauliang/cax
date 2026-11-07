@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-01",
+  "scope": "final source, owned local synthetic six-process 5-second idle observation; ps CPU resolution0.01s, not zero-CPU/carbon proof",
+  "cpu_before": [
+    "0:00.02",
+    "0:00.24",
+    "0:00.14",
+    "0:00.14",
+    "0:00.14",
+    "0:00.05"
+  ],
+  "cpu_after": [
+    "0:00.02",
+    "0:00.24",
+    "0:00.14",
+    "0:00.14",
+    "0:00.14",
+    "0:00.05"
+  ],
+  "metrics_before": {
+    "attempts": 4,
+    "delivered": 4,
+    "failed": 0,
+    "latency_seconds_total": 0.00502071,
+    "oldest_pending_age_seconds": 0
+  },
+  "metrics_after": {
+    "attempts": 4,
+    "delivered": 4,
+    "failed": 0,
+    "latency_seconds_total": 0.00502071,
+    "oldest_pending_age_seconds": 0
+  }
+}

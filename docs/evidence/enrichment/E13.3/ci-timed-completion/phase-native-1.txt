@@ -1,0 +1,11 @@
+logingov: timed
+
+Running 1 test using 1 worker
+
+[1/1] [timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+[timed-native] › web/e2e/timed-grants.spec.ts:48:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+TIMED_PHASES {"activation_launch_ms":309,"resume_launch_ms":778,"review_due_ms":8000,"keep_ms":8117,"expiry_ms":15000}
+
+  1 passed (20.6s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-timed-phase-3kfb5o1k

@@ -1,0 +1,29 @@
+{
+  "date_utc": "2026-11-02T03:49:29Z",
+  "commit": "c49453165cde49d9959e587586725f83c02cca5e",
+  "profile": "synthetic-validated-v1",
+  "mode": "compose",
+  "human_real_provider": "not exercised",
+  "compose_build_mode": "fixture-artifacts",
+  "checks": {
+    "running_reset_refused": true,
+    "unknown_volume_refused": true,
+    "named_scenarios_browser": true,
+    "wrong_confirmation_refused": true,
+    "explicit_stopped_reset": true,
+    "shared_assets_bytes_and_mtimes_unchanged": true,
+    "unrelated_process_and_volume_untouched": true
+  },
+  "cleanup_complete": true,
+  "cleanup_errors": [],
+  "source_aggregate": "aa8714da7d3d0bb7fb3d0d65bcc94b27e86daeaa8c67abf29b96468a45db9f5f",
+  "artifact_build": {
+    "mode": "explicit-local-fixture-artifacts",
+    "go_version": "go version go1.26.10 darwin/arm64",
+    "goos": "linux",
+    "goarch": "arm64",
+    "cgo_enabled": false,
+    "system_ca_required": false,
+    "system_ca_scope": "local fixture upstream is HTTP; internal mTLS uses explicitly mounted pinned roots"
+  }
+}

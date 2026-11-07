@@ -1,0 +1,30 @@
+ok  	github.com/tauliang/cax/api	1.556s	coverage: 75.0% of statements
+ok  	github.com/tauliang/cax/cmd/cax	4.018s	coverage: 86.8% of statements
+ok  	github.com/tauliang/cax/cmd/conformance	13.901s	coverage: 71.4% of statements
+ok  	github.com/tauliang/cax/cmd/democtl	12.625s	coverage: 88.9% of statements
+ok  	github.com/tauliang/cax/cmd/devsetup	6.228s	coverage: 92.5% of statements
+ok  	github.com/tauliang/cax/cmd/fixture-idp	3.300s	coverage: 90.8% of statements
+ok  	github.com/tauliang/cax/cmd/gateway	8.727s	coverage: 93.3% of statements
+ok  	github.com/tauliang/cax/cmd/mock-agency	16.489s	coverage: 85.6% of statements
+ok  	github.com/tauliang/cax/examples/agency-adapter	4.406s	coverage: 68.8% of statements
+ok  	github.com/tauliang/cax/internal/agency	33.142s	coverage: 85.9% of statements
+ok  	github.com/tauliang/cax/internal/agencyhttp	21.025s	coverage: 85.2% of statements
+ok  	github.com/tauliang/cax/internal/config	4.151s	coverage: 100.0% of statements
+ok  	github.com/tauliang/cax/internal/contracts	4.062s	coverage: 15.4% of statements
+ok  	github.com/tauliang/cax/internal/deployment	39.539s	coverage: 88.3% of statements
+ok  	github.com/tauliang/cax/internal/federation	4.218s	coverage: 91.4% of statements
+ok  	github.com/tauliang/cax/internal/fixtureidp	4.197s	coverage: 85.4% of statements
+ok  	github.com/tauliang/cax/internal/gateway	45.089s	coverage: 90.9% of statements
+?   	github.com/tauliang/cax/internal/identity	[no test files]
+ok  	github.com/tauliang/cax/internal/idme	3.450s	coverage: 84.5% of statements
+ok  	github.com/tauliang/cax/internal/logingov	6.357s	coverage: 90.1% of statements
+ok  	github.com/tauliang/cax/internal/portal	58.728s	coverage: 87.2% of statements
+ok  	github.com/tauliang/cax/internal/reviewer	1.316s	coverage: 53.2% of statements
+ok  	github.com/tauliang/cax/internal/runtimeapp	4.199s	coverage: 91.1% of statements
+ok  	github.com/tauliang/cax/internal/synthetic	2.146s	coverage: 92.5% of statements
+ok  	github.com/tauliang/cax/internal/transient	1.224s	coverage: 86.9% of statements
+ok  	github.com/tauliang/cax/internal/transport	1.302s	coverage: 86.6% of statements
+ok  	github.com/tauliang/cax/internal/trust	3.476s	coverage: 89.7% of statements
+ok  	github.com/tauliang/cax/tests/conformance	15.297s	coverage: 83.9% of statements
+ok  	github.com/tauliang/cax/tests/performance	2.397s	coverage: 81.9% of statements
+Owned synthetic processes stopped and verified; private keys/data removed.

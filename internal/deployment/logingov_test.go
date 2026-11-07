@@ -5,13 +5,14 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
-	"github.com/tauliang/cax/internal/logingov"
 	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/tauliang/cax/internal/logingov"
 )
 
 func asLoginGov(m *Manifest) {
@@ -19,6 +20,52 @@ func asLoginGov(m *Manifest) {
 	m.CSPID = "logingov"
 	m.IDMEIssuer = ""
 	m.Upstream = &Upstream{Issuer: "http://127.0.0.1:8089", ClientID: "client", RedirectURI: m.GatewayPublicURL + "/auth/logingov/callback", Scope: "openid", ACRValues: logingov.AuthOnly}
+}
+
+func TestLoginGovStagingRequiresSignedSandboxHTTPSMetadata(t *testing.T) {
+	f := validFixture(t)
+	dir := t.TempDir()
+	fiveBundles, err := SetupLocalWithOptions(filepath.Join(dir, "keys"), filepath.Join(dir, "config.jws"),
+		SetupOptions{Provider: "logingov", BasePort: 18080, LifecycleEvents: true, VerificationContinuation: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.manifest = fiveBundles
+	stage := func(m *Manifest) {
+		useStagingOrigins(m)
+		m.CAXInternalURL = "https://cax-internal.example:9440"
+		m.GatewayInternalURL = "https://gateway-internal.example:9441"
+		m.Upstream.Issuer = logingov.SandboxIssuer
+		m.Upstream.RedirectURI = m.GatewayPublicURL + "/auth/logingov/callback"
+		// The gateway verifies the public certificate against its mounted RSA key.
+		m.Upstream.ClientCertificate = "registered-public-certificate"
+		for i := range m.Agencies {
+			id := m.Agencies[i].ID
+			m.Agencies[i].InternalURL = "https://" + id + "-internal.example:9442"
+			m.Agencies[i].ReviewerURL = "https://reviewer-" + id + ".example:9443"
+		}
+	}
+	f.write(t, stage, "cax-config+jws")
+	got, err := Load(f.manifestPath, f.signerPath, "staging", f.now)
+	if err != nil || got.CSPID != "logingov" || got.Version != "5.0.0" || len(got.Agencies) != 4 || len(got.Catalog.Bundles) != 5 {
+		t.Fatalf("signed Login.gov sandbox staging metadata rejected: %v", err)
+	}
+	for name, change := range map[string]func(*Manifest){
+		"fixture issuer":      func(m *Manifest) { m.Upstream.Issuer = "http://127.0.0.1:8089" },
+		"production issuer":   func(m *Manifest) { m.Upstream.Issuer = "https://secure.login.gov" },
+		"wrong callback":      func(m *Manifest) { m.Upstream.RedirectURI = m.PortalURL + "/auth/logingov/callback" },
+		"missing certificate": func(m *Manifest) { m.Upstream.ClientCertificate = "" },
+		"reviewer origin shared with agency": func(m *Manifest) {
+			m.Agencies[0].ReviewerURL = m.Agencies[0].PublicURL
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f.write(t, func(m *Manifest) { stage(m); change(m) }, "cax-config+jws")
+			if _, err := Load(f.manifestPath, f.signerPath, "staging", f.now); err == nil {
+				t.Fatal("unsafe signed Login.gov staging metadata admitted")
+			}
+		})
+	}
 }
 func TestLoginGovSignedConfiguration(t *testing.T) {
 	f := validFixture(t)

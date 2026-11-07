@@ -1,0 +1,37 @@
+{
+  "method": "agency-local persisted status decision counts; cache/coalescing not inferred",
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "agency_status_decisions": {
+        "agency-a": 1370,
+        "agency-b": 2803,
+        "agency-c": 685,
+        "agency-d": 2790
+      },
+      "total_persisted_status_decisions": 7648,
+      "persisted_decisions_per_second": {
+        "agency-a": 2.2795260290678785,
+        "agency-b": 4.663876977720631,
+        "agency-c": 1.1397630145339392,
+        "agency-d": 4.642246438758672
+      }
+    },
+    {
+      "name": "uncached",
+      "agency_status_decisions": {
+        "agency-a": 480,
+        "agency-b": 960,
+        "agency-c": 240,
+        "agency-d": 960
+      },
+      "total_persisted_status_decisions": 2640,
+      "persisted_decisions_per_second": {
+        "agency-a": 7.999726576012071,
+        "agency-b": 15.999453152024142,
+        "agency-c": 3.9998632880060354,
+        "agency-d": 15.999453152024142
+      }
+    }
+  ]
+}

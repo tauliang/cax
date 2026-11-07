@@ -1,0 +1,24 @@
+import tempfile,subprocess,os,tarfile,io,shutil
+from pathlib import Path
+repo=Path.cwd();root=Path(tempfile.mkdtemp(prefix='cax-completion-go-',dir='/private/tmp')).resolve();out=repo/'docs/evidence/enrichment/E13.3/ci-timed-completion';print('private diagnostic root prepared',flush=True)
+archive=subprocess.check_output(['git','archive','HEAD'],cwd=repo)
+with tarfile.open(fileobj=io.BytesIO(archive)) as tf:tf.extractall(root,filter='data')
+test='''package portal
+import ("net/http";"net/url";"testing";"time";"github.com/tauliang/cax/internal/contracts")
+func TestDiagnosticCompletionEventInterleaving(t *testing.T){
+ for _,invalidation:=range []bool{false,true}{t.Run(map[bool]string{false:"control",true:"event"}[invalidation],func(t *testing.T){
+ f,cookie,csrf,send,event:=eventFixture(t); event.Type="grant-changed";event.AggregateVersion=1
+ start:=f.call(t,"POST","/api/services/demo-a/launch",contracts.TransactionInput{Confirmed:true,Purpose:"launch"},cookie,csrf);status(t,start,200)
+ var launch contracts.Launch;decode(t,start,&launch);p,err:=url.Parse(launch.Url);must(t,err);handoff:=f.call(t,"GET",p.RequestURI(),nil,cookie,"");status(t,handoff,303);u,err:=url.Parse(handoff.Header().Get("Location"));must(t,err)
+ prior,_:=f.s.sessions.Peek(cookie.Value);entered:=make(chan struct{});release:=make(chan struct{});original:=f.s.agencies["demo-a"].client.Transport
+ f.s.agencies["demo-a"].client=&http.Client{Transport:roundTrip(func(r *http.Request)(*http.Response,error){response,err:=original.RoundTrip(r);if r.URL.Path=="/federation/v1/launch-intents"{close(entered);select{case <-release:case <-time.After(3*time.Second):t.Error("bounded release timeout")}};return response,err})}
+ done:=make(chan int,1);go func(){w:=f.call(t,"GET","/launch/complete?service_id=demo-a&state="+url.QueryEscape(u.Query().Get("state"))+"&challenge="+hash("synthetic-browser"),nil,cookie,"");done<-w.Code}()
+ select{case <-entered:case <-time.After(3*time.Second):t.Fatal("bounded agency response wait failed")}
+ if invalidation {if got:=send(event);got!=204{t.Fatalf("event status %d",got)}}
+ after,_:=f.s.sessions.Peek(cookie.Value);close(release);select{case got:=<-done:want:=303;if invalidation{want=503};if got!=want{t.Fatalf("completion=%d wanted=%d",got,want)};t.Logf("grant_event=%v event_status=%d revision_delta=%d completion=%d",invalidation,map[bool]int{false:0,true:204}[invalidation],after.Revisions["demo-a"]-prior.Revisions["demo-a"],got);case <-time.After(3*time.Second):t.Fatal("bounded completion wait failed")}
+ })}
+}
+'''
+(root/'internal/portal/completion_diagnostic_test.go').write_text(test);env=os.environ.copy();env['GOCACHE']='/tmp/cax-go-cache';env['FORCE_COLOR']='0';env.pop('NO_COLOR',None);p=subprocess.run(['go','test','-race','./internal/portal','-run','^TestDiagnosticCompletionEventInterleaving$','-count=1','-v'],cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=180);(out/'controlled-go.txt').write_text(p.stdout);print('controlled Go exit',p.returncode,flush=True)
+if p.returncode:print('FAILED private root retained',root,flush=True);raise SystemExit(p.returncode)
+assert root.stat().st_uid==os.getuid() and not(root.stat().st_mode&0o077);shutil.rmtree(root);(out/'controlled-go-cleanup.txt').write_text('Owned temporary source copy removed after diagnostic process exited. No PostgreSQL or browser was started.\n');print('private source copy removed',flush=True)

@@ -1,0 +1,50 @@
+{
+  "date_utc": "2026-11-02T08:20:30Z",
+  "commit": "8330da22b170b8b2243a9b1cf93e3a7bd2226f47",
+  "profile": "synthetic-validated-v1",
+  "mode": "compose",
+  "project": "cax-current-compose-952fab1d31e8",
+  "human_real_provider": "not exercised",
+  "compose_build_mode": "fixture-artifacts",
+  "checks": {
+    "running_reset_refused": true,
+    "unknown_volume_refused": true,
+    "named_scenarios_browser": true,
+    "wrong_confirmation_refused": true,
+    "explicit_stopped_reset": true,
+    "shared_assets_bytes_and_mtimes_unchanged": true,
+    "unrelated_process_and_volume_untouched": true
+  },
+  "artifact_build": {
+    "mode": "explicit-local-fixture-artifacts",
+    "go_version": "go version go1.26.10 darwin/arm64",
+    "goos": "linux",
+    "goarch": "arm64",
+    "cgo_enabled": false,
+    "files_sha256": {
+      "Dockerfile": "8a65143b30924fa725c76e84430f9f2d61dc85f09796604cb65d265d7581dd15",
+      ".dockerignore": "5658415770f80ab5dfebd841168f5f343bf1dd184a0dba47692a9cb97f054016",
+      "bin/fixture-idp": "dd6b5eb8fed44639dd6ffd15c9f9ebf9d151450d7feb0e58dbf9ae50382b68d0",
+      "bin/democtl": "4a1f9d9f37ab9a85ed2b3f250c88906d77b45f1f9cc755973975fbcacb1d9016",
+      "bin/cax": "c79e68a639e8f2464ce4ba603f5d95a379b648c4937d0417c090ef63c5547e68",
+      "bin/mock-agency": "6baa7d4fb84fdb2004c00482ec5cdca57c8e2568397ef509684c687c17665883",
+      "bin/gateway": "ad612fc48df28b6464c1a1321ac6f0877bca2099ddbf0a2ccae0111d2d654335",
+      "assets/web/index.html": "43ccecd3d2701c5ef9e5b30ec428ec6f1493efb9ead407e8221a94dc7f0cfe9d",
+      "assets/agency-web/index.html": "2e8785d632d4d1f5614f4d6b15d5d29b5e87db53e33b9a9fabd1dbb9268e1c3d",
+      "assets/agency-web/assets/index-5snlKmmg.css": "c78f36564fc4e125125055decba3d1ee4ee0955338b93731ca3bf36b6201ca56",
+      "assets/agency-web/assets/index-BSpomxop.js": "ac38b2f89bb780e20e7ecb92b0418467188fded721087f0c80a06e22636cba5c",
+      "assets/web/assets/index-WVhbXSRq.css.gz": "161c6b5ec207a743dafc367f52fc24ae39d2ef16a04fb361f66938395c25d1ab",
+      "assets/web/assets/index-CDnqq1FH.js.gz": "3696bfc87f1c24a8a4a6054106970237f352ef88bab2a6454640c38c269ecd07",
+      "assets/web/assets/index-CDnqq1FH.js": "0abd3c4a8a2f4a9e17a0b34dfba24d189b733784e9af0c46c8bf2479ddedfdd9",
+      "assets/web/assets/cax-logo-C6i1A5LZ.svg": "017de2c7c3cdf5f77616712aeeb3b871734041aa8666107733e9522e8a1283e8",
+      "assets/web/assets/index-WVhbXSRq.css": "fdeeba6b7b81a36fe46f25d17f036d130d59df1b2150c49096a1edcc864dd5ac"
+    },
+    "system_ca_required": false,
+    "system_ca_scope": "local fixture upstream is HTTP; internal mTLS uses explicitly mounted pinned roots"
+  },
+  "cleanup_complete": true,
+  "cleanup_errors": [],
+  "source_aggregate": "bd8e3aadb6db2da134ab5951d7b112192024f800980086264b87e9e32d10f2fd",
+  "source_input_count": 316,
+  "raw_provenance_sha256": "1f215d3bd1da3c74f76d0ea5fc6559eee31829b0d3bb036c80dfda0f381d7328"
+}

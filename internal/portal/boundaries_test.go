@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -271,6 +272,281 @@ func TestCacheCoalescingAndCircuitIsolation(t *testing.T) {
 	}
 }
 
+// The second request captured its cache miss before the first fetch completed,
+// but reaches singleflight only after that flight has already been retired.
+func TestLateCapturedCacheMissReusesCompletedFlight(t *testing.T) {
+	f := newFixture(t)
+	f.s.opts.PerformanceMetrics = true
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	captured, ok := f.s.load(cookie.Value)
+	if !ok {
+		t.Fatal("session missing")
+	}
+	first := f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+	if first.State != contracts.ServiceStateActive || f.count("demo-a") != 1 {
+		t.Fatalf("initial fetch failed: %v, calls %d", first.State, f.count("demo-a"))
+	}
+	late := f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+	if late.State != contracts.ServiceStateActive || f.count("demo-a") != 1 {
+		t.Fatalf("late captured miss repeated completed fetch: %v, calls %d", late.State, f.count("demo-a"))
+	}
+	metrics := f.s.performanceSnapshot()["demo-a"]
+	if metrics.CacheHits != 0 || metrics.CacheMisses != 2 || metrics.FetchExecutions != 1 || metrics.AgencyHTTPAttempts != 1 {
+		t.Fatalf("late miss counters wrong: %+v", metrics)
+	}
+}
+
+func TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges(t *testing.T) {
+	for _, change := range []string{"revision", "binding", "consent-withdrawn", "consent-expired", "session-removed", "service-not-ready"} {
+		t.Run(change, func(t *testing.T) {
+			f := newFixture(t)
+			cookie, csrf := f.loggedIn(t)
+			f.consent(t, cookie, csrf, "demo-a")
+			captured, ok := f.s.load(cookie.Value)
+			if !ok {
+				t.Fatal("session missing")
+			}
+			f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+			if f.count("demo-a") != 1 {
+				t.Fatal("initial fetch failed")
+			}
+			switch change {
+			case "session-removed":
+				f.s.sessions.Delete(cookie.Value)
+			case "service-not-ready":
+				f.s.ready.Store(false)
+			default:
+				f.s.sessions.UpdatePassive(cookie.Value, func(current session, _ time.Time) session {
+					current = clone(current)
+					switch change {
+					case "revision":
+						current.Revisions["demo-a"]++
+					case "binding":
+						b := current.Bindings["demo-a"]
+						b.Generation++
+						current.Bindings["demo-a"] = b
+					case "consent-withdrawn":
+						delete(current.Consents, "demo-a")
+					case "consent-expired":
+						c := current.Consents["demo-a"]
+						c.ExpiresAt = f.now()
+						current.Consents["demo-a"] = c
+					}
+					return current
+				})
+			}
+			result := f.s.status(context.Background(), cookie.Value, captured, "demo-a", false)
+			if result.State != contracts.ServiceStateUnavailable || f.count("demo-a") != 1 {
+				t.Fatalf("stale authority used: state %v, calls %d", result.State, f.count("demo-a"))
+			}
+		})
+	}
+}
+
+func TestOlderFlightCannotOverwriteNewerManualResult(t *testing.T) {
+	for _, newerFails := range []bool{false, true} {
+		name := "newer-succeeds"
+		if newerFails {
+			name = "newer-fails"
+		}
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t)
+			cookie, csrf := f.loggedIn(t)
+			f.consent(t, cookie, csrf, "demo-a")
+			state, ok := f.s.load(cookie.Value)
+			if !ok {
+				t.Fatal("session missing")
+			}
+			f.mu.Lock()
+			f.block = make(chan struct{})
+			f.entered = make(chan struct{}, 1)
+			block, entered := f.block, f.entered
+			f.mu.Unlock()
+			older := make(chan contracts.ServiceStatus, 1)
+			go func() { older <- f.s.status(context.Background(), cookie.Value, state, "demo-a", false) }()
+			select {
+			case <-entered:
+			case <-time.After(time.Second):
+				t.Fatal("older fetch did not enter agency")
+			}
+			f.mu.Lock()
+			f.block = nil
+			f.status.State = contracts.ServiceStateSuspended
+			f.status.Effect = contracts.EffectDeny
+			f.status.AllowedActions = []string{}
+			if newerFails {
+				f.statusMode = "outage"
+			}
+			f.mu.Unlock()
+			newer := f.s.status(context.Background(), cookie.Value, state, "demo-a", true)
+			want := contracts.ServiceStateSuspended
+			if newerFails {
+				want = contracts.ServiceStateActive
+				if newer.State != contracts.ServiceStateUnavailable {
+					t.Fatal("newer fetch did not fail")
+				}
+			} else if newer.State != want {
+				t.Fatalf("newer state %v", newer.State)
+			}
+			close(block)
+			select {
+			case olderResult := <-older:
+				if olderResult.State != want {
+					t.Fatalf("older result after newer completion: got %v, want %v", olderResult.State, want)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("older fetch did not finish")
+			}
+			live, ok := f.s.load(cookie.Value)
+			if !ok {
+				t.Fatal("session missing")
+			}
+			result := f.s.status(context.Background(), cookie.Value, live, "demo-a", false)
+			if result.State != want || f.count("demo-a") != 2 {
+				t.Fatalf("wrong cached decision after out-of-order completion: got %v, want %v, calls %d", result.State, want, f.count("demo-a"))
+			}
+		})
+	}
+}
+
+func TestOlderFlightCannotRestoreInvalidatedOrLoggedOutCache(t *testing.T) {
+	for _, action := range []string{"revision", "logout"} {
+		t.Run(action, func(t *testing.T) {
+			f := newFixture(t)
+			cookie, csrf := f.loggedIn(t)
+			f.consent(t, cookie, csrf, "demo-a")
+			state, ok := f.s.load(cookie.Value)
+			if !ok {
+				t.Fatal("session missing")
+			}
+			f.mu.Lock()
+			f.block = make(chan struct{})
+			f.entered = make(chan struct{}, 1)
+			block, entered := f.block, f.entered
+			f.mu.Unlock()
+			older := make(chan contracts.ServiceStatus, 1)
+			go func() { older <- f.s.status(context.Background(), cookie.Value, state, "demo-a", false) }()
+			select {
+			case <-entered:
+			case <-time.After(time.Second):
+				t.Fatal("older fetch did not enter agency")
+			}
+			f.mu.Lock()
+			f.block = nil
+			f.mu.Unlock()
+			if result := f.s.status(context.Background(), cookie.Value, state, "demo-a", true); result.State != contracts.ServiceStateActive {
+				t.Fatal("newer fetch failed")
+			}
+			if action == "logout" {
+				f.s.sessions.Delete(cookie.Value)
+			} else {
+				f.s.sessions.UpdatePassive(cookie.Value, func(current session, _ time.Time) session {
+					current = clone(current)
+					current.Revisions["demo-a"]++
+					delete(current.Cache, "demo-a")
+					return current
+				})
+			}
+			close(block)
+			select {
+			case result := <-older:
+				if result.State != contracts.ServiceStateUnavailable {
+					t.Fatal("stale flight returned private status")
+				}
+			case <-time.After(time.Second):
+				t.Fatal("older fetch did not finish")
+			}
+			live, ok := f.s.load(cookie.Value)
+			if action == "logout" && ok {
+				t.Fatal("logout session restored")
+			}
+			if action == "revision" {
+				if !ok {
+					t.Fatal("session disappeared")
+				}
+				if _, ok := live.Cache["demo-a"]; ok {
+					t.Fatal("invalidated cache restored")
+				}
+			}
+		})
+	}
+}
+
+func TestStatusFetchSequenceExhaustionFailsClosed(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	state, ok := f.s.load(cookie.Value)
+	if !ok {
+		t.Fatal("session missing")
+	}
+	f.s.statusSequenceMu.Lock()
+	f.s.statusSequence = ^uint64(0)
+	f.s.statusSequenceMu.Unlock()
+	for range 2 {
+		result := f.s.status(context.Background(), cookie.Value, state, "demo-a", false)
+		if result.State != contracts.ServiceStateUnavailable || f.count("demo-a") != 0 {
+			t.Fatal("sequence exhaustion did not fail closed")
+		}
+	}
+}
+
+func TestManualRefreshDoesNotJoinCacheReuseFlight(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	state, ok := f.s.load(cookie.Value)
+	if !ok {
+		t.Fatal("session missing")
+	}
+	first := f.s.status(context.Background(), cookie.Value, state, "demo-a", false)
+	f.mu.Lock()
+	f.status.State = contracts.ServiceStateSuspended
+	f.status.Effect = contracts.EffectDeny
+	f.status.AllowedActions = []string{}
+	f.mu.Unlock()
+	key := cookie.Value + ":" + strconv.FormatUint(state.Generation, 10) + ":demo-a:" + strconv.FormatUint(state.Bindings["demo-a"].Generation, 10) + ":" + strconv.FormatUint(state.Revisions["demo-a"], 10)
+	entered, release := make(chan struct{}), make(chan struct{})
+	flight := f.s.group.DoChan(key, func() (any, error) { close(entered); <-release; return first, nil })
+	<-entered
+	defer func() { close(release); <-flight }()
+	result := make(chan contracts.ServiceStatus, 1)
+	go func() { result <- f.s.status(context.Background(), cookie.Value, state, "demo-a", true) }()
+	select {
+	case got := <-result:
+		if got.State != contracts.ServiceStateSuspended || f.count("demo-a") != 2 {
+			t.Fatalf("manual refresh reused cached flight: %v, calls %d", got.State, f.count("demo-a"))
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("manual refresh joined cache-reuse flight")
+	}
+}
+
+func TestLateCacheRecheckDoesNotExtendSessionIdle(t *testing.T) {
+	f := newFixture(t)
+	cookie, csrf := f.loggedIn(t)
+	f.consent(t, cookie, csrf, "demo-a")
+	state, ok := f.s.load(cookie.Value)
+	if !ok {
+		t.Fatal("session missing")
+	}
+	f.advance(14 * time.Minute)
+	f.mu.Lock()
+	f.status.CheckedAt = f.now()
+	f.status.ValidUntil = f.now().Add(2 * time.Minute)
+	f.mu.Unlock()
+	first := f.s.status(context.Background(), cookie.Value, state, "demo-a", false)
+	late := f.s.status(context.Background(), cookie.Value, state, "demo-a", false)
+	if first.State != contracts.ServiceStateActive || late.State != contracts.ServiceStateActive || f.count("demo-a") != 1 {
+		t.Fatalf("cache recheck did not reuse successful fetch: first %v, late %v, calls %d", first.State, late.State, f.count("demo-a"))
+	}
+	f.advance(time.Minute)
+	if _, ok := f.s.load(cookie.Value); ok {
+		t.Fatal("cache recheck extended idle session")
+	}
+}
+
 func TestManualRefreshBypassesCachedAgencyDecision(t *testing.T) {
 	f := newFixture(t)
 	cookie, csrf := f.loggedIn(t)
@@ -402,9 +678,10 @@ func TestConfigurationExpiryRejectsAnOutstandingAgencyReply(t *testing.T) {
 	status(t, w, 200)
 	var dashboard contracts.Dashboard
 	decode(t, w, &dashboard)
-	if dashboard.Statuses[0].State != "unavailable" {
-		t.Fatal("expired trust configuration accepted a late agency decision")
+	if len(dashboard.Statuses) != 0 {
+		t.Fatal("expired trust configuration returned private status or actions")
 	}
+	status(t, f.headers(t, "POST", "/api/services/demo-a/requests", contracts.TransactionInput{Confirmed: true, Purpose: "request_access"}, cookie, csrf, map[string]string{"Idempotency-Key": "expired-config-request-key"}), 503)
 }
 
 func TestCancelledRefreshStopsWaitingForAgency(t *testing.T) {

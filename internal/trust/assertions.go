@@ -22,6 +22,7 @@ type Confirmation struct {
 // Assertion contains identity claims only inside a gateway-signed, agency-
 // encrypted envelope. CAX must treat the entire envelope as opaque.
 type Assertion struct {
+	SubscriptionLease *SubscriptionLease `json:"subscription_lease,omitempty"`
 	jwt.Claims
 	CSPID        string               `json:"csp_id"`
 	AgencyID     string               `json:"agency_id"`
@@ -124,7 +125,11 @@ func Open(token string, decryption *rsa.PrivateKey, issuerSigning *ecdsa.PublicK
 }
 
 func validateAssertionShape(a Assertion) error {
-	if a.Issuer == "" || a.Subject == "" || a.ID == "" || a.SessionID == "" || (a.CSPID != "idme" && a.CSPID != "logingov") || a.AgencyID == "" || len(a.Audience) != 1 || a.Audience[0] != a.AgencyID || a.ServiceID == "" || a.Action == "" || a.Purpose == "" || a.Nonce == "" || !validThumbprint(a.Confirmation.Thumbprint) {
+	if a.SubscriptionLease != nil && (a.Action != "subscribe" || a.SubscriptionLease.ConsentID == "" || len(a.SubscriptionLease.ConsentID) > 128 || a.SubscriptionLease.Generation < 1 || a.IssuedAt == nil || !a.SubscriptionLease.ExpiresAt.After(a.IssuedAt.Time()) || a.SubscriptionLease.ExpiresAt.After(a.IssuedAt.Time().Add(15*time.Minute))) {
+		return errors.New("trust: invalid subscription lease")
+	}
+
+	if a.Issuer == "" || a.Subject == "" || a.ID == "" || a.SessionID == "" || (a.CSPID != "idme" && a.CSPID != "logingov" && a.CSPID != "synthetic") || a.AgencyID == "" || len(a.Audience) != 1 || a.Audience[0] != a.AgencyID || a.ServiceID == "" || a.Action == "" || a.Purpose == "" || a.Nonce == "" || !validThumbprint(a.Confirmation.Thumbprint) {
 		return errors.New("trust: incomplete assertion claims")
 	}
 	if a.IssuedAt == nil || a.NotBefore == nil || a.Expiry == nil || int64(*a.IssuedAt) <= 0 || int64(*a.NotBefore) <= 0 || int64(*a.Expiry) <= 0 {

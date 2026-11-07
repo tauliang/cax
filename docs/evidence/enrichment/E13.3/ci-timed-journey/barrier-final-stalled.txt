@@ -1,0 +1,3 @@
+TIMED_BARRIER {"stage":"pending-before-release","settled":false,"launch_posts":2}
+TIMED_BARRIER {"stage":"bounded-failure-without-confirmation","settled":true,"launch_posts":2}
+  1 passed (10.7s)

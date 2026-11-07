@@ -1,0 +1,5 @@
+=== RUN   TestTimedEventDiagnosticAuthorizedIntentInvalidation
+    timed_event_diagnostic_test.go:20: Controlled signed invalidation after authorized launch: launch POST 200; portal handoff GET 400 (no query or token recorded).
+--- PASS: TestTimedEventDiagnosticAuthorizedIntentInvalidation (0.32s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	1.607s

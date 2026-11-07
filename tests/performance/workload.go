@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net"
@@ -24,29 +25,35 @@ type browserSession struct {
 	services map[string]bool
 }
 type Sample struct {
-	LatencyMS   float64        `json:"latency_ms"`
-	StatusCode  int            `json:"http_status"`
-	Success     bool           `json:"success"`
-	Unavailable bool           `json:"unavailable"`
-	Error       string         `json:"error,omitempty"`
-	States      map[string]int `json:"states,omitempty"`
-	Effects     map[string]int `json:"effects,omitempty"`
+	ResponseBodyBytes int64          `json:"response_body_bytes"`
+	LatencyMS         float64        `json:"latency_ms"`
+	StatusCode        int            `json:"http_status"`
+	Success           bool           `json:"success"`
+	Unavailable       bool           `json:"unavailable"`
+	Error             string         `json:"error,omitempty"`
+	States            map[string]int `json:"states,omitempty"`
+	Effects           map[string]int `json:"effects,omitempty"`
 }
 type Phase struct {
-	Name           string   `json:"name"`
-	PlannedSeconds float64  `json:"planned_seconds"`
-	ElapsedSeconds float64  `json:"elapsed_seconds"`
-	Scheduled      int      `json:"scheduled"`
-	Completed      int      `json:"completed"`
-	Dropped        int      `json:"dropped"`
-	Successes      int      `json:"successes"`
-	Failures       int      `json:"failures"`
-	Unavailable    int      `json:"unavailable_responses"`
-	ActualRPS      float64  `json:"actual_rps"`
-	P50MS          float64  `json:"p50_ms"`
-	P95MS          float64  `json:"p95_ms"`
-	P99MS          float64  `json:"p99_ms"`
-	Samples        []Sample `json:"samples"`
+	Name               string    `json:"name"`
+	StartedAt          time.Time `json:"started_at"`
+	EndedAt            time.Time `json:"ended_at"`
+	DrainedAt          time.Time `json:"drained_at"`
+	PlannedSeconds     float64   `json:"planned_seconds"`
+	ElapsedSeconds     float64   `json:"elapsed_seconds"`
+	ElapsedClock       string    `json:"elapsed_clock"`
+	WallElapsedSeconds float64   `json:"wall_elapsed_seconds"`
+	Scheduled          int       `json:"scheduled"`
+	Completed          int       `json:"completed"`
+	Dropped            int       `json:"dropped"`
+	Successes          int       `json:"successes"`
+	Failures           int       `json:"failures"`
+	Unavailable        int       `json:"unavailable_responses"`
+	ActualRPS          float64   `json:"actual_rps"`
+	P50MS              float64   `json:"p50_ms"`
+	P95MS              float64   `json:"p95_ms"`
+	P99MS              float64   `json:"p99_ms"`
+	Samples            []Sample  `json:"samples"`
 }
 
 func loopback(host string) bool {
@@ -117,12 +124,12 @@ func authenticate(ctx context.Context, client *http.Client, base string, service
 	r, _ := http.NewRequestWithContext(ctx, "GET", base+"/auth/login", nil)
 	response, err := client.Do(r)
 	if err != nil {
-		return browserSession{}, errors.New("synthetic login could not start")
+		return browserSession{}, errors.New("login_transport")
 	}
 	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 65536))
 	_ = response.Body.Close()
 	if response.StatusCode != 200 || response.Request == nil || response.Request.URL.Path != "/authorize" {
-		return browserSession{}, errors.New("local fixture selection was not reached")
+		return browserSession{}, fmt.Errorf("fixture_selection_http_%d", response.StatusCode)
 	}
 	selection := *response.Request.URL
 	query := selection.Query()
@@ -131,26 +138,37 @@ func authenticate(ctx context.Context, client *http.Client, base string, service
 	r, _ = http.NewRequestWithContext(ctx, "GET", selection.String(), nil)
 	response, err = client.Do(r)
 	if err != nil {
-		return browserSession{}, errors.New("synthetic login could not complete")
+		return browserSession{}, errors.New("fixture_completion_transport")
 	}
 	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 65536))
 	_ = response.Body.Close()
 	if response.StatusCode != 200 {
-		return browserSession{}, errors.New("synthetic login was rejected")
+		return browserSession{}, fmt.Errorf("fixture_completion_http_%d", response.StatusCode)
 	}
 	var session contracts.Session
 	if jsonCall(ctx, client, "GET", base+"/api/session", nil, "", &session) != nil || !session.Authenticated || len(session.CsrfToken) < 32 || !time.Now().Before(session.ExpiresAt) {
-		return browserSession{}, errors.New("synthetic session was not authenticated")
+		return browserSession{}, errors.New("session_validation")
 	}
 	var consent contracts.Consent
 	if jsonCall(ctx, client, "POST", base+"/api/consents", contracts.ConsentInput{ServiceIds: services, Purpose: "status"}, session.CsrfToken, &consent) != nil {
-		return browserSession{}, errors.New("explicit synthetic service consent failed")
+		return browserSession{}, errors.New("consent")
 	}
 	selected := make(map[string]bool, len(services))
 	for _, service := range services {
 		selected[service] = true
 	}
 	return browserSession{client: client, csrf: session.CsrfToken, services: selected}, nil
+}
+
+type countedBody struct {
+	io.ReadCloser
+	count int64
+}
+
+func (b *countedBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	b.count += int64(n)
+	return n, err
 }
 
 func dashboard(ctx context.Context, browser browserSession, base string, uncached bool, expected int) (sample Sample) {
@@ -167,6 +185,9 @@ func dashboard(ctx context.Context, browser browserSession, base string, uncache
 		return
 	}
 	sample.StatusCode = response.StatusCode
+	counted := &countedBody{ReadCloser: response.Body}
+	response.Body = counted
+	defer func() { sample.ResponseBodyBytes = counted.count }()
 	var data contracts.Dashboard
 	if decodeResponse(response, &data) != nil {
 		sample.Error = "http_or_schema"
@@ -229,36 +250,57 @@ func runPhase(ctx context.Context, browsers []browserSession, base, name string,
 		go func() {
 			defer pending.Done()
 			for index := range jobs {
-				sample := dashboard(ctx, browsers[index%len(browsers)], base, uncached, expected)
+				browser := browsers[index%len(browsers)]
+				want := expected
+				if want == 0 {
+					want = len(browser.services)
+				}
+				sample := dashboard(ctx, browser, base, uncached, want)
 				mu.Lock()
 				result.Samples = append(result.Samples, sample)
 				mu.Unlock()
 			}
 		}()
 	}
-	ticker := time.NewTicker(time.Second / time.Duration(rps))
-	timer := time.NewTimer(duration)
-	running := true
-	for running {
-		select {
-		case <-ctx.Done():
-			running = false
-		case <-timer.C:
-			running = false
-		case <-ticker.C:
-			result.Scheduled++
+	result.StartedAt = started.UTC()
+	total := int(duration * time.Duration(rps) / time.Second)
+	for index := 0; index < total; index++ {
+		due := started.Add(time.Duration(index) * time.Second / time.Duration(rps))
+		if delay := time.Until(due); delay > 0 {
+			timer := time.NewTimer(delay)
 			select {
-			case jobs <- result.Scheduled - 1:
-			default:
-				result.Dropped++
+			case <-ctx.Done():
+				timer.Stop()
+				break
+			case <-timer.C:
 			}
 		}
+		if ctx.Err() != nil {
+			break
+		}
+		result.Scheduled++
+		select {
+		case jobs <- index:
+		default:
+			result.Dropped++
+		}
 	}
-	ticker.Stop()
-	timer.Stop()
+	if delay := time.Until(started.Add(duration)); delay > 0 && ctx.Err() == nil {
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+		case <-timer.C:
+		}
+	}
+	ended := time.Now()
+	result.ElapsedSeconds = ended.Sub(started).Seconds()
+	result.ElapsedClock = "monotonic"
+	result.EndedAt = ended.UTC()
+	result.WallElapsedSeconds = result.EndedAt.Sub(result.StartedAt).Seconds()
 	close(jobs)
 	pending.Wait()
-	result.ElapsedSeconds = time.Since(started).Seconds()
+	result.DrainedAt = time.Now().UTC()
 	result.Completed = len(result.Samples)
 	latencies := make([]float64, 0, result.Completed)
 	for _, sample := range result.Samples {
@@ -277,4 +319,40 @@ func runPhase(ctx context.Context, browsers []browserSession, base, name string,
 	result.P95MS = percentile(latencies, .95)
 	result.P99MS = percentile(latencies, .99)
 	return result
+}
+
+// Bundle allocations represent synthetic session selections, not separate people.
+func bundleSelections(catalog contracts.Catalog, count int) ([][]string, map[string]int, error) {
+	allowed := map[string]bool{}
+	for _, service := range catalog.Services {
+		if !service.Simulation || service.Id == "" || allowed[service.Id] {
+			return nil, nil, errors.New("invalid simulated catalog")
+		}
+		allowed[service.Id] = true
+	}
+	if len(catalog.Bundles) == 0 {
+		return nil, nil, errors.New("fixture bundles unavailable")
+	}
+	seen := map[string]bool{}
+	for _, bundle := range catalog.Bundles {
+		if bundle.Id == "" || seen[bundle.Id] || len(bundle.ServiceIds) == 0 {
+			return nil, nil, errors.New("invalid fixture bundle")
+		}
+		seen[bundle.Id] = true
+		selected := map[string]bool{}
+		for _, service := range bundle.ServiceIds {
+			if !allowed[service] || selected[service] {
+				return nil, nil, errors.New("invalid fixture bundle service")
+			}
+			selected[service] = true
+		}
+	}
+	selections := make([][]string, count)
+	counts := map[string]int{}
+	for i := range selections {
+		bundle := catalog.Bundles[i%len(catalog.Bundles)]
+		selections[i] = bundle.ServiceIds
+		counts[bundle.Id]++
+	}
+	return selections, counts, nil
 }

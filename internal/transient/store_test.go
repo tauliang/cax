@@ -145,3 +145,59 @@ func TestAtomicUpdateCannotReviveExpiredOrMissingState(t *testing.T) {
 		t.Fatal("empty key accepted")
 	}
 }
+
+func TestDeleteIfPreservesReplacementAndDeletesOnlyMatchingValue(t *testing.T) {
+	s := New[string](Options{})
+	if s.DeleteIf("absent", func(string) bool { t.Fatal("absent predicate called"); return true }) {
+		t.Fatal("absent value deleted")
+	}
+	if err := s.Put("session", "replacement"); err != nil {
+		t.Fatal(err)
+	}
+	if s.DeleteIf("session", func(value string) bool { return value == "old" }) {
+		t.Fatal("old response deleted replacement")
+	}
+	if value, ok := s.Peek("session"); !ok || value != "replacement" {
+		t.Fatal("replacement lost")
+	}
+	if !s.DeleteIf("session", func(value string) bool { return value == "replacement" }) {
+		t.Fatal("matching context not deleted")
+	}
+	if _, ok := s.Peek("session"); ok {
+		t.Fatal("deleted context survived")
+	}
+}
+
+func TestPassiveMutationAtomicLifetimeAndNoIdleTouch(t *testing.T) {
+	now := time.Now()
+	s := New[int](Options{Capacity: 2, Idle: time.Minute, Lifetime: time.Hour, Now: func() time.Time { return now }})
+	if err := s.Put("one", 1); err != nil {
+		t.Fatal(err)
+	}
+	original := now
+	now = now.Add(30 * time.Second)
+	var wg sync.WaitGroup
+	for range 30 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			s.UpdateMatchingPassive(func(int) bool { return true }, func(v int, until time.Time) int {
+				if !until.Equal(original.Add(time.Minute)) {
+					t.Error("wrong passive validity")
+				}
+				return v + 1
+			})
+		}()
+	}
+	wg.Wait()
+	if v, ok := s.Peek("one"); !ok || v != 31 {
+		t.Fatal("lost atomic mutation", v)
+	}
+	now = original.Add(time.Minute)
+	if s.UpdateMatchingPassive(func(int) bool { return true }, func(v int, _ time.Time) int { t.Error("expired callback"); return v }) {
+		t.Fatal("passive mutation revived expiry")
+	}
+	if s.Len() != 0 {
+		t.Fatal("expired record retained")
+	}
+}

@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-01",
+  "base_commit": "147ffd5664a9d7e8d02a435f5ca51ef862f5eb03",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.7",
+  "commands": {
+    "go": "go version go1.26.10 darwin/arm64",
+    "node": "v25.6.1",
+    "postgres": "pg_ctl (PostgreSQL) 14.23 (Homebrew)"
+  },
+  "native_groups": [
+    {
+      "owned_root": "/private/tmp/cax-t12-native-3",
+      "initial_processes": {
+        "root": "/private/tmp/cax-t12-native-3",
+        "base": 39080,
+        "provider": "synthetic",
+        "processes": [
+          {
+            "name": "fixture-idp",
+            "pid": 63061,
+            "start": "Sun Nov  1 00:28:14 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 15440
+          },
+          {
+            "name": "gateway",
+            "pid": 63065,
+            "start": "Sun Nov  1 00:28:14 2026",
+            "cpu_seconds": 0.03,
+            "rss_kib": 21072
+          },
+          {
+            "name": "agency-a",
+            "pid": 63068,
+            "start": "Sun Nov  1 00:28:14 2026",
+            "cpu_seconds": 0.15,
+            "rss_kib": 28480
+          },
+          {
+            "name": "agency-b",
+            "pid": 63074,
+            "start": "Sun Nov  1 00:28:15 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28448
+          },
+          {
+            "name": "agency-c",
+            "pid": 63082,
+            "start": "Sun Nov  1 00:28:15 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28400
+          },
+          {
+            "name": "agency-d",
+            "pid": 63087,
+            "start": "Sun Nov  1 00:28:15 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27360
+          },
+          {
+            "name": "cax",
+            "pid": 63092,
+            "start": "Sun Nov  1 00:28:16 2026",
+            "cpu_seconds": 0.04,
+            "rss_kib": 22608
+          }
+        ]
+      },
+      "signed_manifest_sha256": "2a4317e6fa01b5ecb7ae05dc3a2c29ef0a65f403bccd4328ef82025bc501fb99",
+      "binary_sha256": {
+        "cax": "3cd9a8909919cd1b8e11eaa36d05161fc5ecdd49fefc4176625fd91140ba91eb",
+        "devsetup": "846278ecf8b0559cd81f65a879e3ff0c77ce6a31a20e5008aae45c7ab3a14eb3",
+        "fixture-idp": "16ff6427bbad3a0a1e43740579d81a11cc524548101026fdb55466449a9c9756",
+        "gateway": "6d5799dd9494669b6593b30f6d512a1b2844ccf01f0e58881b087f757c5183a7",
+        "mock-agency": "86c37ac7e606ab8dc4235eaead522c6a07b3f8c11d481da608a84f6fb42ecd45"
+      }
+    },
+    {
+      "owned_root": "/private/tmp/cax-t12-logingov-fixture",
+      "initial_processes": {
+        "root": "/private/tmp/cax-t12-logingov-fixture",
+        "base": 41080,
+        "provider": "logingov-fixture",
+        "processes": [
+          {
+            "name": "fixture-idp",
+            "pid": 62764,
+            "start": "Sun Nov  1 00:27:38 2026",
+            "cpu_seconds": 0.15,
+            "rss_kib": 15808
+          },
+          {
+            "name": "gateway",
+            "pid": 62767,
+            "start": "Sun Nov  1 00:27:38 2026",
+            "cpu_seconds": 0.03,
+            "rss_kib": 20656
+          },
+          {
+            "name": "agency-a",
+            "pid": 62770,
+            "start": "Sun Nov  1 00:27:39 2026",
+            "cpu_seconds": 0.15,
+            "rss_kib": 28496
+          },
+          {
+            "name": "agency-b",
+            "pid": 62779,
+            "start": "Sun Nov  1 00:27:39 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28224
+          },
+          {
+            "name": "agency-c",
+            "pid": 62784,
+            "start": "Sun Nov  1 00:27:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28176
+          },
+          {
+            "name": "agency-d",
+            "pid": 62789,
+            "start": "Sun Nov  1 00:27:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28608
+          },
+          {
+            "name": "cax",
+            "pid": 62794,
+            "start": "Sun Nov  1 00:27:40 2026",
+            "cpu_seconds": 0.04,
+            "rss_kib": 22784
+          }
+        ]
+      },
+      "signed_manifest_sha256": "bea48fc97bcb4ff08c9a1b4600e7f7c1dca718bc455219624f61c000f011aee1",
+      "binary_sha256": {
+        "cax": "3cd9a8909919cd1b8e11eaa36d05161fc5ecdd49fefc4176625fd91140ba91eb",
+        "devsetup": "846278ecf8b0559cd81f65a879e3ff0c77ce6a31a20e5008aae45c7ab3a14eb3",
+        "fixture-idp": "16ff6427bbad3a0a1e43740579d81a11cc524548101026fdb55466449a9c9756",
+        "gateway": "6d5799dd9494669b6593b30f6d512a1b2844ccf01f0e58881b087f757c5183a7",
+        "mock-agency": "86c37ac7e606ab8dc4235eaead522c6a07b3f8c11d481da608a84f6fb42ecd45"
+      }
+    }
+  ],
+  "frontend_assets_sha256": {
+    "web/dist/assets/cax-logo-C6i1A5LZ.svg": "017de2c7c3cdf5f77616712aeeb3b871734041aa8666107733e9522e8a1283e8",
+    "web/dist/assets/index-CDnqq1FH.js": "0abd3c4a8a2f4a9e17a0b34dfba24d189b733784e9af0c46c8bf2479ddedfdd9",
+    "web/dist/assets/index-CDnqq1FH.js.gz": "3696bfc87f1c24a8a4a6054106970237f352ef88bab2a6454640c38c269ecd07",
+    "web/dist/assets/index-WVhbXSRq.css": "fdeeba6b7b81a36fe46f25d17f036d130d59df1b2150c49096a1edcc864dd5ac",
+    "web/dist/assets/index-WVhbXSRq.css.gz": "161c6b5ec207a743dafc367f52fc24ae39d2ef16a04fb361f66938395c25d1ab",
+    "web/dist/index.html": "43ccecd3d2701c5ef9e5b30ec428ec6f1493efb9ead407e8221a94dc7f0cfe9d",
+    "agency-web/dist/assets/index-5snlKmmg.css": "c78f36564fc4e125125055decba3d1ee4ee0955338b93731ca3bf36b6201ca56",
+    "agency-web/dist/assets/index-BKNxk1eX.js": "dd9875f8b8a5ed36a9add8e7b1f5c51ba3892e3901dbf34883db8557f72e36d7",
+    "agency-web/dist/index.html": "f6204646baf824e8b2376c36a51d819be0f4698c2d395a872e0c24ef1fc2f89b"
+  }
+}

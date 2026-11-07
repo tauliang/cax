@@ -1,5 +1,8 @@
 # Local resource baseline
 
+This page preserves a historical two-service MVP measurement, not the current
+E9–E13 release result. Current expanded-service evidence and the strict timing
+and counter qualifications are recorded in [E13.3](evidence/enrichment/E13.3.md).
 This measures resource use, not carbon emissions. No energy/carbon factor, cloud
 hosting, external ID.me, or human-device energy measurement was available.
 
@@ -10,14 +13,10 @@ Node25.6.1, native PostgreSQL14.23; container smoke uses pinned PostgreSQL17.
 Other development/test processes ran on the same host, so this is a reproducible
 development baseline rather than an isolated hardware capacity certification.
 
-```sh
-go run ./tests/performance \
-  -base-url http://cax.localhost:18080 -duration 10m \
-  -sessions 200 -rps 20 -idle 10s \
-  -pid-file "$CAX_LOCAL_DIR/processes.txt" -output /tmp/cax-performance.json
-python3 scripts/performance-audit.py --report /tmp/cax-performance.json \
-  --database-env "$CAX_LOCAL_DIR/database.env" --output /tmp/cax-call-counts.json
-```
+The historical runner and phase split used for the numbers below have since
+changed. For current fixture-only setup, operator metrics, workload and sampling
+instructions, use [verification](verification.md); do not reuse a real-provider
+profile or its origin for load testing.
 
 Each of200 independent cookie jars signs in through the real local fixture
 protocol, selects/consents to both services, then participates in a10-minute
@@ -84,7 +83,16 @@ at4 concurrent,2sec per agency and3sec composition. Repeated dashboard refresh
 is limited to60/min/session. Precompressed static assets are generated at build
 time and served only when the client accepts gzip.
 
-All measured local latency/memory/bundle budgets pass. A scheduled shutdown and
+The historical sampled local latency/memory/bundle figures met their then-proposed budgets. A scheduled shutdown and
 the platform/database/ingress footprint of real staging remain unmeasured and
 unchecked. Do not extrapolate these local figures into a national-scale system
 or a carbon-savings claim.
+
+The expanded four-service local synthetic repeat completed 601 seconds at
+20 requests/second across 200 sessions. Warm p95 was 13.747 ms, sampled maximum
+six-application RSS was 205,200 KiB, and the initial citizen JS/CSS was 79,449
+gzip bytes; reviewer assets were 71,052 bytes. These are scoped local point
+measurements, not continuous peak or energy measurements. Database, provider,
+load tool and other host overhead are reported separately in the [full E13.3
+record](evidence/enrichment/E13.3.md), which also retains the earlier failed
+runs and their limitations.

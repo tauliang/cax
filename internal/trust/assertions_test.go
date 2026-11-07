@@ -21,7 +21,7 @@ func validAssertion() (Assertion, Expect) {
 	assertion := Assertion{
 		Claims: jwt.Claims{Issuer: "urn:cax:gateway", Subject: "v1.opaque-subject", Audience: jwt.Audience{"agency-a"}, IssuedAt: jwt.NewNumericDate(now), NotBefore: jwt.NewNumericDate(now), Expiry: jwt.NewNumericDate(now.Add(time.Minute)), ID: "unique-jti"},
 		CSPID:  "idme", AgencyID: "agency-a", ServiceID: "demo-a", Action: "status", Purpose: "service-status", Nonce: "request-nonce", SessionID: "agency-session", Confirmation: Confirmation{Thumbprint: thumb},
-		Assurance: federation.Assurance{IAL: 1, AAL: 1, Provenance: "verified-idme", MappingVersion: "v1"},
+		Assurance: federation.Assurance{IAL: 1, AAL: 1, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", VerifiedAt: &now},
 	}
 	expected := Expect{Issuer: "urn:cax:gateway", Audience: "agency-a", ServiceID: "demo-a", Action: "status", Purpose: "service-status", Nonce: "request-nonce", CallerThumbprint: thumb, Now: now}
 	return assertion, expected
@@ -40,7 +40,7 @@ func TestAssertionIsSignedEncryptedAndBoundToDestination(t *testing.T) {
 	}
 	got, err := Open(token, agencyA.Encryption, &gateway.Signing.PublicKey, expected)
 	must(t, err)
-	if got.Subject != a.Subject || got.SessionID != a.SessionID || got.Assurance.Provenance != "verified-idme" {
+	if got.Subject != a.Subject || got.SessionID != a.SessionID || got.Assurance.Provenance != "synthetic:fixture" || got.Assurance.MappingVersion != "synthetic-validated-v1" || got.Assurance.VerifiedAt == nil || !got.Assurance.VerifiedAt.Equal(*a.Assurance.VerifiedAt) {
 		t.Fatal("assertion claims changed")
 	}
 	// Replay handling belongs to the agency's bounded TTL store, not this pure validator.

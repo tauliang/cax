@@ -1,0 +1,1 @@
+Legacy Compose preservation check failed: Command failed: bash (private details suppressed)

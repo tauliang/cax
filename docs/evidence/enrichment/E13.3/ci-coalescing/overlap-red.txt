@@ -1,0 +1,6 @@
+=== RUN   TestManualRefreshDoesNotJoinCacheReuseFlight
+    boundaries_test.go:369: manual refresh joined cache-reuse flight
+--- FAIL: TestManualRefreshDoesNotJoinCacheReuseFlight (2.14s)
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	2.426s
+FAIL

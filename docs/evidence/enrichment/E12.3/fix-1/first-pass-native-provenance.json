@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-01",
+  "reviewed_story_commit": "196bb6e11696ee2fa484af2df4b84759ca881dce",
+  "scope": "Fix round1, fresh current supervisor with unchanged production source",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "native_groups": [
+    {
+      "owned_root": "/private/tmp/cax-t12-fix1-native",
+      "initial_processes": {
+        "root": "/private/tmp/cax-t12-fix1-native",
+        "base": 39080,
+        "provider": "synthetic",
+        "processes": [
+          {
+            "name": "fixture-idp",
+            "pid": 71724,
+            "start": "Sun Nov  1 00:45:38 2026",
+            "cpu_seconds": 0.02,
+            "rss_kib": 14640
+          },
+          {
+            "name": "gateway",
+            "pid": 71733,
+            "start": "Sun Nov  1 00:45:38 2026",
+            "cpu_seconds": 0.02,
+            "rss_kib": 21200
+          },
+          {
+            "name": "agency-a",
+            "pid": 71739,
+            "start": "Sun Nov  1 00:45:39 2026",
+            "cpu_seconds": 0.15,
+            "rss_kib": 27552
+          },
+          {
+            "name": "agency-b",
+            "pid": 71751,
+            "start": "Sun Nov  1 00:45:39 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27744
+          },
+          {
+            "name": "agency-c",
+            "pid": 71758,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27744
+          },
+          {
+            "name": "agency-d",
+            "pid": 71768,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27168
+          },
+          {
+            "name": "cax",
+            "pid": 71778,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.02,
+            "rss_kib": 22896
+          }
+        ]
+      },
+      "signed_manifest_sha256": "a59f34b1c74a5af5b22596252eafd1e410c6ea08ed03d40ea66aae704a0a652a",
+      "binary_sha256": {
+        "cax": "65c6e4eaf244ee4f72685e65dd7846705087cd246cfc5befa67ea0763aaf16b9",
+        "devsetup": "2b0cc5618059527e0cd165697517fa6a2f5ec01c65174d4d2c9a1cd22718b0e0",
+        "fixture-idp": "f6f0094cf8030d7a7637804809f5e61e6b84e1fad4003c08eaccf181e56229de",
+        "gateway": "66cac538d6e4b5dcc2276ac758fea86262abc4f5245047b5f844c05db535ea5e",
+        "mock-agency": "1ef835d0a4e96af1ba5dbc288dd93d3833a42e5355822d9efdc5ce064170c2c3"
+      }
+    },
+    {
+      "owned_root": "/private/tmp/cax-t12-fix1-logingov-fixture",
+      "initial_processes": {
+        "root": "/private/tmp/cax-t12-fix1-logingov-fixture",
+        "base": 41080,
+        "provider": "logingov-fixture",
+        "processes": [
+          {
+            "name": "fixture-idp",
+            "pid": 71729,
+            "start": "Sun Nov  1 00:45:38 2026",
+            "cpu_seconds": 0.04,
+            "rss_kib": 15104
+          },
+          {
+            "name": "gateway",
+            "pid": 71736,
+            "start": "Sun Nov  1 00:45:39 2026",
+            "cpu_seconds": 0.03,
+            "rss_kib": 21280
+          },
+          {
+            "name": "agency-a",
+            "pid": 71742,
+            "start": "Sun Nov  1 00:45:39 2026",
+            "cpu_seconds": 0.13,
+            "rss_kib": 27824
+          },
+          {
+            "name": "agency-b",
+            "pid": 71763,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 28496
+          },
+          {
+            "name": "agency-c",
+            "pid": 71773,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27840
+          },
+          {
+            "name": "agency-d",
+            "pid": 71782,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.12,
+            "rss_kib": 27120
+          },
+          {
+            "name": "cax",
+            "pid": 71790,
+            "start": "Sun Nov  1 00:45:40 2026",
+            "cpu_seconds": 0.04,
+            "rss_kib": 22512
+          }
+        ]
+      },
+      "signed_manifest_sha256": "31394dc8627367e6faf240977d2f22b442651ea5ac357de8d071e1ca2d43dc6a",
+      "binary_sha256": {
+        "cax": "65c6e4eaf244ee4f72685e65dd7846705087cd246cfc5befa67ea0763aaf16b9",
+        "devsetup": "2b0cc5618059527e0cd165697517fa6a2f5ec01c65174d4d2c9a1cd22718b0e0",
+        "fixture-idp": "f6f0094cf8030d7a7637804809f5e61e6b84e1fad4003c08eaccf181e56229de",
+        "gateway": "66cac538d6e4b5dcc2276ac758fea86262abc4f5245047b5f844c05db535ea5e",
+        "mock-agency": "1ef835d0a4e96af1ba5dbc288dd93d3833a42e5355822d9efdc5ce064170c2c3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+test_only_explicit_common_environment_reaches_children (test_harness.EnvironmentBoundaryTests.test_only_explicit_common_environment_reaches_children) ... ok
+test_conformance_allocates_under_selected_portable_parent (test_harness.PortableTemporaryRootTests.test_conformance_allocates_under_selected_portable_parent) ... ok
+test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path (test_harness.PortableTemporaryRootTests.test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.120s
+
+OK
+Owned Linux test container removed; no network; copied source mounted read-only.
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+Linux /private/tmp absent; selected canonical /tmp; private 0700 child created and removed.
+Second owned Linux container removed.
+Owned Linux-test source root removed.

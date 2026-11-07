@@ -1,0 +1,11 @@
+{
+  "scope": "Byte-exact originally scanned raw logs retained as adjacent .txt.gz; text copies normalize terminal whitespace only.",
+  "files": {
+    "native-initial-failure.txt": "f155d9989db7dd538bf010d2b01e6c931eddc69fa933e699a1afeaa14801a87d",
+    "native-combined-failure.txt": "376c35cd337269fa7538f3b43d6f63b32a6496dcc28a384161503b6531c8ce6e",
+    "ui-coverage.txt": "244935a02defdf1d1956ea1b815775d5a0c64a97b5ebe88195934f858257e5b9",
+    "ui-green.txt": "0ea759a6b87ca1627f9793cb9a033edf604ec47252b2c4f46c623310c39abc7c",
+    "ui-initial-failure.txt": "aaaab700489a9350365801a97350e49b6eef224c9d5e2508ad6202023624ee82",
+    "ui-red.txt": "b41a3caf5d5e48c659ebbdda51508c320642bdd288e5d339aeb2cc9092869a32"
+  }
+}

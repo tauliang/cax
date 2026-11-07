@@ -1,0 +1,834 @@
+[
+  {
+    "gate_id": "#10.AC01",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "For ID.me, register a sandbox application and approved callback URI; record client authentication, issuer, discovery, authorization, token, JWKS, and attributes endpoint configuration without exposing secrets.",
+    "status": "open",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC02",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "For ID.me, complete one real sandbox Authorization Code + PKCE S256 round trip using an authorized test account and retain sanitized evidence.",
+    "status": "open",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC03",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "For ID.me, record allowed scopes, stable subject behavior across repeat logins, returned claim names/types, token lifetimes, and any encrypted payload/certificate requirements.",
+    "status": "open",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC04",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "For ID.me, exercise and document state, nonce behavior, supported reauthentication/freshness controls, and cancel/error responses. Resolve any required validation mismatch explicitly before dependent acceptance.",
+    "status": "open",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC05",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Identify the evidence that can support each assurance mapping. Missing IAL/AAL/FAL or freshness is unknown; community membership and successful login cannot imply stronger assurance.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC06",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Document test-account availability and how two distinct people are represented for later ownership tests; local fixtures remain clearly synthetic.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.AC07",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Document remaining partner approvals or unavailable capabilities with an accountable role and impact; do not publish account credentials or PII in the issue.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.LG01",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Record the Login.gov sandbox registration profile: configured client ID, approved callback, exact discovery issuer `https://idp.int.identitysandbox.gov/`, authorization/token/JWKS endpoints and `private_key_jwt` authentication; retain no secret values in the story.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.LG02",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Complete a real Login.gov basic-sign-in Authorization Code round trip with human-operated MFA, RS256 client authentication, validated ID token and sanitized evidence distinct from local fixtures.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.LG03",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Configure Login.gov client ID, issuer, callback, scope, ACR values, private-key file and matching public certificate; validate the signed configuration and reject missing, unsafe, expired or mismatched key/certificate inputs.",
+    "status": "checked",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#10.LG04",
+    "issue": "#10",
+    "story": "E1.1",
+    "criterion": "Verify stable real Login.gov identity and agency-subject behavior across repeat sign-ins and a second authorized sandbox account; fixture identities do not satisfy this live check.",
+    "status": "open",
+    "source": "docs/stories/E1.1.md"
+  },
+  {
+    "gate_id": "#12.AC01",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Create independent Go entry points for gateway, CAX, agency simulator, and demo operator CLI, with a React/TypeScript static frontend build.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC02",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "A documented Compose command starts gateway, CAX, two agency instances, test-only OIDC fixtures, and PostgreSQL with isolated agency databases/roles.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC03",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Provide sample configuration and generated local-development keys with no committed secrets, personal records, or reusable production credentials.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC04",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "CI checks Go tests/race-sensitive packages, formatting/static checks, TypeScript types/tests/build, API/schema drift, dependency vulnerabilities, and leaked secrets.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC05",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Pin toolchains and dependencies and keep generated artifacts reproducible; use one consistent package manager/lockfile for the frontend.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC06",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Staging mode rejects the fixture issuer, production ID.me/Login.gov endpoints, unsafe redirects, and missing required secret/key configuration.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.AC07",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Readiness/liveness endpoints and a startup smoke test distinguish an invalid configuration from an unavailable dependency without leaking secrets.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.LG01",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Provide configurable Login.gov real-sandbox setup and an explicitly synthetic private-key JWT mock, native/Compose launchers and an ignored editable settings template; regression-test the unchanged ID.me profile.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#12.LG02",
+    "issue": "#12",
+    "story": "E1.3",
+    "criterion": "Enforce at least 85% aggregate Go statement coverage including commands/generated source and at least 85% frontend statements, branches, functions and lines; configure hosted tests for both local provider profiles without real credentials.",
+    "status": "checked",
+    "source": "docs/stories/E1.3.md"
+  },
+  {
+    "gate_id": "#13.AC01",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "For ID.me, start full-page OIDC Authorization Code flow with PKCE S256, cryptographically random state, transaction binding, and the registered redirect URI.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC02",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "For ID.me, keep the verifier and provider tokens in the gateway; redeem the provider authorization code on the server with the confirmed client authentication.",
+    "status": "open",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC03",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Enforce a 5-minute login-transaction lifetime and the confirmed provider profile's nonce/binding requirements; do not disable validation to make fixtures pass.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC04",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Complete one real ID.me sandbox login and return only a single-use, browser-flow-bound completion code to CAX for authenticated server redemption.",
+    "status": "open",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC05",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Reject wrong/missing state, reused code, expired transaction, callback mix-up, unapproved return destination, and redemption by a different browser flow or CAX client.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC06",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Cancellation, provider error, token-exchange failure, and timeout leave no authenticated session and offer a safe retry without displaying provider internals.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.AC07",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Redact callback/completion codes and tokens in ingress/application logs and never expose credentials through frontend APIs, history, or localStorage.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.LG01",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "For Login.gov, start full-page Authorization Code sign-in with independent random state/nonce, registered callback, `prompt=select_account`, `openid` scope and `urn:acr.login.gov:auth-only`; use private-key JWT client authentication without inheriting ID.me shared-secret or PKCE assumptions.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.LG02",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Create a fresh RS256 Login.gov client assertion per token exchange with `iss=sub=client_id`, the pinned token endpoint as audience, unpredictable unique JTI and 60-second expiry; keep the private key and provider tokens in the gateway.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#13.LG03",
+    "issue": "#13",
+    "story": "E2.1",
+    "criterion": "Complete real Login.gov login and cancellation, return only a single-use browser-bound completion reference to CAX, and reject forged state, replay and callbacks for the inactive provider.",
+    "status": "checked",
+    "source": "docs/stories/E2.1.md"
+  },
+  {
+    "gate_id": "#14.AC01",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Validate configured issuer, approved signature algorithms, signature/JWKS, audience and authorized party where applicable, expiration, time constraints, and confirmed nonce requirements before using claims.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC02",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "For the unconfirmed ID.me profile, if UserInfo is required, verify subject consistency with the ID token and accept only explicitly allowed attributes and types.",
+    "status": "open",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC03",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Handle provider signing-key rollover with a bounded JWKS cache, controlled unknown-key refresh, and safe failure on unverifiable tokens; never follow token-supplied key URLs.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC04",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Maintain a versioned mapping of verified assurance and authentication freshness with provenance; missing values remain unknown.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC05",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Reject or return assurance_required when a requested policy exceeds supported evidence; login success, demographic data, or requested scope alone cannot establish IAL2/AAL2.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC06",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Drop unnecessary profile claims and discard upstream tokens after necessary validation/retrieval; do not retain refresh tokens or request offline access.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.AC07",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Keep synthetic assurance fixtures segregated from real sandbox evidence and prevent test-only mappings from loading in staging.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.LG01",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "For Login.gov, strictly validate the exact discovery issuer including its trailing slash, RS256/JWKS, audience/authorized party, nonce, exp/iat/nbf and supplied at_hash/c_hash; reject malformed/trailing JSON, wrong keys/algorithms and responses over 64 KiB with bounded HTTP timeouts.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.LG02",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Pin the real Login.gov client public certificate in signed configuration, verify validity and private-key matching before discovery, and reject unsafe/special-file key paths without blocking startup.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#14.LG03",
+    "issue": "#14",
+    "story": "E2.2",
+    "criterion": "Keep Login.gov auth-only assurance and missing authentication freshness unknown; do not fetch UserInfo/profile attributes, retain refresh tokens or promote login/requested ACR into IAL2/AAL2/FAL evidence.",
+    "status": "checked",
+    "source": "docs/stories/E2.2.md"
+  },
+  {
+    "gate_id": "#31.AC01",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Target WCAG 2.2 AA for the implemented journey with semantic controls, labels, contrast, visible focus, sensible focus order, and accessible errors.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC02",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Complete the catalog/login-return/consent/bundle/dashboard/request/cancel/launch/logout journey using only the keyboard.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC03",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Complete a documented screen-reader walkthrough; announce asynchronous status changes, errors, and session expiration without losing context.",
+    "status": "open",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC04",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Automated axe checks report no serious/critical findings on implemented views at desktop and mobile widths; manual findings are resolved or explicitly recorded.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC05",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Sensitive HTML/API responses use Cache-Control no-store and appropriate security headers; private tiles do not return after logout/back navigation or a new user's login.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC06",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Do not put tokens, identity claims, selected-service inventory, or request records in localStorage, persistent frontend caches, analytics, or URLs.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.AC07",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Session-expiry/retry behavior remains understandable and does not silently resubmit a transaction.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#31.LG01",
+    "issue": "#31",
+    "story": "E6.4",
+    "criterion": "Run Login.gov provider-label, cancellation, callback safety and shared-device state checks without persisting live login/MFA screenshots, browser storage, traces or video; keep the human screen-reader acceptance gate open.",
+    "status": "checked",
+    "source": "docs/stories/E6.4.md"
+  },
+  {
+    "gate_id": "#32.AC01",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Maintain a threat model and test matrix covering wrong issuer/key/audience/action, replay, stale context, caller-certificate mismatch, login/launch CSRF, and cross-user references.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC02",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Cover routing/SSRF injection, token-supplied key URLs, oversized/malformed payloads, schema/signature/nonce mismatch, expired manifests, and unsafe redirects.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC03",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Each attack case fails without protected data or action and with redacted, useful diagnostics; the valid counterpart still succeeds.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC04",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
+    "status": "open",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC05",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Agency account continuity is preserved across approved rotation and no rotation creates an unintended account or grant.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC06",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Policy failure and agency unavailability produce the contracted unavailable/indeterminate behavior while protected operations remain blocked.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.AC07",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Attach test evidence and reviewer findings; unresolved high-impact trust/ownership defects prevent release acceptance.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.LG01",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Cover Login.gov client assertion signing, issuer/nonce/audience/hash validation, provider-key rollover, inactive callbacks, CSP mismatch, unsafe certificate/key files and public discovery issuer drift with named regression evidence.",
+    "status": "checked",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#32.LG02",
+    "issue": "#32",
+    "story": "E7.1",
+    "criterion": "Exercise actual Login.gov Partner Portal client-certificate overlap, replacement and retirement with sanitized evidence; local key rollover tests alone do not complete this live gate.",
+    "status": "open",
+    "source": "docs/stories/E7.1.md"
+  },
+  {
+    "gate_id": "#33.AC01",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Create a data inventory covering gateway memory, CAX memory, agency stores, browser storage/history, ingress/application logs, traces, metrics, and crash settings.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC02",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Inject synthetic canary subjects, attributes, tokens, and case fields and inspect every declared CAX/browser/telemetry surface for leakage.",
+    "status": "open",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC03",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "CAX public APIs, persistent storage, traces, and logs contain no upstream subject/profile/token, agency subject, full case evidence, or durable entitlement graph.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC04",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Logout, idle/absolute expiry, withdrawal, and process restart remove affected transient state; a delayed response cannot recreate it.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC05",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Gateway and authorization telemetry use separate streams; routine analytics has no stable citizen join key or cross-agency profiling query.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC06",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Agency records retained for the demonstration remain synthetic and isolated; reset behavior and retention of agency audit are documented separately from CAX session deletion.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.AC07",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Attach the inventory, inspection method/results, and resolved findings without placing the canary token payloads or actual partner data into public logs/issues.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#33.LG01",
+    "issue": "#33",
+    "story": "E7.2",
+    "criterion": "Keep populated Login.gov settings, private keys and signed private local state ignored and gateway-scoped; retain only sanitized live pass/fail evidence with no credential values, subjects, raw authorization URLs or authentication artifacts.",
+    "status": "checked",
+    "source": "docs/stories/E7.2.md"
+  },
+  {
+    "gate_id": "#34.AC01",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Automate catalog, login, explicit service connection/consent, mixed agency status, protected launch, access request, approval, cancellation, revocation, and logout against local test fixtures.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC02",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Perform a controlled real ID.me sandbox walkthrough using authorized accounts and approved configuration; do not automate restricted verification steps or make daily CI depend on external sandbox availability.",
+    "status": "open",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC03",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Demonstrate distinct subjects and independent behavior for both agencies, including one-agency outage and insufficient-assurance behavior.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC04",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Demonstrate cached-active status followed by revocation and immediate protected-action rejection.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC05",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Demonstrate new-login rediscovery of a pending agency request after explicit service selection, with no CAX workflow persistence.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC06",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Record the still-pending ID.me environment, build/version, scenario results and sanitized provider evidence separately from Login.gov and synthetic fixtures; never infer assurance values from a successful login.",
+    "status": "open",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.AC07",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "The acceptance report links security/privacy/accessibility evidence and lists any remaining release-blocking finding; all roadmap exit criteria are accounted for.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.LG01",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Run four opt-in automated real Login.gov sandbox checks for anonymous boundaries, exact authorization parameters, forged/inactive callbacks and the branded sign-in page/cancellation/replay; exclude them from ordinary CI unless explicitly enabled.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.LG02",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Record the human-assisted real Login.gov login/MFA return, explicit consent, both simulated agency status checks, request/cancellation and logout separately from the synthetic full-stack suites.",
+    "status": "checked",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#34.LG03",
+    "issue": "#34",
+    "story": "E7.3",
+    "criterion": "Complete real Login.gov repeat-login continuity, second-account ownership isolation, agency approval/protected launch and immediate revocation checks; do not substitute the mock or first-account walkthrough for these scenarios.",
+    "status": "open",
+    "source": "docs/stories/E7.3.md"
+  },
+  {
+    "gate_id": "#35.AC01",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Build small reproducible Go images and static frontend assets with pinned dependencies and a documented private staging configuration.",
+    "status": "checked",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC02",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Configure TLS, authenticated internal mTLS channels, separate runtime permissions, key/secret injection, health endpoints, and appropriately redacted ingress logs.",
+    "status": "open",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC03",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Gateway derivation/signing keys and agency decryption/database credentials remain separated; none is included in source, images, issue bodies, or CI output.",
+    "status": "checked",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC04",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Staging rejects production ID.me/Login.gov endpoints, fixture issuers, expired/untrusted configuration, and unapproved callback/service destinations.",
+    "status": "checked",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC05",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Document single-instance bounded-memory session behavior and the expected fresh-login requirement after restart or rollback.",
+    "status": "checked",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC06",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Deploy from a fresh environment and roll back a failed release/configuration safely; migrations have a documented compatible rollback/recovery approach.",
+    "status": "open",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.AC07",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Limit staging access to authorized demo participants and keep all agency records synthetic; the deployment does not imply production authorization.",
+    "status": "open",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.LG01",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Document and validate Login.gov sandbox-only signed configuration, registered callback, matching certificate/private-key injection and local-versus-real startup; production endpoints and staging fixture issuers remain forbidden.",
+    "status": "checked",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#35.LG02",
+    "issue": "#35",
+    "story": "E8.1",
+    "criterion": "Deploy the Login.gov-selected profile to participant-limited private HTTPS staging and exercise real registered configuration, ingress redaction, rollback and shutdown with deployment evidence.",
+    "status": "open",
+    "source": "docs/stories/E8.1.md"
+  },
+  {
+    "gate_id": "#36.AC01",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Publish a reproducible 10-minute workload at 20 status requests/second with 200 active synthetic sessions and a separately measured idle baseline.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC02",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Report combined resident memory for gateway/CAX/two agency processes with a proposed budget of at most 1 GiB; report PostgreSQL and test-tool overhead separately.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC03",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Measure warmed local status API p95 against a proposed 300 ms budget; report external ID.me/Login.gov user interaction and cold/uncached agency timing separately.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC04",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Measure compressed initial first-party JavaScript/CSS against a proposed 200 KiB budget and report representative network bytes for the complete journey.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC05",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Record CPU time, memory, throughput, errors, cache hits, and agency-call counts with hardware/environment/build details.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC06",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Confirm absence of background status polling, bounded/coalesced calls, cached public reference metadata, and scheduled staging shutdown.",
+    "status": "open",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC07",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Meet budgets or attach measured exceptions with impact, accountable reviewer, and remediation; do not report unmeasured targets as achieved.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.AC08",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Describe resource use as a proxy. Any carbon estimate names its energy/carbon data, boundary, and treatment of hosting, database, frontend, and external ID.me/Login.gov activity.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.LG01",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Clearly distinguish existing synthetic workload measurements from actual Login.gov login/MFA or provider network timing; do not present prior fixture benchmarks as new live-provider performance evidence.",
+    "status": "checked",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#36.LG02",
+    "issue": "#36",
+    "story": "E8.2",
+    "criterion": "Measure the Login.gov-selected profile with the documented 10-minute/200-session/20rps synthetic workload and resource boundary, or obtain an explicitly accepted measured exception; live user interaction remains outside that workload.",
+    "status": "open",
+    "source": "docs/stories/E8.2.md"
+  },
+  {
+    "gate_id": "#37.AC01",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Document fresh checkout/build/start, local versus real sandbox modes, secret injection, fixture enrollment/reset, and approved provider configuration.",
+    "status": "checked",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC02",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Document the full demo script and operator approval/denial/suspension/revocation commands with agency and citizen responsibilities clearly identified.",
+    "status": "checked",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC03",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Document session/logout semantics, failure injection/recovery, key/certificate/subject migration, deployment, rollback, and benchmark reproduction.",
+    "status": "checked",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC04",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "A different engineer completes setup and the full walkthrough without undocumented local files or the implementer's credentials.",
+    "status": "open",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC05",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Link passing real-provider, contract, security, privacy, accessibility, and footprint evidence in the release checklist.",
+    "status": "open",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC06",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Record known limits: single-instance memory sessions, synthetic agencies/data/assurance fixtures, no live eligibility decision, absent shared signals/delegation/notifications, and remaining production work.",
+    "status": "checked",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.AC07",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "All child stories and epic acceptance criteria are complete or have a clearly documented, explicitly accepted exception; leave remaining work visible rather than declaring it complete.",
+    "status": "open",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.LG01",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Document configurable Login.gov setup, matching certificate/key paths, signed issuer pinning, real-versus-mock test commands, rotation/rollback and the remaining live acceptance gates in the README/runbook.",
+    "status": "checked",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#37.LG02",
+    "issue": "#37",
+    "story": "E8.3",
+    "criterion": "Have an independent engineer complete the Login.gov setup and full walkthrough with their own authorized sandbox account and no undocumented credentials/files; preserve unresolved ID.me and release gates.",
+    "status": "open",
+    "source": "docs/stories/E8.3.md"
+  },
+  {
+    "gate_id": "#39.ROADMAP",
+    "issue": "#39",
+    "story": "ROADMAP",
+    "criterion": "Roadmap and release gates remain under their original ownership.",
+    "status": "see source",
+    "source": "docs/roadmap.md"
+  }
+]

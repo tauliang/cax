@@ -151,3 +151,81 @@ func TestConfiguredRunAndIdentityErrors(t *testing.T) {
 		t.Fatal("missing TLS key accepted")
 	}
 }
+
+func TestLifecycleReceiverUsesSignedPrivateMutualTLSListener(t *testing.T) {
+	root := t.TempDir()
+	keys := filepath.Join(root, "keys")
+	m, err := deployment.SetupLocalWithOptions(keys, filepath.Join(root, "config.jws"), deployment.SetupOptions{Provider: "idme", BasePort: 36080, LifecycleEvents: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	listeners, err := build(runtimeapp.Settings{Manifest: m, KeysDir: keys}, func(key string) string {
+		if key == "CAX_WEB_DIR" {
+			return root
+		}
+		return ""
+	})
+	if err != nil || len(listeners) != 2 {
+		t.Fatalf("private listener missing: %v", err)
+	}
+	if listeners[1].Addr != "127.0.0.1:37440" || listeners[1].TLS == nil {
+		t.Fatal("event transport not pinned to signed private TLS origin")
+	}
+	w := httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("POST", "/internal/v1/events", nil))
+	if w.Code != 403 {
+		t.Fatal("anonymous event accepted")
+	}
+	w = httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	if w.Code != 404 {
+		t.Fatal("public API mounted on delivery listener")
+	}
+}
+
+func TestPerformanceMetricsRequireExplicitLocalFixtureProfile(t *testing.T) {
+	valid := deployment.Manifest{Mode: "local", CSPID: "logingov", Upstream: &deployment.Upstream{Issuer: "http://127.0.0.1:8089/logingov"}, FederationCapabilities: []string{"lifecycle_events_v1"}}
+	env := map[string]string{"CAX_ALLOW_FIXTURE": "true", "CAX_PERFORMANCE_METRICS": "true"}
+	get := func(k string) string { return env[k] }
+	if !fixtureMetricsAllowed(valid, get) {
+		t.Fatal("explicit local fixture rejected")
+	}
+	idme := valid
+	idme.CSPID = "idme"
+	idme.Upstream = nil
+	idme.IDMEIssuer = "http://localhost:8089"
+	if !fixtureMetricsAllowed(idme, get) {
+		t.Fatal("local ID.me-shaped fixture rejected")
+	}
+	synthetic := valid
+	synthetic.CSPID = "synthetic"
+	synthetic.Upstream = nil
+	synthetic.SyntheticIssuer = "http://127.0.0.1:8089/synthetic"
+	if !fixtureMetricsAllowed(synthetic, get) {
+		t.Fatal("explicit synthetic profile rejected")
+	}
+
+	for _, change := range []func(*deployment.Manifest){
+		func(m *deployment.Manifest) { m.Mode = "staging" },
+		func(m *deployment.Manifest) {
+			m.Upstream = &deployment.Upstream{Issuer: "https://idp.int.identitysandbox.gov"}
+		},
+		func(m *deployment.Manifest) { m.Upstream = &deployment.Upstream{Issuer: "http://user@localhost:8089"} },
+		func(m *deployment.Manifest) { m.FederationCapabilities = nil },
+	} {
+		m := valid
+		change(&m)
+		if fixtureMetricsAllowed(m, get) {
+			t.Fatal("unsafe profile admitted")
+		}
+	}
+	env["CAX_ALLOW_FIXTURE"] = "false"
+	if fixtureMetricsAllowed(valid, get) {
+		t.Fatal("fixture opt-in not required")
+	}
+	env["CAX_ALLOW_FIXTURE"] = "true"
+	env["CAX_PERFORMANCE_METRICS"] = ""
+	if fixtureMetricsAllowed(valid, get) {
+		t.Fatal("metrics unexpectedly enabled")
+	}
+}

@@ -1,14 +1,17 @@
 # Local fixture containers
 
-This stack runs CAX, the gateway, two simulated agencies, a synthetic OIDC provider, and PostgreSQL. It makes no ID.me requests. Staging uses [compose.staging.yaml](../deploy/compose.staging.yaml) with separately managed keys, databases, and approved sandbox credentials.
+This stack runs CAX, the gateway, four simulated agencies, a synthetic OIDC provider, and PostgreSQL. It makes no ID.me requests. Staging uses [compose.staging.yaml](../deploy/compose.staging.yaml) with separately managed keys, databases, and approved sandbox credentials.
 
-From a fresh checkout, install Docker with Compose, Go, Python 3, and curl, then run:
+From a fresh checkout, install Docker with Compose, Go, Node 24+, Python 3, and curl, then run:
 
 ```sh
+git switch feat/enrichment
+npm --prefix web ci
+npm --prefix agency-web ci
 ./scripts/compose-local.sh up
 ```
 
-Open [the local CAX demo](http://cax.localhost:18080). Public ports are 18080–18083; the synthetic sign-in provider uses 18089. Internal TLS ports 19441–19443 and PostgreSQL 5432 are not published. Published ports bind only to host loopback. Signed metadata retains separate `*.localhost` origins; containers share the CAX container's network namespace so gateway calls, browser redirects, and pairwise agency assertions use those same origins.
+Open [the local CAX demo](http://cax.localhost:18080). With the default base of 18080, CAX and the gateway use 18080–18081, agencies A–D use 18082–18085, reviewer listeners A–D use 18100–18103 (base + 20–23), and the synthetic sign-in provider uses 18089. Internal TLS and PostgreSQL ports are not published. Published ports bind only to host loopback. Signed metadata retains separate `*.localhost` origins; containers share the CAX container's network namespace so gateway calls, browser redirects, and pairwise agency assertions use those same origins.
 
 The explicit `CAX_LOCAL_CONTAINER=true` setting permits local services to bind container interfaces. Local mode remains mandatory. This setting must never be used as a staging fixture fallback.
 
@@ -29,9 +32,13 @@ Internal TLS remains private. Run the operator CLI inside this stack:
 
 ```sh
 ./scripts/compose-local.sh operator --agency agency-b enroll --person person-a --state active
-./scripts/compose-local.sh operator --agency agency-a review --request-id REQUEST_ID --decision approve --operator demo-reviewer
-./scripts/compose-local.sh operator --agency agency-a grant --person person-a --state revoked --operator demo-reviewer
+./scripts/compose-local.sh operator --agency agency-a review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer
+./scripts/compose-local.sh operator --agency agency-a inspect --person person-a
+# Use grant.version from inspect; keep the same version/key only for an exact retry.
+./scripts/compose-local.sh operator --agency agency-a grant --person person-a --state revoked --expected-version GRANT_VERSION --idempotency-key STABLE_GRANT_RETRY_KEY --operator demo-reviewer
 ```
+
+Grant decisions require `grant.version` from `inspect` and their own stable retry key; suspend/resume/keep never extend expiry, and expired/revoked access requires a new approved request. Review decisions require the current version shown in the agency reviewer queue and a stable 16–128 character idempotency key; reuse both for an exact retry. `--operator` is an agency audit label, not an identity selector. The authenticated operator service principal and any applicant-account mapping remain agency-owned.
 
 `--person` accepts only the two local synthetic identities, `person-a` and `person-b`. A fresh account otherwise starts unconnected. Selecting a tile or bundle creates no grant. Existing grants change through explicit agency operator operations; repeated enrollment never replaces one.
 

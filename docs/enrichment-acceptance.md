@@ -1,0 +1,246 @@
+# Enrichment acceptance evidence
+
+Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 stories and 169 new criteria. All 15 stories have local implementation on `feat/enrichment`; real/manual/external acceptance remains open where listed. This map distinguishes automated implementation evidence from real/manual/external acceptance. A checkbox is checked only after its named evidence exists.
+
+## Story delivery
+
+| Story | Task | Implementation/automated evidence | Real/manual/external evidence |
+| --- | --- | --- | --- |
+| [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Owning reviewer queue verified with the signed-in sandbox account; other Login.gov criteria remain open. |
+| [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Approval/launch, denial and information/cancellation verified with one real account; second-account isolation remains open. |
+| [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Real sandbox suspension, resumption, revocation and repeat-login continuity verified. Scheduled expiry remains open. |
+| [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Real signed-out discovery and public privacy verified; authenticated assurance pending |
+| [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Five-bundle real consent verified with agency counts; account-switch isolation remains open. |
+| [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
+| [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
+| [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
+| [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
+| [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
+| [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | Real approval/revocation reflected on next CAX interaction; delayed delivery and second-account isolation remain open. |
+| [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
+| [E13.1](stories/E13.1.md) | T13 | Verified: executable seven-profile wire matrix and reference; [evidence](evidence/enrichment/E13.1.md) | Documentary and offline evidence plus human-assisted auth-only and account continuity verified. |
+| [E13.2](stories/E13.2.md) | T14 | AC01–08 verified locally; [evidence](evidence/enrichment/E13.2.md) | Human-assisted run recorded separately from fixture; live fault and account-isolation checks remain open. |
+| [E13.3](stories/E13.3.md) | T15 | [Hosted and standard Compose verification passed](evidence/enrichment/E13.3.md) on the corrected revision. | Human and private-environment evidence pending |
+
+## Criterion evidence
+
+The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retains exact criterion text and proposed verification. The entries below distinguish recorded results from pending acceptance.
+
+### E9.1
+
+- [x] **E9.1.AC01** — Reviewer origin/API/asset separation contract test. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC02** — Viewer/reviewer/admin server role matrix and private seeded-credential staging rejection. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC03** — Citizen cookie/header/role substitution mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC04** — Cross-agency queue/record enumeration and mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC05** — Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md) and [reviewer expiry follow-up](demo-v2-accessibility.md).
+- [x] **E9.1.AC06** — Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1 and the current-filter regression tests](evidence/enrichment/E9.1.md).
+- [x] **E9.1.AC07** — Unknown-login audit plus privileged success/denial attribution tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC08** — Fresh/populated native and Compose reviewer provisioning/environment tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.LG01** — Human real-citizen request visible only in owning reviewer queue. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E9.1.LG02** — Real citizen attempting every privileged route is denied. Evidence: pending.
+- [ ] **E9.1.LG03** — Reviewer/CAX payload and key/subject/token canary inspection. Evidence: pending.
+
+### E9.2
+
+- [x] **E9.2.AC01** — Request state transition table and v1/v2 compatibility cases. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC02** — Owner response/cancel versus reviewer decision role matrix. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC03** — Decision+grant+audit transaction/idempotency/version rollback tests. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC04** — Approval/cancellation and competing-reviewer one-winner PostgreSQL races. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC05** — Mapped applicant/reviewer self-approval denial test. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC06** — Prompt/response size/schema bounds; agency-page ownership; CAX body/attachment rejection. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC07** — Public progress schema/copy privacy and denial/unavailable/assurance distinction. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.AC08** — Logout/reconnect rediscovery; withdrawal and stale-response race cases. Evidence: [E9.2](evidence/enrichment/E9.2.md).
+- [x] **E9.2.LG01** — Human real-user request/reviewer approval/current launch journey. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [x] **E9.2.LG02** — Human real-provider denial/information/cancel journey. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E9.2.LG03** — Two real-account request/key isolation and repeat-login continuity. Evidence: pending.
+
+### E9.3
+
+- [x] **E9.3.AC01** — UTC schedule interval and exact start/expiry boundary tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC02** — Cached tile and existing resource session current-policy denial cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC03** — Suspend/resume rules and terminal-grant fresh-approval test. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC04** — Due-review item uniqueness; keep/no-extension and explicit reapproval cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC05** — Grant/review/expiry version/idempotency and concurrent mutation tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC06** — Sanitized deadline schema; next-boundary cache-validity cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [x] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: [E9.3](evidence/enrichment/E9.3.md).
+- [ ] **E9.3.LG01** — Human real-provider scheduled/active/suspend/resume/expiry/revoke demo. Evidence: Suspension, resumption and revocation exercised; scheduled activation and expiry remain open. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E9.3.LG02** — Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending.
+- [x] **E9.3.LG03** — Real repeat-login continuity and no terminal revival without approval. Same-account sandbox sign-in preserved the original approved request and revoked grant. The citizen had no Launch action and the prior resource denied access. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+
+### E10.1
+
+- [x] **E10.1.AC01** — Anonymous browser/API displays five stable versioned editable bundles. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC02** — Four working simulator contract runs and reviewed bundle-service matrix. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC03** — Owner/purpose/actions/assurance/support/signed metadata contract cases. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC04** — Duplicate/missing owner/reference/cyclic prerequisite/URL/signature/expiry rejection. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC05** — Anonymous discovery zero provider/gateway/agency call assertions. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC06** — Bundle copy/content review; no role/grant/inferred-demographic side effects. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
+- [x] **E10.1.LG01** — Actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
+- [ ] **E10.1.LG02** — Actual auth-only capability matrix versus each action requirement. Evidence: pending.
+- [x] **E10.1.LG03** — Public catalog and bundle payload privacy scan; ID.me hold. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
+
+### E10.2
+
+- [x] **E10.2.AC01** — Per-bundle review/count/edit isolation browser tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC02** — Per-service purpose/status operation/duration/data-boundary review test. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC03** — Removed/unselected service zero gateway assertion/agency call cases. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC04** — Separate status consent/request/launch confirmation and fresh decision tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC05** — Per-service generation/cache/in-flight withdrawal race preserving unrelated services. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC06** — Unknown-outcome same-key and newly confirmed terminal fresh-key tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC07** — Logout/expiry/restart/back-navigation private clearing and fresh reconnection. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.AC08** — Overlapping bundle deduplication/ownership/consent duration tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
+- [x] **E10.2.LG01** — Real-user five-bundle edit/consent with sanitized service-call counters. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E10.2.LG02** — Real Login.gov cancel/callback-failure/expiry/account-switch private clearing. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
+- [ ] **E10.2.LG03** — Two authorized real accounts consent/status/request/grant isolation. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
+
+
+### E10.3
+
+- [x] **E10.3.AC01** — Citizen/reviewer full state-to-copy interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision and local expiry announcements; see [accessibility notes](demo-v2-accessibility.md).
+- [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: partial; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including idle data clearing without a request, tab refocus and a late response after session replacement; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
+- [ ] **E10.3.LG01** — Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending.
+- [ ] **E10.3.LG02** — Actual Login.gov redirect/return/cancel focus and safe recovery. Evidence: pending.
+- [ ] **E10.3.LG03** — Real repeat-login/second-account accessibility/history privacy record. Evidence: pending.
+
+### E11.1
+
+- [x] **E11.1.AC01** — Versioned real/fixture/held-ID.me provider capability matrix review. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC02** — Signed per-action CSP/assurance/freshness/verification schema and unknown-value tests. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC03** — Evidence provenance/mapping/authentication-time validation matrix. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC04** — Requested-only/MFA/login-success cannot create verified proof test. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC05** — Finite sanitized requirements/next-step schema and invalid-policy denial. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC06** — Encrypted assertion/pairwise identity and public-hint privacy tests. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC07** — Basic action and ID.me offline regression plus generation drift checks. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [x] **E11.1.AC08** — Official-doc/registered-profile capability gap review. Evidence: [local E11.1 evidence](evidence/enrichment/E11.1.md).
+- [ ] **E11.1.LG01** — Approved actual profile and sanitized observed claim-presence record. Evidence: pending.
+- [ ] **E11.1.LG02** — Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending.
+- [x] **E11.1.LG03** — Evidence provenance review: fixture/unapproved proofing does not close live gate. Evidence: [documentary scope](evidence/enrichment/E11.1.md).
+
+### E11.2
+
+- [x] **E11.2.AC01** — Continuation browser/context/agency/service/action/consent/intent binding matrix. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC02** — Single-use TTL/capacity test; opaque-URL/storage privacy scan. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC03** — Capability gate blocks unsupported real-profile redirect/parameter changes. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC04** — Validated evidence then fresh agency decision; no auto-mutation test. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC05** — Original scoped key and reconfirmation duplicate-return cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC06** — Cross-browser/account/action/expiry/logout/withdrawal/restart/replay matrix. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [x] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
+- [ ] **E11.2.LG01** — Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending.
+- [ ] **E11.2.LG02** — Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending.
+- [ ] **E11.2.LG03** — Real repeat-login/different-account/replay continuation isolation and pairwise continuity. Evidence: pending.
+
+### E11.3
+
+- [x] **E11.3.AC01** — Sufficient/unknown/insufficient/stale/step-up/cancel/error fixture scenario matrix. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC02** — Separate fixture issuer/config/UI/report labels and real-profile rejection. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC03** — Per-action synthetic stronger-policy evidence/privacy tests. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC04** — Grant x evidence table proves auth cannot activate denied/pending/revoked grant. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC05** — Fixture evidence/freshness controls preserve cryptographic/security time. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC06** — Every fixture toggle rejected in real-provider and staging config/API tests. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC07** — Continuation browser/user/action/TTL/consume/consent abuse matrix. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [x] **E11.3.AC08** — Reviewed side-by-side real-basic/fixture-strong/future-capability report. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+- [ ] **E11.3.LG01** — Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
+- [ ] **E11.3.LG02** — Real basic action allowed only with grant; strong-only action remains blocked. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
+- [x] **E11.3.LG03** — Separate live/fixture reports and no live ID.me/CLEAR/linking traffic. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
+
+### E12.1
+
+- [x] **E12.1.AC01** — Versioned custom lifecycle-event schema and CAEP boundary review. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC02** — Event field/minimization/version/TTL/subscription-binding tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC03** — Consent-only creation and independent agency-scoped opaque handle tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC04** — Business/audit/outbox rollback and unique logical event retry tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC05** — Pinned signature/algorithm/audience/caller/mTLS/validity/size rejection. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [x] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
+- [ ] **E12.1.LG01** — Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending.
+- [ ] **E12.1.LG02** — Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending.
+- [ ] **E12.1.LG03** — Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending.
+
+### E12.2
+
+- [x] **E12.2.AC01** — Injected-clock worker/deadline/exponential backoff/jitter/expiry/dead-letter tests. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC02** — Outbox/dedup/worker saturation and idle-no-busy-loop checks. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC03** — Matching service/generation/version invalidation plus next-interaction fresh decision. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC04** — Forged event cannot set status/grant/authorization test. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC05** — Duplicate/reordered/older event monotonicity and safe acknowledgment tests. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC06** — Logout/withdrawal/restart old-generation and in-flight-result race cases. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC07** — Deadline/circuit-breaker/4-call/cache fallback regression cases. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.AC08** — Metrics canaries, citizen idle-clock invariant and no polling call counts. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
+- [x] **E12.2.LG01** — Real reviewer approval/revocation then next-interaction current service status. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E12.2.LG02** — Real logout/different-account plus old queued-event isolation. Evidence: pending.
+- [x] **E12.2.LG03** — Document and demonstrate local revocation only, no upstream/global logout claim. Evidence: [local semantics and partition bounds](event-delivery.md); documentary-only criterion, no actual-provider claim.
+
+### E12.3
+
+- [x] **E12.3.AC01** — Versioned drop/delay/duplicate/reorder/corrupt/scope/expiry/capacity adversarial scenarios. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC02** — Lost-event cached-active and already-open-resource expiry/revocation denial. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC03** — One-agency outage preserves healthy agency and indeterminate-not-denied status. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC04** — Portal/gateway/agency restart and introspection partition revocation-bound cases. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC05** — Bounded reconnect/drain/stale discard/no event storm/no idle extension tests. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC06** — Canary scan of application/browser/test/common logs and actual ingress if provided. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC07** — Fixed fixture workload reports lag/recovery/CPU/RSS/depth/calls and boundaries. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [x] **E12.3.AC08** — Local-only fault gating; provider crypto/TLS/policy remains intact. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+- [ ] **E12.3.LG01** — Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
+- [ ] **E12.3.LG02** — Real logout/late delivery/second-account isolation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
+- [x] **E12.3.LG03** — Real-versus-fixture report labeling and no shared-provider load/fault test. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
+
+### E13.1
+
+- [x] **E13.1.AC01** — Language-neutral schema and Go adapter executable operation coverage. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC02** — Required/optional/unknown capability version-negotiation conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC03** — Independent agency identity/key/data and intended assertion audience/action/caller/replay cases. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC04** — Ownership/idempotency/race/expiry/revocation/assurance/minimal-response conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC05** — Malformed/oversize/unknown/key-rollover/cert/URL/timeout/withdrawal conformance negatives. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC06** — Per-test generated keys/synthetic IDs; external-provider network-denial test. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC07** — Same executable suite passes reference plus all four service profiles. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.AC08** — Enrollment/account-continuity docs review; no email or cross-provider matching. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.LG01** — Adapter assertion-versus-upstream-ID-token docs and policy conformance. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.LG02** — Offline Login.gov-profile conformance plus ID.me compatibility regressions. Evidence: [E13.1](evidence/enrichment/E13.1.md); scope is automated/documentary/offline only.
+- [x] **E13.1.LG03** — Human real-user request on conformant basic-policy agency and continuity evidence. Human auth-only sandbox sign-in and approval used the conformant synthetic agency. A count-only agency query verified the same account and earlier approval history after a fresh sign-in. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+
+### E13.2
+
+- [x] **E13.2.AC01** — Named versioned full scenario inventory and reproducible runner reports. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC02** — Local marker/operator gate; staging/citizen route rejection. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC03** — Real mode allows explicit agency-only actions but rejects fixture identity/evidence/time. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC04** — Business/security/fixture clock separation and immutable trust tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC05** — Per-run private keys/origins/credentials and role-environment leak tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC06** — Fixture seeding isolated; real grant comes from owned request and reviewer approval. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC07** — Dry-run/reset ownership/path/running-project/unrelated-volume sentinel tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC08** — Sanitized inspect/status plus no-overwrite/owned-process stop checks. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
+- [x] **E13.2.AC09** — Unattended fixture versus human-assisted live run with separate evidence. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E13.2.LG01** — Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending.
+- [x] **E13.2.LG02** — Human MFA/no provider account manipulation/no secret artifacts. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E13.2.LG03** — Real relogin/second-account isolation after only permitted owned-agency reset. Evidence: pending.
+
+### E13.3
+
+- [x] **E13.3.AC01** — Single full-journey script case inventory and local native execution; Compose is separately scoped. Evidence: [E13.3](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC02** — 169-criterion and applicable baseline-gate evidence mapping. Evidence: [matrix and scoped review](evidence/enrichment/E13.3.md); original external gates remain open.
+- [x] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: [E13.3](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Both hosted workflows and the registry-backed standard Compose scenario passed on 879eb87. The subsequent evidence-only PR workflow passed and its separate push retry is tracked independently. [hosted and Compose results](evidence/enrichment/E13.3.md).
+- [ ] **E13.3.AC05** — Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending.
+- [x] **E13.3.AC06** — Local privacy and bounded-retention checks; actual ingress/telemetry remains an open private-environment gate. Evidence: [scoped local verification](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
+- [x] **E13.3.AC08** — Sampled RSS, assets and warm-p95 budgets; reviewer assets reported separately. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
+- [ ] **E13.3.AC09** — Fresh independent-engineer setup/full walkthrough and updated runbooks. Evidence: pending.
+- [x] **E13.3.AC10** — Release-scope/ID.me-hold/private-hosting/production limitation review. Evidence: [documentary scope](evidence/enrichment/E13.3.md).
+- [ ] **E13.3.LG01** — Human actual MFA/relogin/second-account/approval/launch/revoke/logout journey. Human sign-in, same-account continuity, simulated approval, launch, revocation and local logout verified. Second-account isolation remains open. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [ ] **E13.3.LG02** — Actual registered Login.gov client-certificate overlap/retirement continuity. Evidence: pending.
+- [x] **E13.3.LG03** — Opt-in human live scripts; fixture-only load/fault and sanitized candidate artifacts. Evidence: [documentary and local control scope](evidence/enrichment/E13.3.md).
+- [x] **E13.3.LG04** — Baseline scoped-gate accounting preserves held mixed-provider issues. Evidence: [documentary scope](evidence/enrichment/E13.3.md).
+
+## Evidence handling
+
+Records identify commit, date, environment, provider profile and automated/manual scope. Do not publish credentials, subjects, tokens, raw request/consent bodies or evidence documents. Live Login.gov MFA/two-account/client-certificate, manual screen-reader, hosted verification, private ingress/deployment and independent handoff checks stay open until performed. Held ID.me criteria remain unchanged.

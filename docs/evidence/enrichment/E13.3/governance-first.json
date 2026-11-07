@@ -1,0 +1,73 @@
+{
+  "scope": "local synthetic fixture; one synthetic identity",
+  "started_at": "2026-11-02T03:14:31.235683+00:00",
+  "completed": 16,
+  "failed": 0,
+  "by_agency": {
+    "a": 4,
+    "b": 4,
+    "c": 4,
+    "d": 4
+  },
+  "delivery_before": {
+    "a": {
+      "attempts": 80,
+      "delivered": 80,
+      "failed": 0,
+      "latency_seconds_total": 0.073344795,
+      "oldest_pending_age_seconds": 0
+    },
+    "b": {
+      "attempts": 160,
+      "delivered": 160,
+      "failed": 0,
+      "latency_seconds_total": 0.123352576,
+      "oldest_pending_age_seconds": 0
+    },
+    "c": {
+      "attempts": 40,
+      "delivered": 40,
+      "failed": 0,
+      "latency_seconds_total": 0.045134418,
+      "oldest_pending_age_seconds": 0
+    },
+    "d": {
+      "attempts": 160,
+      "delivered": 160,
+      "failed": 0,
+      "latency_seconds_total": 0.123016841,
+      "oldest_pending_age_seconds": 0
+    }
+  },
+  "delivery_after": {
+    "a": {
+      "attempts": 400,
+      "delivered": 400,
+      "failed": 0,
+      "latency_seconds_total": 0.257040844,
+      "oldest_pending_age_seconds": 0
+    },
+    "b": {
+      "attempts": 800,
+      "delivered": 800,
+      "failed": 0,
+      "latency_seconds_total": 0.465547662,
+      "oldest_pending_age_seconds": 0
+    },
+    "c": {
+      "attempts": 200,
+      "delivered": 200,
+      "failed": 0,
+      "latency_seconds_total": 0.148675917,
+      "oldest_pending_age_seconds": 0
+    },
+    "d": {
+      "attempts": 800,
+      "delivered": 800,
+      "failed": 0,
+      "latency_seconds_total": 0.472945963,
+      "oldest_pending_age_seconds": 0
+    }
+  },
+  "ended_at": "2026-11-02T03:17:13.199602+00:00"
+}

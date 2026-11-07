@@ -1,0 +1,15 @@
+Historical source verification at the 4e0f3a2 documentation candidate against hosted commit 956798e15a7caa2ca9e30e9682739652510be284; a subsequent timed test-only phase correction changes the current 322 inventory:
+
+python3 docs/evidence/enrichment/E13.3/source-fingerprint.py <private-output>
+  322 inputs; aggregate a2275bdc81397efc76290bfb9442508dbbf24764b6f7d1739bb366f3fc03b31b.
+git diff --name-only 956798e -- api cmd internal scripts tests examples web agency-web deploy .github go.mod go.sum Makefile .gitleaks.toml .dockerignore .gitignore docs/evidence/enrichment/E13.3/source-fingerprint.py
+  No output: all tracked code/build/test inputs match the hosted commit; no extra untracked inputs exist in the fingerprint scope.
+git diff --name-only 8330da2 956798e -- api cmd internal scripts tests examples web agency-web deploy .github go.mod go.sum Makefile .gitleaks.toml .dockerignore .gitignore docs/evidence/enrichment/E13.3/source-fingerprint.py
+  web/e2e/timed-grants.spec.ts
+  Thus production application and build inputs match the tested Compose source; the browser test inventory differs. No binary byte equality across the distinct build environments is claimed.
+
+A Python csv.DictReader comparison against 956798e verified 169 rows, every non-status field unchanged, LF line endings, and exactly one status change: E13.3.AC04. Baseline MVP gate inventory and dispositions are byte-identical to 956798e. All 104 rendered gate rows preserve their gate fields and statuses; one embedded result context was annotated historical in the later provenance correction.
+python3 -m unittest discover -s tests/failure -p test_criteria_matrix.py -v
+  3 tests passed.
+python3 scripts/criteria-matrix.py
+  169 unique criteria and MVP gates mapped to scoped evidence.

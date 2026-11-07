@@ -1,0 +1,240 @@
+Local fixture configuration created: /private/tmp/cax-final-checkout.uqS9Ez/repo/var-final-fix-e94/config.jws
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.75kB done
+#1 DONE 0.0s
+
+#2 [gateway internal] load build definition from Dockerfile
+#2 transferring dockerfile: 548B done
+#2 DONE 0.0s
+
+#3 [agency-a internal] load .dockerignore
+#3 transferring context: 315B done
+#3 DONE 0.0s
+
+#4 [fixture 1/4] WORKDIR /app
+#4 DONE 0.0s
+
+#5 [agency-a internal] load build context
+#5 ...
+
+#6 [fixture internal] load build context
+#6 transferring context: 12.45MB 0.4s done
+#6 DONE 0.5s
+
+#4 [cax 1/4] WORKDIR /app
+#4 CACHED
+
+#7 [gateway internal] load build context
+#7 transferring context: 13.73MB 0.5s done
+#7 DONE 0.6s
+
+#5 [agency-a internal] load build context
+#5 ...
+
+#8 [cax internal] load build context
+#8 transferring context: 13.63MB 0.5s done
+#8 DONE 0.6s
+
+#9 [fixture 2/4] COPY --chmod=0555 bin/fixture-idp /app/service
+#9 DONE 0.1s
+
+#10 [gateway 2/4] COPY --chmod=0555 bin/gateway /app/service
+#10 DONE 0.1s
+
+#5 [agency-a internal] load build context
+#5 transferring context: 37.94MB 0.7s done
+#5 DONE 0.7s
+
+#11 [operator internal] load build context
+#11 transferring context: 26.68MB 0.7s done
+#11 DONE 0.7s
+
+#12 [cax 2/4] COPY --chmod=0555 bin/cax /app/service
+#12 DONE 0.1s
+
+#13 [fixture 3/4] COPY assets/web /app/web/dist
+#13 DONE 0.1s
+
+#14 [gateway 3/4] COPY assets/web /app/web/dist
+#14 DONE 0.1s
+
+#15 [operator 2/4] COPY --chmod=0555 bin/democtl /app/service
+#15 DONE 0.1s
+
+#16 [gateway 4/4] COPY assets/agency-web /app/agency-web/dist
+#16 DONE 0.1s
+
+#17 [cax 3/4] COPY assets/web /app/web/dist
+#17 DONE 0.1s
+
+#18 [fixture 4/4] COPY assets/agency-web /app/agency-web/dist
+#18 DONE 0.1s
+
+#19 [agency-a 2/4] COPY --chmod=0555 bin/mock-agency /app/service
+#19 DONE 0.1s
+
+#20 [operator 3/4] COPY assets/web /app/web/dist
+#20 DONE 0.1s
+
+#21 [cax 4/4] COPY assets/agency-web /app/agency-web/dist
+#21 DONE 0.1s
+
+#22 [gateway] exporting to image
+#22 exporting layers
+#22 ...
+
+#23 [agency-a 3/4] COPY assets/web /app/web/dist
+#23 DONE 0.1s
+
+#24 [operator 4/4] COPY assets/agency-web /app/agency-web/dist
+#24 DONE 0.1s
+
+#25 [agency-a 4/4] COPY assets/agency-web /app/agency-web/dist
+#25 DONE 0.1s
+
+#26 [agency-a] exporting to image
+#26 ...
+
+#27 [fixture] exporting to image
+#27 exporting layers 0.3s done
+#27 exporting manifest sha256:b8391cba88720fff8c0319cfb50930f9c3d0c8bb51d222e071a4f743d2d75204 done
+#27 exporting config sha256:d008ed8f2740f5e176d1eab757d073638fe249001a52c08de25efb9410509f15 done
+#27 exporting attestation manifest sha256:6f1ac1d77ce1ecdbb3a2f691c84469a49a983b21776d4d0e2c4f075d1dd92875 0.0s done
+#27 exporting manifest list sha256:bd0480a196b13ac03f68f6b3cf384fc5ee51e220789ac1e71eb9d3de9292bb91 0.0s done
+#27 naming to docker.io/library/cax-final-fix-e94-fixture:local done
+#27 unpacking to docker.io/library/cax-final-fix-e94-fixture:local 0.1s done
+#27 DONE 0.6s
+
+#28 [fixture] resolving provenance for metadata file
+#28 DONE 0.0s
+
+#22 [gateway] exporting to image
+#22 exporting layers 0.4s done
+#22 exporting manifest sha256:d0a02d2ab6ea409bf88840aa653df82e21ac443c0db8bf3fa18371ed0f5d3d6b 0.0s done
+#22 exporting config sha256:0214f78468e01630e65b19b567e884a5cfd4fa681b32179e158824ce7dd2e52f done
+#22 exporting attestation manifest sha256:9833b00313a387923b980f274ff6121a4221c98d25034663e243985969bf3f8d 0.0s done
+#22 exporting manifest list sha256:9dbbc9b5c01565266a284bd4a5870a965594b79e45e4dbd763fe82e997334863 0.0s done
+#22 naming to docker.io/library/cax-final-fix-e94-gateway:local done
+#22 unpacking to docker.io/library/cax-final-fix-e94-gateway:local 0.1s done
+#22 DONE 0.7s
+
+#29 [cax] exporting to image
+#29 exporting layers 0.4s done
+#29 exporting manifest sha256:8f2b8de9de6fd6e8382873de651f92ec95cb004fb92e68ac740dc8b8c8e66ff2 done
+#29 exporting config sha256:019cece702b95aa05d574f5620a2d7553269800a54eb604b221ff4f59ae3e8ba 0.0s done
+#29 exporting attestation manifest sha256:4ef2728848a16bc1384cde55813695fdef530b362c6b05d429333220f08d5c95 0.0s done
+#29 exporting manifest list sha256:a4ce14d17564389920f1376c66d7606780088d9517bb3a8610a0fac7e8fd748f done
+#29 naming to docker.io/library/cax-final-fix-e94-cax:local done
+#29 unpacking to docker.io/library/cax-final-fix-e94-cax:local 0.1s done
+#29 DONE 0.6s
+
+#30 [operator] exporting to image
+#30 exporting layers 0.6s done
+#30 exporting manifest sha256:24abb1be3313d79f230b304ea7a7a4239db2bb228cbbdcbd421df70f2cdf400a done
+#30 exporting config sha256:9e31b5270672c1d19f9eac272ea3bb40ffd6b492bb0feaa90eea8cde44139723
+#30 ...
+
+#31 [gateway] resolving provenance for metadata file
+#31 DONE 0.0s
+
+#32 [cax] resolving provenance for metadata file
+#32 DONE 0.0s
+
+#30 [operator] exporting to image
+#30 exporting config sha256:9e31b5270672c1d19f9eac272ea3bb40ffd6b492bb0feaa90eea8cde44139723 done
+#30 exporting attestation manifest sha256:8057670a6f0c1f9e780f9f48e0a087931a1673b0325ec911f0bf9b3813263ee7 0.0s done
+#30 exporting manifest list sha256:15235623a7f380d5e448331ad2463610020fca3c58ebc9a5f8c25c54721bbc90 done
+#30 naming to docker.io/library/cax-final-fix-e94-operator:local done
+#30 unpacking to docker.io/library/cax-final-fix-e94-operator:local 0.1s done
+#30 DONE 0.8s
+
+#33 [operator] resolving provenance for metadata file
+#33 DONE 0.0s
+
+#26 [agency-a] exporting to image
+#26 exporting layers 0.8s done
+#26 exporting manifest sha256:b08486309430aa7b3b0baf38417cc5d3089de97d869e4499fc0a276cfa6ba398
+#26 exporting manifest sha256:b08486309430aa7b3b0baf38417cc5d3089de97d869e4499fc0a276cfa6ba398 done
+#26 exporting config sha256:6824f0507fead67c891577acbfb0ee1959edcca4461b3739927cb80364f3af2a done
+#26 exporting attestation manifest sha256:88a64f5bab219e912763c4486c25908021351009657a77782736fb4c0fa8964c done
+#26 exporting manifest list sha256:b9092c8afba206c11fd7f9d65e9b69814373404d29d1f0c9e0fb12300b5a031f done
+#26 naming to docker.io/library/cax-final-fix-e94-agency:local done
+#26 unpacking to docker.io/library/cax-final-fix-e94-agency:local 0.1s done
+#26 DONE 1.0s
+
+#34 [agency-a] resolving provenance for metadata file
+#34 DONE 0.0s
+ cax-final-fix-e94-gateway:local  Built
+ cax-final-fix-e94-agency:local  Built
+ cax-final-fix-e94-operator:local  Built
+ cax-final-fix-e94-cax:local  Built
+ cax-final-fix-e94-fixture:local  Built
+ Network cax-final-fix-e94_local  Creating
+ Network cax-final-fix-e94_local  Created
+ Volume "cax-final-fix-e94_postgres"  Creating
+ Volume "cax-final-fix-e94_postgres"  Created
+ Container cax-final-fix-e94-cax-1  Creating
+ Container cax-final-fix-e94-cax-1  Created
+ Container cax-final-fix-e94-fixture-1  Creating
+ Container cax-final-fix-e94-postgres-1  Creating
+ Container cax-final-fix-e94-fixture-1  Created
+ Container cax-final-fix-e94-postgres-1  Created
+ Container cax-final-fix-e94-cax-1  Starting
+ Container cax-final-fix-e94-cax-1  Started
+ Container cax-final-fix-e94-postgres-1  Starting
+ Container cax-final-fix-e94-fixture-1  Starting
+ Container cax-final-fix-e94-postgres-1  Started
+ Container cax-final-fix-e94-fixture-1  Started
+ Container cax-final-fix-e94-cax-1  Running
+ Container cax-final-fix-e94-fixture-1  Running
+ Container cax-final-fix-e94-gateway-1  Creating
+ Container cax-final-fix-e94-postgres-1  Running
+ Container cax-final-fix-e94-agency-a-1  Creating
+ Container cax-final-fix-e94-agency-b-1  Creating
+ Container cax-final-fix-e94-agency-d-1  Creating
+ Container cax-final-fix-e94-agency-c-1  Creating
+ Container cax-final-fix-e94-gateway-1  Created
+ Container cax-final-fix-e94-agency-b-1  Created
+ Container cax-final-fix-e94-agency-d-1  Created
+ Container cax-final-fix-e94-agency-a-1  Created
+ Container cax-final-fix-e94-agency-c-1  Created
+ Container cax-final-fix-e94-gateway-1  Starting
+ Container cax-final-fix-e94-postgres-1  Waiting
+ Container cax-final-fix-e94-postgres-1  Waiting
+ Container cax-final-fix-e94-postgres-1  Waiting
+ Container cax-final-fix-e94-postgres-1  Waiting
+ Container cax-final-fix-e94-gateway-1  Started
+ Container cax-final-fix-e94-postgres-1  Healthy
+ Container cax-final-fix-e94-agency-d-1  Starting
+ Container cax-final-fix-e94-postgres-1  Healthy
+ Container cax-final-fix-e94-agency-c-1  Starting
+ Container cax-final-fix-e94-postgres-1  Healthy
+ Container cax-final-fix-e94-agency-b-1  Starting
+ Container cax-final-fix-e94-postgres-1  Healthy
+ Container cax-final-fix-e94-agency-a-1  Starting
+ Container cax-final-fix-e94-agency-b-1  Started
+ Container cax-final-fix-e94-agency-c-1  Started
+ Container cax-final-fix-e94-agency-a-1  Started
+ Container cax-final-fix-e94-agency-d-1  Started
+Local Compose readiness, public catalog, and agency database isolation passed.
+Local synthetic CAX: http://cax.localhost:49080
+Owned Compose operation rejected; private state and unresolved resources are retained.
+Owned Compose operation rejected; private state and unresolved resources are retained.
+ Container cax-final-fix-e94-agency-d-1  Stopping
+ Container cax-final-fix-e94-agency-b-1  Stopping
+ Container cax-final-fix-e94-agency-c-1  Stopping
+ Container cax-final-fix-e94-gateway-1  Stopping
+ Container cax-final-fix-e94-agency-a-1  Stopping
+ Container cax-final-fix-e94-agency-b-1  Stopped
+ Container cax-final-fix-e94-agency-d-1  Stopped
+ Container cax-final-fix-e94-agency-c-1  Stopped
+ Container cax-final-fix-e94-gateway-1  Stopped
+ Container cax-final-fix-e94-fixture-1  Stopping
+ Container cax-final-fix-e94-agency-a-1  Stopped
+ Container cax-final-fix-e94-postgres-1  Stopping
+ Container cax-final-fix-e94-fixture-1  Stopped
+ Container cax-final-fix-e94-postgres-1  Stopped
+ Container cax-final-fix-e94-cax-1  Stopping
+ Container cax-final-fix-e94-cax-1  Stopped
+Owned Compose operation rejected; private state and unresolved resources are retained.
+{"destroyed": "cax-final-fix-e94", "provider_accounts_unchanged": true}

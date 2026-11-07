@@ -1,0 +1,211 @@
+{
+  "at": "2026-11-01T04:59:06.348299+00:00",
+  "scope": "Only six fresh fix-round1 native roots across three source candidates; all lifecycle regression roots absent after verified DB stop; actual18080 and root Compose untouched",
+  "test_pg_port_59435_closed": true,
+  "groups": [
+    {
+      "root": "/private/tmp/cax-t12-fix1-native",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        39080,
+        39081,
+        39082,
+        39083,
+        39084,
+        39085,
+        39089,
+        39100,
+        39101,
+        39102,
+        39103,
+        40440,
+        40441,
+        40442,
+        40443,
+        40444,
+        40445,
+        59433
+      ],
+      "removed": true
+    },
+    {
+      "root": "/private/tmp/cax-t12-fix1-logingov-fixture",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        41080,
+        41081,
+        41082,
+        41083,
+        41084,
+        41085,
+        41089,
+        41100,
+        41101,
+        41102,
+        41103,
+        42440,
+        42441,
+        42442,
+        42443,
+        42444,
+        42445,
+        59434
+      ],
+      "removed": true
+    },
+    {
+      "root": "/private/tmp/cax-t12-fix1-native-verified",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        39080,
+        39081,
+        39082,
+        39083,
+        39084,
+        39085,
+        39089,
+        39100,
+        39101,
+        39102,
+        39103,
+        40440,
+        40441,
+        40442,
+        40443,
+        40444,
+        40445,
+        59433
+      ],
+      "removed": true
+    },
+    {
+      "root": "/private/tmp/cax-t12-fix1-logingov-verified",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        41080,
+        41081,
+        41082,
+        41083,
+        41084,
+        41085,
+        41089,
+        41100,
+        41101,
+        41102,
+        41103,
+        42440,
+        42441,
+        42442,
+        42443,
+        42444,
+        42445,
+        59434
+      ],
+      "removed": true
+    },
+    {
+      "root": "/private/tmp/cax-t12-fix1-native-frozen",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        39080,
+        39081,
+        39082,
+        39083,
+        39084,
+        39085,
+        39089,
+        39100,
+        39101,
+        39102,
+        39103,
+        40440,
+        40441,
+        40442,
+        40443,
+        40444,
+        40445,
+        59433
+      ],
+      "removed": true
+    },
+    {
+      "root": "/private/tmp/cax-t12-fix1-logingov-frozen",
+      "uid_owned": true,
+      "mode": "0700",
+      "stopped": {
+        "all_owned_children_reaped": true,
+        "postgres_stopped": true,
+        "cleanup_complete": true,
+        "unresolved": {}
+      },
+      "postgres_status": 3,
+      "postmaster_pid_absent": true,
+      "ports_closed": [
+        41080,
+        41081,
+        41082,
+        41083,
+        41084,
+        41085,
+        41089,
+        41100,
+        41101,
+        41102,
+        41103,
+        42440,
+        42441,
+        42442,
+        42443,
+        42444,
+        42445,
+        59434
+      ],
+      "removed": true
+    }
+  ]
+}

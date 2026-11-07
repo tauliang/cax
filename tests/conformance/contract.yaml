@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: CAX disposable adapter conformance host protocol
+  version: 1.0.0
+  description: >-
+    Offline synthetic test protocol. Federation operations are specified by
+    api/internal.yaml and api/events.yaml. This separate operator-authenticated
+    control listener MUST NOT be mounted in a deployed agency or real-provider runtime.
+paths:
+  /.well-known/cax-adapter:
+    get:
+      security: [{mutualTLS: []}]
+      responses:
+        '200':
+          description: ES256 JWS typed cax-adapter-metadata+jws, verified with the configured pinned agency key
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Envelope'}
+  /control:
+    post:
+      security: [{mutualTLS: [], operatorBearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Control'}
+      responses:
+        '200':
+          description: Bounded synthetic control applied; events returns an array of cax-lifecycle+jws strings
+        '400': {description: Invalid operation or strict payload}
+        '403': {description: Wrong operator certificate or bearer}
+components:
+  securitySchemes:
+    mutualTLS:
+      type: http
+      scheme: mutualTLS
+      description: TLS 1.3, fixture CA and SPIFFE role; cax for metadata, operator for separate control listener
+    operatorBearer:
+      type: http
+      scheme: bearer
+  schemas:
+    Envelope:
+      type: object
+      additionalProperties: false
+      required: [payload]
+      properties:
+        payload: {type: string, maxLength: 65536}
+    Metadata:
+      type: object
+      additionalProperties: false
+      required: [version, agency, service, endpoint, federation_capabilities, capabilities, expires_at]
+      properties:
+        version: {type: string, enum: ['1.0.0']}
+        agency: {type: string}
+        service: {type: string}
+        endpoint: {type: string, format: uri}
+        federation_capabilities:
+          type: array
+          items: {type: string}
+          description: Signed v1/v2 and existing information_response_v1, timed_grants_v1, lifecycle_events_v1 advertisements
+        capabilities:
+          type: array
+          items: {type: string}
+          description: Kit operation groups; required missing or unknown groups produce unsupported and an overall failed run
+        expires_at: {type: string, format: date-time}
+    Control:
+      type: object
+      additionalProperties: false
+      required: [operation]
+      properties:
+        operation:
+          type: string
+          enum: [business-offset, withdraw, restore, timeout, gateway-key, events, request-information]
+        seconds: {type: integer, minimum: 0, maximum: 86400}
+        signing:
+          type: object
+          description: Public ES256 gateway JWK only; explicit trusted test pin replacement
+        request_id: {type: string}
+        version: {type: integer, minimum: 1}
+        key: {type: string}
+    Case:
+      type: object
+      additionalProperties: false
+      required: [name, status, required]
+      properties:
+        name: {type: string}
+        status: {type: string, enum: [pass, fail, unsupported]}
+        required: {type: boolean}
+        detail: {type: string, description: "Static sanitized failure text; never raw responses, subjects, keys or tokens"}

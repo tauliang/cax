@@ -1,0 +1,17 @@
+TIMED_DIAG {"elapsed_ms":373,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":764,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":3873,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-start","number":1,"elapsed_ms":3874}
+TIMED_DIAG {"elapsed_ms":3992,"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-api","number":1,"status":200,"elapsed_ms":3992}
+TIMED_DIAG {"elapsed_ms":3996,"role":"portal","path":"/launch/retirement","method":"GET","status":303,"code":""}
+TIMED_DIAG {"elapsed_ms":3997,"role":"agency","path":"/launch/start","method":"GET","status":302,"code":""}
+TIMED_DIAG {"elapsed_ms":4003,"role":"portal","path":"/launch/complete","method":"GET","status":303,"code":""}
+TIMED_DIAG {"elapsed_ms":4003,"role":"agency","path":"/launch/complete","method":"GET","status":302,"code":""}
+TIMED_DIAG {"elapsed_ms":4006,"role":"agency","path":"/resource","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4121,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4151,"role":"reviewer","path":"/api/reviewer/v2/grants/:id/decision","method":"POST","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4239,"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":403,"code":"forbidden"}
+TIMED_DIAG {"elapsed_ms":4247,"role":"agency","path":"/resource","method":"GET","status":403,"code":"forbidden"}
+
+Diagnostic fixture failure: reviewer session was invalidated by the synthetic agency restart used to hold delivery; the subsequent reviewer JSON read failed on HTTP Unauthorized. No product cause or hosted outcome is inferred. The corrected diagnostic reauthenticates the synthetic reviewer after the controlled restart.

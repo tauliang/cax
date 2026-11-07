@@ -3,9 +3,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/tauliang/cax/internal/deployment"
+	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
 	"net"
 	"net/http/httptest"
@@ -125,7 +128,7 @@ func TestBuildLoadsOwnAgencyAndSeparatesTLSListeners(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer close()
-	if len(listeners) != 2 || listeners[0].Addr != "127.0.0.1:8082" || listeners[0].TLS != nil || listeners[1].Addr != "127.0.0.1:9442" || listeners[1].TLS == nil {
+	if len(listeners) != 3 || listeners[2].Addr != "127.0.0.1:8100" || listeners[0].Addr != "127.0.0.1:8082" || listeners[0].TLS != nil || listeners[1].Addr != "127.0.0.1:9442" || listeners[1].TLS == nil {
 		t.Fatalf("incorrect listeners: %+v", listeners)
 	}
 	for _, path := range []string{"/healthz", "/readyz", "/support"} {
@@ -162,7 +165,25 @@ func TestBuildSecondAgencyAndStagingTLS(t *testing.T) {
 	m.GatewayPublicURL = "https://gateway.localhost:8081"
 	for i := range m.Agencies {
 		m.Agencies[i].PublicURL = strings.Replace(m.Agencies[i].PublicURL, "http:", "https:", 1)
+		m.Agencies[i].ReviewerURL = strings.Replace(m.Agencies[i].ReviewerURL, "http:", "https:", 1)
 		m.Catalog.Services[i].SupportUrl = m.Agencies[i].PublicURL + "/support"
+	}
+	f.write(t)
+	if _, close, err := build(f.get); err == nil {
+		if close != nil {
+			close()
+		}
+		t.Fatal("staging accepted seeded-local credential")
+	}
+	for _, file := range []string{"reviewer.json", "reviewer-admin.json"} {
+		credentialPath := filepath.Join(f.env["CAX_KEYS_DIR"], "agency-b", file)
+		credential, err := os.ReadFile(credentialPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(credentialPath, bytes.ReplaceAll(credential, []byte("seeded-local"), []byte("agency")), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	f.write(t)
 	listeners, close, err := build(f.get)
@@ -227,8 +248,23 @@ func TestConfigurationFailuresDoNotLeakSecrets(t *testing.T) {
 
 func TestRunGracefullyStopsAndReportsListenerFailure(t *testing.T) {
 	f := agencyFixtureFor(t)
-	f.manifest.Agencies[0].PublicURL = "http://agency-a.localhost:0"
-	f.manifest.Agencies[0].InternalURL = "https://agency-a.localhost:0"
+	// Signed origins require a real port; reserve two ephemeral loopback ports
+	// before exercising the cancelled runtime and deliberate listener collision.
+	public, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	internal, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		public.Close()
+		t.Fatal(err)
+	}
+	_, publicPort, _ := net.SplitHostPort(public.Addr().String())
+	_, internalPort, _ := net.SplitHostPort(internal.Addr().String())
+	public.Close()
+	internal.Close()
+	f.manifest.Agencies[0].PublicURL = "http://agency-a.localhost:" + publicPort
+	f.manifest.Agencies[0].InternalURL = "https://agency-a.localhost:" + internalPort
 	f.manifest.Catalog.Services[0].SupportUrl = f.manifest.Agencies[0].PublicURL + "/support"
 	f.write(t)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -254,5 +290,54 @@ func TestRunGracefullyStopsAndReportsListenerFailure(t *testing.T) {
 	}
 	if code := run(context.Background(), []string{"unexpected"}, f.get, &out, &errs); code != 2 {
 		t.Fatal("positional argument accepted")
+	}
+}
+
+func TestLifecycleDeliveryHookAndPrivateMetrics(t *testing.T) {
+	f := agencyFixtureFor(t)
+	// Reprovision only a new temporary metadata/key location with the negotiated
+	// capability, retaining this test's own isolated agency database.
+	dir := t.TempDir()
+	root := filepath.Join(dir, "keys")
+	path := filepath.Join(dir, "config.jws")
+	_, err := deployment.SetupLocalWithOptions(root, path, deployment.SetupOptions{Provider: "synthetic", SyntheticProfile: "synthetic-validated-v1", LifecycleEvents: true, BasePort: 37080})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.env["CAX_KEYS_DIR"] = root
+	f.env["CAX_CONFIG_FILE"] = path
+	f.env["CAX_CONFIG_SIGNER"] = filepath.Join(root, "public", "config-signing.jwk")
+	listeners, close, err := build(f.get)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer close()
+	if listeners[1].Start == nil || listeners[0].Start != nil {
+		t.Fatal("delivery lifecycle not private")
+	}
+	w := httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, httptest.NewRequest("GET", "https://agency-a.localhost/internal/v1/delivery-metrics", nil))
+	if w.Code != 403 {
+		t.Fatal("metrics exposed without mTLS", w.Code)
+	}
+	rootID, err := transport.LoadIdentity(root, "cax")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("GET", "https://agency-a.localhost/internal/v1/delivery-metrics", nil)
+	cert, err := x509.ParseCertificate(rootID.Certificate.Certificate[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.TLS = &tls.ConnectionState{VerifiedChains: [][]*x509.Certificate{{cert}}, PeerCertificates: []*x509.Certificate{cert}}
+	w = httptest.NewRecorder()
+	listeners[1].Handler.ServeHTTP(w, req)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"attempts":0`) {
+		t.Fatal("private aggregate metrics", w.Code, w.Body.String())
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err = listeners[1].Start(ctx); err != nil {
+		t.Fatal("cancelled startup failed to stop cleanly", err)
 	}
 }

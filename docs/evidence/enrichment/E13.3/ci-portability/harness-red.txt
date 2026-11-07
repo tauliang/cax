@@ -1,0 +1,40 @@
+test_only_explicit_common_environment_reaches_children (test_harness.EnvironmentBoundaryTests.test_only_explicit_common_environment_reaches_children) ... ok
+test_conformance_allocates_under_selected_portable_parent (test_harness.PortableTemporaryRootTests.test_conformance_allocates_under_selected_portable_parent) ... FAIL
+test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path (test_harness.PortableTemporaryRootTests.test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path) ... FAIL
+
+======================================================================
+FAIL: test_conformance_allocates_under_selected_portable_parent (test_harness.PortableTemporaryRootTests.test_conformance_allocates_under_selected_portable_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/conformance/test_harness.py", line 59, in test_conformance_allocates_under_selected_portable_parent
+    with self.assertRaises(StopAfterAllocation): harness.main()
+                                                 ~~~~~~~~~~~~^^
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/conformance.py", line 47, in main
+    root = Path(tempfile.mkdtemp(prefix='cax-conformance-', dir='/private/tmp'))
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1234, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/conformance/test_harness.py", line 53, in create
+    self.assertEqual(Path(dir), parent)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/tmp') != PosixPath('/private/var/folders/lc/0ycv5b8x6nzgv7bvhs8tltcr00[15 chars]h96')
+
+======================================================================
+FAIL: test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path (test_harness.PortableTemporaryRootTests.test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/conformance/test_harness.py", line 30, in test_falls_back_when_macos_temp_is_absent_and_resolves_canonical_path
+    self.assertTrue(callable(helper), 'portable short temporary parent is required')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : portable short temporary parent is required
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.018s
+
+FAILED (failures=2)

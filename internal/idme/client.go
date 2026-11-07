@@ -1,4 +1,5 @@
-// Package idme is the only upstream CSP adapter in the MVP.
+// Package idme validates the ID.me-compatible OIDC protocol. The explicitly local
+// synthetic adapter reuses this validation without claiming ID.me assurance.
 package idme
 
 import (
@@ -22,10 +23,11 @@ import (
 type Identity = identity.Identity
 
 type Client struct {
-	oauth    oauth2.Config
-	verifier *oidc.IDTokenVerifier
-	http     *http.Client
-	issuer   string
+	oauth     oauth2.Config
+	verifier  *oidc.IDTokenVerifier
+	http      *http.Client
+	issuer    string
+	synthetic bool
 }
 
 // Bound every upstream response before the OIDC/OAuth libraries decode it.
@@ -54,7 +56,7 @@ func New(ctx context.Context, c config.Config) (*Client, error) {
 	}
 	base, _ := url.Parse(c.Issuer)
 	httpClient := &http.Client{Transport: providerTransport{}, Timeout: 5 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if len(via) >= 3 || req.URL.Host != base.Host || req.URL.Scheme != base.Scheme {
+		if len(via) >= 3 || req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || c.SyntheticProfile != "" {
 			return errors.New("provider redirect rejected")
 		}
 		return nil
@@ -70,14 +72,21 @@ func New(ctx context.Context, c config.Config) (*Client, error) {
 		return nil, errors.New("invalid provider metadata")
 	}
 	endpoints := provider.Endpoint()
-	for _, raw := range []string{endpoints.AuthURL, endpoints.TokenURL, metadata.Keys} {
+	for index, raw := range []string{endpoints.AuthURL, endpoints.TokenURL, metadata.Keys} {
 		u, err := url.Parse(raw)
 		if err != nil || u.Host != base.Host || u.Scheme != base.Scheme || u.User != nil || u.Fragment != "" {
 			return nil, errors.New("untrusted provider endpoint")
 		}
+		if c.SyntheticProfile != "" && raw != c.Issuer+[]string{"/authorize", "/token", "/keys"}[index] {
+			return nil, errors.New("untrusted synthetic endpoint")
+		}
 	}
 	endpoints.AuthStyle = oauth2.AuthStyleInParams
-	return &Client{http: httpClient, issuer: c.Issuer, verifier: provider.Verifier(&oidc.Config{ClientID: c.ClientID, SupportedSigningAlgs: []string{oidc.RS256}}), oauth: oauth2.Config{ClientID: c.ClientID, ClientSecret: c.ClientSecret, RedirectURL: strings.TrimRight(c.GatewayURL, "/") + "/auth/idme/callback", Scopes: strings.Fields(c.Scope), Endpoint: endpoints}}, nil
+	callback := "/auth/idme/callback"
+	if c.SyntheticProfile != "" {
+		callback = "/auth/synthetic/callback"
+	}
+	return &Client{synthetic: c.SyntheticProfile != "", http: httpClient, issuer: c.Issuer, verifier: provider.Verifier(&oidc.Config{ClientID: c.ClientID, SupportedSigningAlgs: []string{oidc.RS256}}), oauth: oauth2.Config{ClientID: c.ClientID, ClientSecret: c.ClientSecret, RedirectURL: strings.TrimRight(c.GatewayURL, "/") + callback, Scopes: strings.Fields(c.Scope), Endpoint: endpoints}}, nil
 }
 
 func (c *Client) AuthURL(state, nonce, verifier string) string {
@@ -109,8 +118,10 @@ func (c *Client) Complete(ctx context.Context, code, nonce, verifier string) (Id
 		return zero, errors.New("identity binding failed")
 	}
 	var claims struct {
-		AuthorizedParty string `json:"azp"`
-		AuthTime        *int64 `json:"auth_time"`
+		SyntheticScenario string `json:"fixture_scenario"`
+		SyntheticProfile  string `json:"fixture_profile"`
+		AuthorizedParty   string `json:"azp"`
+		AuthTime          *int64 `json:"auth_time"`
 	}
 	if err := token.Claims(&claims); err != nil {
 		return zero, errors.New("invalid identity claims")
@@ -126,5 +137,12 @@ func (c *Client) Complete(ctx context.Context, code, nonce, verifier string) (Id
 		}
 		proof.AuthTime = &authTime
 	}
-	return Identity{Issuer: token.Issuer, Subject: token.Subject, Assurance: proof}, nil
+	scenario := ""
+	if c.synthetic {
+		if claims.SyntheticProfile != "synthetic-validated-v1" {
+			return zero, errors.New("invalid synthetic profile")
+		}
+		scenario = claims.SyntheticScenario
+	}
+	return Identity{SyntheticScenario: scenario, Issuer: token.Issuer, Subject: token.Subject, Assurance: proof}, nil
 }

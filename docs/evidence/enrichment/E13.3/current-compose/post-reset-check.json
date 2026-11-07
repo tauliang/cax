@@ -1,0 +1,9 @@
+{
+  "project": "cax-current-compose-952fab1d31e8",
+  "root_removed": true,
+  "project_labeled_containers": 0,
+  "project_labeled_volumes": 0,
+  "project_labeled_networks": 0,
+  "fixture_project_labeled_images": 0,
+  "method": "read-only docker filters by this exact unique project label and owned root existence"
+}

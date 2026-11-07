@@ -30,7 +30,6 @@ CREATE TABLE IF NOT EXISTS requests (
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS one_pending_request ON requests(account_id,service_id) WHERE state='pending';
 CREATE TABLE IF NOT EXISTS idempotency (
  account_id text NOT NULL REFERENCES accounts(id),
  service_id text NOT NULL,

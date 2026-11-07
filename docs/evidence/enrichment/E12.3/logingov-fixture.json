@@ -1,0 +1,9 @@
+{
+  "provider": "Login.gov-profile local fixture",
+  "human_mfa": false,
+  "actual_provider_traffic": false,
+  "synthetic_agency_outage_and_recovery": true,
+  "actual_logingov_agency_smoke": "PENDING",
+  "actual_second_account_late_delivery": "PENDING",
+  "date": "2026-11-01T04:28:22.798Z"
+}

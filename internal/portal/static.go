@@ -12,7 +12,7 @@ import (
 // Static content is confined to the configured build directory; directories,
 // dotfiles, and unknown application/API routes never expose a file listing.
 func (s *Server) static(w http.ResponseWriter, r *http.Request) {
-	for _, prefix := range []string{"/api", "/auth", "/launch", "/internal"} {
+	for _, prefix := range []string{"/api", "/auth", "/launch", "/internal", "/operator"} {
 		if r.URL.Path == prefix || strings.HasPrefix(r.URL.Path, prefix+"/") {
 			http.NotFound(w, r)
 			return

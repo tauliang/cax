@@ -1,0 +1,3 @@
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":6}
+BODY_RED {"headers":200,"partial":true,"body_ended":false,"drip_ms":50,"observed_ms":450}
+  1 passed (753ms)

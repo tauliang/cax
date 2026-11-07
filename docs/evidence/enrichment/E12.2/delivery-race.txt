@@ -1,0 +1,2 @@
+ok  	github.com/tauliang/cax/internal/agency	7.487s
+ok  	github.com/tauliang/cax/cmd/mock-agency	4.964s

@@ -1,0 +1,4 @@
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":7}
+REVIEWER_PROXY {"stage":"response-deadline","role":"held","elapsed_ms":10006}
+BODY_GREEN {"headers":200,"partial":true,"client_aborted":true,"drip_ms":100,"elapsed_ms":10006}
+  1 passed (10.3s)

@@ -1,0 +1,6 @@
+READY /private/tmp/cax-perf.cMBx9g
+load_exit=0 governance_exit=0
+Workload assessment: PASS
+Saved aggregate-only agency call/cache accounting.
+Saved sampled process summary; inspect completeness and scope.
+PERFORMANCE_FINISHED /private/tmp/cax-perf.cMBx9g

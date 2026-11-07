@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "local_fixture_only": true,
+  "started_at": "2026-11-02T03:06:30.227724Z",
+  "completed_at": "2026-11-02T03:08:20.203387Z",
+  "base_origin": "http://cax.localhost:41080",
+  "requested_rps": 20,
+  "requested_seconds": 600,
+  "idle_seconds": 0,
+  "idle_process_baseline": [],
+  "setup": {
+    "requested": 200,
+    "authenticated": 200,
+    "failures": 0,
+    "failure_stages": {},
+    "login_seconds": 109.69682275,
+    "warmup_seconds": 0.2798495,
+    "warmup_failures": 0
+  },
+  "phases": [],
+  "resources": [
+    {
+      "label": "idle_start",
+      "at": "2026-11-02T03:06:30.22773Z",
+      "processes": []
+    },
+    {
+      "label": "idle_end",
+      "at": "2026-11-02T03:06:30.227733Z",
+      "processes": []
+    },
+    {
+      "label": "setup_end",
+      "at": "2026-11-02T03:08:20.203386Z",
+      "processes": []
+    }
+  ],
+  "cleanup_failures": 0,
+  "bundle_sessions": {
+    "college-student-demo": 40,
+    "job-transition-demo": 40,
+    "parent-caregiver-demo": 40,
+    "retirement-demo": 40,
+    "veteran-demo": 40
+  }
+}

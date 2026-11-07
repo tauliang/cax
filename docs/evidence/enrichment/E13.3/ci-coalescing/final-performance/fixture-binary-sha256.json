@@ -1,0 +1,8 @@
+{
+  "scope": "actual measured fixture binaries; raw hashes include build metadata",
+  "binaries": {
+    "cax": "d4e6c725bb2df6b83befe9bb6d996ec9150b586312c011acb94ec6a610fb47c8",
+    "mock-agency": "d00958ff9834d0c5a5aba82952e878a48cf4526f1aac01228195696867871f85",
+    "gateway": "ff5eb95af923c17de060e7114b4ff15fc3dff94f1e86e7acb90e1d5f5d50d5df"
+  }
+}

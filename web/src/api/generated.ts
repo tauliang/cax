@@ -4,6 +4,118 @@
  */
 
 export interface paths {
+    "/api/v2/services/{service_id}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/verifications/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getVerification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/verifications/{handle}/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["beginVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/verifications/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recoverVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/services/{service_id}/requests/{request_id}/information": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startInformationResponse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/services/{service_id}/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getVersionedAccessRequest"];
+        put?: never;
+        post?: never;
+        delete: operations["cancelVersionedAccessRequest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -78,6 +190,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readSelections"];
+        put: operations["editSelections"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -185,8 +313,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         APIError: {
+            verification_handle?: string;
             code: string;
             message: string;
+            verification_requirements?: components["schemas"]["VerificationRequirement"][];
+            next_steps?: components["schemas"]["NextStep"][];
         };
         /** @enum {string} */
         ServiceState: "active" | "pending" | "action_required" | "suspended" | "expired" | "unconnected" | "unavailable";
@@ -201,6 +332,19 @@ export interface components {
             support_url: string;
             simulation: boolean;
             allowed_actions: string[];
+            purpose?: string;
+            capabilities?: ("status" | "request" | "launch")[];
+            /** @enum {string} */
+            assurance_hint?: "unknown" | "auth_only_sufficient" | "stronger_required";
+            action_requirements?: components["schemas"]["ActionRequirement"][];
+        };
+        ActionRequirement: {
+            /** @enum {string} */
+            action: "view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff";
+            /** @enum {string} */
+            assurance_hint: "unknown" | "auth_only_sufficient" | "stronger_required";
+            display: string;
+            prerequisites: ("view_status" | "request_access" | "cancel_request" | "launch" | "information_handoff")[];
         };
         Bundle: {
             id: string;
@@ -211,15 +355,44 @@ export interface components {
         };
         Catalog: {
             /** @enum {string} */
-            authentication_provider?: "idme" | "logingov";
+            authentication_provider?: "idme" | "logingov" | "synthetic";
             services: components["schemas"]["Service"][];
             bundles: components["schemas"]["Bundle"][];
         };
         Session: {
+            verification_available?: boolean;
+            verification_pending?: boolean;
             authenticated: boolean;
             csrf_token: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        SelectionInput: {
+            expected_revision: number;
+            bundles: {
+                [key: string]: string[];
+            };
+            manual_service_ids: string[];
+        };
+        SelectionState: {
+            request_generations?: {
+                [key: string]: number;
+            };
+            cancellation_requests?: {
+                [key: string]: string;
+            };
+            cancellation_generations?: {
+                [key: string]: number;
+            };
+            revision: number;
+            bundles: {
+                [key: string]: string[];
+            };
+            manual_service_ids: string[];
+            connected_service_ids: string[];
+            pending_withdrawals: string[];
+            pending_request_services: string[];
+            pending_activations: string[];
         };
         ConsentInput: {
             service_ids: string[];
@@ -234,6 +407,14 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        VerificationRequirement: {
+            /** @enum {string} */
+            kind: "identity_assurance" | "authentication_assurance" | "federation_assurance" | "fresh_authentication" | "accepted_provider";
+        };
+        NextStep: {
+            /** @enum {string} */
+            kind: "contact_agency";
+        };
         ServiceStatus: {
             service_id: string;
             state: components["schemas"]["ServiceState"];
@@ -246,7 +427,16 @@ export interface components {
             checked_at: string;
             /** Format: date-time */
             valid_until: string;
+            /**
+             * Format: date-time
+             * @description Current activation or expiry display deadline only; no grant history.
+             */
+            grant_deadline?: string;
+            /** @enum {string} */
+            grant_next_action?: "wait_for_activation" | "request_access" | "contact_agency";
             request_ref?: string;
+            verification_requirements?: components["schemas"]["VerificationRequirement"][];
+            next_steps?: components["schemas"]["NextStep"][];
         };
         Dashboard: {
             statuses: components["schemas"]["ServiceStatus"][];
@@ -266,9 +456,36 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        AccessRequestV2: {
+            id: string;
+            /** @enum {string} */
+            state: "pending" | "information_required" | "approved" | "denied" | "cancelled";
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            prompt_version: number;
+        };
+        InformationStartInput: {
+            confirmed: boolean;
+            /** Format: int64 */
+            expected_version: number;
+        };
+        VersionPrecondition: {
+            /** Format: int64 */
+            expected_version: number;
+        };
         Launch: {
             /** Format: uri */
             url: string;
+        };
+        VerificationState: {
+            /** @enum {string} */
+            state: "none" | "offered" | "started" | "recovery_required" | "reconfirm" | "blocked" | "cancelled" | "failed" | "expired";
+            handle?: string;
+            service_id?: string;
+            action?: string;
+            /** Format: date-time */
+            expires_at?: string;
         };
     };
     responses: {
@@ -283,6 +500,10 @@ export interface components {
         };
     };
     parameters: {
+        /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+        OperationIntent: "new" | "retry";
+        /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+        OperationGeneration: string;
         CSRF: string;
         ServiceID: string;
         RequestID: string;
@@ -293,6 +514,210 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    verifyStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fresh status decision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceStatus"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelVerification: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verification cancelled without business replay */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bounded verification recovery and confirmation state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    beginVerification: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Explicit provider verification redirect */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Launch"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    recoverVerification: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Explicit recovery never executes the operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startInformationResponse: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InformationStartInput"];
+            };
+        };
+        responses: {
+            /** @description Browser handoff to the agency */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Launch"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getVersionedAccessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sanitized agency request state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestV2"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cancelVersionedAccessRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+                "Idempotency-Key": string;
+            };
+            path: {
+                service_id: components["parameters"]["ServiceID"];
+                request_id: components["parameters"]["RequestID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionPrecondition"];
+            };
+        };
+        responses: {
+            /** @description Committed cancellation or exact retry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestV2"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getCatalog: {
         parameters: {
             query?: never;
@@ -397,6 +822,54 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    readSelections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ephemeral choices and actual active or pending consent; no activation occurs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    editSelections: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CSRF"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectionInput"];
+            };
+        };
+        responses: {
+            /** @description Choices updated; orphaned connections retired */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     grantConsent: {
         parameters: {
             query?: never;
@@ -472,6 +945,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
                 "X-CSRF-Token": components["parameters"]["CSRF"];
                 "Idempotency-Key": string;
             };
@@ -526,6 +1003,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key. */
+                "X-CAX-Operation-Intent"?: components["parameters"]["OperationIntent"];
+                /** @description Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone. */
+                "X-CAX-Operation-Generation"?: components["parameters"]["OperationGeneration"];
                 "X-CSRF-Token": components["parameters"]["CSRF"];
             };
             path: {

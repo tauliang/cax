@@ -1,0 +1,18 @@
+# Opt-in fixture-only artifacts, verified by scripts/compose-artifacts.py.
+x-artifact-build: &artifact-build
+  context: '${CAX_COMPOSE_DIR}/build-context'
+  dockerfile: Dockerfile
+  args: &artifact-args
+    CAX_PROJECT: '${CAX_COMPOSE_PROJECT}'
+    CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'
+services:
+  cax:
+    build: {<<: *artifact-build, args: {<<: *artifact-args, SERVICE: cax}}
+  fixture:
+    build: {<<: *artifact-build, args: {<<: *artifact-args, SERVICE: fixture-idp}}
+  gateway:
+    build: {<<: *artifact-build, args: {<<: *artifact-args, SERVICE: gateway}}
+  agency-a:
+    build: {<<: *artifact-build, args: {<<: *artifact-args, SERVICE: mock-agency}}
+  operator:
+    build: {<<: *artifact-build, args: {<<: *artifact-args, SERVICE: democtl}}

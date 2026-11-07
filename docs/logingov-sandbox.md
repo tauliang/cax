@@ -202,13 +202,46 @@ and local agency contexts; it does not claim global Login.gov sign-out.
 
 ## Rotation, failure and rollback
 
-Register the replacement public certificate before changing the gateway key.
-Keep the old certificate through the overlap needed for rollback; switch the
-protected key mount and restart the gateway. Fresh login is required after a
-restart. Remove the retired certificate only after the new key is verified.
-Never rotate agency subject-derivation roots merely to rotate the client key.
-The mock suite tests provider signing-key rollover and invalid tokens; a real
-Partner Portal certificate-rotation exercise remains a separate live check.
+The gateway checks the certificate in the signed manifest against its private
+key. Prepare the replacement manifest and matching key as a pair. For an
+existing local sandbox profile with its original offline signing authority:
+
+```sh
+umask 077
+rotation_dir=$(mktemp -d)
+bin/devsetup --prepare-login-gov-rotation \
+  --keys-dir "$profile_root/keys" --manifest-file "$profile_root/config.jws" \
+  --rotation-manifest-file "$rotation_dir/config.jws" \
+  --login-gov-certificate-file "$replacement_public_cert" \
+  --login-gov-private-key-file "$replacement_private_key"
+```
+
+The command verifies the original signed profile and the new certificate/key
+pair, then writes a new manifest that differs only in the client certificate.
+It preserves the original expiry, routing, agency identity keys and databases.
+It does not modify the running profile or contact Login.gov. Staging uses its
+separately authorized signer.
+
+1. Record a successful login with the old pair. Have the Partner Portal
+   administrator register the replacement **public** certificate while keeping
+   the old one registered. Keep both signed manifest/key pairs for rollback.
+2. Stop the owned launcher. Install the candidate as `config.jws` and update
+   `LOGIN_GOV_PRIVATE_KEY_FILE` in its private `local.env`. If the local scenario
+   marker exists, archive it with the previous pair: it binds the old manifest
+   hash. Start the same project with [the real launcher](demo-v2-scenarios.md#human-assisted-actual-logingov-profile)
+   so it can issue a marker for the new manifest. Keep the same agency
+   derivation keys and databases.
+3. Sign in again with human MFA and check that the same agency request and
+   grant are available. Test rollback with the old pair while both certificates
+   remain registered, then restore and reverify the replacement pair.
+4. The administrator can retire the old certificate after the replacement and
+   rollback checks pass. Record rejection of a fresh old-key sign-in and
+   success with the new key. Record only timestamps, sanitized outcomes and
+   approved certificate fingerprints.
+
+The mock suite tests provider signing-key rollover. The offline preparation
+test verifies a matching replacement pair and rejects mismatches and reuse.
+Neither exercise establishes Partner Portal overlap or retirement.
 
 Discovery, token or signing failures leave no session and show a sanitized retry
 path. Restore the prior matching key/certificate pair to roll back client

@@ -155,3 +155,23 @@ func TestLoginGovFixtureLoadsOnlyPublicClientKey(t *testing.T) {
 		t.Fatal("missing public key loaded")
 	}
 }
+func TestSyntheticBinaryRequiresExplicitLocalOptIn(t *testing.T) {
+	good := map[string]string{"CAX_MODE": "local", "CAX_ALLOW_FIXTURE": "true", "CAX_SYNTHETIC_PROFILE": "synthetic-validated-v1", "FIXTURE_ISSUER": "http://127.0.0.1:35089/synthetic", "FIXTURE_REDIRECT_URI": "http://gateway.localhost:35081/auth/synthetic/callback"}
+	if o, _, err := loadOptions(environment(good)); err != nil || o.SyntheticProfile != "synthetic-validated-v1" {
+		t.Fatal("explicit synthetic rejected", err)
+	}
+	for _, key := range []string{"CAX_MODE", "CAX_ALLOW_FIXTURE"} {
+		bad := map[string]string{}
+		for k, v := range good {
+			bad[k] = v
+		}
+		delete(bad, key)
+		if _, _, err := loadOptions(environment(bad)); err == nil {
+			t.Fatal("implicit synthetic admitted")
+		}
+	}
+	good["CAX_MODE"] = "staging"
+	if _, _, err := loadOptions(environment(good)); err == nil {
+		t.Fatal("staging synthetic admitted")
+	}
+}

@@ -1,0 +1,2 @@
+169 unique criteria and MVP gates mapped to scoped evidence.
+169 rows preserve every non-status field against f70373c; current source is LF; 104 original MVP gate/roadmap entries.

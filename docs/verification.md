@@ -1,5 +1,7 @@
 # Verification evidence — October 31, 2026
 
+**Current hosted result:** [run 41418166787](https://github.com/tauliang/cax/actions/runs/41418166787) passed every workflow step on `956798e`; a later run failed the timed journey, and the latest [run 41427131920](https://github.com/tauliang/cax/actions/runs/41427131920) timed out in reviewer multi-tab on `58e3565` before reaching timed. The [scoped evidence](evidence/enrichment/E13.3.md) records each outcome, the local test-only correction, pending rerun and unverified standard registry build. Older hosted/billing statements below describe their historical dates.
+
 Branch: `feat/mvp`. This report covers the local synthetic implementation. No
 real ID.me application credentials, authorized accounts, or private staging
 environment were available. Those acceptance items remain open.
@@ -214,3 +216,93 @@ coverage, frontend **44 tests** with all four coverage measures above 90%, and
 [live evidence](evidence/2026-10-31/logingov-live-prelogin.json). Actual
 repeat-login continuity, a second real sandbox account, key retirement, human
 screen-reader review and private staging remain open. ID.me was not contacted.
+
+## Integrated enrichment verification
+
+The [169-row criterion index](superpowers/plans/2026-10-31-demo-v2-requirements.csv)
+links each criterion to its story and evidence status. The
+[enrichment acceptance map](enrichment-acceptance.md) records the distinction
+between local fixtures and actual provider, independent human, hosted CI and
+private deployment evidence. Do not promote a combined criterion when one of
+its required parts is missing.
+
+`python3 scripts/journeys.py` creates a separate private local fixture for each
+mutation-bearing native journey, with distinct groups for the reviewer, timed
+grants, synthetic verification and event suites. It stops only processes it
+started and retains private state for diagnosis. Its `--only` option selects a
+subset for debugging; a subset is not a full-suite pass. The legacy-v3 journey
+requires a separately owned populated fixture. The local route-mock desktop and
+mobile suites and the opt-in human-operated Login.gov procedure are separate.
+Browser traces, screenshots and videos are disabled in these journeys; do not
+publish private fixture directories or browser error artifacts.
+
+For local fixture performance, `go run ./tests/performance` uses loopback-only
+origins, synthetic session cookies and catalog bundle selections. Use the
+`--setup-only` check first, then a fresh fixture and the default ten-minute warm
+phase; `--uncached-duration` is an additional phase. `scripts/performance-governance.py`
+checks signed local fixture metadata before exercising synthetic agency grant
+operations. Its counts and the workload JSON are aggregate measurements, not
+real people or live-provider evidence. Sampled process RSS is not continuous peak
+RSS; database, provider, browser/load tool and other host processes must be
+reported separately. A successful local workflow does not establish hosted CI.
+
+For the expanded workload counters, start a fresh signed local fixture with
+`CAX_PERFORMANCE_METRICS=true` and lifecycle events enabled (for the native
+launcher, `CAX_SCENARIO_PROJECT` enables that local profile). Pass the signed
+CAX internal HTTPS origin with `--metrics-origin` and that owned fixture's
+private keys directory with `--metrics-keys-dir`. CAX refuses this opt-in for
+staging or a non-loopback upstream issuer. The endpoint exists only on the
+internal mTLS listener and requires the local operator certificate; it is not
+on the citizen origin. It reports only public service labels and aggregate
+cache hits, cache misses, singleflight fetch executions and attempted agency
+status HTTP calls. A lookup retry can increase these counts without producing a
+separate browser response; they are not counts of people. Phase snapshots bracket
+the load and drain, and the report retains the actual before/after values.
+
+Measured runs require these metrics by default. `--allow-unmeasured-metrics` is
+an explicit incomplete experiment mode for short fixture checks; it is labeled in
+the report and the strict release validator rejects it. `--setup-only` does not
+require the metrics endpoint because it does not claim a workload result.
+
+For a reproducible native fixture run, choose a **new** private canonical
+`run_dir`, an unused local base port and PostgreSQL port, then start the owned
+fixture with `CAX_LOCAL_DIR="$run_dir/fixture"`, `CAX_LOCAL_BASE_PORT` and
+`CAX_PG_PORT` set, plus `CAX_PROVIDER=logingov`,
+`CAX_SCENARIO_PROJECT=performance` and `CAX_PERFORMANCE_METRICS=true`, then run
+`bash scripts/dev.sh` in its own terminal. The fixture must report ready before
+starting load. Its CAX internal metrics port is
+base port plus 1360. For example, with a fresh fixture on base 41080, first use
+the fixture's private operator wrapper to seed the four synthetic active grants,
+then record application PIDs and a process-boundary metadata file:
+
+```sh
+for a in a b c d; do "$run_dir/fixture/democtl" --agency "agency-$a" enroll --person person-a --state active; done
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); app={"cax","gateway","agency-a","agency-b","agency-c","agency-d"}; print(json.dumps({"environment":{"app_processes":{p["name"]:p["pid"] for p in d["processes"] if p["name"] in app},"excluded_processes":{p["name"]:p["pid"] for p in d["processes"] if p["name"] in {"postgres","fixture-idp"}}}}))' "$run_dir/fixture/ready.json" > "$run_dir/metadata.json"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); names={"cax","gateway","agency-a","agency-b","agency-c","agency-d"}; print(",".join(str(p["pid"]) for p in d["processes"] if p["name"] in names))' "$run_dir/fixture/ready.json" > "$run_dir/app-pids.txt"
+go build -o "$run_dir/performance" ./tests/performance
+sh -c 'echo $$ > "$1"; shift; exec "$@"' sh "$run_dir/load.pid" "$run_dir/performance" \
+  -base-url http://cax.localhost:41080 \
+  -metrics-origin https://cax.localhost:42440 \
+  -metrics-keys-dir "$run_dir/fixture/keys" -duration 601s \
+  -uncached-duration 60s -sessions 200 -rps 20 -idle 10s \
+  -pid-file "$run_dir/app-pids.txt" -output "$run_dir/workload.json" &
+load_pid=$!
+```
+
+Once `load.pid` exists, start `scripts/sample-performance.py --root
+"$run_dir/fixture" --load-pid-file "$run_dir/load.pid" --samples
+"$run_dir/processes.jsonl" --overhead "$run_dir/overhead.jsonl"`; it samples
+until stopped, and signals no observed process. During the warm phase, run
+`scripts/performance-governance.py --root "$run_dir/fixture" --output
+"$run_dir/governance.json"` after the warm-phase message appears. Stop the sampler process you started
+after `wait "$load_pid"`, then run:
+
+```sh
+python3 scripts/validate-performance.py --report "$run_dir/workload.json" --output "$run_dir/assessment.json"
+python3 scripts/performance-audit.py --report "$run_dir/workload.json" --database-env "$run_dir/fixture/database.env" --output "$run_dir/decisions.json"
+python3 scripts/summarize-performance.py --report "$run_dir/workload.json" --metadata "$run_dir/metadata.json" --samples "$run_dir/processes.jsonl" --overhead "$run_dir/overhead.jsonl" --output "$run_dir/resources.json"
+```
+
+ The output directories are private; publish only reviewed aggregate and
+sanitized evidence. The sampler and governance driver themselves, other projects
+and desktop activity are additional host overhead unless separately measured.

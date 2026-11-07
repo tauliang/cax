@@ -1,0 +1,5 @@
+--- FAIL: TestDeliveryMTLSRetryPersistentAndSlowCallbackBusinessLiveness (0.17s)
+    delivery_test.go:277: idle follower returned for polling instead of waiting on DB leadership
+FAIL
+FAIL	github.com/tauliang/cax/internal/agency	1.312s
+FAIL

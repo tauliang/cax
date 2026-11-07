@@ -25,15 +25,14 @@ def main():
             key, value = words[0].split('=', 1)
             values[key] = value
     report = json.loads(Path(args.report).read_text())
-    resources = {item['label']: item['at'] for item in report['resources']}
-    result = {'method': 'agency-local persisted status decision counts; cache hits inferred from two selected services per successful dashboard', 'phases': []}
-    start = resources['setup_end']
+    result = {'method': 'agency-local persisted status decision counts; cache/coalescing not inferred', 'phases': []}
     for phase in report['phases']:
-        end = resources[phase['name'] + '_end']
+        start = phase['started_at']
+        end = phase['ended_at']
         for value in (start, end):
             datetime.fromisoformat(value.replace('Z', '+00:00'))
         counts = {}
-        for suffix in ('A', 'B'):
+        for suffix in ('A', 'B', 'C', 'D'):
             url = urlparse(values['CAX_AGENCY_' + suffix + '_DSN'])
             if url.scheme not in ('postgres', 'postgresql') or url.hostname != '127.0.0.1':
                 raise SystemExit('Only local synthetic databases are allowed')
@@ -46,10 +45,7 @@ def main():
                 raise SystemExit('Agency aggregate query failed; no database diagnostics exported')
             counts['agency-' + suffix.lower()] = int(process.stdout.strip())
         total = sum(counts.values())
-        opportunities = phase['successes'] * 2
-        result['phases'].append({'name': phase['name'], 'agency_status_decisions': counts, 'total_agency_status_calls': total,
-                                 'cache_or_coalescing_hits_inferred': opportunities - total, 'selected_service_opportunities': opportunities})
-        start = end
+        result['phases'].append({'name': phase['name'], 'agency_status_decisions': counts, 'total_persisted_status_decisions': total, 'persisted_decisions_per_second': {k: v / phase['elapsed_seconds'] for k, v in counts.items()} })
     with open(args.output, 'x') as output:
         json.dump(result, output, indent=2)
     print('Saved aggregate-only agency call/cache accounting.')

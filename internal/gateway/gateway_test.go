@@ -261,3 +261,24 @@ func decode(t *testing.T, w *httptest.ResponseRecorder, value any) {
 	t.Helper()
 	check(t, json.Unmarshal(w.Body.Bytes(), value))
 }
+
+func TestRedeemResponseKeepsEvidenceGatewayPrivate(t *testing.T) {
+	f := setup(t)
+	f.p.identity.Assurance = federation.Assurance{IAL: 2, AAL: 2, FAL: 2, Provenance: "private-issuer", MappingVersion: "private-mapping", AuthTime: &f.now, VerifiedAt: &f.now}
+	req := complete(t, f, "portal-state", "flow-cookie")
+	w := f.call(t, "cax", "POST", "/internal/v1/redeem", req)
+	wantStatus(t, w, 200)
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(w.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if len(payload) != 2 || payload["context_handle"] == nil || payload["expires_at"] == nil {
+		t.Fatalf("private evidence in redeem response: %s", w.Body.String())
+	}
+	var session federation.GatewaySession
+	decode(t, w, &session)
+	assertion := issue(t, f, session, "agency-a")
+	if assertion.Assurance.Provenance != "private-issuer" || assertion.Assurance.MappingVersion != "private-mapping" || assertion.Assurance.VerifiedAt == nil || !assertion.Assurance.VerifiedAt.Equal(f.now) {
+		t.Fatal("evidence missing from agency-encrypted assertion")
+	}
+}

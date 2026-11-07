@@ -8,7 +8,7 @@ export default function Confirmation({ service, action, onCancel, onConfirm }: {
     if (typeof element.showModal === 'function') element.showModal();
     else element.setAttribute('open', '');
     cancel.current!.focus();
-    return () => { previous.focus(); };
+    return () => { if (typeof element.close === 'function' && element.open) element.close(); if (previous.isConnected) previous.focus(); };
   }, []);
   return <dialog ref={dialog} aria-labelledby="confirm-title" aria-describedby="confirm-description" onCancel={event => { event.preventDefault(); onCancel(); }}>
     <p className="eyebrow">SEPARATE TRANSACTION PERMISSION</p><h2 id="confirm-title">Confirm {action === 'launch' ? 'launch' : 'request access'}</h2>

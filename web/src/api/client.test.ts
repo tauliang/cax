@@ -14,3 +14,8 @@ it('bounds a stalled HTTP operation without automatically resubmitting it', asyn
   expect(await result).toMatchObject({ name: 'AbortError' });
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+it('retains only an opaque verification handle from a safe assurance error', async () => {
+ const result=await api(async()=>new Response(JSON.stringify({code:'assurance_required',verification_handle:'h'.repeat(43),subject:'must-not-copy'}),{status:403}),'/api/services/retirement/launch').catch(cause=>cause);
+ expect(result).toMatchObject({verificationHandle:'h'.repeat(43)});
+ expect(result).not.toHaveProperty('subject');
+});

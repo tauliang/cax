@@ -1,0 +1,3 @@
+ok  	github.com/tauliang/cax/cmd/mock-agency	4.988s
+ok  	github.com/tauliang/cax/internal/transient	1.443s
+ok  	github.com/tauliang/cax/internal/portal	6.034s

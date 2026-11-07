@@ -1,0 +1,15 @@
+test_role_environments_do_not_distribute_other_service_credentials (test_supervisor.OwnershipTests.test_role_environments_do_not_distribute_other_service_credentials) ... ERROR
+
+======================================================================
+ERROR: test_role_environments_do_not_distribute_other_service_credentials (test_supervisor.OwnershipTests.test_role_environments_do_not_distribute_other_service_credentials)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 40, in test_role_environments_do_not_distribute_other_service_credentials
+    agency = m.service_env(values, 'agency-a')
+             ^^^^^^^^^^^^^
+AttributeError: module 'supervisor' has no attribute 'service_env'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

@@ -1,0 +1,96 @@
+# Versioned local scenarios
+
+These commands operate on explicitly owned local state. Every scenario requires a purpose-bound signed project marker, the operator mTLS identity and the selected agency's operator token. The internal agency handler is absent from citizen routes and rejects staging. Ordinary fixture enrollment and scenario enrollment are denied for actual Login.gov profiles.
+
+| Name | Explicit actions | Scope |
+| --- | --- | --- |
+| `five-bundle-consent@1` | `prepare-fixture --person person-a` (or `person-b`) | Creates only a known fixture account in the selected agency, initially unconnected. Consent and applicant requests still use the browser. |
+| `governance@1` | `approve`, `deny`, `request_information` | Existing owned request, current version and stable idempotency key; same agency reviewer decision engine. |
+| `timed-grants@1` | `advance --seconds 601`; `advance --seconds 0` restores | Fixture agency business-clock offset, bounded to 0–86400 seconds. Security time, signatures, leases, provider claims and system time stay unchanged. |
+| `stronger-fixture@1` | `select --fixture-issuer http://127.0.0.1:PORT/synthetic` | Acknowledges the exact signed synthetic issuer; select the labeled scenario in that issuer's UI. No claim upgrade of an existing session. |
+| `events@1` | `hold`, `replay`, `restore` | Selected agency delivery transport; hold returns failure, replay sends the identical signed event within the original deadline. Injected counters are separate from actual CAX acknowledgements. |
+| `partial-failure@1` | `fail`, `restore` | Selected fixture agency federation endpoint returns 503; other agencies continue. |
+
+`plan`/`dry-run` and `inspect`/`status` return fixed sanitized fields, without subjects, tokens, evidence or credentials. Applying a scenario requires the separate `apply` verb. These controls are process-local; stopping the service clears its injected clock and transport faults, while persisted agency decisions remain in its database.
+
+## Unattended fixture exercise
+
+Run from the repository with PostgreSQL tools, Go, Node, Docker and a Playwright browser installed. Choose unused port ranges and new canonical roots; `/private/tmp` avoids the macOS `/tmp` symlink. Both commands create new keys and credentials, build private binaries and both UIs before serving, exercise the six scenarios in a browser, prove unrelated process/volume sentinels unchanged, stop owned resources and explicitly destroy their synthetic project. Evidence stays in a separate private directory. No provider requests or human MFA occur.
+
+```sh
+PLAYWRIGHT_CHANNEL=chrome python3 scripts/scenario-fixture.py \
+  --mode native --root /private/tmp/cax-scenario-native \
+  --project cax-scenario-native --base 55080 --pgport 59439 \
+  --evidence /private/tmp/cax-scenario-native-evidence --exercise-reset
+
+PLAYWRIGHT_CHANNEL=chrome python3 scripts/scenario-fixture.py \
+  --mode compose --root "$PWD/var-scenario-compose" \
+  --project cax-scenario-compose --base 57080 \
+  --evidence /private/tmp/cax-scenario-compose-evidence \
+  --fixture-artifacts --exercise-reset
+```
+
+The explicit `--fixture-artifacts` option builds current-source Linux binaries for Docker's reported architecture and both UIs in private state, then uses a default-deny artifact-only context and a nonroot scratch image. It is restricted to verified local fixtures, records toolchain/artifact hashes, and never includes configuration, credentials or source. Internal mTLS uses mounted pinned roots; the fixture upstream uses local HTTP, so this mode does not need a system CA bundle. It cannot be used for actual providers or staging. Omit the option to use the standard pinned multi-stage Dockerfile. The recorded standard build was blocked fetching registry metadata; its digest validity and successful build remain unverified.
+
+## Interactive native operations
+
+```sh
+CAX_LOCAL_DIR=/private/tmp/cax-scenario-manual \
+CAX_LOCAL_BASE_PORT=55080 CAX_PG_PORT=59439 \
+CAX_PROVIDER=synthetic CAX_SYNTHETIC_PROFILE=synthetic-validated-v1 \
+CAX_SCENARIO_PROJECT=cax-scenario-manual bash scripts/dev.sh
+```
+
+Keep the launcher in the foreground. In another terminal:
+
+```sh
+/private/tmp/cax-scenario-manual/democtl --agency agency-a scenario dry-run --name governance@1
+/private/tmp/cax-scenario-manual/democtl --agency agency-a scenario inspect
+/private/tmp/cax-scenario-manual/democtl --agency agency-a scenario apply \
+  --name events@1 --action hold
+/private/tmp/cax-scenario-manual/democtl --agency agency-a scenario apply \
+  --name events@1 --action restore
+```
+
+For an approval, use the existing applicant request ID and current version, `--name governance@1 --action approve --request-id REQUEST --expected-version VERSION --idempotency-key STABLE_KEY`. Optional `--starts-at`, `--expires-at` and `--review-due-at` use UTC Z timestamps. Never derive a real subject from email. The wrapper loads only operator configuration and credentials, not provider keys or database DSNs. `CAX_DEMOCTL` selects this owned wrapper for browser suites; shared `bin/democtl` is not rebuilt.
+
+Ctrl-C stops only the acquired children and foreground PostgreSQL. Existing signed state, keys, database and credentials are preserved by ordinary startup. A second launcher refuses a running or unresolved database before building. Unknown roots and symlinks are rejected. The local reset command is explicit and authenticated:
+
+```sh
+python3 scripts/scenario-local.py inspect --root /private/tmp/cax-scenario-manual
+python3 scripts/scenario-local.py destroy --root /private/tmp/cax-scenario-manual \
+  --confirm cax-scenario-manual
+```
+
+`reset` and `destroy` have the same destructive effect: remove this stopped synthetic project's entire private root, including its database and keys. There is no implicit reset, actual-provider reset or unknown-project adoption. Running projects, wrong confirmations and unresolved ownership are refused and retained.
+
+## Compose operations and legacy migration
+
+Set `CAX_COMPOSE_DIR="$PWD/var-scenario-compose"`, `CAX_COMPOSE_PROJECT=cax-scenario-compose` and `CAX_COMPOSE_BASE_PORT=57080`. `bash scripts/compose-local.sh up --fixture-artifacts` creates a managed project. `plan`, `inspect`, `status` and `config` are sanitized; `config` exposes topology only. Use the generated private `democtl` wrapper for operator commands. `down` now stops containers and preserves all state; `destroy --confirm cax-scenario-compose` removes verified stopped containers, one-offs, network, volume, project images and root. The shared PostgreSQL image is never removed. Any foreign resource, bind mount, volume user, label/ID mismatch or unknown image prevents destruction.
+
+Unsigned pre-T14 `.compose-ready` state is deliberately not adopted. Ordinary managed `up` gives guidance to use explicit `legacy-inspect`, `legacy-up` or `legacy-stop`. These commands independently verify signed local fixture metadata and exact legacy project/resources/mounts; they preserve database volumes and keys, do not create a scenario marker, and offer no reset/destroy authority. `legacy-up --fixture-artifacts` is a build-only fixture exception using the same verification; it builds current code and enables ordinary compatible application migrations. It does not enable scenarios or adopt resources. A managed marker prevents using the legacy path. The reserved T01 legacy project's actual populated-volume upgrade proof belongs to T15 and was not run for this story.
+
+## Human-assisted actual Login.gov profile
+
+Only a human/root operator may run this against an already registered, signed private profile. The script neither reads a settings file nor provisions provider accounts, guesses subjects, changes provider keys or automates a browser/MFA. Stop the existing launcher first; select its verified canonical root and ports.
+
+```sh
+python3 scripts/scenario-real.py --root /ABSOLUTE/EXISTING/PRIVATE/ROOT \
+  --project EXPLICIT_PROJECT --base UNUSED_BASE --pgport OWNED_PG_PORT \
+  --evidence /ABSOLUTE/SEPARATE/NEW/actual-observations.json \
+  --allow-local-agency-controls
+```
+
+The script requires the registered Login.gov sandbox private-key-JWT/certificate metadata. It starts the existing profile with private build outputs, displays the login URL and waits for human sign-in/MFA. Evidence begins **pending** and is never automatically marked passed. Only explicit agency decisions on already owned requests and event delivery faults are allowed. Fixture enrollment/identity, assurance/issuer selection, business-clock and partial-agency controls are rejected. Token/TLS/claim validation, provider account state and cryptographic time retain their normal rules.
+
+Record human login/MFA, explicit owned request/reviewer decision, actual control rejection, logout/relogin and an independently authorized second user's isolation in separate evidence. Only one actual account is currently available, so the second-account gate remains open. The implementation and synthetic runs do not satisfy these actual-provider gates. See [criterion evidence](evidence/enrichment/E13.2.md).
+
+After the browser returns from MFA, select **Retirement Services Demo** in
+**Explore services**, then choose **Allow selected status checks**. In **My
+Services**, choose **Request access to Retirement Services Demo** and **Confirm
+request access**. Record the pending status. The owning agency reviewer uses
+its separate reviewer origin to approve the synthetic request; the applicant
+then refreshes status and confirms launch. Keep any private references in the
+owned test directory and publish only the sanitized outcomes. The
+[signed-out real sandbox record](evidence/enrichment/E13.2/pr60-real-prelogin.md)
+does not cover these signed-in steps.

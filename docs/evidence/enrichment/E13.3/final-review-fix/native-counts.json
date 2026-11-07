@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-11-02",
+  "source_commit": "e94fcabacb13834e21337417e64689b2990b6f18",
+  "later_test_only_commit": "f2aa547cc27cc74829ff16b5d9c1790a445aa8ce",
+  "later_delta": [
+    "agency-web/src/App.test.tsx"
+  ],
+  "groups": 25,
+  "counts": {
+    "expected": 34,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "provider_scope": "local ID.me-profile, Login.gov-profile and synthetic fixtures; no actual provider"
+}

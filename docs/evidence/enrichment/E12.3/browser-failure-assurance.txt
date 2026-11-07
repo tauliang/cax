@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+(node:61340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery (11.7s)
+
+
+  1) [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Demonstration resource' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Demonstration resource' }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Demonstration resource' })
+
+
+      21 |  async function refresh(p=page){await p.goto(portal+'/my-services');const r=p.waitForResponse(r=>r.url().endsWith('/api/my-services'));await p.getByRole('button',{name:'Refresh statuses',exact:true}).click();await r}
+      22 |  async function approve(duration?:number){await refresh();await page.getByRole('button',{name:'Request access to Retirement Services Demo'}).click();const response=page.waitForResponse(r=>r.url().endsWith('/api/services/retirement/requests')&&r.request().method()==='POST');await page.getByRole('button',{name:'Confirm request access'}).click();const id=(await(await response).json()).id;const start=Date.now()-1000,end=Date.now()+(duration??120000);const status=await review.evaluate(async({id,start,end,key})=>{const s=await(await fetch('/api/reviewer/session')).json();return(await fetch(`/api/reviewer/v2/requests/${id}/decision`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':s.csrf},body:JSON.stringify({decision:'approve',prompt:'',expected_version:1,idempotency_key:key,schedule:{starts_at:new Date(start).toISOString(),expires_at:new Date(end).toISOString(),review_due_at:new Date(end-1000).toISOString()}})})).status},{id,start,end,key:randomUUID()});expect(status).toBe(200);return end}
+    > 23 |  async function launch(p:Page){await p.getByRole('button',{name:'Open Retirement Services Demo'}).click();await p.getByRole('button',{name:'Confirm launch'}).click();await expect(p.getByRole('heading',{name:'Demonstration resource'})).toBeVisible()}
+         |                                                                                                                                                                                                                                            ^
+      24 |  async function normal(){const r=await page.request.get(portal+'/api/my-services');expect(r.status()).toBe(200);const data=await r.json();normalBodies.push(JSON.stringify(data));return data}
+      25 |  // Restart only A before opening resources; its persistent grant database survives.
+      26 |  await control('hold-delivery');await reviewLogin();await approve();
+        at launch (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/failure-recovery.spec.ts:23:236)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/failure-recovery.spec.ts:33:81
+
+    Error Context: test-results/failure/failure-recovery-lost-even-d100a-start-and-measured-recovery-owned-synthetic-failure/error-context.md
+
+  1 failed
+    [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery

@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/tauliang/cax/internal/idme"
 	"github.com/tauliang/cax/internal/logingov"
 	"github.com/tauliang/cax/internal/runtimeapp"
+	"github.com/tauliang/cax/internal/synthetic"
 	"github.com/tauliang/cax/internal/transport"
 	"github.com/tauliang/cax/internal/trust"
 )
@@ -59,11 +61,15 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 		if err != nil {
 			return nil, errors.New("gateway runtime: agency derivation key unavailable")
 		}
-		agencies[agency.ID] = gateway.Agency{ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation}
+		agencies[agency.ID] = gateway.Agency{LifecycleEvents: slices.Contains(m.FederationCapabilities, "lifecycle_events_v1"), MinIAL: agency.MinIAL, MinAAL: agency.MinAAL, MinFAL: agency.MinFAL, ActionRequirements: agency.ActionRequirements, ServiceID: agency.ServiceID, Encryption: encryption, Derivation: derivation, InformationResponse: slices.Contains(m.FederationCapabilities, "information_response_v1")}
 	}
 	allow := getenv("CAX_ALLOW_FIXTURE")
 	if allow != "" && allow != "true" && allow != "false" {
 		return nil, errors.New("gateway runtime: fixture opt-in must be explicit")
+	}
+	profile := getenv("CAX_SYNTHETIC_PROFILE")
+	if m.CSPID != "synthetic" && (profile != "" || m.SyntheticProfile != "" || m.SyntheticIssuer != "") {
+		return nil, errors.New("gateway runtime: synthetic controls forbidden")
 	}
 	var provider gateway.Client
 	if m.CSPID == "logingov" {
@@ -80,7 +86,16 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 			return nil, errors.New("gateway runtime: Login.gov configuration or discovery unavailable")
 		}
 		provider = adapter
-	} else {
+	} else if m.CSPID == "synthetic" {
+		if profile != m.SyntheticProfile || !config.ValidSynthetic(m.Mode, m.SyntheticIssuer, profile, allow == "true") {
+			return nil, errors.New("gateway runtime: invalid synthetic profile")
+		}
+		adapter, err := synthetic.New(ctx, config.Config{Mode: m.Mode, PublicURL: m.PortalURL, GatewayURL: m.GatewayPublicURL, Issuer: m.SyntheticIssuer, SyntheticProfile: profile, ClientID: getenv("IDME_CLIENT_ID"), ClientSecret: getenv("IDME_CLIENT_SECRET"), Scope: getenv("IDME_SCOPE"), AllowFixture: allow == "true"})
+		if err != nil {
+			return nil, errors.New("gateway runtime: synthetic discovery unavailable")
+		}
+		provider = adapter
+	} else if m.CSPID == "idme" {
 		upstream := config.Config{Mode: m.Mode, PublicURL: m.PortalURL, GatewayURL: m.GatewayPublicURL, Issuer: m.IDMEIssuer, ClientID: getenv("IDME_CLIENT_ID"), ClientSecret: getenv("IDME_CLIENT_SECRET"), Scope: getenv("IDME_SCOPE"), AllowFixture: allow == "true"}
 		if err := config.Validate(upstream); err != nil {
 			return nil, errors.New("gateway runtime: invalid ID.me configuration")
@@ -90,8 +105,10 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 			return nil, errors.New("gateway runtime: provider discovery unavailable")
 		}
 		provider = adapter
+	} else {
+		return nil, errors.New("gateway runtime: unsupported provider")
 	}
-	service, err := gateway.New(gateway.Options{CSPID: m.CSPID, Client: provider, Keys: keys, CAXSigning: caxSigning, Agencies: agencies, PortalURL: m.PortalURL, PublicURL: m.GatewayPublicURL})
+	service, err := gateway.New(gateway.Options{MetadataExpiresAt: m.ExpiresAt, VerificationContinuation: slices.Contains(m.FederationCapabilities, "verification_continuation_v1"), CSPID: m.CSPID, Client: provider, Keys: keys, CAXSigning: caxSigning, Agencies: agencies, PortalURL: m.PortalURL, PublicURL: m.GatewayPublicURL})
 	if err != nil {
 		return nil, errors.New("gateway runtime: invalid service configuration")
 	}

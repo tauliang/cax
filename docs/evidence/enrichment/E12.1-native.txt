@@ -1,0 +1,15 @@
+E12.1 review fix round 1: fresh owned synthetic UTC-host native proof.
+TZ=UTC explicitly propagated into each env-isolated native service by temporary dev.sh wrapper; no repository startup script changes.
+State: /private/tmp/cax-t10-fix1-native; public base36080, PostgreSQL58432.
+Command from web/: source owned local.env/database.env; CAX_TEST_PROVIDER=synthetic PLAYWRIGHT_CHANNEL=chrome npx playwright test --config playwright.events.config.ts
+Exit: 0; trace/screenshot/video OFF; real local gateway/agency mTLS/PostgreSQL.
+
+Running 1 test using 1 worker
+
+(node:45579) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [events-native] › e2e/events.spec.ts:10:1 › native explicit consent creates private subscriptions and atomic workflow events; withdrawal/logout retire mappings (905ms)
+
+  1 passed (1.7s)
+
+No source changes after this native run. Actual Login.gov/manual/T11-processing gates remain open.

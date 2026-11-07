@@ -1,6 +1,6 @@
 # Security and data boundaries
 
-This is a single-instance, private demonstration with two synthetic agencies.
+This is a single-instance, private demonstration with up to four synthetic agencies.
 Provider fixtures establish no real identity assurance. Unknown evidence stays
 unknown; a successful sign-in never establishes benefit eligibility.
 
@@ -9,7 +9,7 @@ unknown; a successful sign-in never establishes benefit eligibility.
 | Surface | Permitted data | Retention and controls |
 |---|---|---|
 | Gateway RAM | verified issuer/subject, minimal assurance, opaque root handle, pending OIDC verifier | bounded10,000-entry stores; login5min; session15min idle/60min absolute; no snapshots |
-| CAX RAM | opaque context, CSRF, selected services, consent generation, minimal statuses/request references | session15min idle/60min absolute; consent bounded by session; cache<=120sec; disconnect/logout invalidates generation |
+| CAX RAM | opaque context, CSRF, session bundle/manual selections, per-service consent bindings and tombstones, data revisions, minimal statuses and opaque retry metadata | session15min idle/60min absolute; consent bounded by session; cache<=120sec; disconnect retires only its service generation; logout retires the session epoch |
 | Agency database | its pairwise subject/account, requests, grants, local decision/audit | durable synthetic records; separate database/role per agency; explicit operator reset/migration |
 | Agency RAM | replay JTIs, one-use launches, local sessions and parent session handles | assertion<=60sec; launch30sec; local session15min idle/60min absolute; current root/grant checked for every protected resource |
 | Browser | opaque HttpOnly host-only cookies; transient React state | no localStorage/sessionStorage/IndexedDB/service worker; no-store private HTML/API; history may contain brief opaque OIDC/handoff codes, never identity assertions/tokens |

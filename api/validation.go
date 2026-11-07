@@ -44,3 +44,11 @@ func (v *Validator) Check(schema string, data []byte) error {
 	}
 	return nil
 }
+
+func NewEventsValidator() (*Validator, error) {
+	doc, err := load("events.yaml")
+	if err != nil {
+		return nil, err
+	}
+	return &Validator{doc: doc}, nil
+}

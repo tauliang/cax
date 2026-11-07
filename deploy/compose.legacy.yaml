@@ -1,0 +1,31 @@
+# Explicit compatibility only: no scenario marker or managed ownership claims.
+services:
+  cax:
+    labels: !override {org.cax.local.state: '${CAX_COMPOSE_DIR}'}
+  postgres:
+    labels: !reset {}
+  fixture:
+    labels: !reset {}
+  gateway:
+    labels: !reset {}
+  agency-a:
+    labels: !reset {}
+    environment: {CAX_LOCAL_PROJECT_FILE: ''}
+  agency-b:
+    labels: !reset {}
+    environment: {CAX_LOCAL_PROJECT_FILE: ''}
+  agency-c:
+    labels: !reset {}
+    environment: {CAX_LOCAL_PROJECT_FILE: ''}
+  agency-d:
+    labels: !reset {}
+    environment: {CAX_LOCAL_PROJECT_FILE: ''}
+  operator:
+    labels: !reset {}
+    environment: {CAX_LOCAL_PROJECT_FILE: ''}
+networks:
+  local:
+    labels: !reset {}
+volumes:
+  postgres:
+    labels: !reset {}

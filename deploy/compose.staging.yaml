@@ -85,5 +85,6 @@ services:
 networks:
   private:
     # Restrict ingress and egress with the deployment platform. Gateway must
-    # reach only approved ID.me sandbox DNS/TLS endpoints; agencies their own DB.
+    # reach only its approved identity sandbox DNS/TLS endpoints; agencies
+    # may reach only their own database.
     internal: true

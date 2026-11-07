@@ -31,6 +31,9 @@ func subject(settings runtimeapp.Settings, agencyID, explicit, person string) (s
 	}
 	if person != "" {
 		issuer := settings.Manifest.IDMEIssuer
+		if settings.Manifest.CSPID == "synthetic" {
+			issuer = settings.Manifest.SyntheticIssuer
+		}
 		if settings.Manifest.Upstream != nil {
 			issuer = settings.Manifest.Upstream.Issuer
 		}
@@ -81,6 +84,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		return 2
 	}
 	operation := remaining[0]
+	if operation == "scenario" {
+		return runScenario(ctx, *agencyID, remaining[1:], getenv, out, errOut)
+	}
 	if operation != "enroll" && operation != "review" && operation != "grant" && operation != "migrate" && operation != "subject" && operation != "inspect" {
 		fmt.Fprintln(errOut, "Unknown operator operation.")
 		return 2
@@ -88,6 +94,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	flags := flag.NewFlagSet(operation, flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	var explicit, person, state, requestID, decision, oldSubject, newSubject string
+	var idempotencyKey, startsAt, expiresAt, reviewDueAt string
+	var expectedVersion int64
 	operator := flags.String("operator", "demo-operator", "operator audit label")
 	switch operation {
 	case "enroll", "grant", "subject", "inspect":
@@ -103,9 +111,19 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 	case "review":
 		flags.StringVar(&requestID, "request-id", "", "opaque agency request ID")
 		flags.StringVar(&decision, "decision", "", "approve or deny")
+		flags.StringVar(&startsAt, "starts-at", "", "explicit approval activation, UTC Z microseconds")
+		flags.StringVar(&expiresAt, "expires-at", "", "explicit approval exclusive expiry, UTC Z microseconds")
+		flags.StringVar(&reviewDueAt, "review-due-at", "", "optional review instant inside approval interval")
+		flags.Int64Var(&expectedVersion, "expected-version", 0, "current request version (required)")
+		flags.StringVar(&idempotencyKey, "idempotency-key", "", "stable retry key (required)")
 	case "migrate":
 		flags.StringVar(&oldSubject, "old-subject", "", "current verified agency subject")
 		flags.StringVar(&newSubject, "new-subject", "", "replacement verified agency subject")
+	}
+	if operation == "grant" {
+		flags.StringVar(&decision, "decision", "", "suspend, resume, revoke or keep; alternative to --state")
+		flags.Int64Var(&expectedVersion, "expected-version", 0, "current grant version (required)")
+		flags.StringVar(&idempotencyKey, "idempotency-key", "", "stable retry key (required)")
 	}
 	if err := flags.Parse(remaining[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -127,6 +145,10 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		fmt.Fprintln(errOut, "Operator configuration rejected.")
 		return 1
 	}
+	if operation == "enroll" && settings.Manifest.Upstream != nil && settings.Manifest.Upstream.Issuer == logingov.SandboxIssuer {
+		fmt.Fprintln(errOut, "Real-provider grants require an owned applicant request and explicit reviewer decision; fixture enrollment is disabled.")
+		return 2
+	}
 	var metadata deployment.Agency
 	for _, a := range settings.Manifest.Agencies {
 		if a.ID == *agencyID {
@@ -144,7 +166,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		fmt.Fprintln(errOut, "Operator credentials are unavailable.")
 		return 1
 	}
-	body := map[string]string{}
+	body := map[string]any{}
 	switch operation {
 	case "enroll", "grant", "subject", "inspect":
 		value, err := subject(settings, *agencyID, explicit, person)
@@ -168,6 +190,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		if operation == "enroll" {
 			allowed = allowed || state == "unconnected" || state == "denied"
 		}
+		if operation == "grant" && decision != "" {
+			allowed = state == "" && (decision == "suspend" || decision == "resume" || decision == "revoke" || decision == "keep")
+		}
 		if !allowed {
 			fmt.Fprintln(errOut, "Unsupported agency grant state.")
 			return 2
@@ -175,15 +200,33 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		body["subject"] = value
 		body["state"] = state
 		if operation == "grant" {
+			if expectedVersion < 1 || !opaque(idempotencyKey, 16, 128) {
+				fmt.Fprintln(errOut, "--expected-version and --idempotency-key are required for grant decisions.")
+				return 2
+			}
+			body["decision"] = decision
+			body["expected_version"] = expectedVersion
+			body["idempotency_key"] = idempotencyKey
 			body["operator"] = *operator
 		}
 	case "review":
-		if !opaque(requestID, 16, 128) || (decision != "approve" && decision != "deny") {
-			fmt.Fprintln(errOut, "A valid request ID and approve or deny decision are required.")
+		if !opaque(requestID, 16, 128) || (decision != "approve" && decision != "deny") || expectedVersion < 1 || !opaque(idempotencyKey, 16, 128) {
+			fmt.Fprintln(errOut, "A valid request ID, approve or deny decision, --expected-version and --idempotency-key are required.")
 			return 2
+		}
+		if startsAt != "" || expiresAt != "" || reviewDueAt != "" {
+			raw, _ := json.Marshal(map[string]string{"starts_at": startsAt, "expires_at": expiresAt, "review_due_at": reviewDueAt})
+			var schedule agency.GrantSchedule
+			if decision != "approve" || json.Unmarshal(raw, &schedule) != nil {
+				fmt.Fprintln(errOut, "Approval schedules require valid UTC Z instants, start before expiry, and review within the interval.")
+				return 2
+			}
+			body["schedule"] = json.RawMessage(raw)
 		}
 		body["request_id"] = requestID
 		body["decision"] = decision
+		body["expected_version"] = expectedVersion
+		body["idempotency_key"] = idempotencyKey
 		body["operator"] = *operator
 	case "migrate":
 		old, errOld := subject(settings, *agencyID, oldSubject, "")
@@ -217,7 +260,14 @@ func run(ctx context.Context, args []string, getenv func(string) string, out, er
 		case 404:
 			fmt.Fprintln(errOut, "Agency record was not found.")
 		case 409:
-			fmt.Fprintln(errOut, "Operation conflicts with the agency's current state.")
+			var current agency.VersionedRequest
+			decoder := json.NewDecoder(io.LimitReader(response.Body, 4097))
+			decoder.DisallowUnknownFields()
+			if operation == "review" && decoder.Decode(&current) == nil && current.ID == requestID && current.Version > 0 && (current.State == "pending" || current.State == "information_required" || current.State == "approved" || current.State == "denied" || current.State == "cancelled") && decoder.Decode(new(any)) == io.EOF {
+				fmt.Fprintf(errOut, "Operation conflicts with the agency's current state: %s, version %d.\n", current.State, current.Version)
+			} else {
+				fmt.Fprintln(errOut, "Operation conflicts with the agency's current state.")
+			}
 		default:
 			fmt.Fprintln(errOut, "Agency operator operation failed.")
 		}

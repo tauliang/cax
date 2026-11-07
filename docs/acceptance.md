@@ -1,5 +1,14 @@
 # Acceptance ledger
 
+This page records the historical 28-story MVP baseline and its 218/245 count;
+it is not the consolidated E9–E13 total. For the current 15 enrichment stories,
+see the [enrichment acceptance ledger](enrichment-acceptance.md), the
+[169-criterion matrix](evidence/enrichment/criterion-matrix.csv), and
+[integrated E13.3 evidence](evidence/enrichment/E13.3.md). Their counts are not
+added to this historical baseline. Actual-provider, independent human, hosted CI
+and private-deployment gates remain open where their records say so; ID.me live
+work remains on hold.
+
 The [roadmap](roadmap.md), eight epics and all 28 [story checklists](stories)
 include the Login.gov integration directly in their acceptance criteria. The
 versioned files and linked GitHub issues are synchronized. Login.gov additions
@@ -23,7 +32,7 @@ accepted on the user's behalf. Dependency/epic checkboxes are not in these total
 |---|---:|---|---|
 | [E1.1](stories/E1.1.md) | 6/11 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | Open criteria: 1, 2, 3, 4, 11 |
 | [E1.2](stories/E1.2.md) | 10/10 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |
-| [E1.3](stories/E1.3.md) | 8/9 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | Open criteria: 4 |
+| [E1.3](stories/E1.3.md) | 9/9 | config, OpenAPI, deployment and command tests; [hosted CI passed](https://github.com/tauliang/cax/actions/runs/41563425648) | All repo criteria verified |
 | [E2.1](stories/E2.1.md) | 8/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | Open criteria: 2, 4 |
 | [E2.2](stories/E2.2.md) | 9/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | Open criteria: 2 |
 | [E2.3](stories/E2.3.md) | 10/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |

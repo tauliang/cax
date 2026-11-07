@@ -118,6 +118,26 @@ func (s *Store[T]) Update(key string, f func(T) T) bool {
 	s.entries[key] = e
 	return true
 }
+
+// UpdatePassive updates one live entry without recording user activity.
+// The callback receives its existing idle/absolute validity bound.
+func (s *Store[T]) UpdatePassive(key string, f func(T, time.Time) T) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.entries[key]
+	now := s.opts.Now()
+	if !ok || s.expired(e, now) {
+		delete(s.entries, key)
+		return false
+	}
+	until := e.created.Add(s.opts.Lifetime)
+	if s.opts.Idle > 0 && e.touched.Add(s.opts.Idle).Before(until) {
+		until = e.touched.Add(s.opts.Idle)
+	}
+	e.value = f(e.value, until)
+	s.entries[key] = e
+	return true
+}
 func (s *Store[T]) Delete(key string) { s.mu.Lock(); defer s.mu.Unlock(); delete(s.entries, key) }
 func (s *Store[T]) Clear() {
 	s.mu.Lock()
@@ -129,4 +149,43 @@ func (s *Store[T]) Len() int {
 	defer s.mu.Unlock()
 	s.purge(s.opts.Now())
 	return len(s.entries)
+}
+
+// DeleteIf retires a captured context atomically without deleting its replacement.
+func (s *Store[T]) DeleteIf(key string, matches func(T) bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.entries[key]
+	if !ok || !matches(e.value) {
+		return false
+	}
+	delete(s.entries, key)
+	return true
+}
+
+// UpdateMatchingPassive atomically finds and updates the first matching live
+// entry without recording user activity. The callback receives the existing
+// store validity bound. Predicates/callbacks must not call this store or acquire
+// locks held by other store callbacks. Scans are bounded by Options.Capacity.
+func (s *Store[T]) UpdateMatchingPassive(matches func(T) bool, update func(T, time.Time) T) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.opts.Now()
+	for key, e := range s.entries {
+		if s.expired(e, now) {
+			delete(s.entries, key)
+			continue
+		}
+		if !matches(e.value) {
+			continue
+		}
+		until := e.created.Add(s.opts.Lifetime)
+		if s.opts.Idle > 0 && e.touched.Add(s.opts.Idle).Before(until) {
+			until = e.touched.Add(s.opts.Idle)
+		}
+		e.value = update(e.value, until)
+		s.entries[key] = e
+		return true
+	}
+	return false
 }

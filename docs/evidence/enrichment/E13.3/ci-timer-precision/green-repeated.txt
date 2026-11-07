@@ -1,0 +1,63 @@
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.65s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.33s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.32s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.78s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.32s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.46s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.72s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.36s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.36s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.73s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.38s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.35s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.68s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.36s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.31s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.64s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.31s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.32s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.77s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.43s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.34s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.77s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.41s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.36s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.68s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.32s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.36s)
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned
+=== RUN   TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond
+--- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown (0.65s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/microsecond-aligned (0.31s)
+    --- PASS: TestDeliveryInjectedTimerSleepsUntilCommittedWorkExpiryAndShutdown/sub-microsecond (0.34s)
+PASS
+ok  	github.com/tauliang/cax/internal/agency	8.552s
+Owned synthetic processes stopped and verified; private keys/data removed.

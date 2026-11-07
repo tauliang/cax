@@ -8,7 +8,7 @@ export default defineConfig({
   expect: { timeout: 10_000 }, reporter: [['list']],
   use: {
     baseURL: process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:8080',
-    channel: process.env.PLAYWRIGHT_CHANNEL, trace: 'off', screenshot: 'only-on-failure',
+    channel: process.env.PLAYWRIGHT_CHANNEL, trace: 'off', screenshot: 'off', video: 'off',
   },
   projects: [{ name: 'local-fullstack-chrome', use: { ...devices['Desktop Chrome'] } }],
 });

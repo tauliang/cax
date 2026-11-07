@@ -20,16 +20,23 @@ def main():
     for name in ("initdb", "pg_ctl", "psql"):
         if not shutil.which(name):
             raise SystemExit(f"Install PostgreSQL and put {name} on PATH")
+    phase = os.environ.get("CAX_DATABASE_PHASE", "managed")
+    if phase not in ("managed", "initialize", "provision"):
+        raise SystemExit("Unknown database phase")
     db = root / "postgres"
     port = os.environ.get("CAX_PG_PORT", "55432")
     if not port.isdigit() or not 1024 <= int(port) <= 65535:
         raise SystemExit("CAX_PG_PORT must be 1024..65535")
     envfile = root / "database.env"
-    if not db.exists():
+    if not db.exists() and phase != "provision":
         run("initdb", "-D", str(db), "--no-locale", "-E", "UTF8", "--auth-local=trust", "--auth-host=scram-sha-256")
-    if subprocess.run(("pg_ctl", "-D", str(db), "status"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-        raise SystemExit("Local database is already running; refusing a second stack")
-    run("pg_ctl", "-D", str(db), "-l", str(root / "postgres.log"), "-o", f"-h 127.0.0.1 -p {port} -k {root}", "-w", "start")
+    running = subprocess.run(("pg_ctl", "-D", str(db), "status"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if phase == "provision":
+        if not running: raise SystemExit("Owned foreground database is unavailable")
+    else:
+        if running: raise SystemExit("Local database is already running; refusing a second stack")
+        if phase == "initialize": return
+        run("pg_ctl", "-D", str(db), "-l", str(root / "postgres.log"), "-o", f"-h 127.0.0.1 -p {port} -k {root}", "-w", "start")
     if envfile.exists():
         if envfile.is_symlink() or envfile.stat().st_mode & 0o077:
             raise SystemExit("Unsafe database environment file")

@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed portal before traffic (142ms)
+  ✓  2 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed reviewer before traffic (96ms)
+  ✓  3 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed agency before traffic (92ms)
+  ✓  4 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed database before traffic (84ms)
+  ✓  5 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed signer before traffic (88ms)
+  ✓  6 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed keys before traffic (87ms)
+  ✓  7 [guard] › ../../../../../../private/tmp/cax-guard-nzasz7ex/guard.spec.ts:50:37 › reject mixed config before traffic (84ms)
+
+  7 passed (1.4s)

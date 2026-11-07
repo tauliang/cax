@@ -19,8 +19,9 @@ const status = (id = 'retirement', state: Schema['ServiceState'] = 'unconnected'
 const request = (state: Schema['AccessRequest']['state'] = 'pending'): Schema['AccessRequest'] => ({ id: 'request-one', service_id: 'retirement', state, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
 const response = (data?: unknown, code = 200) => new Response(data === undefined ? null : JSON.stringify(data), { status: code, headers: { 'Content-Type': 'application/json' } });
 type Call = { url: string; method: string; headers: Headers; body: unknown };
-function fixture(options: { authenticated?: boolean; statuses?: Schema['ServiceStatus'][]; handle?: (call: Call) => Response | Promise<Response> | undefined; services?: Schema['Catalog'] } = {}) {
+function fixture(options: { authenticated?: boolean; statuses?: Schema['ServiceStatus'][]; handle?: (call: Call) => Response | Promise<Response> | undefined; services?: Schema['Catalog']; selections?: Schema['SelectionState'] } = {}) {
   const calls: Call[] = [];
+  let selections: Schema['SelectionState']=options.selections ?? {revision:0,bundles:{},manual_service_ids:[],connected_service_ids:[],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
   const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const call = { url: String(input), method: init?.method ?? 'GET', headers: new Headers(init?.headers), body: init?.body ? JSON.parse(String(init.body)) : undefined };
     calls.push(call);
@@ -28,9 +29,13 @@ function fixture(options: { authenticated?: boolean; statuses?: Schema['ServiceS
     if (override) return override;
     if (call.url === '/api/catalog') return response(options.services ?? catalog);
     if (call.url === '/api/session') return response({ authenticated: options.authenticated ?? true, csrf_token: 'csrf-private', expires_at: expires() });
+    if (call.url === '/api/selections') {
+      if(call.method==='PUT'){const input=call.body as Schema['SelectionInput'];const owners=new Set([...input.manual_service_ids,...Object.values(input.bundles).flat()]);selections={...selections,revision:selections.revision+1,bundles:input.bundles,manual_service_ids:input.manual_service_ids,connected_service_ids:selections.connected_service_ids.filter(id=>owners.has(id))};}
+      return response(selections);
+    }
     if (call.url === '/api/my-services') return response({ statuses: options.statuses ?? [status()] });
-    if (call.url === '/api/consents') return response({ id: 'consent-one', service_ids: (call.body as Schema['ConsentInput']).service_ids, purpose: 'status', expires_at: expires() });
-    if (call.url.startsWith('/api/consents/')) return response(undefined, 204);
+    if (call.url === '/api/consents') {selections.connected_service_ids=[...new Set([...selections.connected_service_ids,...(call.body as Schema['ConsentInput']).service_ids])];return response({ id: 'consent-one', service_ids: (call.body as Schema['ConsentInput']).service_ids, purpose: 'status', expires_at: expires() });}
+    if (call.url.startsWith('/api/consents/')) {const id=decodeURIComponent(call.url.split('/').at(-1)!);selections={...selections,revision:selections.revision+1,connected_service_ids:selections.connected_service_ids.filter(s=>s!==id),manual_service_ids:selections.manual_service_ids.filter(s=>s!==id),bundles:Object.fromEntries(Object.entries(selections.bundles).map(([owner,ids])=>[owner,ids.filter(s=>s!==id)]))};return response(undefined, 204);}
     if (call.url === '/api/logout') return response(undefined, 204);
     if (call.url.endsWith('/launch')) return response({ url: '/launch/retirement?intent=opaque' });
     if (call.url.endsWith('/requests')) return response(request());
@@ -85,7 +90,7 @@ describe('CAX public catalog and explicit consent', () => {
     await user.click(screen.getByRole('button', { name: 'Use selected recommendations' }));
     expect(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Select Health Coverage Demo' })).not.toBeChecked();
-    expect(calls.some(c => c.method !== 'GET')).toBe(false);
+    expect(calls.some(c => c.url === '/api/consents' || c.url === '/api/my-services')).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Deactivate bundle' }));
     expect(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).not.toBeChecked();
   });
@@ -222,7 +227,7 @@ describe('recovery and lifecycle boundaries', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' }));
     await screen.findByRole('link', { name: 'Sign in with ID.me sandbox' });
     expect(screen.getByRole('alert')).toHaveTextContent(/session ended/);
-    expect(calls.some(c => c.method !== 'GET')).toBe(false);
+    expect(calls.some(c => c.url === '/api/consents' || c.url === '/api/my-services')).toBe(false);
     expect(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).not.toBeChecked();
   });
   it('closes an abandoned confirmation without sending an agency request', async () => {
@@ -264,7 +269,7 @@ describe('recovery and lifecycle boundaries', () => {
     await screen.findByRole('button', { name: 'Disconnect Retirement Services Demo' });
     await user.click(screen.getByRole('button', { name: 'Deactivate bundle' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Disconnect Retirement Services Demo' })).not.toBeInTheDocument());
-    expect(calls.some(c => c.url === '/api/consents/retirement' && c.method === 'DELETE')).toBe(true);
+    expect(calls.filter(c => c.url === '/api/selections' && c.method === 'PUT').at(-1)?.body).toMatchObject({bundles:{},manual_service_ids:['health']});
     expect(screen.getByRole('button', { name: 'Open Health Coverage Demo' })).toBeVisible();
   });
 });
@@ -444,7 +449,7 @@ describe('independent persona bundles', () => {
     await user.click(college.getByRole('checkbox', { name: 'Recommend IRS Tax Records Demo' }));
     await user.click(college.getByRole('button', { name: 'Use selected recommendations' }));
     for (const name of ['Retirement Services Demo','FAFSA Application Demo','IRS Tax Records Demo']) expect(screen.getByRole('checkbox', { name: 'Select '+name })).toBeChecked();
-    expect(calls.some(c => c.method !== 'GET')).toBe(false);
+    expect(calls.some(c => c.url === '/api/consents' || c.url === '/api/my-services')).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Allow selected status checks' }));
     await screen.findByRole('button', { name: 'Disconnect FAFSA Application Demo' });
     await user.click(college.getByRole('button', { name: 'Deactivate bundle' }));
@@ -473,4 +478,340 @@ describe('independent persona bundles', () => {
     expect(screen.getByRole('button', { name: 'Disconnect FAFSA Application Demo' })).toBeVisible();
     expect(calls.some(c => c.url === '/api/consents/fafsa')).toBe(false);
   });
+});
+
+it('shows an agency information action from a versioned owned request', async () => {
+ const services: Schema['Catalog']={...catalog,services:catalog.services.map(s=>s.id==='retirement'?{...s,allowed_actions:[...s.allowed_actions,'information_handoff']}:s)};
+ const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'};
+ const {user,calls}=await start({services,statuses:[pending],handle:c=>c.url==='/api/v2/services/retirement/requests/request-one'?response({id:'request-one',state:'information_required',version:2,prompt_version:1}):undefined});
+ await connect(user); await user.click(screen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
+ expect(await screen.findByRole('button',{name:'Respond at Retirement Services Demo'})).toBeVisible();
+ expect(calls.some(c=>c.url==='/api/v2/services/retirement/requests/request-one')).toBe(true);
+});
+
+it('retries an unknown versioned cancellation with its original version and key', async () => {
+ const services: Schema['Catalog']={...catalog,services:catalog.services.map(s=>s.id==='retirement'?{...s,allowed_actions:[...s.allowed_actions,'information_handoff']}:s)};
+ const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'}; let deletes=0;
+ const {user,calls}=await start({services,statuses:[pending],handle:c=>{
+  if(c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='GET') return response({id:'request-one',state:deletes?'cancelled':'information_required',version:deletes?3:2,prompt_version:1});
+  if(c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='DELETE') { deletes++; return deletes===1 ? response({code:'unavailable',message:'unknown'},503) : response({id:'request-one',state:'cancelled',version:3,prompt_version:1}); }
+ }});
+ await connect(user); await user.click(screen.getByRole('button',{name:'Cancel request for Retirement Services Demo'}));
+ await waitFor(()=>expect(deletes).toBe(1)); await user.click(screen.getByRole('button',{name:'Cancel request for Retirement Services Demo'})); await waitFor(()=>expect(deletes).toBe(2));
+ const mutations=calls.filter(c=>c.url==='/api/v2/services/retirement/requests/request-one' && c.method==='DELETE');
+ expect(mutations[1].body).toEqual(mutations[0].body); expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));
+});
+
+it('reviews each bundle with selected count and service-specific consent boundaries', async () => {
+  const enriched = {...catalog, services: catalog.services.map(service=>({...service,purpose:'Purpose for '+service.id}))};
+  const {user,calls}=await start({services:enriched});
+  const bundle=within(screen.getByRole('article',{name:'Retirement Planning Demo'}));
+  await user.click(bundle.getByRole('checkbox',{name:'Recommend Retirement Services Demo'}));
+  expect(bundle.getByText('Selected: 1 of 2')).toBeVisible();
+  expect(bundle.getByText('Purpose: Purpose for retirement')).toBeVisible();
+  expect(bundle.getAllByText(/Requested operation: status check/)).toHaveLength(2);
+  expect(bundle.getAllByText(/Duration: this session only/)).toHaveLength(2);
+  expect(bundle.getAllByText(/Data boundary: agency-owned/)).toHaveLength(2);
+  expect(calls.filter(c=>c.method!=='GET')).toHaveLength(0);
+});
+
+it('retains a manual selection made before an overlapping bundle is applied', async()=>{
+ const {user,calls}=await start();
+ await user.click(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'}));
+ await user.click(screen.getByRole('checkbox',{name:'Recommend Retirement Services Demo'}));
+ await user.click(screen.getByRole('button',{name:'Use selected recommendations'}));
+ await user.click(screen.getByRole('button',{name:'Allow selected status checks'}));
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ await user.click(screen.getByRole('button',{name:'Deactivate bundle'}));
+ expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+ expect(calls.filter(c=>c.method==='DELETE')).toHaveLength(0);
+});
+
+it('restores session bundle and manual ownership without renewing consent',async()=>{
+ const services={...catalog,bundles:[...catalog.bundles,{...catalog.bundles[0],id:'overlap',name:'Overlapping bundle'}]};
+ const {user,calls}=await start({services,statuses:[status(),status('health')],selections:{revision:4,bundles:{planning:['retirement'],overlap:['retirement']},manual_service_ids:['health'],connected_service_ids:['retirement','health'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]}});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ await user.click(within(screen.getByRole('article',{name:'Retirement Planning Demo'})).getByRole('button',{name:'Deactivate bundle'}));
+ expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+ await user.click(within(screen.getByRole('article',{name:'Overlapping bundle'})).getByRole('button',{name:'Deactivate bundle'}));
+ await waitFor(()=>expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).not.toBeInTheDocument());
+ expect(screen.getByRole('button',{name:'Disconnect Health Coverage Demo'})).toBeVisible();
+ expect(calls.some(c=>c.url==='/api/consents')).toBe(false);
+});
+
+it('recovers partial bundle retirement from the server snapshot without hiding the retry',async()=>{
+ let failed=false;
+ const initial:Schema['SelectionState']={revision:7,bundles:{planning:['retirement']},manual_service_ids:['health'],connected_service_ids:['retirement','health'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const {user}=await start({selections:initial,statuses:[status(),status('health')],handle:c=>{
+  if(c.url==='/api/selections'&&c.method==='PUT'){failed=true;return response({code:'unavailable'},503);}
+  if(c.url==='/api/selections'&&failed)return response({...initial,revision:8,bundles:{},connected_service_ids:['health'],pending_withdrawals:['retirement']});
+ }});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ await user.click(screen.getByRole('button',{name:'Deactivate bundle'}));
+ expect(await screen.findByRole('button',{name:'Retry disconnect for Retirement Services Demo'})).toBeVisible();
+ expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Disconnect Health Coverage Demo'})).toBeVisible();
+ expect(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'})).toBeDisabled();
+});
+
+it('keeps B cancellation retry key and version when A with the same opaque request reference is withdrawn',async()=>{
+ const services={...catalog,services:catalog.services.map(s=>({...s,allowed_actions:[...s.allowed_actions,'information_handoff']}))};
+ let attempts=0;
+ const {user,calls}=await start({services,statuses:[{...status('retirement','pending'),request_ref:'shared-reference'},{...status('health','pending'),request_ref:'shared-reference'}],handle:c=>{
+  if(c.url==='/api/v2/services/health/requests/shared-reference'){
+   if(c.method==='DELETE'){if(++attempts===1)return response({code:'unknown'},503);return response({id:'shared-reference',state:'cancelled',version:3,prompt_version:0});}
+   return response({id:'shared-reference',state:'pending',version:attempts?4:2,prompt_version:0});
+  }
+ }});
+ await connect(user,['Retirement Services Demo','Health Coverage Demo']);
+ await user.click(screen.getByRole('button',{name:'Cancel request for Health Coverage Demo'}));
+ await screen.findByRole('alert');
+ await user.click(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'}));
+ await user.click(screen.getByRole('button',{name:'Cancel request for Health Coverage Demo'}));
+ await screen.findByText('Request cancelled');
+ const attemptsMade=calls.filter(c=>c.method==='DELETE'&&c.url.includes('/requests/'));
+ expect(attemptsMade).toHaveLength(2);expect(attemptsMade[1].headers.get('Idempotency-Key')).toBe(attemptsMade[0].headers.get('Idempotency-Key'));expect(attemptsMade[1].body).toEqual({expected_version:2});
+});
+
+it('restores an unknown request retry after reload without activating an unconsented choice',async()=>{
+ const {user,calls}=await start({selections:{revision:3,bundles:{planning:['retirement','health']},manual_service_ids:[],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:['health'],pending_request_services:['retirement']}});
+ await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'});
+ expect(screen.queryByRole('button',{name:'Disconnect Health Coverage Demo'})).not.toBeInTheDocument();
+ expect(calls.some(c=>c.url==='/api/consents')).toBe(false);
+ await user.click(screen.getByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByText('Request pending');
+});
+
+it('shows a manual selection immediately while its ephemeral save is pending',async()=>{
+ let finish:((response:Response)=>void)|undefined;
+ const {user}=await start({handle:c=>c.url==='/api/selections'&&c.method==='PUT'?new Promise<Response>(resolve=>{finish=resolve;}):undefined});
+ const checkbox=screen.getByRole('checkbox',{name:'Select Retirement Services Demo'});await user.click(checkbox);expect(checkbox).toBeChecked();expect(screen.getByRole('button',{name:'Allow selected status checks'})).toBeDisabled();
+ await act(async()=>finish!(response({revision:1,bundles:{},manual_service_ids:['retirement'],connected_service_ids:[],pending_withdrawals:[],pending_activations:[],pending_request_services:[]})));
+ expect(checkbox).toBeChecked();
+});
+
+it('retains an unknown creation retry through terminal status reads until its original operation resolves',async()=>{
+ let attempts=0;const services={...catalog,services:catalog.services.map(s=>({...s,allowed_actions:[...s.allowed_actions,'information_handoff']}))};
+ const {user,calls}=await start({services,statuses:[{...status(),request_ref:'request-one'}],handle:c=>{
+  if(c.url==='/api/services/retirement/requests'){if(++attempts===1)return response({code:'unknown'},503);return response(request('denied'));}
+  if(c.url==='/api/v2/services/retirement/requests/request-one')return response({id:'request-one',state:'denied',version:2,prompt_version:0});
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'});
+ await user.click(screen.getByRole('button',{name:'Check request for Retirement Services Demo'}));await screen.findByText('Request denied');
+ expect(screen.getByRole('button',{name:'Retry same request for Retirement Services Demo'})).toBeVisible();
+ await user.click(screen.getByRole('button',{name:'Retry same request for Retirement Services Demo'}));
+ await user.click(await screen.findByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));
+ const creates=calls.filter(c=>c.url==='/api/services/retirement/requests');expect(creates).toHaveLength(3);expect(creates[0].headers.get('Idempotency-Key')).toBe(creates[1].headers.get('Idempotency-Key'));expect(creates[2].headers.get('Idempotency-Key')).not.toBe(creates[1].headers.get('Idempotency-Key'));
+});
+
+it('rejects out-of-order withdrawal snapshots and never moves selection revision backwards',async()=>{
+ let reads=0;let oldSnapshot:((value:Response)=>void)|undefined;
+ const initial:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement','health'],connected_service_ids:['retirement','health'],pending_activations:[],pending_withdrawals:[],pending_request_services:[]};
+ const {user,calls}=await start({selections:initial,statuses:[status(),status('health')],handle:c=>{
+  if(c.url==='/api/selections'&&c.method==='GET'){
+   reads++;if(reads===2)return new Promise<Response>(resolve=>{oldSnapshot=resolve;});if(reads===3)return response({...initial,revision:5,manual_service_ids:[],connected_service_ids:[]});
+  }
+ }});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ await user.click(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(oldSnapshot).toBeDefined());
+ await user.click(screen.getByRole('button',{name:'Disconnect Health Coverage Demo'}));await waitFor(()=>expect(reads).toBe(3));
+ await act(async()=>oldSnapshot!(response({...initial,revision:4,manual_service_ids:['health'],connected_service_ids:['health']})));
+ expect(screen.queryByRole('button',{name:'Disconnect Health Coverage Demo'})).not.toBeInTheDocument();
+ expect(screen.getByRole('checkbox',{name:'Select Health Coverage Demo'})).not.toBeChecked();
+ await user.click(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'}));
+ expect(calls.filter(c=>c.url==='/api/selections'&&c.method==='PUT').at(-1)?.body).toMatchObject({expected_revision:5});
+});
+
+it('masks a pending local withdrawal from a snapshot captured before its DELETE reaches the server',async()=>{
+ let reads=0;let oldSnapshot:((value:Response)=>void)|undefined;let finishDelete:((value:Response)=>void)|undefined;
+ const initial:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement','health'],connected_service_ids:['retirement','health'],pending_activations:[],pending_withdrawals:[],pending_request_services:[]};
+ const {user}=await start({selections:initial,statuses:[status(),status('health')],handle:c=>{
+  if(c.url==='/api/consents/health')return new Promise<Response>(resolve=>{finishDelete=resolve;});
+  if(c.url==='/api/selections'&&c.method==='GET'){reads++;if(reads===2)return new Promise<Response>(resolve=>{oldSnapshot=resolve;});if(reads===3)return response({...initial,revision:5,manual_service_ids:[],connected_service_ids:[]});}
+ }});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ await user.click(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(oldSnapshot).toBeDefined());
+ await user.click(screen.getByRole('button',{name:'Disconnect Health Coverage Demo'}));await waitFor(()=>expect(finishDelete).toBeDefined());
+ await act(async()=>oldSnapshot!(response({...initial,revision:4,manual_service_ids:['health'],connected_service_ids:['health']})));
+ expect(screen.queryByRole('button',{name:'Disconnect Health Coverage Demo'})).not.toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Retry disconnect for Health Coverage Demo'})).toBeDisabled();
+ await act(async()=>finishDelete!(response(undefined,204)));
+ await waitFor(()=>expect(screen.queryByRole('button',{name:'Retry disconnect for Health Coverage Demo'})).not.toBeInTheDocument());
+});
+
+it('keeps the retry generation and alias key across a lost portal response after reload',async()=>{
+ let attempts=0;const snapshot:Schema['SelectionState']={revision:7,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:['retirement'],request_generations:{retirement:1}};
+ const {user,calls}=await start({selections:snapshot,handle:c=>{if(c.url==='/api/services/retirement/requests'){if(++attempts===1){snapshot.request_generations={retirement:2};return response({code:'lost_response'},503);}return response(request());}}});
+ await user.click(await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByRole('alert');
+ await user.click(screen.getByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByText('Request pending');
+ const mutations=calls.filter(c=>c.url==='/api/services/retirement/requests');expect(mutations).toHaveLength(2);
+ for(const call of mutations){expect(call.headers.get('X-CAX-Operation-Intent')).toBe('retry');expect(call.headers.get('X-CAX-Operation-Generation')).toBe('1');}
+ expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));
+});
+
+it('ignores an old selection recovery after logout and clears pending withdrawal masks',async()=>{
+ let reads=0;let finish:((value:Response)=>void)|undefined;
+ const initial:Schema['SelectionState']={revision:3,bundles:{planning:['retirement']},manual_service_ids:[],connected_service_ids:['retirement'],pending_activations:[],pending_withdrawals:[],pending_request_services:[]};
+ const {user}=await start({selections:initial,handle:c=>{if(c.url==='/api/selections'&&c.method==='GET'&&++reads===2)return new Promise<Response>(resolve=>{finish=resolve;});}});
+ await user.click(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(finish).toBeDefined());await user.click(screen.getByRole('button',{name:'Sign out'}));
+ await act(async()=>finish!(response(initial)));
+ expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Retry disconnect for Retirement Services Demo'})).not.toBeInTheDocument();expect(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'})).not.toBeChecked();
+});
+
+it('requires a new cancellation confirmation after resolving a lost conflict response',async()=>{
+ const services:Schema['Catalog']={...catalog,services:catalog.services.map(s=>s.id==='retirement'?{...s,allowed_actions:[...s.allowed_actions,'information_handoff']}:s)};
+ const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'};
+ const selections:Schema['SelectionState']={revision:2,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[],cancellation_generations:{retirement:1},cancellation_requests:{retirement:'request-one'}};
+ let deletes=0;
+ const {user,calls}=await start({services,statuses:[pending],selections,handle:c=>{
+  if(c.url==='/api/v2/services/retirement/requests/request-one'&&c.method==='GET')return response({id:'request-one',state:'information_required',version:deletes?4:3,prompt_version:1});
+  if(c.url==='/api/v2/services/retirement/requests/request-one'&&c.method==='DELETE'){deletes++;return deletes===1?response({code:'lost_response'},503):deletes===2?response({code:'conflict'},409):response({id:'request-one',state:'cancelled',version:5,prompt_version:1});}
+ }});
+ await user.click(await screen.findByRole('button',{name:'Cancel request for Retirement Services Demo'}));await screen.findByRole('alert');
+ await user.click(screen.getByRole('button',{name:'Cancel request for Retirement Services Demo'}));
+ const confirm=await screen.findByRole('button',{name:'Confirm cancellation of updated request for Retirement Services Demo'});
+ expect(deletes).toBe(2);
+ await user.click(confirm);await screen.findByText('Request cancelled');
+ const mutations=calls.filter(c=>c.method==='DELETE');expect(mutations).toHaveLength(3);
+ expect(mutations[0].headers.get('X-CAX-Operation-Intent')).toBe('retry');expect(mutations[1].headers.get('X-CAX-Operation-Intent')).toBe('retry');
+ expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));expect(mutations[1].body).toEqual(mutations[0].body);
+ expect(mutations[2].headers.get('X-CAX-Operation-Intent')).toBe('new');expect(mutations[2].headers.get('X-CAX-Operation-Generation')).toBe('1');expect(mutations[2].headers.get('Idempotency-Key')).not.toBe(mutations[1].headers.get('Idempotency-Key'));expect(mutations[2].body).toEqual({expected_version:4});
+});
+
+it.each([
+ ['wait_for_activation','Wait for activation.'],
+ ['request_access','A new approved request is required.'],
+ ['contact_agency','Contact the agency about access changes.'],
+] as const)('shows sanitized timed grant guidance %s',async(action,message)=>{
+ const {user}=await start({statuses:[{...status('retirement','expired','deny',[]),grant_deadline:expires(),grant_next_action:action}]});await connect(user);
+ expect(await screen.findByText(message)).toBeVisible();expect(screen.getByText(/Agency access deadline:/)).toBeVisible();expect(screen.queryByRole('button',{name:'Open Retirement Services Demo'})).not.toBeInTheDocument();
+});
+
+it('revalidates a restored page before showing connected services', async () => {
+  const {user,calls}=await start(); await connect(user);
+  fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));
+  expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();
+  fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+  expect(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();
+  expect(calls.filter(c=>c.url==='/api/session')).toHaveLength(2);
+  expect(calls.filter(c=>c.url==='/api/consents' && c.method==='POST')).toHaveLength(1);
+});
+
+it.each([
+ ['unconnected','action_required','no_grant','Not connected at agency'],
+ ['active','allow','current','Ready to use'],
+ ['pending','action_required','pending','In progress'],
+ ['action_required','action_required','information_required','Action required'],
+ ['action_required','deny','request_denied','Request denied'],
+ ['suspended','deny','suspended','Suspended'],
+ ['expired','deny','expired','Expired'],
+ ['unavailable','indeterminate','unavailable','Service unavailable'],
+ ['active','assurance_required','assurance','Additional verification required'],
+] as const)('renders %s / %s with source, freshness and agency support', async (state,effect,reason,label) => {
+ const value={...status('retirement',state,effect,[]),reason_code:reason};
+ const {user}=await start({statuses:[value]});await connect(user);
+ const article=screen.getByRole('heading',{name:'Retirement Services Demo',level:4}).closest('article')!;
+ expect(within(article).getByText(label)).toBeVisible();
+ expect(within(article).getByText('Retirement Agency Demo · Simulated service')).toBeVisible();
+ expect(within(article).getByText(/Last checked:/)).toBeVisible();
+ expect(within(article).getByRole('link',{name:'Agency support for Retirement Services Demo'})).toHaveAttribute('href','https://example.test/retirement/support');
+});
+
+it('does not restore a late initial session after history suspension', async () => {
+ let finish!:(value:Response)=>void;
+ const pending=new Promise<Response>(resolve=>{finish=resolve});
+ const {fetcher}=fixture({handle:c=>c.url==='/api/session'?pending:undefined});
+ render(<App fetcher={fetcher}/>);await screen.findByRole('heading',{name:'Explore services'});
+ fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));
+ await act(async()=>{finish(response({authenticated:true,csrf_token:'old-private-token',expires_at:expires()}));await pending;});
+ expect(screen.queryByRole('button',{name:'Sign out'})).toBeNull();
+});
+
+it('rebinds a restored page to the new session and its lower selection revision',async()=>{
+ let sessionCount=0; const old:Schema['SelectionState']={revision:9,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const fresh:Schema['SelectionState']={...old,revision:2,manual_service_ids:['health'],connected_service_ids:['health']};
+ const {user,calls}=await start({statuses:[status('retirement'),status('health')],handle:c=>c.url==='/api/session'?response({authenticated:true,csrf_token:++sessionCount===1?'old-csrf':'new-csrf',expires_at:expires()}):c.url==='/api/selections'&&c.method==='GET'?response(sessionCount===1?old:fresh):undefined});
+ await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ expect(await screen.findByRole('button',{name:'Disconnect Health Coverage Demo'})).toBeVisible();expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();
+ await user.click(screen.getByRole('checkbox',{name:'Select Retirement Services Demo'}));await waitFor(()=>expect(calls.filter(c=>c.url==='/api/selections'&&c.method==='PUT').at(-1)?.body).toEqual(expect.objectContaining({expected_revision:2})));
+});
+
+it('keeps a same-session withdrawal masked while its delete is pending across history restoration',async()=>{
+ let finish!:(value:Response)=>void;const snapshot:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_activations:[],pending_withdrawals:[],pending_request_services:[]};
+ const {user}=await start({selections:snapshot,handle:c=>c.url==='/api/consents/retirement'?new Promise<Response>(resolve=>{finish=resolve}):c.url==='/api/selections'&&c.method==='GET'?response(snapshot):undefined});
+ await user.click(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(finish).toBeDefined());fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Retry disconnect for Retirement Services Demo'})).toBeDisabled());expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();await act(async()=>finish(response(undefined,204)));
+});
+it('retains the same-session unknown request key across history restoration',async()=>{
+ let attempts=0;const snapshot:Schema['SelectionState']={revision:7,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:['retirement'],request_generations:{retirement:1}};
+ const {user,calls}=await start({selections:snapshot,handle:c=>c.url==='/api/services/retirement/requests'?++attempts===1?response({code:'unknown'},503):response(request()):undefined});
+ await user.click(await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByRole('alert');fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ await user.click(await screen.findByRole('button',{name:'Retry same request for Retirement Services Demo'}));await screen.findByText('Request pending');const mutations=calls.filter(c=>c.url==='/api/services/retirement/requests');expect(mutations).toHaveLength(2);expect(mutations[1].headers.get('Idempotency-Key')).toBe(mutations[0].headers.get('Idempotency-Key'));expect(mutations[1].headers.get('X-CAX-Operation-Generation')).toBe(mutations[0].headers.get('X-CAX-Operation-Generation'));
+});
+
+it('drops an old withdrawal mask only after validating a replacement session and ignores its late 401',async()=>{
+ let finishDelete!:(value:Response)=>void,finishSession!:(value:Response)=>void;let sessions=0;
+ const snapshot:Schema['SelectionState']={revision:3,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const {user}=await start({selections:snapshot,handle:c=>{
+  if(c.url==='/api/session')return ++sessions===1?response({authenticated:true,csrf_token:'old',expires_at:expires()}):new Promise<Response>(resolve=>{finishSession=resolve});
+  if(c.url==='/api/consents/retirement')return new Promise<Response>(resolve=>{finishDelete=resolve});
+  if(c.url==='/api/selections'&&c.method==='GET')return response(sessions===1?snapshot:{...snapshot,revision:1});
+ }});
+ await user.click(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'}));await waitFor(()=>expect(finishDelete).toBeDefined());fireEvent(window,new PageTransitionEvent('pagehide',{persisted:true}));fireEvent(window,new PageTransitionEvent('pageshow',{persisted:true}));
+ expect(screen.queryByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeNull();await act(async()=>{finishSession(response({authenticated:true,csrf_token:'new',expires_at:expires()}))});
+ expect(await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();await act(async()=>{finishDelete(response({code:'expired'},401))});expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();expect(screen.getByRole('button',{name:'Sign out'})).toBeVisible();
+});
+it('offers bounded verification on assurance failure and blocks unsupported provider launch',async()=>{
+ const handle='v'.repeat(43);
+ const {user,calls}=await start({handle:c=>{
+  if(c.url==='/api/services/retirement/requests')return response({code:'assurance_required',verification_handle:handle},403);
+  if(c.url==='/api/v2/verifications/'+handle+'/begin')return response({code:'verification_unsupported'},403);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));
+ await user.click(await screen.findByRole('button',{name:'Continue verification'}));
+ expect(await screen.findByText(/provider profile cannot currently meet/)).toBeVisible();
+ expect(calls.filter(c=>c.url==='/api/services/retirement/requests')).toHaveLength(1);
+ expect(calls.find(c=>c.url.includes('/begin'))?.headers.get('X-CSRF-Token')).toBe('csrf-private');
+});
+it('cancels a verification offer while preserving connected services',async()=>{
+ const {user,calls}=await start({handle:c=>{
+  if(c.url==='/api/services/retirement/requests')return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+  if(c.url==='/api/v2/verifications/cancel')return response(undefined,204);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Request access to Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm request access'}));
+ await user.click(await screen.findByRole('button',{name:'Cancel verification'}));await screen.findByText(/Verification was cancelled/);
+ expect(screen.getByRole('button',{name:'Disconnect Retirement Services Demo'})).toBeVisible();expect(calls.some(c=>c.method==='DELETE')).toBe(false);
+});
+it('recovers an unknown return after reload before fetching private service data',async()=>{
+ const selections:Schema['SelectionState']={revision:1,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
+ const {user,calls}=await start({selections,handle:c=>{
+  if(c.url==='/api/session')return response({authenticated:true,csrf_token:'csrf-private',expires_at:expires(),verification_pending:true});
+  if(c.url==='/api/v2/verifications')return response({state:'recovery_required',handle:'v'.repeat(43)});
+  if(c.url==='/api/v2/verifications/recover')return response({state:'reconfirm',handle:'v'.repeat(43)});
+ }});
+ const button=await screen.findByRole('button',{name:'Recover verification return'});
+ expect(calls.some(c=>c.url==='/api/my-services')).toBe(false);expect(calls.some(c=>c.url==='/api/selections')).toBe(false);
+ await user.click(button);await screen.findByText(/Review and confirm your transaction separately/);await screen.findByRole('button',{name:'Disconnect Retirement Services Demo'});
+ expect(calls.some(c=>c.url.endsWith('/requests')||c.url.endsWith('/launch'))).toBe(false);
+});
+it('exposes verification for a status-specific assurance requirement only when negotiated',async()=>{
+ const {user}=await start({statuses:[status('retirement','action_required','assurance_required',[])],handle:c=>{
+  if(c.url==='/api/session')return response({authenticated:true,csrf_token:'csrf-private',expires_at:expires(),verification_available:true});
+  if(c.url==='/api/v2/services/retirement/verification')return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Review verification options for Retirement Services Demo'}));expect(await screen.findByRole('button',{name:'Continue verification'})).toBeVisible();
+});
+it('rejects an off-origin verification destination without submitting an operation again',async()=>{
+ const {user,calls}=await start({statuses:[status('retirement','active','allow',['launch'])],handle:c=>{
+  if(c.url.endsWith('/launch'))return response({code:'assurance_required',verification_handle:'v'.repeat(43)},403);
+  if(c.url.endsWith('/begin'))return response({url:'https://attacker.example/verification/start?handle='+'v'.repeat(43)});
+ }});
+ await connect(user);await user.click(screen.getByRole('button',{name:'Open Retirement Services Demo'}));await user.click(screen.getByRole('button',{name:'Confirm launch'}));await user.click(await screen.findByRole('button',{name:'Continue verification'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent(/could not be completed/);expect(calls.filter(c=>c.url.endsWith('/launch'))).toHaveLength(1);
+});
+
+it('labels synthetic assurance distinctly without exposing private evidence', async () => {
+ const {calls}=await start({authenticated:false,services:{...catalog,authentication_provider:'synthetic'} as Schema['Catalog']});
+ expect(await screen.findByRole('link',{name:'Sign in with Local stronger assurance simulation'})).toHaveAttribute('href','/auth/login');
+ expect(screen.queryByText(/synthetic-validated-v1|synthetic:fixture/)).not.toBeInTheDocument();
+ expect(calls.map(call=>call.url).sort()).toEqual(['/api/catalog','/api/session']);
 });

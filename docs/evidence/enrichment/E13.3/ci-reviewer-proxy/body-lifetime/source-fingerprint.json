@@ -1,0 +1,6 @@
+{
+  "base_commit": "661db610853a266e0b63fe58b2ccddeadd9ffbca",
+  "scope": "current code/build/test inventory; only reviewer multi-tab test differs from prior candidate",
+  "file_count": 322,
+  "aggregate_sha256": "ae30dd024a2e9332017d4f4f2b062a25f82e8cb2d781af1d1a11db9ed40b318f"
+}

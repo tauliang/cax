@@ -15,6 +15,11 @@ func requestFor(t *testing.T, f *fixture, session federation.GatewaySession, age
 	if agency == "agency-b" {
 		service = "demo-b"
 	}
+	if ctx, ok := f.g.contexts.Peek(session.ContextHandle); ok {
+		if _, exists := ctx.Consents[service]; !exists {
+			wantStatus(t, f.call(t, "cax", "POST", "/internal/v1/consents", updateConsent(t, f, session, agency, 1, true)), 204)
+		}
+	}
 	manifest := federation.ConsentManifest{ContextHandle: session.ContextHandle, AgencyID: agency, ServiceID: service, Action: "status", Purpose: "service-status", ConsentID: "explicit-consent", Generation: 1, IssuedAt: f.now, ExpiresAt: f.now.Add(time.Minute)}
 	signed, err := trust.Sign(manifest, f.signing, "cax-consent+jws")
 	check(t, err)
@@ -190,4 +195,19 @@ func rawConsentOtherKey(t *testing.T, f *fixture) string {
 	token, err := trust.Sign(federation.ConsentManifest{}, f.g.opts.Keys.Signing, "cax-consent+jws")
 	check(t, err)
 	return token
+}
+
+func TestInformationHandoffHasFiniteAssertionAction(t *testing.T) {
+	if !allowedAction("information_handoff") || allowedAction("information_handoff_arbitrary") {
+		t.Fatal("information handoff action allowlist")
+	}
+}
+
+func TestInformationAssertionRequiresSignedCapability(t *testing.T) {
+	if agencyAllowsAction(Agency{}, "information_handoff") {
+		t.Fatal("legacy agency permitted information action")
+	}
+	if !agencyAllowsAction(Agency{InformationResponse: true}, "information_handoff") {
+		t.Fatal("capable agency denied information action")
+	}
 }

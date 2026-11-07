@@ -1,0 +1,4 @@
+cax-timed-diag- owned private root removed; fixture identities and PostgreSQL stopped
+cax-timed-forced- owned private root removed; fixture identities and PostgreSQL stopped
+cax-timed-event-probe- owned private root removed; no live process reference
+cax-timed-hosted-artifact- owned private root removed; no live process reference

@@ -1,14 +1,14 @@
 name: verify
 on:
   push:
-    branches: [main, feat/mvp]
+    branches: [main, feat/mvp, feat/enrichment]
   pull_request:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 90
     env:
       USER: runner
     steps:
@@ -21,18 +21,33 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            agency-web/package-lock.json
       - name: PostgreSQL tools
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql
           echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
       - run: npm --prefix web ci
+      - run: npm --prefix agency-web ci
       - name: Generated contract drift
         run: |
           make generate
-          git diff --exit-code -- api internal/contracts internal/federation/generated.go web/src/api/generated.ts
-      - run: make coverage build audit
+          git diff --exit-code -- api internal/contracts internal/federation/generated.go internal/federation/events_generated.go internal/reviewer/generated.go web/src/api/generated.ts web/src/api/internal.generated.ts agency-web/src/generated.ts
+      - name: Owned database conformance and complete Go coverage
+        run: |
+          python3 scripts/conformance.py --test-all --report /tmp/cax-conformance-summary.txt
+          go tool cover -func=coverage/go.out | tee coverage/go-summary.txt
+          python3 scripts/check-coverage.py coverage/go.out
+      - run: npm --prefix web run test:coverage
+      - run: npm --prefix agency-web run test:coverage
+      - run: test -s web/coverage/coverage-summary.json && test -s agency-web/coverage/coverage-summary.json
+      - run: make build audit
+      - run: npm --prefix agency-web audit --audit-level=low
+      - run: python3 scripts/criteria-matrix.py
+      - name: Fixture and verification tooling regressions
+        run: python3 -m unittest discover -s tests/failure -v
       - name: Go formatting
         run: test -z "$(gofmt -l api internal cmd tests)"
       - name: Browser tests
@@ -40,36 +55,14 @@ jobs:
           cd web
           npx playwright install --with-deps chromium
           npm run test:e2e
-      - name: Real local stack integration
-        shell: bash
-        run: |
-          bash scripts/dev.sh > /tmp/cax-stack.log 2>&1 &
-          stack=$!
-          trap 'kill "$stack" 2>/dev/null || true; wait "$stack" || true' EXIT
-          for attempt in {1..120}; do
-            if curl -fsS --resolve cax.localhost:8080:127.0.0.1 http://cax.localhost:8080/readyz >/dev/null; then break; fi
-            kill -0 "$stack"
-            sleep 1
-          done
-          set -a
-          source var/local.env
-          set +a
-          CAX_FULLSTACK=1 web/node_modules/.bin/playwright test --config web/playwright.fullstack.config.ts
-      - name: Login.gov private-key JWT local stack integration
-        shell: bash
-        run: |
-          CAX_PROVIDER=logingov CAX_LOCAL_DIR="$PWD/var-ci-logingov" CAX_LOCAL_BASE_PORT=18080 CAX_PG_PORT=55433 bash scripts/dev.sh > /tmp/cax-logingov-stack.log 2>&1 &
-          stack=$!
-          trap 'kill "$stack" 2>/dev/null || true; wait "$stack" || true' EXIT
-          for attempt in {1..120}; do
-            if curl -fsS --resolve cax.localhost:18080:127.0.0.1 http://cax.localhost:18080/readyz >/dev/null; then break; fi
-            kill -0 "$stack"
-            sleep 1
-          done
-          set -a
-          source var-ci-logingov/local.env
-          set +a
-          CAX_FULLSTACK=1 CAX_TEST_PROVIDER=logingov web/node_modules/.bin/playwright test --config web/playwright.fullstack.config.ts
+      - name: Reviewer sign-in cookie isolation
+        env:
+          CAX_REVIEWER_TEST_ASSETS: ${{ github.workspace }}/agency-web/dist
+        run: web/node_modules/.bin/playwright test --config web/playwright.reviewer-login-race.config.ts
+      - name: Isolated local full-stack journeys
+        run: python3 scripts/journeys.py
+      - name: Verification fixture browser paths
+        run: web/node_modules/.bin/playwright test --config web/playwright.verification.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,6 +70,5 @@ jobs:
           path: |
             coverage/
             web/coverage/
-            web/playwright-report/
-            web/test-results/
+            agency-web/coverage/coverage-summary.json
           retention-days: 7

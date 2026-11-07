@@ -31,10 +31,113 @@ func (e AccessRequestState) Valid() bool {
 	}
 }
 
+// Defines values for AccessRequestV2State.
+const (
+	AccessRequestV2StateApproved            AccessRequestV2State = "approved"
+	AccessRequestV2StateCancelled           AccessRequestV2State = "cancelled"
+	AccessRequestV2StateDenied              AccessRequestV2State = "denied"
+	AccessRequestV2StateInformationRequired AccessRequestV2State = "information_required"
+	AccessRequestV2StatePending             AccessRequestV2State = "pending"
+)
+
+// Valid indicates whether the value is a known member of the AccessRequestV2State enum.
+func (e AccessRequestV2State) Valid() bool {
+	switch e {
+	case AccessRequestV2StateApproved:
+		return true
+	case AccessRequestV2StateCancelled:
+		return true
+	case AccessRequestV2StateDenied:
+		return true
+	case AccessRequestV2StateInformationRequired:
+		return true
+	case AccessRequestV2StatePending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionRequirementAction.
+const (
+	ActionRequirementActionCancelRequest      ActionRequirementAction = "cancel_request"
+	ActionRequirementActionInformationHandoff ActionRequirementAction = "information_handoff"
+	ActionRequirementActionLaunch             ActionRequirementAction = "launch"
+	ActionRequirementActionRequestAccess      ActionRequirementAction = "request_access"
+	ActionRequirementActionViewStatus         ActionRequirementAction = "view_status"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementAction enum.
+func (e ActionRequirementAction) Valid() bool {
+	switch e {
+	case ActionRequirementActionCancelRequest:
+		return true
+	case ActionRequirementActionInformationHandoff:
+		return true
+	case ActionRequirementActionLaunch:
+		return true
+	case ActionRequirementActionRequestAccess:
+		return true
+	case ActionRequirementActionViewStatus:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionRequirementAssuranceHint.
+const (
+	ActionRequirementAssuranceHintAuthOnlySufficient ActionRequirementAssuranceHint = "auth_only_sufficient"
+	ActionRequirementAssuranceHintStrongerRequired   ActionRequirementAssuranceHint = "stronger_required"
+	ActionRequirementAssuranceHintUnknown            ActionRequirementAssuranceHint = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementAssuranceHint enum.
+func (e ActionRequirementAssuranceHint) Valid() bool {
+	switch e {
+	case ActionRequirementAssuranceHintAuthOnlySufficient:
+		return true
+	case ActionRequirementAssuranceHintStrongerRequired:
+		return true
+	case ActionRequirementAssuranceHintUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionRequirementPrerequisites.
+const (
+	ActionRequirementPrerequisitesCancelRequest      ActionRequirementPrerequisites = "cancel_request"
+	ActionRequirementPrerequisitesInformationHandoff ActionRequirementPrerequisites = "information_handoff"
+	ActionRequirementPrerequisitesLaunch             ActionRequirementPrerequisites = "launch"
+	ActionRequirementPrerequisitesRequestAccess      ActionRequirementPrerequisites = "request_access"
+	ActionRequirementPrerequisitesViewStatus         ActionRequirementPrerequisites = "view_status"
+)
+
+// Valid indicates whether the value is a known member of the ActionRequirementPrerequisites enum.
+func (e ActionRequirementPrerequisites) Valid() bool {
+	switch e {
+	case ActionRequirementPrerequisitesCancelRequest:
+		return true
+	case ActionRequirementPrerequisitesInformationHandoff:
+		return true
+	case ActionRequirementPrerequisitesLaunch:
+		return true
+	case ActionRequirementPrerequisitesRequestAccess:
+		return true
+	case ActionRequirementPrerequisitesViewStatus:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CatalogAuthenticationProvider.
 const (
-	Idme     CatalogAuthenticationProvider = "idme"
-	Logingov CatalogAuthenticationProvider = "logingov"
+	Idme      CatalogAuthenticationProvider = "idme"
+	Logingov  CatalogAuthenticationProvider = "logingov"
+	Synthetic CatalogAuthenticationProvider = "synthetic"
 )
 
 // Valid indicates whether the value is a known member of the CatalogAuthenticationProvider enum.
@@ -43,6 +146,8 @@ func (e CatalogAuthenticationProvider) Valid() bool {
 	case Idme:
 		return true
 	case Logingov:
+		return true
+	case Synthetic:
 		return true
 	default:
 		return false
@@ -106,6 +211,63 @@ func (e Effect) Valid() bool {
 	}
 }
 
+// Defines values for NextStepKind.
+const (
+	ContactAgency NextStepKind = "contact_agency"
+)
+
+// Valid indicates whether the value is a known member of the NextStepKind enum.
+func (e NextStepKind) Valid() bool {
+	switch e {
+	case ContactAgency:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceAssuranceHint.
+const (
+	ServiceAssuranceHintAuthOnlySufficient ServiceAssuranceHint = "auth_only_sufficient"
+	ServiceAssuranceHintStrongerRequired   ServiceAssuranceHint = "stronger_required"
+	ServiceAssuranceHintUnknown            ServiceAssuranceHint = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the ServiceAssuranceHint enum.
+func (e ServiceAssuranceHint) Valid() bool {
+	switch e {
+	case ServiceAssuranceHintAuthOnlySufficient:
+		return true
+	case ServiceAssuranceHintStrongerRequired:
+		return true
+	case ServiceAssuranceHintUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceCapabilities.
+const (
+	ServiceCapabilitiesLaunch  ServiceCapabilities = "launch"
+	ServiceCapabilitiesRequest ServiceCapabilities = "request"
+	ServiceCapabilitiesStatus  ServiceCapabilities = "status"
+)
+
+// Valid indicates whether the value is a known member of the ServiceCapabilities enum.
+func (e ServiceCapabilities) Valid() bool {
+	switch e {
+	case ServiceCapabilitiesLaunch:
+		return true
+	case ServiceCapabilitiesRequest:
+		return true
+	case ServiceCapabilitiesStatus:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ServiceState.
 const (
 	ServiceStateActionRequired ServiceState = "action_required"
@@ -139,6 +301,27 @@ func (e ServiceState) Valid() bool {
 	}
 }
 
+// Defines values for ServiceStatusGrantNextAction.
+const (
+	GrantContactAgency     ServiceStatusGrantNextAction = "contact_agency"
+	GrantRequestAccess     ServiceStatusGrantNextAction = "request_access"
+	GrantWaitForActivation ServiceStatusGrantNextAction = "wait_for_activation"
+)
+
+// Valid indicates whether the value is a known member of the ServiceStatusGrantNextAction enum.
+func (e ServiceStatusGrantNextAction) Valid() bool {
+	switch e {
+	case GrantContactAgency:
+		return true
+	case GrantRequestAccess:
+		return true
+	case GrantWaitForActivation:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TransactionInputPurpose.
 const (
 	TransactionInputPurposeLaunch        TransactionInputPurpose = "launch"
@@ -157,10 +340,112 @@ func (e TransactionInputPurpose) Valid() bool {
 	}
 }
 
+// Defines values for VerificationRequirementKind.
+const (
+	AcceptedProvider        VerificationRequirementKind = "accepted_provider"
+	AuthenticationAssurance VerificationRequirementKind = "authentication_assurance"
+	FederationAssurance     VerificationRequirementKind = "federation_assurance"
+	FreshAuthentication     VerificationRequirementKind = "fresh_authentication"
+	IdentityAssurance       VerificationRequirementKind = "identity_assurance"
+)
+
+// Valid indicates whether the value is a known member of the VerificationRequirementKind enum.
+func (e VerificationRequirementKind) Valid() bool {
+	switch e {
+	case AcceptedProvider:
+		return true
+	case AuthenticationAssurance:
+		return true
+	case FederationAssurance:
+		return true
+	case FreshAuthentication:
+		return true
+	case IdentityAssurance:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OperationIntent.
+const (
+	OperationIntentNew   OperationIntent = "new"
+	OperationIntentRetry OperationIntent = "retry"
+)
+
+// Valid indicates whether the value is a known member of the OperationIntent enum.
+func (e OperationIntent) Valid() bool {
+	switch e {
+	case OperationIntentNew:
+		return true
+	case OperationIntentRetry:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateAccessRequestParamsXCAXOperationIntent.
+const (
+	CreateAccessRequestParamsXCAXOperationIntentNew   CreateAccessRequestParamsXCAXOperationIntent = "new"
+	CreateAccessRequestParamsXCAXOperationIntentRetry CreateAccessRequestParamsXCAXOperationIntent = "retry"
+)
+
+// Valid indicates whether the value is a known member of the CreateAccessRequestParamsXCAXOperationIntent enum.
+func (e CreateAccessRequestParamsXCAXOperationIntent) Valid() bool {
+	switch e {
+	case CreateAccessRequestParamsXCAXOperationIntentNew:
+		return true
+	case CreateAccessRequestParamsXCAXOperationIntentRetry:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelAccessRequestParamsXCAXOperationIntent.
+const (
+	CancelAccessRequestParamsXCAXOperationIntentNew   CancelAccessRequestParamsXCAXOperationIntent = "new"
+	CancelAccessRequestParamsXCAXOperationIntentRetry CancelAccessRequestParamsXCAXOperationIntent = "retry"
+)
+
+// Valid indicates whether the value is a known member of the CancelAccessRequestParamsXCAXOperationIntent enum.
+func (e CancelAccessRequestParamsXCAXOperationIntent) Valid() bool {
+	switch e {
+	case CancelAccessRequestParamsXCAXOperationIntentNew:
+		return true
+	case CancelAccessRequestParamsXCAXOperationIntentRetry:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelVersionedAccessRequestParamsXCAXOperationIntent.
+const (
+	CancelVersionedAccessRequestParamsXCAXOperationIntentNew   CancelVersionedAccessRequestParamsXCAXOperationIntent = "new"
+	CancelVersionedAccessRequestParamsXCAXOperationIntentRetry CancelVersionedAccessRequestParamsXCAXOperationIntent = "retry"
+)
+
+// Valid indicates whether the value is a known member of the CancelVersionedAccessRequestParamsXCAXOperationIntent enum.
+func (e CancelVersionedAccessRequestParamsXCAXOperationIntent) Valid() bool {
+	switch e {
+	case CancelVersionedAccessRequestParamsXCAXOperationIntentNew:
+		return true
+	case CancelVersionedAccessRequestParamsXCAXOperationIntentRetry:
+		return true
+	default:
+		return false
+	}
+}
+
 // APIError defines model for APIError.
 type APIError struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code                     string                     `json:"code"`
+	Message                  string                     `json:"message"`
+	NextSteps                *[]NextStep                `json:"next_steps,omitempty"`
+	VerificationHandle       *string                    `json:"verification_handle,omitempty"`
+	VerificationRequirements *[]VerificationRequirement `json:"verification_requirements,omitempty"`
 }
 
 // AccessRequest defines model for AccessRequest.
@@ -174,6 +459,34 @@ type AccessRequest struct {
 
 // AccessRequestState defines model for AccessRequest.State.
 type AccessRequestState string
+
+// AccessRequestV2 defines model for AccessRequestV2.
+type AccessRequestV2 struct {
+	Id            string               `json:"id"`
+	PromptVersion int64                `json:"prompt_version"`
+	State         AccessRequestV2State `json:"state"`
+	Version       int64                `json:"version"`
+}
+
+// AccessRequestV2State defines model for AccessRequestV2.State.
+type AccessRequestV2State string
+
+// ActionRequirement defines model for ActionRequirement.
+type ActionRequirement struct {
+	Action        ActionRequirementAction          `json:"action"`
+	AssuranceHint ActionRequirementAssuranceHint   `json:"assurance_hint"`
+	Display       string                           `json:"display"`
+	Prerequisites []ActionRequirementPrerequisites `json:"prerequisites"`
+}
+
+// ActionRequirementAction defines model for ActionRequirement.Action.
+type ActionRequirementAction string
+
+// ActionRequirementAssuranceHint defines model for ActionRequirement.AssuranceHint.
+type ActionRequirementAssuranceHint string
+
+// ActionRequirementPrerequisites defines model for ActionRequirement.Prerequisites.
+type ActionRequirementPrerequisites string
 
 // Bundle defines model for Bundle.
 type Bundle struct {
@@ -222,44 +535,100 @@ type Dashboard struct {
 // Effect defines model for Effect.
 type Effect string
 
+// InformationStartInput defines model for InformationStartInput.
+type InformationStartInput struct {
+	Confirmed       bool  `json:"confirmed"`
+	ExpectedVersion int64 `json:"expected_version"`
+}
+
 // Launch defines model for Launch.
 type Launch struct {
 	Url string `json:"url"`
 }
 
+// NextStep defines model for NextStep.
+type NextStep struct {
+	Kind NextStepKind `json:"kind"`
+}
+
+// NextStepKind defines model for NextStep.Kind.
+type NextStepKind string
+
+// SelectionInput defines model for SelectionInput.
+type SelectionInput struct {
+	Bundles          map[string][]string `json:"bundles"`
+	ExpectedRevision uint64              `json:"expected_revision"`
+	ManualServiceIds []string            `json:"manual_service_ids"`
+}
+
+// SelectionState defines model for SelectionState.
+type SelectionState struct {
+	Bundles                 map[string][]string `json:"bundles"`
+	CancellationGenerations *map[string]uint64  `json:"cancellation_generations,omitempty"`
+	CancellationRequests    *map[string]string  `json:"cancellation_requests,omitempty"`
+	ConnectedServiceIds     []string            `json:"connected_service_ids"`
+	ManualServiceIds        []string            `json:"manual_service_ids"`
+	PendingActivations      []string            `json:"pending_activations"`
+	PendingRequestServices  []string            `json:"pending_request_services"`
+	PendingWithdrawals      []string            `json:"pending_withdrawals"`
+	RequestGenerations      *map[string]uint64  `json:"request_generations,omitempty"`
+	Revision                uint64              `json:"revision"`
+}
+
 // Service defines model for Service.
 type Service struct {
-	Agency         string   `json:"agency"`
-	AllowedActions []string `json:"allowed_actions"`
-	Description    string   `json:"description"`
-	Id             string   `json:"id"`
-	Name           string   `json:"name"`
-	Simulation     bool     `json:"simulation"`
-	SupportUrl     string   `json:"support_url"`
+	ActionRequirements *[]ActionRequirement   `json:"action_requirements,omitempty"`
+	Agency             string                 `json:"agency"`
+	AllowedActions     []string               `json:"allowed_actions"`
+	AssuranceHint      *ServiceAssuranceHint  `json:"assurance_hint,omitempty"`
+	Capabilities       *[]ServiceCapabilities `json:"capabilities,omitempty"`
+	Description        string                 `json:"description"`
+	Id                 string                 `json:"id"`
+	Name               string                 `json:"name"`
+	Purpose            *string                `json:"purpose,omitempty"`
+	Simulation         bool                   `json:"simulation"`
+	SupportUrl         string                 `json:"support_url"`
 }
+
+// ServiceAssuranceHint defines model for Service.AssuranceHint.
+type ServiceAssuranceHint string
+
+// ServiceCapabilities defines model for Service.Capabilities.
+type ServiceCapabilities string
 
 // ServiceState defines model for ServiceState.
 type ServiceState string
 
 // ServiceStatus defines model for ServiceStatus.
 type ServiceStatus struct {
-	AllowedActions []string     `json:"allowed_actions"`
-	CheckedAt      time.Time    `json:"checked_at"`
-	DecisionRef    string       `json:"decision_ref"`
-	Effect         Effect       `json:"effect"`
-	PolicyVersion  string       `json:"policy_version"`
-	ReasonCode     string       `json:"reason_code"`
-	RequestRef     *string      `json:"request_ref,omitempty"`
-	ServiceId      string       `json:"service_id"`
-	State          ServiceState `json:"state"`
-	ValidUntil     time.Time    `json:"valid_until"`
+	AllowedActions []string  `json:"allowed_actions"`
+	CheckedAt      time.Time `json:"checked_at"`
+	DecisionRef    string    `json:"decision_ref"`
+	Effect         Effect    `json:"effect"`
+
+	// GrantDeadline Current activation or expiry display deadline only; no grant history.
+	GrantDeadline            *time.Time                    `json:"grant_deadline,omitempty"`
+	GrantNextAction          *ServiceStatusGrantNextAction `json:"grant_next_action,omitempty"`
+	NextSteps                *[]NextStep                   `json:"next_steps,omitempty"`
+	PolicyVersion            string                        `json:"policy_version"`
+	ReasonCode               string                        `json:"reason_code"`
+	RequestRef               *string                       `json:"request_ref,omitempty"`
+	ServiceId                string                        `json:"service_id"`
+	State                    ServiceState                  `json:"state"`
+	ValidUntil               time.Time                     `json:"valid_until"`
+	VerificationRequirements *[]VerificationRequirement    `json:"verification_requirements,omitempty"`
 }
+
+// ServiceStatusGrantNextAction defines model for ServiceStatus.GrantNextAction.
+type ServiceStatusGrantNextAction string
 
 // Session defines model for Session.
 type Session struct {
-	Authenticated bool      `json:"authenticated"`
-	CsrfToken     string    `json:"csrf_token"`
-	ExpiresAt     time.Time `json:"expires_at"`
+	Authenticated         bool      `json:"authenticated"`
+	CsrfToken             string    `json:"csrf_token"`
+	ExpiresAt             time.Time `json:"expires_at"`
+	VerificationAvailable *bool     `json:"verification_available,omitempty"`
+	VerificationPending   *bool     `json:"verification_pending,omitempty"`
 }
 
 // TransactionInput defines model for TransactionInput.
@@ -271,8 +640,36 @@ type TransactionInput struct {
 // TransactionInputPurpose defines model for TransactionInput.Purpose.
 type TransactionInputPurpose string
 
+// VerificationRequirement defines model for VerificationRequirement.
+type VerificationRequirement struct {
+	Kind VerificationRequirementKind `json:"kind"`
+}
+
+// VerificationRequirementKind defines model for VerificationRequirement.Kind.
+type VerificationRequirementKind string
+
+// VerificationState defines model for VerificationState.
+type VerificationState struct {
+	Action    *string    `json:"action,omitempty"`
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	Handle    *string    `json:"handle,omitempty"`
+	ServiceId *string    `json:"service_id,omitempty"`
+	State     string     `json:"state"`
+}
+
+// VersionPrecondition defines model for VersionPrecondition.
+type VersionPrecondition struct {
+	ExpectedVersion int64 `json:"expected_version"`
+}
+
 // CSRF defines model for CSRF.
 type CSRF = string
+
+// OperationGeneration defines model for OperationGeneration.
+type OperationGeneration = string
+
+// OperationIntent defines model for OperationIntent.
+type OperationIntent string
 
 // RequestID defines model for RequestID.
 type RequestID = string
@@ -298,6 +695,11 @@ type LogoutParams struct {
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
+// EditSelectionsParams defines parameters for EditSelections.
+type EditSelectionsParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
 // StartLaunchParams defines parameters for StartLaunch.
 type StartLaunchParams struct {
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
@@ -305,12 +707,67 @@ type StartLaunchParams struct {
 
 // CreateAccessRequestParams defines parameters for CreateAccessRequest.
 type CreateAccessRequestParams struct {
-	XCSRFToken     CSRF   `json:"X-CSRF-Token"`
-	IdempotencyKey string `json:"Idempotency-Key"`
+	// XCAXOperationIntent New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key.
+	XCAXOperationIntent *CreateAccessRequestParamsXCAXOperationIntent `json:"X-CAX-Operation-Intent,omitempty"`
+
+	// XCAXOperationGeneration Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone.
+	XCAXOperationGeneration *OperationGeneration `json:"X-CAX-Operation-Generation,omitempty"`
+	XCSRFToken              CSRF                 `json:"X-CSRF-Token"`
+	IdempotencyKey          string               `json:"Idempotency-Key"`
 }
+
+// CreateAccessRequestParamsXCAXOperationIntent defines parameters for CreateAccessRequest.
+type CreateAccessRequestParamsXCAXOperationIntent string
 
 // CancelAccessRequestParams defines parameters for CancelAccessRequest.
 type CancelAccessRequestParams struct {
+	// XCAXOperationIntent New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key.
+	XCAXOperationIntent *CancelAccessRequestParamsXCAXOperationIntent `json:"X-CAX-Operation-Intent,omitempty"`
+
+	// XCAXOperationGeneration Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone.
+	XCAXOperationGeneration *OperationGeneration `json:"X-CAX-Operation-Generation,omitempty"`
+	XCSRFToken              CSRF                 `json:"X-CSRF-Token"`
+}
+
+// CancelAccessRequestParamsXCAXOperationIntent defines parameters for CancelAccessRequest.
+type CancelAccessRequestParamsXCAXOperationIntent string
+
+// CancelVersionedAccessRequestParams defines parameters for CancelVersionedAccessRequest.
+type CancelVersionedAccessRequestParams struct {
+	// XCAXOperationIntent New requires a new explicit confirmation and expected prior generation; retry names the current operation generation. Both protocol headers must be supplied together. Legacy callers may start only generation zero or retry the identical canonical key.
+	XCAXOperationIntent *CancelVersionedAccessRequestParamsXCAXOperationIntent `json:"X-CAX-Operation-Intent,omitempty"`
+
+	// XCAXOperationGeneration Canonical unsigned decimal generation. New performs compare-and-swap from this prior generation; retry never advances it. Service withdrawal advances the generation tombstone.
+	XCAXOperationGeneration *OperationGeneration `json:"X-CAX-Operation-Generation,omitempty"`
+	XCSRFToken              CSRF                 `json:"X-CSRF-Token"`
+	IdempotencyKey          string               `json:"Idempotency-Key"`
+}
+
+// CancelVersionedAccessRequestParamsXCAXOperationIntent defines parameters for CancelVersionedAccessRequest.
+type CancelVersionedAccessRequestParamsXCAXOperationIntent string
+
+// StartInformationResponseParams defines parameters for StartInformationResponse.
+type StartInformationResponseParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// VerifyStatusParams defines parameters for VerifyStatus.
+type VerifyStatusParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// CancelVerificationParams defines parameters for CancelVerification.
+type CancelVerificationParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// RecoverVerificationParams defines parameters for RecoverVerification.
+type RecoverVerificationParams struct {
+	XCSRFToken CSRF `json:"X-CSRF-Token"`
+}
+
+// BeginVerificationParams defines parameters for BeginVerification.
+type BeginVerificationParams struct {
 	XCSRFToken CSRF `json:"X-CSRF-Token"`
 }
 
@@ -323,8 +780,17 @@ type CompleteLoginParams struct {
 // GrantConsentJSONRequestBody defines body for GrantConsent for application/json ContentType.
 type GrantConsentJSONRequestBody = ConsentInput
 
+// EditSelectionsJSONRequestBody defines body for EditSelections for application/json ContentType.
+type EditSelectionsJSONRequestBody = SelectionInput
+
 // StartLaunchJSONRequestBody defines body for StartLaunch for application/json ContentType.
 type StartLaunchJSONRequestBody = TransactionInput
 
 // CreateAccessRequestJSONRequestBody defines body for CreateAccessRequest for application/json ContentType.
 type CreateAccessRequestJSONRequestBody = TransactionInput
+
+// CancelVersionedAccessRequestJSONRequestBody defines body for CancelVersionedAccessRequest for application/json ContentType.
+type CancelVersionedAccessRequestJSONRequestBody = VersionPrecondition
+
+// StartInformationResponseJSONRequestBody defines body for StartInformationResponse for application/json ContentType.
+type StartInformationResponseJSONRequestBody = InformationStartInput

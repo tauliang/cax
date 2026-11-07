@@ -216,3 +216,14 @@ func TestStartHookRetriesWithoutBlockingPublicPages(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+func TestForeignSyntheticEnvironmentControlRejected(t *testing.T) {
+	d := t.TempDir()
+	root, path := filepath.Join(d, "keys"), filepath.Join(d, "config.jws")
+	if _, err := deployment.SetupLocal(root, path); err != nil {
+		t.Fatal(err)
+	}
+	env := map[string]string{"CAX_MODE": "local", "CAX_KEYS_DIR": root, "CAX_CONFIG_FILE": path, "CAX_CONFIG_SIGNER": filepath.Join(root, "public/config-signing.jwk"), "CAX_SYNTHETIC_PROFILE": "synthetic-validated-v1"}
+	if _, err := Load(func(k string) string { return env[k] }); err == nil {
+		t.Fatal("ordinary profile accepted synthetic control")
+	}
+}

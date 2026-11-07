@@ -1,0 +1,12 @@
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unknown-verification
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/recovered-before-release
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/not-ready
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unchanged
+--- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss (0.70s)
+    --- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unknown-verification (0.17s)
+    --- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/recovered-before-release (0.20s)
+    --- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/not-ready (0.17s)
+    --- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unchanged (0.16s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	1.997s

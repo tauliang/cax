@@ -1,0 +1,8 @@
+# Added only when verified signed metadata advertises reviewer origins.
+services:
+  cax:
+    ports:
+      - '127.0.0.1:${CAX_REVIEWER_A_PORT}:${CAX_REVIEWER_A_PORT}'
+      - '127.0.0.1:${CAX_REVIEWER_B_PORT}:${CAX_REVIEWER_B_PORT}'
+      - '127.0.0.1:${CAX_REVIEWER_C_PORT}:${CAX_REVIEWER_C_PORT}'
+      - '127.0.0.1:${CAX_REVIEWER_D_PORT}:${CAX_REVIEWER_D_PORT}'

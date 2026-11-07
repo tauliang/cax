@@ -1,0 +1,4 @@
+Local synthetic fixture workload; no real ID.me authentication. Measuring idle baseline.
+Authenticating 200 synthetic sessions and explicitly consenting to bundle-selected simulated services.
+Authenticated 200 sessions. Login setup 109.90s; cache warmup 0.37s. Starting warm-cache phase.
+Local workload failed: performance metrics unavailable

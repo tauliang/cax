@@ -19,7 +19,7 @@ type Config struct {
 
 func Validate(c Config) error {
 	invalid := errors.New("logingov: invalid sandbox configuration")
-	if (c.Mode != "local" && c.Mode != "staging") || len(c.ClientID) == 0 || len(c.ClientID) > 512 || strings.TrimSpace(c.ClientID) != c.ClientID || strings.ContainsAny(c.ClientID, "\r\n\t") || c.Scope != "openid" || c.ACRValues != AuthOnly || (c.Mode == "staging" && c.AllowFixture) {
+	if (c.Mode != "local" && c.Mode != "staging") || len(c.ClientID) == 0 || len(c.ClientID) > 512 || strings.TrimSpace(c.ClientID) != c.ClientID || strings.ContainsAny(c.ClientID, "\r\n\t") || c.Scope != "openid" || c.ACRValues != AuthOnly || (c.AllowFixture && (c.Mode == "staging" || c.Issuer == SandboxIssuer)) {
 		return invalid
 	}
 	issuer, e := url.Parse(c.Issuer)

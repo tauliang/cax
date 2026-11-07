@@ -1,0 +1,41 @@
+logingov: reviewer
+
+Running 5 tests using 1 worker
+
+[1/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:41:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+[2/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+[3/5] [reviewer-native] › web/e2e/reviewer-multitab.spec.ts:65:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+[4/5] [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+  1) [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+
+    Error: Reviewer administration matrix failed.
+
+      39 |   const configure=await fetch('/api/reviewer/identities',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':v.csrf,'X-Role':'agency-admin'},body:'{"id":"fake","password":"a sufficiently long password","roles":["reviewer"]}'});
+      40 |   await fetch('/api/reviewer/session',{method:'DELETE',headers:{'X-CSRF-Token':v.csrf}});return [login.status,create.status,viewer.status,decision.status,configure.status];
+    > 41 |  },{admin,viewerPassword,viewerID}); } catch { throw new Error('Reviewer administration matrix failed.'); }
+         |                                                      ^
+      42 |  expect(viewerStatuses).toEqual([200,204,200,403,403]);
+      43 |  await enterCredentials(page,credential.id,credential.password);
+      44 |  await page.getByRole('button',{name:'Sign in'}).click(); await expect(page.getByRole('heading',{name:'Requests'})).toBeVisible(); await expect(page.getByText(request.id)).toBeVisible();
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer.spec.ts:41:54
+
+    Error Context: web/test-results/reviewer-citizen-and-revie-944b2-endent-origins-and-sessions-reviewer-native/error-context.md
+
+
+[5/5] [reviewer-native] › web/e2e/reviewer.spec.ts:56:1 › credential entry failures expose only a sanitized error
+  1 failed
+    [reviewer-native] › web/e2e/reviewer.spec.ts:12:1 › citizen and reviewer have independent origins and sessions
+  4 passed (4.6s)
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m133[0m, in [35m<module>[0m
+    if __name__ == '__main__': [31mmain[0m[1;31m()[0m
+                               [31m~~~~[0m[1;31m^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m121[0m, in [35mmain[0m
+    [31mrun_group[0m[1;31m(root, args.base_port, args.pg_port, provider, config)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m65[0m, in [35mrun_group[0m
+    [31mrun_browser[0m[1;31m(command, env, root, counts[config])[0m
+    [31m~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m44[0m, in [35mrun_browser[0m
+    raise RuntimeError('browser group failed or did not produce its private report')
+[1;35mRuntimeError[0m: [35mbrowser group failed or did not produce its private report[0m

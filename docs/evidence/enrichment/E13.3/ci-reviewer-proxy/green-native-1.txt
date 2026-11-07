@@ -1,0 +1,85 @@
+logingov: reviewer-multitab
+
+Running 3 tests using 1 worker
+
+[1/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:42:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+[reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:42:1 › sequential cross-tab identity changes fail closed without signing out the active reviewer
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":429,"elapsed_ms":7}
+
+REVIEWER_PROXY {"stage":"fault-check","role":"held","kind":"status","status":429}
+
+REVIEWER_PROXY {"stage":"upstream-error","role":"held","elapsed_ms":2}
+
+REVIEWER_PROXY {"stage":"fault-check","role":"held","kind":"network","status":502}
+
+REVIEWER_PROXY {"stage":"fault-check","role":"held","kind":"abort"}
+
+REVIEWER_PROXY {"stage":"upstream-error","role":"held","elapsed_ms":2}
+
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":1}
+
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":3}
+
+REVIEWER_PROXY {"stage":"origin-check","role":"synthetic","matched":true}
+
+REVIEWER_PROXY {"stage":"identity-setup","statuses":[200,204,204]}
+
+[2/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:127:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+[reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:127:2 › out-of-order real agency login responses preserve cross-tab identity when first response is late
+REVIEWER_PROXY {"case":"first","stage":"case-start","elapsed_ms":0}
+
+REVIEWER_PROXY {"stage":"identity-setup","statuses":[200,204,204]}
+
+REVIEWER_PROXY {"case":"first","stage":"identity-ready","elapsed_ms":209}
+
+REVIEWER_PROXY {"case":"first","stage":"pages-ready","elapsed_ms":325}
+
+REVIEWER_PROXY {"case":"first","stage":"held-wait","elapsed_ms":405}
+
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":250}
+
+REVIEWER_PROXY {"case":"first","stage":"held-ready","elapsed_ms":459}
+
+REVIEWER_PROXY {"stage":"login-response","role":"other","status":200,"elapsed_ms":376}
+
+REVIEWER_PROXY {"case":"first","stage":"other-signed-in","elapsed_ms":590}
+
+REVIEWER_PROXY {"case":"first","stage":"late-signed-in","elapsed_ms":596}
+
+REVIEWER_PROXY {"case":"first","stage":"stale-checks-passed","elapsed_ms":686}
+
+REVIEWER_PROXY {"case":"first","stage":"cleanup-start","elapsed_ms":686}
+
+REVIEWER_PROXY {"case":"first","stage":"cleanup-complete","elapsed_ms":692}
+
+[3/3] [reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:127:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+[reviewer-multitab-native] › web/e2e/reviewer-multitab.spec.ts:127:2 › out-of-order real agency login responses preserve cross-tab identity when second response is late
+REVIEWER_PROXY {"case":"second","stage":"case-start","elapsed_ms":0}
+
+REVIEWER_PROXY {"stage":"identity-setup","statuses":[200,204,204]}
+
+REVIEWER_PROXY {"case":"second","stage":"identity-ready","elapsed_ms":196}
+
+REVIEWER_PROXY {"case":"second","stage":"pages-ready","elapsed_ms":304}
+
+REVIEWER_PROXY {"case":"second","stage":"held-wait","elapsed_ms":385}
+
+REVIEWER_PROXY {"stage":"login-response","role":"held","status":200,"elapsed_ms":243}
+
+REVIEWER_PROXY {"case":"second","stage":"held-ready","elapsed_ms":439}
+
+REVIEWER_PROXY {"stage":"login-response","role":"other","status":200,"elapsed_ms":353}
+
+REVIEWER_PROXY {"case":"second","stage":"other-signed-in","elapsed_ms":554}
+
+REVIEWER_PROXY {"case":"second","stage":"late-signed-in","elapsed_ms":560}
+
+REVIEWER_PROXY {"case":"second","stage":"stale-checks-passed","elapsed_ms":648}
+
+REVIEWER_PROXY {"case":"second","stage":"cleanup-start","elapsed_ms":648}
+
+REVIEWER_PROXY {"case":"second","stage":"cleanup-complete","elapsed_ms":653}
+
+  3 passed (3.1s)
+Validated 3 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-review-green-mxdeeprp

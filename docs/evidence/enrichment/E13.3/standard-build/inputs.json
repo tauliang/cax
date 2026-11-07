@@ -1,0 +1,10 @@
+{
+  "commit": "8330da22b170b8b2243a9b1cf93e3a7bd2226f47",
+  "tree": "4b63f3524502de3ee649be828c9fd72379fc77e5",
+  "selected_files": 116,
+  "source_fingerprint_322": "b6ec3d2c5772f550bc86ed225419e03b5729491f4c2e8a38a8dd2757f925975c",
+  "context_sha256": "455dc49464ac3b32ebf9937275bcc2199b68968496dcc559c53038b2d65966e9",
+  "project": "cax-standard-current-48bf87727a9a",
+  "tag": "cax-standard-current-48bf87727a9a:local",
+  "scope": "tracked allowlisted production build inputs only"
+}

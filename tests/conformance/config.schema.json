@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private generated CAX synthetic adapter test configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "profile", "provider", "agency", "service", "endpoint", "control_url", "pki", "gateway_keys", "signing", "encryption", "operator_token", "run_id", "required", "optional"],
+  "properties": {
+    "version": {"const": "1.0.0"},
+    "profile": {"enum": ["reference", "retirement", "health", "fafsa", "irs-tax", "logingov-fixture", "idme-fixture"]},
+    "provider": {"enum": ["synthetic", "logingov", "idme"]},
+    "agency": {"type": "string", "minLength": 1},
+    "service": {"type": "string", "minLength": 1},
+    "endpoint": {"type": "string", "pattern": "^https://(127\\.[0-9.]+|\\[::1\\]):[0-9]+$"},
+    "control_url": {"type": "string", "pattern": "^https://(127\\.[0-9.]+|\\[::1\\]):[0-9]+$"},
+    "pki": {"type": "string", "description": "Private generated test PKI directory, including authority used only for synthetic renewal tests"},
+    "gateway_keys": {"type": "string", "description": "Private generated synthetic gateway issuance keys, never provider keys"},
+    "signing": {"type": "object", "required": ["kty", "crv", "x", "y"], "not": {"required": ["d"]}},
+    "encryption": {"type": "object", "required": ["kty", "n", "e"], "not": {"required": ["d"]}},
+    "operator_token": {"type": "string", "minLength": 32},
+    "run_id": {"type": "string", "minLength": 16},
+    "required": {"type": "array", "items": {"type": "string"}},
+    "optional": {"type": ["array", "null"], "items": {"type": "string"}}
+  }
+}

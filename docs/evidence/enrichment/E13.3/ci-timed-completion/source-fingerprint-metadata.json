@@ -1,0 +1,12 @@
+{
+  "base_commit": "4e0f3a28b3f913732b2819ee9289d3cf037ed2b7",
+  "scope": "current code/build/test inventory plus four mapping JSON files; only timed browser test differs from the prior hosted source",
+  "file_count": 326,
+  "aggregate_sha256": "52eb9eebeae87a4731d98b5a083f18091604dba467d6565b0794607b947e38b9",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "bc5a9193af81b97a92cf060d4f79e4c60b2a3de19ab8076024617f7c08c9ba3f",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "6bdffb1e74d1c4a93f99987e19104f5cd81158433558042354db006cd218ddd9"
+  }
+}

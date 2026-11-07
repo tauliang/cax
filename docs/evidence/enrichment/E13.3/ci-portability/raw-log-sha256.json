@@ -1,0 +1,10 @@
+{
+  "hosted-failure.txt": "30c0fefca18819a66bb5de5267762b72f5c2e0d02adff465804aa545a2182ced",
+  "conformance.txt": "aae8a4c5dfa4292b2d8183fa961467a0e91f295757b7b369db94fe37fa5d1d9c",
+  "python.txt": "d0dba7d2fb1277c0422d7121fe1f4d608cf7c4fb361688386cc93153a03c0f89",
+  "harness-red.txt": "0dc283746336149e8a283ad177d1ade3eb70f872aef632c8cf416856910e4ff4",
+  "harness-green.txt": "e4d5436cacf7af566b7f5d87adb51e9a9812b062e10563a8928466a072268ef0",
+  "fixture-red.txt": "8a77a1c12213cbf098c8368e332b9f83c9f457b36ce40c7e58cf21ed05e876b9",
+  "fixture-green.txt": "7cb0a60a75f5acc562aa906b9b6c40912be45bb35948757b1fcc678f477d361c",
+  "linux.txt": "6cb1f78be38a9cd7ec3c858d8ed94263e219d646baeb6a79be6a9240b4af0e06"
+}

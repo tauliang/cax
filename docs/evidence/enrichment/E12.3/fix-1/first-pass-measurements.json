@@ -1,0 +1,2133 @@
+{
+  "provider": "synthetic-validated-v1",
+  "actual_logingov": "PENDING human MFA and second authorized account",
+  "started_at": "2026-11-01T04:45:53.546Z",
+  "states": [
+    {
+      "state": "suspended",
+      "queued_before_drop": 4,
+      "explicitly_dropped": 1,
+      "next_launch": 403,
+      "already_open_resource": 403,
+      "cached_active_before": true,
+      "server_cache_expires_at_grant_boundary": false
+    },
+    {
+      "state": "revoked",
+      "queued_before_drop": 5,
+      "explicitly_dropped": 1,
+      "next_launch": 403,
+      "already_open_resource": 403,
+      "cached_active_before": true,
+      "server_cache_expires_at_grant_boundary": false
+    },
+    {
+      "state": "expired",
+      "queued_before_drop": 8,
+      "explicitly_dropped": 1,
+      "next_launch": 403,
+      "already_open_resource": 403,
+      "cached_active_before": true,
+      "server_cache_expires_at_grant_boundary": true
+    }
+  ],
+  "samples": [
+    {
+      "at": "2026-11-01T04:46:04.085528+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.06,
+          "rss_kib": 23488
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.17,
+          "rss_kib": 28672
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.18,
+          "rss_kib": 30960
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.13,
+          "rss_kib": 26400
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 45,
+          "audit": 13
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 20,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:04.282654+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23552
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.18,
+          "rss_kib": 30624
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.18,
+          "rss_kib": 30960
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.13,
+          "rss_kib": 26512
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 2,
+          "oldest_age_seconds": 0.119103,
+          "decisions": 46,
+          "audit": 15
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 21,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:04.529374+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23616
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.18,
+          "rss_kib": 30704
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30976
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26544
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 4,
+          "oldest_age_seconds": 0.36648,
+          "decisions": 47,
+          "audit": 17
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 22,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:04.784931+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23616
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30704
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30976
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26576
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 6,
+          "oldest_age_seconds": 0.622432,
+          "decisions": 48,
+          "audit": 19
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 23,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:05.026218+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23632
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30752
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30976
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26592
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 8,
+          "oldest_age_seconds": 0.88047,
+          "decisions": 49,
+          "audit": 21
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 24,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:05.276984+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23632
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.2,
+          "rss_kib": 30784
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 30992
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 10,
+          "oldest_age_seconds": 1.112676,
+          "decisions": 50,
+          "audit": 23
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 25,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:05.528311+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23632
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.2,
+          "rss_kib": 30832
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 31024
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 12,
+          "oldest_age_seconds": 1.365172,
+          "decisions": 51,
+          "audit": 25
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 26,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:05.779553+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23632
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 30896
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.2,
+          "rss_kib": 31024
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 14,
+          "oldest_age_seconds": 1.618677,
+          "decisions": 52,
+          "audit": 27
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 27,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:06.029894+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23664
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 31008
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.2,
+          "rss_kib": 31024
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.14,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 16,
+          "oldest_age_seconds": 1.864508,
+          "decisions": 53,
+          "audit": 29
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 28,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:06.279606+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.07,
+          "rss_kib": 23664
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31568
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.2,
+          "rss_kib": 31120
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 18,
+          "oldest_age_seconds": 2.114935,
+          "decisions": 54,
+          "audit": 31
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 29,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:06.527332+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23664
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31600
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 31168
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 20,
+          "oldest_age_seconds": 2.363652,
+          "decisions": 55,
+          "audit": 33
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 30,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:06.779377+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23680
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31616
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 31184
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 22,
+          "oldest_age_seconds": 2.615158,
+          "decisions": 56,
+          "audit": 35
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 31,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:07.028517+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23680
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31776
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 31184
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 24,
+          "oldest_age_seconds": 2.863831,
+          "decisions": 57,
+          "audit": 37
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 32,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:07.278512+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23680
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.24,
+          "rss_kib": 31824
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.21,
+          "rss_kib": 31184
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 26,
+          "oldest_age_seconds": 3.113748,
+          "decisions": 58,
+          "audit": 39
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 33,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:07.530715+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.24,
+          "rss_kib": 31856
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31216
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 28,
+          "oldest_age_seconds": 3.366697,
+          "decisions": 59,
+          "audit": 41
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 34,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:07.779571+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.25,
+          "rss_kib": 31888
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31248
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.15,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 30,
+          "oldest_age_seconds": 3.614873,
+          "decisions": 60,
+          "audit": 43
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 35,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:08.028013+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.25,
+          "rss_kib": 31904
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31280
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 32,
+          "oldest_age_seconds": 3.862752,
+          "decisions": 61,
+          "audit": 45
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 36,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:08.277856+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.08,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.26,
+          "rss_kib": 31936
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31296
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 34,
+          "oldest_age_seconds": 4.113748,
+          "decisions": 62,
+          "audit": 47
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 37,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:08.528699+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.09,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.26,
+          "rss_kib": 32144
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.22,
+          "rss_kib": 31328
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20512
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 36,
+          "oldest_age_seconds": 4.365737,
+          "decisions": 63,
+          "audit": 49
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 38,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:08.779158+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.09,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.27,
+          "rss_kib": 32144
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31328
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20496
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 38,
+          "oldest_age_seconds": 4.618068,
+          "decisions": 64,
+          "audit": 51
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 39,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:09.028574+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.09,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.27,
+          "rss_kib": 32144
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31328
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20496
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 40,
+          "oldest_age_seconds": 4.863931,
+          "decisions": 65,
+          "audit": 53
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 40,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:09.266033+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.09,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.27,
+          "rss_kib": 32144
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31328
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.16,
+          "rss_kib": 26624
+        },
+        {
+          "name": "delivery-lock",
+          "pid": 72477,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.02,
+          "rss_kib": 20496
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 40,
+          "oldest_age_seconds": 5.101131,
+          "decisions": 65,
+          "audit": 53
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 40,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    },
+    {
+      "at": "2026-11-01T04:46:09.637692+00:00",
+      "processes": [
+        {
+          "name": "fixture-idp",
+          "pid": 71724,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.03,
+          "rss_kib": 15440
+        },
+        {
+          "name": "gateway",
+          "pid": 71733,
+          "start": "Sun Nov  1 00:45:38 2026",
+          "cpu_seconds": 0.09,
+          "rss_kib": 23792
+        },
+        {
+          "name": "agency-a",
+          "pid": 72481,
+          "start": "Sun Nov  1 00:46:03 2026",
+          "cpu_seconds": 0.3,
+          "rss_kib": 32784
+        },
+        {
+          "name": "agency-b",
+          "pid": 71751,
+          "start": "Sun Nov  1 00:45:39 2026",
+          "cpu_seconds": 0.23,
+          "rss_kib": 31328
+        },
+        {
+          "name": "agency-c",
+          "pid": 71758,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27744
+        },
+        {
+          "name": "agency-d",
+          "pid": 71768,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.12,
+          "rss_kib": 27168
+        },
+        {
+          "name": "cax",
+          "pid": 71778,
+          "start": "Sun Nov  1 00:45:40 2026",
+          "cpu_seconds": 0.19,
+          "rss_kib": 26736
+        }
+      ],
+      "agencies": {
+        "A": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 65,
+          "audit": 53
+        },
+        "B": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 40,
+          "audit": 0
+        },
+        "C": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        },
+        "D": {
+          "pending": 0,
+          "oldest_age_seconds": 0,
+          "decisions": 0,
+          "audit": 0
+        }
+      }
+    }
+  ],
+  "dropped_events": 3,
+  "initial_drain_ms": 221,
+  "agency_outage": {
+    "failed_dependency": "unavailable/indeterminate",
+    "healthy_b": true,
+    "sibling_pids_unchanged": true
+  },
+  "workload": {
+    "cycles": 20,
+    "scheduled_status_calls": 20,
+    "completed_status_calls": 20,
+    "scheduled_transitions": 40,
+    "completed_transitions": 40,
+    "failed_transitions": 0,
+    "concurrency": 1,
+    "cycle_period_ms": 250,
+    "scheduled_hold_ms": 5000,
+    "start_at": "2026-11-01T04:46:04.214Z",
+    "release_at": "2026-11-01T04:46:09.380Z",
+    "drained_at": "2026-11-01T04:46:09.594Z",
+    "actual_hold_ms": 5166,
+    "recovery_ms": 214,
+    "queue_max_observed": 40,
+    "oldest_enqueue_to_release_seconds": 5.101131,
+    "lag_observation": "oldest queued event age at release plus sampled drain duration; not exact per-event ACK latency",
+    "metrics_before": {
+      "attempts": 0,
+      "delivered": 0,
+      "failed": 0,
+      "latency_seconds_total": 0,
+      "oldest_pending_age_seconds": 0
+    },
+    "metrics_after": {
+      "attempts": 40,
+      "delivered": 40,
+      "failed": 0,
+      "latency_seconds_total": 0.027313249,
+      "oldest_pending_age_seconds": 0
+    },
+    "decision_counts": {
+      "A": 20,
+      "B": 20,
+      "C": 0,
+      "D": 0
+    },
+    "audit_transitions": 40
+  },
+  "gateway_partition": {
+    "resource": 503,
+    "observed_ms": 10
+  },
+  "restart": {
+    "gateway_old_resource": 403,
+    "cax_old_session_authenticated": false,
+    "agency_db_retained": true
+  },
+  "privacy": {
+    "ingress": "synthetic subject/token/profile/evidence/stable-key fields sent to real CAX API; rejected400",
+    "scanned": [
+      "CAX API response bodies",
+      "browser cookies/localStorage/sessionStorage",
+      "seven owned application logs",
+      "aggregate test report before serialization"
+    ],
+    "injection_request_body_excluded": true,
+    "actual_fixture_subject_and_agency_aliases_scanned": 5,
+    "marker_matches": 0,
+    "actual_ingress_and_common_telemetry": "not deployed; PENDING",
+    "artifacts": "trace/screenshot/video off; only aggregate report retained"
+  },
+  "finished_at": "2026-11-01T04:46:10.958Z",
+  "resource_summary": {
+    "scope": [
+      "agency-a",
+      "agency-b",
+      "agency-c",
+      "agency-d",
+      "cax",
+      "gateway"
+    ],
+    "cpu_seconds_delta": 0.27,
+    "max_observed_combined_rss_mib": 165.578125,
+    "same_pid_and_start_for_phase": true,
+    "excluded": "PostgreSQL, Chrome, driver, supervisor and separate idle fixture stack; not total-host or continuous peak usage"
+  },
+  "proposed_thresholds": {
+    "scope": "This exact local20-cycle5-second delivery-leadership-hold workload; diagnostic proposals, not release-budget replacements",
+    "drain_ms_warn_above": 2000,
+    "oldest_age_at_drain_seconds_warn_above": 10,
+    "six_application_cpu_seconds_warn_above": 1,
+    "six_application_max_sampled_rss_mib_warn_above": 256,
+    "expected_queue_max": 40,
+    "expected_attempts_and_deliveries": 40,
+    "expected_failed_attempts_and_transitions": 0,
+    "expected_audit_transitions": 40,
+    "expected_status_decisions": {
+      "A": 20,
+      "B": 20,
+      "C": 0,
+      "D": 0
+    },
+    "network_retry_note": "Network outage retries retain the existing1/2/4/.../30second base with20% jitter(up to36seconds); the2second diagnostic applies only to this leadership-release workload."
+  }
+}

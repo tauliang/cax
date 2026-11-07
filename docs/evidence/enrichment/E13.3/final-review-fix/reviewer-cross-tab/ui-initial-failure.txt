@@ -1,0 +1,338 @@
+
+> agency-reviewer-web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/tau/Documents/ChatGPT/Enterprise/cax/agency-web
+
+ ❯ src/Grants.test.tsx (8 tests | 1 failed) 1249ms
+   × loads finite grants, keeps with version/key and refreshes on conflict 1091ms
+ ❯ src/App.test.tsx (38 tests | 1 failed) 1579ms
+   × restores a session, filters, pages and decides 1013ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > restores a session, filters, pages and decides
+AssertionError: expected "vi.fn()" to be called with arguments: [ StringContaining "cursor=req-2" ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   StringContaining "cursor=req-2",
++   "/api/reviewer/session",
+  ]
+
+  2nd vi.fn() call:
+
+  [
+-   StringContaining "cursor=req-2",
++   "/api/reviewer/requests?status=&cursor=",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+  3rd vi.fn() call:
+
+  [
+-   StringContaining "cursor=req-2",
++   "/api/reviewer/requests?status=&cursor=req-2",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+
+Number of calls: 3
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<main>[39m
+        [36m<h1>[39m
+          [0mAgency reviewer[0m
+        [36m</h1>[39m
+        [36m<p>[39m
+          [0mAgency-owned synthetic demo requests[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m/>[39m
+        [36m<p>[39m
+          [0mSigned in as [0m
+          [0mreviewer[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mSign out[0m
+        [36m</button>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Grants and access reviews"[39m
+        [36m>[39m
+          [36m<h2>[39m
+            [0mGrants and access reviews[0m
+          [36m</h2>[39m
+          [36m<p>[39m
+            [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+          [36m</p>[39m
+          [36m<button>[39m
+            [0mLoad grants and reviews[0m
+          [36m</button>[39m
+          [36m<p[39m
+            [33maria-live[39m=[32m"polite"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m/>[39m
+          [36m<ul />[39m
+        [36m</section>[39m
+        [36m<h2>[39m
+          [0mRequests[0m
+        [36m</h2>[39m
+        [36m<label>[39m
+          [0mStatus[0m
+          [36m<select>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m""[39m
+            [36m>[39m
+              [0mAll[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"pending"[39m
+            [36m>[39m
+              [0mPending[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"information_required"[39m
+            [36m>[39m
+              [0mInformation required[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"approved"[39m
+            [36m>[39m
+              [0mApproved[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"denied"[39m
+            [36m>[39m
+              [0mDenied[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"cancelled"[39m
+            [36m>[39m
+              [0mCancelled[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [36m<strong>[39m
+              [0mreq-2[0m
+            [36m</strong>[39m
+            [0m — [0m
+            [0mpending[0m
+            [0m — account [0m
+            [0macct-2[0m
+            [0m — age [0m
+            [0m1[0m
+            [0m days (received [0m
+            [0m10/30/2026[0m
+            [0m)[0m
+            [36m<button[39m
+              [33maria-label[39m=[32m"View information for req-2"[39m
+            [36m>[39m
+              [0mView information[0m
+            [36m</button>[39m
+            [36m<button>[39m
+              [0mapprove[0m
+            [36m</button>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/App.test.tsx:36:36
+     34|  expect(await screen.findByText('req-2')).toBeTruthy();
+     35|  fireEvent.click(screen.getByRole('button',{name:'Next page'}));
+     36|  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringC…
+       |                                    ^
+     37|  fireEvent.change(screen.getByLabelText('Status'),{target:{value:'pend…
+     38|  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringC…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/Grants.test.tsx > loads finite grants, keeps with version/key and refreshes on conflict
+AssertionError: expected "vi.fn()" to be called with arguments: [ StringContaining "cursor=acct" ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants?cursor=",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+  2nd vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants/acct/decision",
++   {
++     "body": "{\"decision\":\"keep\",\"expected_version\":2,\"idempotency_key\":\"c181e9b6-f3cb-44db-9486-cf51aeb52187\"}",
++     "headers": {
++       "Content-Type": "application/json",
++       "X-CSRF-Token": "token",
++     },
++     "method": "POST",
++   },
+  ]
+
+  3rd vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants?cursor=",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+  4th vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants/acct/decision",
++   {
++     "body": "{\"decision\":\"suspend\",\"expected_version\":2,\"idempotency_key\":\"2ada6063-ee6d-483a-b946-5d9e67437618\"}",
++     "headers": {
++       "Content-Type": "application/json",
++       "X-CSRF-Token": "token",
++     },
++     "method": "POST",
++   },
+  ]
+
+  5th vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants?cursor=",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+  6th vi.fn() call:
+
+  [
+-   StringContaining "cursor=acct",
++   "/api/reviewer/v2/grants?cursor=acct",
++   {
++     "headers": {
++       "X-CSRF-Token": "token",
++     },
++   },
+  ]
+
+
+Number of calls: 6
+
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Grants and access reviews"[39m
+      [36m>[39m
+        [36m<h2>[39m
+          [0mGrants and access reviews[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mAgency demo policy: approvals last 24 hours by default. Keep and resume preserve the expiry. Extension requires a new approved request.[0m
+        [36m</p>[39m
+        [36m<button>[39m
+          [0mLoad grants and reviews[0m
+        [36m</button>[39m
+        [36m<p[39m
+          [33maria-live[39m=[32m"polite"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m>[39m
+          [0mGrant decision recorded. Refreshing the list.[0m
+        [36m</p>[39m
+        [36m<ul>[39m
+          [36m<li>[39m
+            [36m<strong>[39m
+              [0macct[0m
+            [36m</strong>[39m
+            [36m<p>[39m
+              [0mGrant: [0m
+              [0mactive[0m
+              [0m — version [0m
+              [0m2[0m
+            [36m</p>[39m
+            [36m<p>[39m
+              [0mStarts (UTC): [0m
+              [0m2026-10-31T00:00:00Z[0m
+            [36m</p>[39m
+            [36m<p>[39m
+              [0mExpires (UTC): [0m
+              [0m2026-11-01T00:00:00Z[0m
+            [36m</p>[39m
+            [36m<p>[39m
+              [0mReview: [0m
+              [0mdue[0m
+            [36m</p>[39m
+            [36m<button>[39m
+              [0mkeep[0m
+            [36m</button>[39m
+            [36m<button>[39m
+              [0msuspend[0m
+            [36m</button>[39m
+            [36m<button>[39m
+              [0mrevoke[0m
+            [36m</button>[39m
+          [36m</li>[39m
+        [36m</ul>[39m
+        [36m<button>[39m
+          [0mNext grants[0m
+        [36m</button>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/Grants.test.tsx:12:203
+
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 44 passed (46)
+   Start at  01:07:28
+   Duration  2.03s (transform 63ms, setup 0ms, import 172ms, tests 2.83s, environment 537ms)

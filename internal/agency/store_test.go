@@ -204,13 +204,13 @@ func TestOperatorLifecycleAndNextDecision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatalf("repeat approve: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "deny"); !errors.Is(err, ErrConflict) {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "deny"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("approved -> denied: %v", err)
 	}
 	status, err := s.Authorize(ctx, "alice", "launch", federation.Assurance{})
@@ -221,7 +221,7 @@ func TestOperatorLifecycleAndNextDecision(t *testing.T) {
 		t.Fatalf("invalid status: %+v", status)
 	}
 	for _, state := range []string{"suspended", "active", "revoked"} {
-		if err = s.SetGrant(ctx, "operator-a", "alice", state); err != nil {
+		if err = setGrantForTest(ctx, s, "operator-a", "alice", state); err != nil {
 			t.Fatal(err)
 		}
 		status, err = s.Authorize(ctx, "alice", "view_resource", federation.Assurance{})
@@ -236,23 +236,23 @@ func TestOperatorLifecycleAndNextDecision(t *testing.T) {
 			t.Fatalf("%s: %+v", state, status)
 		}
 	}
-	if err = s.SetGrant(ctx, "", "alice", "active"); !errors.Is(err, ErrDenied) {
+	if err = setGrantForTest(ctx, s, "", "alice", "active"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("missing operator: %v", err)
 	}
-	if err = s.Review(ctx, "", req.Id, "approve"); !errors.Is(err, ErrDenied) {
+	if err = reviewForTest(ctx, s, "", req.Id, "approve"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("missing reviewer: %v", err)
 	}
-	if err = s.SetGrant(ctx, "operator-a", "alice", "imaginary"); !errors.Is(err, ErrConflict) {
+	if err = setGrantForTest(ctx, s, "operator-a", "alice", "imaginary"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("invalid grant: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "imaginary"); !errors.Is(err, ErrConflict) {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "imaginary"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("invalid decision: %v", err)
 	}
 	deny, err := s.CreateRequest(ctx, "bob", "deny-key")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", deny.Id, "deny"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", deny.Id, "deny"); err != nil {
 		t.Fatal(err)
 	}
 	status, err = s.Status(ctx, "bob", federation.Assurance{})
@@ -300,7 +300,7 @@ func TestConcurrentRequestsAndApprovalCancellation(t *testing.T) {
 		var cancelErr, approveErr error
 		var result contracts.AccessRequest
 		wg.Go(func() { <-start; result, cancelErr = s.CancelRequest(ctx, subject, r.Id) })
-		wg.Go(func() { <-start; approveErr = s.Review(ctx, "operator-a", r.Id, "approve") })
+		wg.Go(func() { <-start; approveErr = reviewForTest(ctx, s, "operator-a", r.Id, "approve") })
 		close(start)
 		wg.Wait()
 		actual, err := s.GetRequest(ctx, subject, r.Id)
@@ -350,7 +350,7 @@ func TestSubjectMigrationPreservesContinuityAndRejectsMerge(t *testing.T) {
 	if _, err = s.CreateRequest(ctx, "old-subject", "new-key"); !errors.Is(err, ErrDenied) {
 		t.Fatalf("retired alias reenrolled: %v", err)
 	}
-	if err = s.Review(ctx, "operator-a", req.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", req.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	status, err := s.Authorize(ctx, "new-subject", "launch", federation.Assurance{})
@@ -390,7 +390,7 @@ func TestAgencyDatabasesAndCredentialsAreIsolated(t *testing.T) {
 	if _, err = b.GetRequest(ctx, "same-subject", r.Id); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross agency read: %v", err)
 	}
-	if err = b.Review(ctx, "operator-a", r.Id, "approve"); !errors.Is(err, ErrNotFound) {
+	if err = reviewForTest(ctx, b, "operator-a", r.Id, "approve"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross agency review: %v", err)
 	}
 	if wrong, err := NewStore(ctx, dsnA, "demo-b"); !errors.Is(err, ErrConflict) {
@@ -423,6 +423,9 @@ func TestStoreFailuresAreUnavailableAndDisplayIsSanitized(t *testing.T) {
 	status, err := s.Status(ctx, "secret-subject", federation.Assurance{})
 	if err != nil || status.Effect != "assurance_required" {
 		t.Fatalf("missing proof %+v %v", status, err)
+	}
+	if status.VerificationRequirements == nil || len(*status.VerificationRequirements) != 1 || (*status.VerificationRequirements)[0].Kind != contracts.AuthenticationAssurance || status.NextSteps == nil || len(*status.NextSteps) != 1 || (*status.NextSteps)[0].Kind != contracts.ContactAgency {
+		t.Fatalf("missing sanitized requirements: %+v", status)
 	}
 	var rendered bytes.Buffer
 	fmt.Fprintf(&rendered, "%+v", status)
@@ -522,21 +525,21 @@ func TestGrantExpiryBoundsDecisionAndPolicyFailureIsOutage(t *testing.T) {
 		t.Fatal(err)
 	}
 	expiry := time.Now().Add(10 * time.Second)
-	if _, err := s.pool.Exec(ctx, "UPDATE grants SET expires_at=$1", expiry); err != nil {
+	if _, err := s.pool.Exec(ctx, "UPDATE grants SET expires_at=$1,review_due_at=NULL", expiry); err != nil {
 		t.Fatal(err)
 	}
 	status, err := s.Status(ctx, "alice", federation.Assurance{})
 	if err != nil || status.ValidUntil.Sub(expiry) > time.Millisecond || status.Effect != "allow" {
 		t.Fatalf("validity not bounded: %+v %v", status, err)
 	}
-	if _, err = s.pool.Exec(ctx, "UPDATE grants SET expires_at=clock_timestamp()-interval '1 second'"); err != nil {
+	if _, err = s.pool.Exec(ctx, "UPDATE grants SET starts_at=clock_timestamp()-interval '2 seconds',expires_at=clock_timestamp()-interval '1 second',review_due_at=NULL"); err != nil {
 		t.Fatal(err)
 	}
 	status, err = s.Authorize(ctx, "alice", "launch", federation.Assurance{})
 	if err != nil || status.State != "expired" || status.Effect != "deny" {
 		t.Fatalf("expired grant allowed: %+v %v", status, err)
 	}
-	if err = s.SetGrant(ctx, "operator", "alice", "expired"); err != nil {
+	if err = s.SetGrant(ctx, "operator", "alice", "expired"); !errors.Is(err, ErrConflict) {
 		t.Fatal(err)
 	}
 	status, err = s.Status(ctx, "alice", federation.Assurance{})
@@ -581,7 +584,7 @@ func TestInvalidInputsAndMissingRecordsDoNotMutate(t *testing.T) {
 	if _, err := s.GetRequest(ctx, "", "missing"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("empty owner: %v", err)
 	}
-	if err := s.SetGrant(ctx, "operator", "missing", "revoked"); !errors.Is(err, ErrNotFound) {
+	if err := setGrantForTest(ctx, s, "operator", "missing", "revoked"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("missing grant: %v", err)
 	}
 	if err := s.MigrateSubject(ctx, "operator", "missing", "new"); !errors.Is(err, ErrNotFound) {
@@ -590,13 +593,13 @@ func TestInvalidInputsAndMissingRecordsDoNotMutate(t *testing.T) {
 	if err := s.Enroll(ctx, "alice", "unconnected"); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetGrant(ctx, "operator", "alice", "active"); !errors.Is(err, ErrConflict) {
+	if err := setGrantForTest(ctx, s, "operator", "alice", "active"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("unapproved grant activated: %v", err)
 	}
-	if err := s.SetGrant(ctx, "operator", "alice", "suspended"); !errors.Is(err, ErrConflict) {
+	if err := setGrantForTest(ctx, s, "operator", "alice", "suspended"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("unapproved grant suspended: %v", err)
 	}
-	if err := s.SetGrant(ctx, "operator", "alice", "unconnected"); !errors.Is(err, ErrConflict) {
+	if err := setGrantForTest(ctx, s, "operator", "alice", "unconnected"); !errors.Is(err, ErrConflict) {
 		t.Fatalf("invalid operator target: %v", err)
 	}
 	empty, err := s.ListRequests(ctx, "alice")
@@ -647,7 +650,7 @@ func TestStorageFailuresRollbackBusinessChanges(t *testing.T) {
 	if _, err = s.pool.Exec(ctx, "DROP TABLE audit"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator", r.Id, "approve"); !errors.Is(err, ErrUnavailable) {
+	if err = reviewForTest(ctx, s, "operator", r.Id, "approve"); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("unaudited approval: %v", err)
 	}
 	got, err := s.GetRequest(ctx, "alice", r.Id)
@@ -680,21 +683,83 @@ func TestApprovalAuditsGrantTransitionAndRepeatCannotRestoreRevocation(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", r.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", r.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	var grantTransitions int
 	if err = s.pool.QueryRow(ctx, "SELECT count(*) FROM audit WHERE actor='operator-a' AND prior_state='unconnected' AND next_state='active'").Scan(&grantTransitions); err != nil || grantTransitions != 1 {
 		t.Fatalf("missing grant transition audit: count=%d err=%v", grantTransitions, err)
 	}
-	if err = s.SetGrant(ctx, "operator-a", "alice", "revoked"); err != nil {
+	if err = setGrantForTest(ctx, s, "operator-a", "alice", "revoked"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.Review(ctx, "operator-a", r.Id, "approve"); err != nil {
+	if err = reviewForTest(ctx, s, "operator-a", r.Id, "approve"); err != nil {
 		t.Fatal(err)
 	}
 	status, err := s.Authorize(ctx, "alice", "launch", federation.Assurance{})
 	if err != nil || status.Effect != "deny" || status.ReasonCode != "grant_revoked" {
 		t.Fatalf("repeat approval restored revoked grant: %+v %v", status, err)
+	}
+}
+
+func TestDecisionValidityIsBoundedByEffectiveAuthenticationAge(t *testing.T) {
+	ctx := context.Background()
+	s := store(t, "demo-a", Options{CSPID: "idme", MinAAL: 2, MaxAuthAge: 10 * time.Minute, AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{{Version: "1.0.0", Action: "launch", AcceptedCSPs: []string{"idme"}, AAL: 2, MaxAuthAgeSeconds: 300, VerificationCapability: "agency_support"}}})
+	if err := s.Enroll(ctx, "alice", "active"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	auth := now.Add(-4*time.Minute - 55*time.Second)
+	verified := now.Add(-time.Second)
+	proof := federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}
+	decision, err := s.Authorize(ctx, "alice", "launch", proof)
+	if err != nil || decision.Effect != contracts.EffectAllow || !decision.ValidUntil.Equal(auth.Add(5*time.Minute)) {
+		t.Fatalf("decision exceeds freshness: %+v %v", decision, err)
+	}
+	globalAuth := now.Add(-9*time.Minute - 55*time.Second)
+	proof.AuthTime = &globalAuth
+	decision, err = s.Authorize(ctx, "alice", "view_status", proof)
+	if err != nil || decision.Effect != contracts.EffectAllow || !decision.ValidUntil.Equal(globalAuth.Add(10*time.Minute)) {
+		t.Fatalf("global freshness not bounded: %+v %v", decision, err)
+	}
+}
+
+func TestPendingAndUnconnectedDecisionFreshnessDeadline(t *testing.T) {
+	ctx := context.Background()
+	opts := Options{CSPID: "idme", MinAAL: 2, MaxAuthAge: 10 * time.Minute, AllowSyntheticEvidence: true, ActionRequirements: []federation.ActionRequirement{{Version: "1.0.0", Action: "view_status", AcceptedCSPs: []string{"idme"}, AAL: 2, MaxAuthAgeSeconds: 300, VerificationCapability: "agency_support"}}}
+	s := store(t, "demo-a", opts)
+	request, err := s.CreateRequest(ctx, "pending-person", "freshness-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	auth := now.Add(-4*time.Minute - 55*time.Second)
+	verified := now.Add(-time.Second)
+	deadline := auth.Add(5 * time.Minute)
+	proof := federation.Assurance{AAL: 2, Provenance: "synthetic:fixture", MappingVersion: "synthetic-validated-v1", AuthTime: &auth, VerifiedAt: &verified}
+	for _, tc := range []struct {
+		name, subject string
+		state         contracts.ServiceState
+		hasRequest    bool
+	}{{"pending", "pending-person", contracts.ServiceStatePending, true}, {"unconnected", "unconnected-person", contracts.ServiceStateUnconnected, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			before, err := s.authorizeAt(ctx, tc.subject, "status", proof, deadline.Add(-time.Nanosecond))
+			if err != nil || before.Effect != contracts.EffectActionRequired || before.State != tc.state || !before.ValidUntil.Equal(deadline) {
+				t.Fatalf("before deadline: %+v %v", before, err)
+			}
+			if (before.RequestRef != nil) != tc.hasRequest || (tc.hasRequest && *before.RequestRef != request.Id) {
+				t.Fatalf("incorrect request reference: %+v", before)
+			}
+			for _, at := range []time.Time{deadline, deadline.Add(time.Nanosecond)} {
+				after, err := s.authorizeAt(ctx, tc.subject, "status", proof, at)
+				if err != nil || after.Effect != contracts.EffectAssuranceRequired || after.RequestRef != nil || len(after.AllowedActions) != 0 || !after.ValidUntil.After(at) {
+					t.Fatalf("at or after deadline: %+v %v", after, err)
+				}
+			}
+			unknown, err := s.authorizeAt(ctx, tc.subject, "status", federation.Assurance{}, deadline)
+			if err != nil || unknown.Effect != contracts.EffectAssuranceRequired || unknown.RequestRef != nil || !unknown.ValidUntil.After(deadline) {
+				t.Fatalf("unknown evidence response unusable: %+v %v", unknown, err)
+			}
+		})
 	}
 }

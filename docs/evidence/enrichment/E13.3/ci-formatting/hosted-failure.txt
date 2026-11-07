@@ -1,0 +1,7 @@
+verify	Go formatting	﻿2026-11-02T07:12:55.3507469Z ##[group]Run test -z "$(gofmt -l api internal cmd tests)"
+verify	Go formatting	2026-11-02T07:12:55.3507989Z [36;1mtest -z "$(gofmt -l api internal cmd tests)"[0m
+verify	Go formatting	2026-11-02T07:12:55.3532553Z shell: /usr/bin/bash -e {0}
+verify	Go formatting	2026-11-02T07:12:55.3532868Z env:
+verify	Go formatting	2026-11-02T07:12:55.3533163Z   USER: runner
+verify	Go formatting	2026-11-02T07:12:55.3533424Z ##[endgroup]
+verify	Go formatting	2026-11-02T07:12:55.6188539Z ##[error]Process completed with exit code 1.

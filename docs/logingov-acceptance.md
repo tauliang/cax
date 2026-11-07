@@ -1,5 +1,14 @@
 # Login.gov implementation and acceptance ledger
 
+This page and its 28-story table describe the historical MVP Login.gov
+increment, including the historical 218/245 baseline count. The current 15
+E9–E13 stories are tracked in the [enrichment acceptance ledger](enrichment-acceptance.md),
+[169-criterion matrix](evidence/enrichment/criterion-matrix.csv), and
+[integrated E13.3 evidence](evidence/enrichment/E13.3.md). Do not combine these
+unreconciled counts. Actual account continuity and certificate rotation,
+independent human review, hosted CI and private deployment remain open; ID.me
+live work remains on hold.
+
 This increment adds configurable Login.gov sandbox basic sign-in to PR #38.
 All 28 versioned stories now include explicit Login.gov acceptance criteria,
 and their GitHub issues share the same checklists. Pending ID.me requirements
@@ -29,7 +38,7 @@ separate pending evidence.
 - [x] Real Login.gov sandbox sign-in and token redemption with the registered application and human-operated MFA.
 - [x] Actual provider cancellation, consent, agency status, simulated request/cancel and local logout.
 - [ ] Real-provider repeat-login continuity and second-account isolation.
-- [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence.
+- [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence. [Offline preparation](logingov-sandbox.md#rotation-failure-and-rollback) has a tested command to reissue the local manifest without changing the active profile.
 - [ ] Human screen-reader review, controlled private staging and independent human handoff.
 - [ ] Hosted GitHub Actions execution if payment/spending eligibility remains blocked.
 

@@ -1,0 +1,16 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:95:1 › Login.gov-profile fixture is explicitly separate from actual human provider evidence (580ms)
+
+
+  1) [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:95:1 › Login.gov-profile fixture is explicitly separate from actual human provider evidence
+
+    Error: Command failed: python3 ../tests/failure/supervisor.py --root /private/tmp/cax-t12-logingov-fixture --action stop --service agency-a
+    /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/tau/Documents/ChatGPT/Enterprise/cax/../tests/failure/supervisor.py': [Errno 2] No such file or directory
+
+
+    Error Context: ../../../../../../private/tmp/cax-t12-logingov-fixture/browser-results/failure-recovery-Login-gov-df301-ual-human-provider-evidence-owned-synthetic-failure/error-context.md
+
+  1 failed
+    [owned-synthetic-failure] › web/e2e/failure-recovery.spec.ts:95:1 › Login.gov-profile fixture is explicitly separate from actual human provider evidence

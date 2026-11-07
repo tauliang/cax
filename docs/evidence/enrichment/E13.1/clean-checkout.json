@@ -1,0 +1,13 @@
+{
+  "snapshot_root": "/private/tmp/cax-t13-snapshot-_6g82u1t",
+  "checkout": "/private/tmp/cax-t13-snapshot-_6g82u1t/checkout",
+  "snapshot_commit": "6d0d5c840cbe3c5a2341a5fb57e8ba14bcec8295",
+  "source_aggregate": "4585b706e1a10dc30d491bbffc30be91039838d501afb5f3c18c8b7cb53a8f28",
+  "clean_before": true,
+  "cache_boundary": "Existing Go module/compiler cache; no claim of cold dependency download",
+  "clean_after": true,
+  "source_hashes_match_after": true,
+  "matrix_passed": true,
+  "external_passed": true,
+  "snapshot_removed_after_verification": true
+}

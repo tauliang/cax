@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [owned-scenarios] › web/e2e/scenarios.spec.ts:13:1 › versioned scenarios preserve consent ownership, reviewer lifecycle, clock separation and isolated recovery (59.0s)
+
+  1 passed (59.7s)

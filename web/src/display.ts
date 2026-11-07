@@ -8,6 +8,7 @@ export function describeStatus(status: Status): { group: Group; label: string } 
   if (status.state === 'suspended') return attention('Suspended');
   if (status.state === 'expired') return attention('Expired');
   if (status.effect === 'assurance_required') return attention('Additional verification required');
+  if (status.reason_code === 'request_denied' && status.effect === 'deny') return attention('Request denied');
   if (status.state === 'pending') return { group: 'progress', label: 'In progress' };
   if (status.state === 'unconnected') return attention('Not connected at agency');
   if (status.state === 'action_required' || status.effect === 'action_required') return attention('Action required');
@@ -17,6 +18,11 @@ export function describeStatus(status: Status): { group: Group; label: string } 
 export function approvedLaunchURL(value: string, origin: string) {
   const url = new URL(value, origin);
   if (url.origin !== origin || !url.pathname.startsWith('/launch/') || url.username || url.password) throw new Error('Unapproved launch destination');
+  return url.href;
+}
+export function approvedInformationURL(value: string, origin: string) {
+  const url = new URL(value, origin);
+  if (url.origin !== origin || !url.pathname.startsWith('/information/') || url.username || url.password) throw new Error('Unapproved agency destination');
   return url.href;
 }
 export function formatTime(date: string) {

@@ -1,0 +1,12 @@
+
+> agency-reviewer-web@0.1.0 test
+> vitest run --run src/App.test.tsx
+
+
+ RUN  v4.1.12 /private/tmp/cax-final-checkout.uqS9Ez/repo/agency-web
+
+
+ Test Files  1 passed (1)
+      Tests  35 passed (35)
+   Start at  00:49:40
+   Duration  917ms (transform 35ms, setup 0ms, import 80ms, tests 461ms, environment 274ms)

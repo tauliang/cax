@@ -36,17 +36,17 @@ bin/democtl --agency agency-d enroll --person person-a --state unconnected
 2. Find **College Student Demo**, select one or both recommendations, and choose **Use selected recommendations**. No agency query occurs yet.
 3. Review status permission and choose **Allow selected status checks**.
 4. Confirm an access request for either student service. You can inspect or cancel it in CAX.
-5. As operator, obtain the opaque request ID from `bin/democtl --agency agency-c inspect --person person-a`, then approve it:
+5. As operator, obtain the opaque request ID and current version from the agency reviewer queue, then approve it with a stable retry key:
 
    ```sh
-   bin/democtl --agency agency-c review --request-id REQUEST_ID --decision approve --operator demo-reviewer
+   bin/democtl --agency agency-c review --request-id REQUEST_ID --decision approve --expected-version VERSION --idempotency-key STABLE_RETRY_KEY --operator demo-reviewer
    ```
 
 6. Refresh statuses and confirm **Open FAFSA Application Demo**. The agency checks its persisted grant before displaying the simulated resource.
-7. Revoke the grant with `bin/democtl --agency agency-c grant --person person-a --state revoked --operator demo-reviewer`. Refreshing removes launch availability; the agency also enforces revocation on protected actions.
+7. Run `bin/democtl --agency agency-c inspect --person person-a` and read `grant.version`. Revoke with `bin/democtl --agency agency-c grant --person person-a --state revoked --expected-version GRANT_VERSION --idempotency-key STABLE_GRANT_RETRY_KEY --operator demo-reviewer`. Keep that version/key for an exact retry; use a new key for a different decision. Refreshing removes launch availability; the agency also enforces revocation on protected actions.
 8. Repeat using `agency-d` for IRS Tax Records Demo.
 
-The retirement and college bundles have separate selections and activation controls. Deactivating one withdraws only its own connections; manual connections and services still used by another active bundle remain connected. Agency records and requests remain owned by their agencies. Nothing is preselected, inferred from identity, or saved in browser storage across sign-in/reload/logout.
+The retirement and college bundles have separate selections and activation controls. Deactivating one withdraws only its own connections; manual connections and services still used by another active bundle remain connected. Agency records and requests remain owned by their agencies. Nothing is preselected, inferred from identity, or saved in browser storage. Applied choices and valid consent restore from ephemeral server-session state on reload without renewal; sign-out, expiry and restart clear them. See the [consent recovery runbook](evidence/enrichment/E10.2.md).
 
 ## Existing deployments and Compose
 

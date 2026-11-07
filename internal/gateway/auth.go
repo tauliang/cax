@@ -55,7 +55,7 @@ func (g *Gateway) startAuthentication(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	original, ok := g.transactions.Take(transaction)
-	if !ok || original.Epoch != g.epoch.Load() || !g.opts.Now().Before(original.ExpiresAt) {
+	if !ok || (original.Verification != "" && !g.liveVerification(original.Verification)) || original.Epoch != g.epoch.Load() || !g.opts.Now().Before(original.ExpiresAt) {
 		invalidLogin(w)
 		return
 	}
@@ -124,12 +124,16 @@ func (g *Gateway) callback(w http.ResponseWriter, r *http.Request) {
 
 func (g *Gateway) finish(w http.ResponseWriter, r *http.Request, transaction loginTransaction, code, reason string) {
 	query := url.Values{"state": {transaction.State}}
+	path := "/auth/complete"
+	if transaction.Verification != "" {
+		path = "/verification/complete"
+	}
 	if code != "" {
 		query.Set("code", code)
 	} else {
 		query.Set("error", reason)
 	}
-	http.Redirect(w, r, g.opts.PortalURL+"/auth/complete?"+query.Encode(), http.StatusSeeOther)
+	http.Redirect(w, r, g.opts.PortalURL+path+"?"+query.Encode(), http.StatusSeeOther)
 }
 
 func (g *Gateway) redeem(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +152,7 @@ func (g *Gateway) redeem(w http.ResponseWriter, r *http.Request) {
 	g.resetMu.Lock()
 	defer g.resetMu.Unlock()
 	completed, ok := g.completions.Get(request.Code)
-	if !ok || completed.Original.Epoch != g.epoch.Load() || !g.opts.Now().Before(completed.Original.ExpiresAt) || !equal(completed.Original.State, request.State) || !equal(completed.Original.Binding, binding(request.Binding)) || !equal(completed.Original.Caller, caller) {
+	if !ok || completed.Original.Verification != "" || completed.Original.Epoch != g.epoch.Load() || !g.opts.Now().Before(completed.Original.ExpiresAt) || !equal(completed.Original.State, request.State) || !equal(completed.Original.Binding, binding(request.Binding)) || !equal(completed.Original.Caller, caller) {
 		invalidLogin(w)
 		return
 	}

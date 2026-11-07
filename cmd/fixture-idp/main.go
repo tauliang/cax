@@ -27,6 +27,9 @@ func loadOptions(getenv func(string) string) (fixtureidp.Options, string, error)
 	if mode := getenv("CAX_MODE"); mode != "" && mode != "local" {
 		return fixtureidp.Options{}, "", errors.New("OIDC fixture is allowed only in local mode")
 	}
+	if getenv("CAX_SYNTHETIC_PROFILE") != "" && (getenv("CAX_MODE") != "local" || getenv("CAX_ALLOW_FIXTURE") != "true") {
+		return fixtureidp.Options{}, "", errors.New("synthetic fixture requires explicit local opt-in")
+	}
 	bindHost := "127.0.0.1"
 	if container := getenv("CAX_LOCAL_CONTAINER"); container != "" {
 		if container != "true" || getenv("CAX_MODE") != "local" {
@@ -40,7 +43,7 @@ func loadOptions(getenv func(string) string) (fixtureidp.Options, string, error)
 		}
 		return fallback
 	}
-	opts := fixtureidp.Options{Issuer: value("FIXTURE_ISSUER", "http://127.0.0.1:8089"), ClientID: value("IDME_CLIENT_ID", "fixture-client"), ClientSecret: value("IDME_CLIENT_SECRET", "fixture-secret"), RedirectURI: value("FIXTURE_REDIRECT_URI", "http://gateway.localhost:8081/auth/idme/callback"), PortalOrigin: value("CAX_FULLSTACK_URL", "http://cax.localhost:8080")}
+	opts := fixtureidp.Options{SyntheticProfile: getenv("CAX_SYNTHETIC_PROFILE"), Issuer: value("FIXTURE_ISSUER", "http://127.0.0.1:8089"), ClientID: value("IDME_CLIENT_ID", "fixture-client"), ClientSecret: value("IDME_CLIENT_SECRET", "fixture-secret"), RedirectURI: value("FIXTURE_REDIRECT_URI", "http://gateway.localhost:8081/auth/idme/callback"), PortalOrigin: value("CAX_FULLSTACK_URL", "http://cax.localhost:8080")}
 	if path := getenv("FIXTURE_CLIENT_PUBLIC_KEY_FILE"); path != "" {
 		data, err := os.ReadFile(path)
 		if err != nil || len(data) > 8192 {

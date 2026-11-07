@@ -1,0 +1,7 @@
+test_helper_command_uses_selected_canonical_temporary_parent (test_fixture_driver.FixtureDriverCleanupTests.test_helper_command_uses_selected_canonical_temporary_parent) ... ok
+test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume (test_fixture_driver.FixtureDriverCleanupTests.test_partial_sentinel_setup_failure_still_verifies_and_cleans_owned_volume) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.048s
+
+OK

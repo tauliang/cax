@@ -1,0 +1,30 @@
+Date: 2026-10-31; containing E11.3 story commit; explicit local synthetic-validated-v1 profile
+Source SHA256: c4bd853aeb712f2364dd941363f0e03ba354d3ba28ea938c98a43004ef43cc3f
+ok  	github.com/tauliang/cax/api	(cached)	coverage: 85.7% of statements
+ok  	github.com/tauliang/cax/cmd/cax	(cached)	coverage: 86.4% of statements
+ok  	github.com/tauliang/cax/cmd/democtl	(cached)	coverage: 89.2% of statements
+ok  	github.com/tauliang/cax/cmd/devsetup	(cached)	coverage: 97.8% of statements
+ok  	github.com/tauliang/cax/cmd/fixture-idp	(cached)	coverage: 90.8% of statements
+ok  	github.com/tauliang/cax/cmd/gateway	(cached)	coverage: 93.3% of statements
+ok  	github.com/tauliang/cax/cmd/mock-agency	(cached)	coverage: 83.5% of statements
+ok  	github.com/tauliang/cax/internal/agency	(cached)	coverage: 87.5% of statements
+ok  	github.com/tauliang/cax/internal/agencyhttp	(cached)	coverage: 83.1% of statements
+ok  	github.com/tauliang/cax/internal/config	(cached)	coverage: 100.0% of statements
+ok  	github.com/tauliang/cax/internal/contracts	(cached)	coverage: 15.4% of statements
+ok  	github.com/tauliang/cax/internal/deployment	18.870s	coverage: 88.2% of statements
+ok  	github.com/tauliang/cax/internal/federation	(cached)	coverage: 88.0% of statements
+ok  	github.com/tauliang/cax/internal/fixtureidp	(cached)	coverage: 85.4% of statements
+ok  	github.com/tauliang/cax/internal/gateway	(cached)	coverage: 91.1% of statements
+?   	github.com/tauliang/cax/internal/identity	[no test files]
+ok  	github.com/tauliang/cax/internal/idme	(cached)	coverage: 84.5% of statements
+ok  	github.com/tauliang/cax/internal/logingov	(cached)	coverage: 90.1% of statements
+ok  	github.com/tauliang/cax/internal/portal	(cached)	coverage: 85.5% of statements
+ok  	github.com/tauliang/cax/internal/reviewer	(cached)	coverage: 53.2% of statements
+ok  	github.com/tauliang/cax/internal/runtimeapp	(cached)	coverage: 91.1% of statements
+ok  	github.com/tauliang/cax/internal/synthetic	(cached)	coverage: 92.5% of statements
+ok  	github.com/tauliang/cax/internal/transient	(cached)	coverage: 100.0% of statements
+ok  	github.com/tauliang/cax/internal/transport	(cached)	coverage: 86.6% of statements
+ok  	github.com/tauliang/cax/internal/trust	(cached)	coverage: 90.2% of statements
+ok  	github.com/tauliang/cax/tests/performance	(cached)	coverage: 88.5% of statements
+
+Go statement coverage: 85.90% (5667/6597), required >=85%

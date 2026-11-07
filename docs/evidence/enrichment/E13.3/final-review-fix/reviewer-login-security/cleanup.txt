@@ -1,0 +1,4 @@
+Three owned private roots verified; all recorded native process identities stopped, PostgreSQL status 3, and no other live process references the roots.
+Owned reviewer fixture, cookie fixture, comparison checkout and private synthetic state removed.
+CI-form test root identity/mode verified and no other live process references it.
+Owned CI-form test root and private build outputs removed.

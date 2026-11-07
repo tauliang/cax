@@ -1,0 +1,12 @@
+{
+  "scope": "Byte-exact pre-normalization logs, stored as adjacent .txt.gz; build-info displays replace only public go.sum checksums.",
+  "files": {
+    "browser-history-red.txt": "7c4437af24e4c6d5e6ae8635b3b295b45e1a5f284fe010d5eefb70e0be359534",
+    "browser-overlap-red.txt": "0f7c34a8a7934454679dab1e903fd5d336990e9d2b5edfe1574e1660f6bd4006",
+    "current-go-build-info.txt": "d2c0cc64eef090e443c87b4a57412876cba1f09a24b0507739060e92133107f9",
+    "f2-go-build-info.txt": "608c0aa5b9a79724b419e4db2f5a3bf802cb7f40da09a8e1b0b2554add73eae2",
+    "reviewer-coverage-initial-failed.txt": "141696c9138755c68ac2c8a8efe43676a975e68d9476cbc42d895d5953e850fc",
+    "reviewer-coverage.txt": "3e237ffdb05b226859b52983067e037a88c24c7b39c546a44581d788a2af8535",
+    "web-typecheck.txt": "1a539672a6f2a52026de708de5abc11ae11cdd4b8021d75670d33e39e23c8405"
+  }
+}

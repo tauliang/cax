@@ -5,6 +5,48 @@ info:
 security:
   - mutualTLS: []
 paths:
+  /internal/v2/verifications:
+    post:
+      operationId: beginVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VerificationBinding'}
+      responses:
+        '200':
+          description: Capability-gated opaque verification transaction
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VerificationStart'}
+  /internal/v2/verifications/complete:
+    post:
+      operationId: completeVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VerificationComplete'}
+      responses:
+        '200':
+          description: Same-account replacement; opaque context and expiry only
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GatewaySession'}
+  /internal/v2/verifications/recover:
+    post:
+      operationId: recoverVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VerificationComplete'}
+      responses:
+        '200':
+          description: Exact authenticated result retrieval; no provider or business replay
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GatewaySession'}
   /internal/v1/reset-contexts:
     post:
       operationId: resetCAXInstanceContexts
@@ -17,6 +59,21 @@ paths:
       responses:
         '204': {description: Current process initialized; no identity data returned}
         default: {description: Safe error; sign-in remains unavailable}
+  /internal/v1/consents:
+    post:
+      operationId: updateServiceConsent
+      description: CAX mTLS only. Envelope payload is a cax-consent-update+jws signed ConsentUpdate. Register or retire authority before asserting a service. Exact generation repeats are idempotent; older or conflicting generations fail. Tombstones live until parent context expiry. No identity is returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Envelope'}
+      responses:
+        '204': {description: Service consent generation is current}
+        '400': {description: Invalid signed authority}
+        '401': {description: Parent context expired}
+        '409': {description: Retired or conflicting generation}
+        default: {description: Safe error; retry the same binding}
   /internal/v1/assertions:
     post:
       operationId: issueAssertion
@@ -38,6 +95,20 @@ paths:
   /federation/v1/authorize:
     post:
       operationId: agencyAuthorize
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/access-status:batch:
+    post:
+      operationId: agencyStatusV2
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/authorize:
+    post:
+      operationId: agencyAuthorizeV2
       requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
       responses:
         '200': {$ref: '#/components/responses/Envelope'}
@@ -67,9 +138,34 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/Envelope'}
         default: {description: Safe agency error}
+  /federation/v2/access-requests/{opaque_id}:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyReadRequestV2
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/access-requests/{opaque_id}/cancel:
+    parameters:
+      - {name: opaque_id, in: path, required: true, schema: {type: string, minLength: 16, maxLength: 128}}
+    post:
+      operationId: agencyCancelRequestV2
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
   /federation/v1/launch-intents:
     post:
       operationId: agencyLaunchIntent
+      requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
+      responses:
+        '200': {$ref: '#/components/responses/Envelope'}
+        default: {description: Safe agency error}
+  /federation/v2/information-intents:
+    post:
+      operationId: agencyInformationIntent
       requestBody: {$ref: '#/components/requestBodies/AgencyOperation'}
       responses:
         '200': {$ref: '#/components/responses/Envelope'}
@@ -93,6 +189,32 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Envelope'}
   schemas:
+    ConsentUpdate:
+      type: object
+      additionalProperties: false
+      required: [context_handle, agency_id, service_id, consent_id, generation, active, issued_at, expires_at]
+      properties:
+        context_handle: {type: string, minLength: 1, maxLength: 256}
+        agency_id: {type: string, minLength: 1, maxLength: 256, x-go-name: AgencyID}
+        service_id: {type: string, minLength: 1, maxLength: 64, x-go-name: ServiceID}
+        consent_id: {type: string, minLength: 1, maxLength: 256, x-go-name: ConsentID}
+        generation: {type: integer, minimum: 1, x-go-type: uint64}
+        active: {type: boolean}
+        issued_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+    ActionPolicyRequirement:
+      type: object
+      additionalProperties: false
+      required: [version, action, accepted_csps, ial, aal, fal, max_auth_age_seconds, verification_capability]
+      properties:
+        version: {type: string, enum: ["1.0.0", "2.0.0"], x-go-type: string}
+        action: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff], x-go-type: string}
+        accepted_csps: {type: array, x-go-name: AcceptedCSPs, minItems: 1, maxItems: 2, uniqueItems: true, items: {type: string, enum: [idme, logingov, synthetic], x-go-type: string}}
+        ial: {type: integer, x-go-name: IAL, minimum: 0, maximum: 3}
+        aal: {type: integer, x-go-name: AAL, minimum: 0, maximum: 3}
+        fal: {type: integer, x-go-name: FAL, minimum: 0, maximum: 3}
+        max_auth_age_seconds: {type: integer, minimum: 0, maximum: 86400}
+        verification_capability: {type: string, enum: [none, agency_support, provider_continuation], x-go-type: string}
     ResetContextsRequest:
       type: object
       additionalProperties: false
@@ -130,6 +252,7 @@ components:
         idempotency_key: {type: string, minLength: 16, maxLength: 128}
         confirmed: {type: boolean}
         browser_challenge: {type: string, minLength: 32, maxLength: 128}
+        expected_version: {type: integer, format: int64, minimum: 1}
     SignedReply:
       type: object
       additionalProperties: false
@@ -148,4 +271,46 @@ components:
       required: [intent, expires_at]
       properties:
         intent: {type: string, minLength: 32, maxLength: 128}
+        expires_at: {type: string, format: date-time}
+
+    VerificationBinding:
+      type: object
+      additionalProperties: false
+      required: [context_handle, agency_id, service_id, action, consent_id, generation, intent, state, binding, expires_at]
+      properties:
+        context_handle: {type: string, minLength: 32, maxLength: 128}
+        agency_id: {type: string, minLength: 1, maxLength: 64, x-go-name: AgencyID}
+        service_id: {type: string, minLength: 1, maxLength: 64, x-go-name: ServiceID}
+        action: {type: string, enum: [view_status, request_access, cancel_request, launch, information_handoff], x-go-type: string}
+        consent_id: {type: string, minLength: 1, maxLength: 128, x-go-name: ConsentID}
+        generation: {type: integer, minimum: 1, x-go-type: uint64}
+        intent: {type: string, minLength: 1, maxLength: 128}
+        state: {type: string, minLength: 1, maxLength: 128}
+        binding: {type: string, minLength: 1, maxLength: 128}
+        expires_at: {type: string, format: date-time}
+    VerificationComplete:
+      type: object
+      additionalProperties: false
+      required: [handle, code, state, binding]
+      properties:
+        handle: {type: string, minLength: 32, maxLength: 128}
+        code: {type: string, minLength: 32, maxLength: 128}
+        state: {type: string, minLength: 1, maxLength: 128}
+        binding: {type: string, minLength: 1, maxLength: 128}
+    VerificationStart:
+      type: object
+      additionalProperties: false
+      required: [handle, transaction, expires_at]
+      properties:
+        handle: {type: string, minLength: 32, maxLength: 128}
+        transaction: {type: string, minLength: 32, maxLength: 128}
+        expires_at: {type: string, format: date-time}
+
+    GatewaySession:
+      description: Gateway-private evidence is never included; only an opaque context and its original expiry.
+      type: object
+      additionalProperties: false
+      required: [context_handle, expires_at]
+      properties:
+        context_handle: {type: string, minLength: 32, maxLength: 128}
         expires_at: {type: string, format: date-time}

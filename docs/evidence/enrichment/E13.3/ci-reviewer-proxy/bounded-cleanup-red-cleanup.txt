@@ -1,0 +1,1 @@
+Failed diagnostic fixture: all owned children reaped; PostgreSQL stopped; cleanup complete; unresolved empty; independent pg_ctl status 3; private root removed.
