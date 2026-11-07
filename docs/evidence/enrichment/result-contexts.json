@@ -1826,5 +1826,16 @@
     "evidence": [
       "docs/evidence/enrichment/E11.1-logingov-claim-presence.md"
     ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-agency-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, Chrome and agency A event transport hold",
+    "provider": "Actual registered Login.gov sandbox; synthetic agency only",
+    "source_revision": "034ef5d gateway code on owned local registered profile",
+    "scope": "Partial: actual human MFA before agency fault, four signed-out browser checks during the hold, fixture control rejection and confirmed restoration. Successful human token redemption during the hold remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
   }
 ]

@@ -220,7 +220,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E13.2.AC07** — Dry-run/reset ownership/path/running-project/unrelated-volume sentinel tests. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
 - [x] **E13.2.AC08** — Sanitized inspect/status plus no-overwrite/owned-process stop checks. Evidence: [local scenario verification](evidence/enrichment/E13.2.md).
 - [x] **E13.2.AC09** — Unattended fixture versus human-assisted live run with separate evidence. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
-- [ ] **E13.2.LG01** — Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending.
+- [ ] **E13.2.LG01** — Actual registered private-key-JWT profile and fixture control rejection. [Live partial evidence](evidence/enrichment/E13.2/nov7-agency-delivery-hold.md); successful human token redemption during the hold is still open.
 - [x] **E13.2.LG02** — Human MFA/no provider account manipulation/no secret artifacts. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 - [ ] **E13.2.LG03** — Real relogin/second-account isolation after only permitted owned-agency reset. Evidence: pending.
 

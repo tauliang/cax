@@ -3913,16 +3913,16 @@
     "test": [
       "docs/enrichment-acceptance.md::**E13.2.LG01**"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E13.2.LG01**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64; isolated native and fixture-artifacts Compose",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 native and local fixture-artifacts Compose",
-    "scope": "NOT RUN or PARTIAL: Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, Chrome and agency A event transport hold",
+    "provider": "Actual registered Login.gov sandbox; synthetic agency only",
+    "scope": "Partial: actual human MFA before agency fault, four signed-out browser checks during the hold, fixture control rejection and confirmed restoration. Successful human token redemption during the hold remains open.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E13.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E13.2-local",
+      "E13.2-nov7-real-agency-delivery-hold",
       "not-run"
     ]
   },
