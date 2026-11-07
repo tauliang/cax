@@ -16,6 +16,13 @@ registered Login.gov sandbox with four simulated agencies.
 - The bounded hold restored automatically. The signed deployment manifest,
   local CA, gateway TLS certificate and process record were unchanged.
 
-A fresh, successful token redemption during the hold was not observed. The
-criterion remains open for that combined case. No provider-side fault was
-injected and no other agency was stopped.
+## Second run with a human sign-in during the hold
+
+The headed Chrome test began with a fresh browser context and a simulated
+Agency D delivery hold. The authorized participant signed in to the registered
+Login.gov sandbox and completed MFA. The test reached My Services, observed
+the Sign out button and verified an authenticated portal session. The operator
+confirmed the delivery hold was active at that point, then restored it.
+The signed manifest, local CA, gateway TLS certificate and process record
+matched the baseline. The gateway used the same verified private-key JWT
+profile. All fault controls in both runs targeted local agency delivery.

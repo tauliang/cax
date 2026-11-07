@@ -3912,19 +3912,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E13.2.LG01**"
+      "web/e2e/logingov-sandbox.spec.ts::CAX_REAL_SESSION",
+      "docs/demo-v2-scenarios.md::events@1"
     ],
     "evidence": "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md",
     "date": "2026-11-07",
-    "environment": "Owned native local CAX, Chrome and agency A event transport hold",
-    "provider": "Actual registered Login.gov sandbox; synthetic agency only",
-    "scope": "Partial: actual human MFA before agency fault, four signed-out browser checks during the hold, fixture control rejection and confirmed restoration. Successful human token redemption during the hold remains open.",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Fresh human Login.gov MFA and authenticated return succeeded while a simulated agency delivery hold was active. The hold was restored and the signed manifest, gateway and TLS state matched. Earlier actual-profile negative controls also passed.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E13.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E13.2-nov7-real-agency-delivery-hold",
-      "not-run"
+      "E13.2-nov7-real-auth-during-delivery-hold"
     ]
   },
   {

@@ -1858,5 +1858,16 @@
     "evidence": [
       "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md"
     ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-auth-during-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "Fresh human Login.gov MFA and authenticated return succeeded while a simulated agency delivery hold was active. The hold was restored and the signed manifest, gateway and TLS state matched. Earlier actual-profile negative controls also passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
   }
 ]
