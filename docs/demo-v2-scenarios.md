@@ -84,3 +84,13 @@ python3 scripts/scenario-real.py --root /ABSOLUTE/EXISTING/PRIVATE/ROOT \
 The script requires the registered Login.gov sandbox private-key-JWT/certificate metadata. It starts the existing profile with private build outputs, displays the login URL and waits for human sign-in/MFA. Evidence begins **pending** and is never automatically marked passed. Only explicit agency decisions on already owned requests and event delivery faults are allowed. Fixture enrollment/identity, assurance/issuer selection, business-clock and partial-agency controls are rejected. Token/TLS/claim validation, provider account state and cryptographic time retain their normal rules.
 
 Record human login/MFA, explicit owned request/reviewer decision, actual control rejection, logout/relogin and an independently authorized second user's isolation in separate evidence. Only one actual account is currently available, so the second-account gate remains open. The implementation and synthetic runs do not satisfy these actual-provider gates. See [criterion evidence](evidence/enrichment/E13.2.md).
+
+After the browser returns from MFA, select **Retirement Services Demo** in
+**Explore services**, then choose **Allow selected status checks**. In **My
+Services**, choose **Request access to Retirement Services Demo** and **Confirm
+request access**. Record the pending status. The owning agency reviewer uses
+its separate reviewer origin to approve the synthetic request; the applicant
+then refreshes status and confirms launch. Keep any private references in the
+owned test directory and publish only the sanitized outcomes. The
+[signed-out real sandbox record](evidence/enrichment/E13.2/pr60-real-prelogin.md)
+does not cover these signed-in steps.

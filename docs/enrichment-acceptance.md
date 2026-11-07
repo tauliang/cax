@@ -9,7 +9,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Login.gov criteria pending |
 | [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Login.gov criteria pending |
 | [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Actual Login.gov criteria remain open |
-| [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Login.gov criteria pending |
+| [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Real signed-out discovery and public privacy verified; authenticated assurance pending |
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Actual Login.gov and external gates open |
 | [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Login.gov criteria pending |
@@ -78,9 +78,9 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.1.AC06** — Bundle copy/content review; no role/grant/inferred-demographic side effects. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
 - [x] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
 - [x] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
-- [ ] **E10.1.LG01** — Inspect actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: pending.
+- [x] **E10.1.LG01** — Actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
 - [ ] **E10.1.LG02** — Actual auth-only capability matrix versus each action requirement. Evidence: pending.
-- [ ] **E10.1.LG03** — Public catalog/config payload secret/identity canary scan; ID.me hold. Evidence: pending.
+- [x] **E10.1.LG03** — Public catalog and bundle payload privacy scan; ID.me hold. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
 
 ### E10.2
 

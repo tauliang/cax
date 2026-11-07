@@ -1704,5 +1704,16 @@
       "docs/evidence/enrichment/E13.3/ci-reviewer-proxy/hosted-run.json",
       "docs/evidence/enrichment/E13.3/ci-reviewer-proxy/hosted-failure.txt"
     ]
+  },
+  {
+    "result_id": "E13.2-pr60-real-prelogin",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS application stack and Chrome",
+    "provider": "Registered actual Login.gov sandbox, signed v5 local auth-only profile; synthetic agencies",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "Signed-out only: four opt-in browser cases, signed provider inspection, five public bundles with non-CAX browser requests blocked, public metadata privacy scan and fixture operator plan refusal. No human MFA, returned claims, authenticated transaction or second-account evidence.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-prelogin.md"
+    ]
   }
 ]

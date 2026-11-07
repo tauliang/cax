@@ -1009,19 +1009,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.1.LG01**"
+      "docs/evidence/enrichment/E13.2/pr60-real-prelogin.md",
+      "web/e2e/logingov-sandbox.spec.ts"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E10.1.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local provider profiles; no live provider or agency",
-    "scope": "NOT RUN or PARTIAL: Inspect actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS application stack, Chrome and public catalog API",
+    "provider": "Registered actual Login.gov sandbox (signed-out checks); synthetic agencies",
+    "scope": "Verified: signed real v5 Login.gov sandbox configuration and anonymous five-bundle discovery and editing with non-CAX browser traffic blocked.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.1-local",
-      "not-run"
+      "E13.2-pr60-real-prelogin"
     ]
   },
   {
@@ -1053,19 +1054,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.1.LG03**"
+      "docs/evidence/enrichment/E13.2/pr60-real-prelogin.md",
+      "web/e2e/logingov-sandbox.spec.ts"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E10.1.LG03**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local provider profiles; no live provider or agency",
-    "scope": "NOT RUN or PARTIAL: Public catalog/config payload secret/identity canary scan; ID.me hold. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS application stack, Chrome and public catalog API",
+    "provider": "Registered actual Login.gov sandbox (signed-out checks); synthetic agencies",
+    "scope": "Verified: anonymous public catalog and bundle metadata contained no private key, provider identity/token or credential material; ID.me live work stayed on hold.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.1-local",
-      "not-run"
+      "E13.2-pr60-real-prelogin"
     ]
   },
   {
