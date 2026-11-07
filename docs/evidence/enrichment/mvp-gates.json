@@ -412,7 +412,7 @@
     "issue": "#32",
     "story": "E7.1",
     "criterion": "Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
-    "status": "open",
+    "status": "checked",
     "source": "docs/stories/E7.1.md"
   },
   {

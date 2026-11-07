@@ -284,4 +284,4 @@ in [verification](docs/verification.md) and the
 runner provisions separate private state for mutation-bearing cases; the
 performance runner targets only loopback synthetic services. ID.me live work,
 independent accessibility and handoff, private ingress, standard registry build and actual
-Login.gov account/certificate checks retain their own evidence requirements.
+[Local trust rotation](docs/evidence/enrichment/E7.1-internal-trust-rotation.md) now covers the provider signing fixture, internal keys and agency account continuity. Live Login.gov account and client certificate checks retain their own evidence requirements.

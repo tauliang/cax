@@ -843,14 +843,17 @@
   {
     "gate_id": "#32.AC04",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "Verified in owned local fixtures: provider JWKS rollover, gateway key pair replacement, internal CA rotation and migration of a populated agency subject alias. Live Login.gov client certificate rotation is separate.",
     "implementation": [
       "docs/deployment.md",
-      "docs/logingov-sandbox.md"
+      "internal/transport/pki.go",
+      "cmd/democtl/main.go"
     ],
     "test": [
-      "docs/stories/E7.1.md::Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
-      "docs/pr38-audit.md::E7.1"
+      "internal/logingov/client_test.go::TestPrivateKeyJWTLoginAndKeyRollover",
+      "cmd/gateway/rotation_test.go::TestGatewayKeyReplacementRequiresMatchingSignedMetadata",
+      "internal/transport/rotation_test.go::TestInternalCARotationRequiresMatchingRoleIdentities",
+      "cmd/democtl/inspect_integration_test.go::TestInspectCLIReadsActualAgencyPostgresThroughMutualTLS"
     ],
     "results": [
       "gate:#32.AC04"

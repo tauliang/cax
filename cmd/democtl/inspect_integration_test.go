@@ -115,19 +115,30 @@ func TestInspectCLIReadsActualAgencyPostgresThroughMutualTLS(t *testing.T) {
 		t.Fatal("agency B token inspected agency A PostgreSQL records")
 	}
 	f.env["CAX_OPERATOR_TOKEN_A"] = saved
-	if err = store.MigrateSubject(ctx, "actual-reviewer", verified, "replacement-verified-subject"); err != nil {
+	replacement, err := trust.NewKeys()
+	if err != nil {
 		t.Fatal(err)
+	}
+	nextSubject, err := trust.DeriveSubject(replacement.Derivation, f.manifest.IDMEIssuer, "person-a", f.manifest.CSPID, metadata.ID)
+	if err != nil || nextSubject == verified {
+		t.Fatal("new derivation root did not yield an independent alias")
+	}
+	output.Reset()
+	migration := []string{"--agency", metadata.ID, "migrate", "--old-subject", verified, "--new-subject", nextSubject, "--operator", "actual-reviewer"}
+	if code := run(ctx, migration, f.get, &output, &errs); code != 0 {
+		t.Fatal("authorized operator migration failed")
 	}
 	output.Reset()
 	if code := run(ctx, args, f.get, &output, &errs); code == 0 || output.Len() != 0 {
 		t.Fatal("retired subject inspected migrated account")
 	}
 	output.Reset()
-	args = []string{"--agency", metadata.ID, "inspect", "--subject", "replacement-verified-subject"}
+	args = []string{"--agency", metadata.ID, "inspect", "--subject", nextSubject}
 	if code := run(ctx, args, f.get, &output, &errs); code != 0 {
 		t.Fatalf("migrated inspection=%d %s", code, errs.String())
 	}
-	if json.Unmarshal(output.Bytes(), &result) != nil || result.AccountID != account || len(result.Audit) != 4 {
+	if json.Unmarshal(output.Bytes(), &result) != nil || result.AccountID != account || len(result.Audit) != 4 ||
+		result.Grant.State != "active" || len(result.Requests) != 1 || result.Requests[0].Id != request.Id || result.Requests[0].State != "approved" {
 		t.Fatal("account continuity or migration audit was lost")
 	}
 }

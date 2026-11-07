@@ -52,7 +52,7 @@ accepted on the user's behalf. Dependency/epic checkboxes are not in these total
 | [E6.2](stories/E6.2.md) | 9/9 | React tests, desktop/mobile fixture and actual fullstack browser suites; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |
 | [E6.3](stories/E6.3.md) | 8/8 | React tests, desktop/mobile fixture and actual fullstack browser suites; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |
 | [E6.4](stories/E6.4.md) | 7/8 | React tests, desktop/mobile fixture and actual fullstack browser suites; Login.gov criteria link provider-specific evidence | Open criteria: 3 |
-| [E7.1](stories/E7.1.md) | 7/9 | independent review and security/privacy verification; Login.gov criteria link provider-specific evidence | Open criteria: 4, 9 |
+| [E7.1](stories/E7.1.md) | 8/9 | [Provider fixture and internal trust rotation](evidence/enrichment/E7.1-internal-trust-rotation.md), security/privacy verification | Open criterion: 9 (live client certificate rotation) |
 | [E7.2](stories/E7.2.md) | 7/8 | independent review and security/privacy verification; Login.gov criteria link provider-specific evidence | Open criteria: 2 |
 | [E7.3](stories/E7.3.md) | 7/10 | independent review and security/privacy verification; Login.gov criteria link provider-specific evidence | Open criteria: 2, 6, 10 |
 | [E8.1](stories/E8.1.md) | 5/9 | actual Docker build/Compose smoke/browser runs, workload reports and runbooks; Login.gov criteria link provider-specific evidence | Open criteria: 2, 6, 7, 9 |

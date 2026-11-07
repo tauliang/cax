@@ -940,14 +940,13 @@
   },
   {
     "result_id": "gate:#32.AC04",
-    "date": "NOT RUN",
-    "environment": "NOT RUN: human-operated provider / external review as specified",
-    "provider": "not applicable / external gate specified in original checklist",
-    "source_revision": "not applicable",
-    "scope": "Original gate #32.AC04 remains open; no result is asserted. Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
+    "date": "2026-11-07",
+    "environment": "Native local Go race tests, loopback OIDC and TLS, disposable PostgreSQL",
+    "provider": "Synthetic Login.gov protocol fixture; no actual provider contact",
+    "source_revision": "Criterion commit containing the E7.1 exercise on base 21025fd",
+    "scope": "JWKS signing-key rollover, replacement gateway keys with signed metadata, replacement internal mTLS trust and account/request/grant continuity after operator migration. No live client certificate rollover.",
     "evidence": [
-      "docs/enrichment-acceptance.md",
-      "docs/stories/E7.1.md::Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration."
+      "docs/evidence/enrichment/E7.1-internal-trust-rotation.md"
     ]
   },
   {

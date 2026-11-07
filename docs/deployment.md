@@ -125,7 +125,7 @@ when compatibility is unknown, restore a backup into a separate database and
 verify it before switching that agency's credentials and configuration. Never
 drop a shared database as a rollback shortcut.
 
-For signing/encryption/TLS rotation, provision independent keys/certificates,
+The [local trust rotation exercise](evidence/enrichment/E7.1-internal-trust-rotation.md) records verified cutover and agency alias continuity. For signing/encryption/TLS rotation, provision independent keys/certificates,
 publish matching signed metadata and pinned CA/signing material, restart the
 single-instance services, and require fresh login. This MVP has no overlapping
 multi-key rollover window; availability during rotation is not guaranteed.

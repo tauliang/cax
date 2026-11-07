@@ -2,38 +2,45 @@ package main
 
 import (
 	"context"
-	"crypto/x509"
-	"encoding/pem"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+
 	"github.com/tauliang/cax/internal/deployment"
 	"github.com/tauliang/cax/internal/fixtureidp"
 	"github.com/tauliang/cax/internal/logingov"
-	"github.com/tauliang/cax/internal/trust"
-	"net/http"
-	"net/http/httptest"
-	"os"
-	"path/filepath"
-	"testing"
+	"github.com/tauliang/cax/internal/runtimeapp"
 )
 
-func TestBuildLoginGovWithGatewayOnlyKey(t *testing.T) {
-	f := setup(t)
-	keys, e := trust.LoadKeys(filepath.Join(f.settings.KeysDir, "gateway"))
-	must(t, e)
-	path := filepath.Join(t.TempDir(), "client.pem")
-	must(t, os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(keys.Encryption)}), 0600))
+func loginGovRuntimeFixture(t *testing.T) *fixture {
+	t.Helper()
+	dir := t.TempDir()
+	root, manifest := filepath.Join(dir, "keys"), filepath.Join(dir, "config.jws")
 	server := httptest.NewUnstartedServer(nil)
+	t.Cleanup(server.Close)
 	issuer := "http://" + server.Listener.Addr().String()
-	p, e := fixtureidp.New(fixtureidp.Options{Issuer: issuer, ClientID: "client", ClientPublicKey: &keys.Encryption.PublicKey, RedirectURI: f.settings.Manifest.GatewayPublicURL + "/auth/logingov/callback"})
-	must(t, e)
+	m, err := deployment.SetupLocalWithOptions(root, manifest, deployment.SetupOptions{
+		BasePort: 8080, Provider: "logingov", LoginGovIssuer: issuer,
+	})
+	must(t, err)
+	path := filepath.Join(root, "gateway", "login-gov-client.pem")
+	key, err := logingov.LoadSigningKey(path)
+	must(t, err)
+	p, err := fixtureidp.New(fixtureidp.Options{Issuer: issuer, ClientID: m.Upstream.ClientID, ClientPublicKey: &key.PublicKey, RedirectURI: m.Upstream.RedirectURI})
+	must(t, err)
 	server.Config.Handler = p.Handler()
 	server.Start()
-	defer server.Close()
+	return &fixture{settings: runtimeapp.Settings{Manifest: m, KeysDir: root}, manifestPath: manifest, env: map[string]string{
+		"CAX_MODE": "local", "CAX_ALLOW_FIXTURE": "true", "CAX_KEYS_DIR": root, "CAX_CONFIG_FILE": manifest,
+		"CAX_CONFIG_SIGNER": filepath.Join(root, "public", "config-signing.jwk"), "LOGIN_GOV_PRIVATE_KEY_FILE": path,
+	}}
+}
+
+func TestBuildLoginGovWithGatewayOnlyKey(t *testing.T) {
+	f := loginGovRuntimeFixture(t)
 	m := &f.settings.Manifest
-	m.Version = "2.0.0"
-	m.CSPID = "logingov"
-	m.IDMEIssuer = ""
-	m.Upstream = &deployment.Upstream{Issuer: issuer, ClientID: "client", RedirectURI: m.GatewayPublicURL + "/auth/logingov/callback", Scope: "openid", ACRValues: logingov.AuthOnly}
-	f.env["LOGIN_GOV_PRIVATE_KEY_FILE"] = path
+	path := f.env["LOGIN_GOV_PRIVATE_KEY_FILE"]
 	listeners, e := Build(context.Background(), f.settings, f.get)
 	must(t, e)
 	w := httptest.NewRecorder()
