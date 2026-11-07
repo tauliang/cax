@@ -26,6 +26,8 @@ func run(args []string, out, errOut io.Writer) int {
 	verification := flags.Bool("verification-continuation", false, "negotiate bounded verification support; does not upgrade provider evidence")
 	inspectLocal := flags.Bool("inspect-local", false, "inspect only signed local provider profile and reviewer capability")
 	inspect := flags.Bool("inspect-reviewer", false, "inspect signed reviewer capability without changing deployment state")
+	rotation := flags.Bool("prepare-login-gov-rotation", false, "sign a new local sandbox manifest without activating it")
+	rotationManifest := flags.String("rotation-manifest-file", "", "new output path for the candidate rotation manifest")
 	local := flags.Bool("local-fixture", false, "explicitly enable local synthetic OIDC fixtures; never use for staging")
 	root := flags.String("keys-dir", "var/keys", "directory for local private keys")
 	manifest := flags.String("manifest-file", "var/config.jws", "signed local routing metadata")
@@ -47,6 +49,18 @@ func run(args []string, out, errOut io.Writer) int {
 	if flags.NArg() != 0 {
 		fmt.Fprintln(errOut, "Unexpected positional arguments.")
 		return 2
+	}
+	if *rotation || *rotationManifest != "" {
+		if !*rotation || *rotationManifest == "" || *local || *inspect || *inspectLocal || *projectAction != "" {
+			fmt.Fprintln(errOut, "Rotation preparation requires a new output path and cannot be combined with other operations.")
+			return 2
+		}
+		if err := deployment.PrepareLocalLoginGovRotation(*root, *manifest, *rotationManifest, *lgCert, *lgKey, time.Now()); err != nil {
+			fmt.Fprintln(errOut, "Rotation preparation rejected. Active configuration is unchanged.")
+			return 1
+		}
+		fmt.Fprintln(out, "Candidate manifest signed. Active configuration is unchanged.")
+		return 0
 	}
 	if *projectAction != "" {
 		if *local || *inspect || *inspectLocal {

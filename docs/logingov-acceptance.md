@@ -38,7 +38,7 @@ separate pending evidence.
 - [x] Real Login.gov sandbox sign-in and token redemption with the registered application and human-operated MFA.
 - [x] Actual provider cancellation, consent, agency status, simulated request/cancel and local logout.
 - [ ] Real-provider repeat-login continuity and second-account isolation.
-- [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence.
+- [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence. [Offline preparation](logingov-sandbox.md#rotation-failure-and-rollback) has a tested command to reissue the local manifest without changing the active profile.
 - [ ] Human screen-reader review, controlled private staging and independent human handoff.
 - [ ] Hosted GitHub Actions execution if payment/spending eligibility remains blocked.
 

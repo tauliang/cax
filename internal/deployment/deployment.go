@@ -73,6 +73,8 @@ type Agency struct {
 
 var ErrInvalid = errors.New("deployment: invalid configuration")
 
+const maxManifestBytes = 65536
+
 // Load verifies the externally pinned config signing key before decoding any
 // routing metadata. It performs no network calls and returns only public keys.
 func Load(manifestPath, publicSignerPath, mode string, now time.Time) (Manifest, error) {
@@ -84,7 +86,7 @@ func Load(manifestPath, publicSignerPath, mode string, now time.Time) (Manifest,
 	if err = json.Unmarshal(signerJSON, &signer); err != nil || !signingKey(signer) {
 		return Manifest{}, ErrInvalid
 	}
-	token, err := readBounded(manifestPath, 65536, false)
+	token, err := readBounded(manifestPath, maxManifestBytes, false)
 	if err != nil {
 		return Manifest{}, ErrInvalid
 	}
