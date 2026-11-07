@@ -36,3 +36,27 @@ Review follow-up: grant-list responses are checked against component lifetime an
 PR #60 reviewer expiry follow-up: the API reports the remaining reviewer session lifetime on accepted activity, capped by 15 minutes idle and 60 minutes since sign-in. The browser measures from request start, clears private data and retry controls at expiry, and announces that the reviewer can sign in again. It checks again on focus or visibility changes and sends no keepalive requests. A late response cannot extend a replacement session.
 
 The reviewer API race tests passed. The reviewer UI passed 54 tests (94.28% statements, 88.32% branches, 98.21% functions and 100% lines), including clock-controlled idle expiry, return to a suspended tab and replacement-session cases. The production reviewer build and five Chrome reviewer and cross-tab fixture tests passed. Independent screen-reader and actual Login.gov checks remain separate.
+
+### Independent walkthrough
+
+For the PR #60 follow-up, four citizen desktop/mobile fixture cases passed,
+including keyboard navigation and axe scans. The native Chrome information
+response journey also passed, including its citizen, agency response and
+reviewer checks. These runs cover the automated portion only.
+
+Have a reviewer who did not implement the change use their screen reader to
+walk through public discovery, real Login.gov sign-in and cancellation,
+consent, a request and reviewer decision, launch, expiry, history return and
+logout. Repeat the account-change case when a second authorized account is
+available. Record the candidate SHA, browser and assistive technology versions,
+what received focus, what was announced, and any unresolved finding. Mark
+whether a finding was on a CAX, agency or Login.gov surface. Retain no sign-in
+screenshots, credentials or account identifiers.
+
+Have a separate engineer start from a clean checkout and use only the
+[setup and scenario runbook](demo-v2-scenarios.md),
+[Login.gov sandbox instructions](logingov-sandbox.md), and
+[deployment and rollback guide](deployment.md). Record any undocumented step,
+the readiness and walkthrough outcomes, and what was tested during recovery
+and rollback. Fix the instructions and repeat the affected step. Independent
+screen-reader and engineer acceptance remain open until those records exist.
