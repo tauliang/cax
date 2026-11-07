@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
 import {test,expect} from '@playwright/test';
+import {expectEveryReviewerRouteDeniesCitizen, reviewerControl} from './reviewer-denials';
 const portal=process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:8080';
 const signInLabel=process.env.CAX_TEST_PROVIDER === 'logingov' ? 'Sign in with Login.gov sandbox' : 'Sign in with ID.me sandbox';
 const reviewer=process.env.CAX_REVIEWER_URL ?? 'http://review-agency-a.localhost:8100';
@@ -9,7 +10,7 @@ test.skip(process.env.CAX_FULLSTACK !== '1','Requires isolated local stack');
 async function enterCredentials(page: import('@playwright/test').Page, id:string, password:string) {
  try {await page.getByLabel('Reviewer ID').fill(id); await page.getByLabel('Password').fill(password)} catch {throw new Error('Reviewer credential entry failed.')}
 }
-test('citizen and reviewer have independent origins and sessions',async ({page,context})=>{
+test('citizen and reviewer have independent origins and sessions',async ({page,context,request:reviewerRequest})=>{
  const credential=JSON.parse(await readFile(`${process.env.CAX_KEYS_DIR}/agency-a/reviewer.json`,'utf8'));
  await page.goto(portal); await page.getByRole('link',{name:signInLabel}).click();
  await page.getByRole('button',{name:'Sign in as Person A'}).click();
@@ -20,12 +21,10 @@ test('citizen and reviewer have independent origins and sessions',async ({page,c
  const response=page.waitForResponse(r=>r.url().includes('/api/services/retirement/requests') && r.request().method()==='POST');
  await page.getByRole('button',{name:'Confirm request access'}).click();
  const request=await (await response).json();
- const citizenCookies=await context.cookies(portal); for(const c of citizenCookies) await context.addCookies([{name:c.name,value:c.value,domain:'review-agency-a.localhost',path:'/',httpOnly:c.httpOnly,secure:false,sameSite:c.sameSite}]);
- await page.goto(reviewer); await expect(page.getByRole('button',{name:'Sign in'})).toBeVisible();
- const negative=await page.evaluate(async ()=>{
-  const routes:[string,string,string?][]=[['GET','/api/reviewer/session'],['DELETE','/api/reviewer/session'],['GET','/api/reviewer/requests'],['POST','/api/reviewer/requests/unknown/decision','{"decision":"approve"}'],['POST','/api/reviewer/identities','{"id":"fake","password":"a sufficiently long password","roles":["agency-admin"]}']];
-  return Promise.all(routes.map(([method,path,body])=>fetch(path,{method,body,headers:{'Content-Type':'application/json','X-Role':'agency-admin','X-Agency-ID':'agency-b','X-CSRF-Token':'forged'}}).then(r=>r.status)));
- }); expect(negative).toEqual([401,401,401,401,401]);
+ const control=await reviewerControl(reviewerRequest,reviewer,`${process.env.CAX_KEYS_DIR}/agency-a/reviewer.json`,request.id);
+ const before=await control.snapshot();
+ await expectEveryReviewerRouteDeniesCitizen(page,portal,reviewer,request.id,control.accountID);
+ expect(await control.snapshot()).toEqual(before);
  const admin=JSON.parse(await readFile(`${process.env.CAX_KEYS_DIR}/agency-a/reviewer-admin.json`,'utf8'));
  const viewerPassword=randomBytes(32).toString('base64url');
  const viewerID='synthetic-viewer-'+randomBytes(12).toString('hex');

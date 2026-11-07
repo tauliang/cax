@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectEveryReviewerRouteDeniesCitizen, reviewerControl } from './reviewer-denials';
 
 const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:18080';
 const issuer = 'https://idp.int.identitysandbox.gov/';
@@ -92,4 +93,29 @@ test('registered application reaches Login.gov sign-in and cancellation returns 
   replay.searchParams.set('state', request.searchParams.get('state')!);
   replay.searchParams.set('error', 'access_denied');
   expect((await page.request.get(replay.toString(), { maxRedirects: 0 })).status()).toBe(400);
+});
+
+test('human-assisted citizen sign-in grants no reviewer privileges', async ({ page, request }) => {
+  test.skip(process.env.CAX_LIVE_LOGINGOV_REVIEWER !== '1', 'Requires a human sandbox sign-in and an owned synthetic request.');
+  test.setTimeout(360_000);
+  const credential = process.env.CAX_LIVE_REVIEWER_CREDENTIAL_FILE;
+  const requestID = process.env.CAX_LIVE_REVIEW_REQUEST_ID;
+  if (!credential || !requestID) throw new Error('Set the private owning reviewer credential path and synthetic request reference.');
+  const reviewer = new URL(portal);
+  reviewer.hostname = 'review-agency-a.localhost';
+  reviewer.port = String(Number(reviewer.port) + 20);
+  if (reviewer.protocol !== 'http:' || new URL(portal).hostname !== 'cax.localhost' || !new URL(portal).port)
+    throw new Error('Use an owned local registered sandbox with an explicit CAX port.');
+  const reviewerOrigin = reviewer.origin;
+  const control = await reviewerControl(request, reviewerOrigin, credential, requestID);
+  const before = await control.snapshot();
+  await page.goto(portal + '/');
+  console.log('In this browser, use Sign in with Login.gov sandbox and complete your own MFA. Leave the browser on My Services.');
+  try {
+    await page.waitForURL(url => url.origin === new URL(portal).origin && url.pathname === '/my-services', { timeout: 300_000 });
+  } catch {
+    throw new Error('No human-assisted return to the local CAX My Services page was observed.');
+  }
+  await expectEveryReviewerRouteDeniesCitizen(page, portal, reviewerOrigin, requestID, control.accountID);
+  expect(await control.snapshot()).toEqual(before);
 });

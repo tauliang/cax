@@ -103,3 +103,29 @@ then refreshes status and confirms launch. Keep any private references in the
 owned test directory and publish only the sanitized outcomes. The
 [signed-out real sandbox record](evidence/enrichment/E13.2/pr60-real-prelogin.md)
 does not cover these signed-in steps.
+
+### Real citizen reviewer denial (E9.1.LG02)
+
+Prepare an owned, pending synthetic Retirement Services Demo request and keep
+its agency-local request reference and the owning reviewer credential file in
+private local state. Run this separate headed test from the repository. The
+reviewer control reads the request and grant state in its own HTTP context.
+The participant signs in to Login.gov and completes MFA in the test browser.
+The test then attempts every privileged reviewer operation from that citizen
+browser with copied CAX cookies, agency-local references and forged role and
+CSRF headers. It expects a minimal 401 response and checks the owning
+reviewer's request and grant state again. Traces, screenshots and video are
+disabled. Keep the test inputs and raw browser state out of evidence.
+
+```sh
+CAX_LIVE_LOGINGOV=1 CAX_LIVE_LOGINGOV_REVIEWER=1 \
+CAX_FULLSTACK_URL=http://cax.localhost:18080 \
+LOGIN_GOV_CLIENT_ID="$REGISTERED_CLIENT_ID" \
+CAX_LIVE_REVIEWER_CREDENTIAL_FILE="$OWNED_REVIEWER_CREDENTIAL_FILE" \
+CAX_LIVE_REVIEW_REQUEST_ID="$OWNED_PENDING_REQUEST_ID" \
+web/node_modules/.bin/playwright test --config web/playwright.logingov-sandbox.config.ts \
+  --headed --grep 'human-assisted citizen'
+```
+
+The unattended Login.gov-profile fixture runs the same complete route matrix.
+Only the headed run with a real participant can close E9.1.LG02.
