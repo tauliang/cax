@@ -14,7 +14,7 @@ The reviewed head is `9ca7145f0370c0401b44e3a4144f235b267eddac`. Its [PR verific
 
 Start Tasks 1 and 2 while preparing the build environment for Task 3. Arrange a second account, a Partner Portal administrator, independent reviewers and private staging in parallel. The one-account walkthrough can begin as soon as the reviewer fixes pass fixture verification.
 
-The follow-up fixes and scoped results are in the [acceptance ledger](../../enrichment-acceptance.md). The standard Compose exercise passed. The subsequent hosted cookie-fixture failure passed after a local fixture correction; full hosted verification remains open. The registered sandbox signed-out run closed E10.1.LG01 and LG03. Human MFA and the signed-in walkthrough, the second account, registered certificate retirement, independent accessibility and setup, and deployed staging still require their named operators and environments.
+The follow-up fixes and scoped results are in the [acceptance ledger](../../enrichment-acceptance.md). The standard Compose exercise passed. The subsequent hosted cookie-fixture failure passed after a local fixture correction; full hosted verification remains open. The [one-account signed-in walkthrough](../../evidence/enrichment/E13.2/pr60-real-signed-in.md) records human sign-in, five-bundle consent, the isolated reviewer queue, launch and revocation, denial and cancellation, and local sign-out. Repeat login, a second account, registered certificate retirement, independent accessibility and setup, and deployed staging remain open.
 
 ## Global constraints
 

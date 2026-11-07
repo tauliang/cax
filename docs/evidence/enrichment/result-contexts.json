@@ -1782,5 +1782,16 @@
     "evidence": [
       "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
     ]
+  },
+  {
+    "result_id": "E13.2-pr60-real-signed-in",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 application stack, in-app Chromium, and four local agency databases",
+    "provider": "Registered actual Login.gov sandbox with human sign-in; agency requests and decisions are synthetic",
+    "source_revision": "CAX binary reports 92e1d95d97459384988963302f3fc2acd4d2725a with local modified-tree flag; no exact clean final-PR-head claim",
+    "scope": "Human sign-in, isolated reviewer queue, approval/launch, suspension/resumption/revocation, separate denial and information/cancellation, five counted consent bundles, and local logout. Repeat login, second-account isolation and fault cases remain open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+    ]
   }
 ]
