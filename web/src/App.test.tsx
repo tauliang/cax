@@ -422,6 +422,28 @@ it('renews the local idle deadline only when the person makes another server ope
   expect(calls.filter(call => call.url === '/api/my-services')).toHaveLength(2);
 });
 
+it('shows what Login.gov basic sign-in can satisfy for each advertised service action', async () => {
+  const services: Schema['Catalog'] = {
+    ...catalog, authentication_provider: 'logingov',
+    services: [
+      { ...catalog.services[0], assurance_hint: 'stronger_required',
+        action_requirements: [
+          { action: 'view_status', assurance_hint: 'auth_only_sufficient', display: 'Fixture status policy', prerequisites: [] },
+          { action: 'launch', assurance_hint: 'stronger_required', display: 'Fixture launch policy', prerequisites: [] },
+        ] },
+      catalog.services[1],
+    ],
+  };
+  await start({ authenticated: false, services });
+  const retirement = screen.getByRole('heading', { name: /^Retirement Services Demo$/ }).closest('article')!;
+  await userEvent.click(within(retirement).getByText('Login.gov requirements by action'));
+  expect(within(retirement).getByText('Check status: Login.gov basic sign-in meets this requirement.')).toBeVisible();
+  expect(within(retirement).getByText('Open service: This action requires stronger verification.')).toBeVisible();
+  const health = screen.getByRole('heading', { name: /^Health Coverage Demo$/ }).closest('article')!;
+  expect(within(health).getByText('Login.gov compatibility is unknown.')).toBeVisible();
+  expect(within(health).queryByText(/basic sign-in meets/)).not.toBeInTheDocument();
+});
+
 it('uses the configured Login.gov sign-in label and keeps identity out of browser requests', async () => {
   const { calls } = await start({ authenticated: false, services: { ...catalog, authentication_provider: 'logingov' } as Schema['Catalog'] });
   expect(await screen.findByRole('link', { name: 'Sign in with Login.gov sandbox' })).toHaveAttribute('href', '/auth/login');

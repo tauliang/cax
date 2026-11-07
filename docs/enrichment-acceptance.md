@@ -79,7 +79,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.1.AC07** — Populated-state migration and native/Compose no-overwrite/protected-key tests. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
 - [x] **E10.1.AC08** — Reviewed bundle-service simulation matrix and no-live-agency boundary. Evidence: [E10.1](evidence/enrichment/E10.1.md), native and Compose synthetic profiles.
 - [x] **E10.1.LG01** — Actual signed Login.gov metadata and anonymous provider-independent browsing. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
-- [ ] **E10.1.LG02** — Actual auth-only capability matrix versus each action requirement. Evidence: pending.
+- [x] **E10.1.LG02** — The registered Login.gov catalog declares compatibility for every service action. [Catalog evidence](evidence/enrichment/E10.1-logingov-catalog.md).
 - [x] **E10.1.LG03** — Public catalog and bundle payload privacy scan; ID.me hold. Evidence: [signed-out real sandbox run](evidence/enrichment/E13.2/pr60-real-prelogin.md).
 
 ### E10.2

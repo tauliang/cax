@@ -1038,23 +1038,24 @@
   {
     "criterion_id": "E10.1.LG02",
     "implementation": [
-      "docs/stories/E10.1.md",
-      "docs/logingov-sandbox.md"
+      "web/src/App.tsx",
+      "internal/deployment/deployment.go"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::registered catalog shows Login.gov requirements",
+      "web/src/App.test.tsx::shows what Login.gov basic sign-in",
+      "internal/deployment/five_bundle_test.go::TestV4InvalidSignedConfigurationPublishesNothing"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local provider profiles; no live provider or agency",
-    "scope": "NOT RUN or PARTIAL: Actual auth-only capability matrix versus each action requirement. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E10.1-logingov-catalog.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Actual registered Login.gov sandbox catalog, auth-only",
+    "scope": "All four simulated services and 20 advertised actions matched the catalog in Chrome. UI tests covered stronger and unknown declarations and signed metadata rejects false auth-only compatibility.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E10.1-local",
-      "not-run"
+      "E10.1-nov7-real-catalog"
     ]
   },
   {

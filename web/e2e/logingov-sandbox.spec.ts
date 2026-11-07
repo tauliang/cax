@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { components } from '../src/api/generated';
 import { expectEveryReviewerRouteDeniesCitizen, reviewerControl } from './reviewer-denials';
 
 const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:18080';
@@ -45,6 +46,32 @@ test('live configuration keeps public services usable without a private session'
   for (const checkbox of await page.getByRole('checkbox').all()) await expect(checkbox).not.toBeChecked();
   await expectAnonymous(page);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+});
+
+test('registered catalog shows Login.gov requirements for every service action', async ({ page }) => {
+  await page.goto(portal + '/');
+  const response = await page.request.get(portal + '/api/catalog');
+  expect(response.status()).toBe(200);
+  const catalog = await response.json() as components['schemas']['Catalog'];
+  expect(catalog.authentication_provider).toBe('logingov');
+  expect(catalog.services.map(service => service.id).sort()).toEqual(['fafsa', 'health', 'irs-tax', 'retirement']);
+  const copy = {
+    auth_only_sufficient: 'Login.gov basic sign-in meets this requirement.',
+    stronger_required: 'This action requires stronger verification.',
+    unknown: 'Login.gov compatibility is unknown.',
+  };
+  for (const service of catalog.services) {
+    const requirements = service.action_requirements ?? [];
+    expect(requirements.map(requirement => requirement.action).sort()).toEqual([...service.allowed_actions].sort());
+    const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: service.name, exact: true }) });
+    await card.getByText('Login.gov requirements by action', { exact: true }).click();
+    const items = card.getByRole('listitem');
+    await expect(items).toHaveCount(requirements.length);
+    for (const [index, requirement] of requirements.entries()) {
+      await expect(items.nth(index)).toContainText(copy[requirement.assurance_hint]);
+    }
+  }
+  await expectAnonymous(page);
 });
 
 test('real authorization request uses configured client, callback and independent state/nonce', async ({ page }) => {
