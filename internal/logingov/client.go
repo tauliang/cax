@@ -164,5 +164,11 @@ func (c *Client) Complete(ctx context.Context, code, nonce, verifier string) (id
 			return fail()
 		}
 	}
-	return identity.Identity{Issuer: token.Issuer, Subject: token.Subject, Assurance: federation.Assurance{Provenance: "logingov:" + c.config.Issuer, MappingVersion: "logingov-auth-only-v1"}}, nil
+	id := identity.Identity{Issuer: token.Issuer, Subject: token.Subject, Assurance: federation.Assurance{Provenance: "logingov:" + c.config.Issuer, MappingVersion: "logingov-auth-only-v1"}}
+	if c.config.ObserveClaims != nil {
+		if report, err := summarizeClaims(token, id.Assurance); err == nil {
+			c.config.ObserveClaims(report)
+		}
+	}
+	return id, nil
 }

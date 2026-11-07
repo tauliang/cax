@@ -71,6 +71,10 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 	if m.CSPID != "synthetic" && (profile != "" || m.SyntheticProfile != "" || m.SyntheticIssuer != "") {
 		return nil, errors.New("gateway runtime: synthetic controls forbidden")
 	}
+	observeClaims, err := claimReportObserver(m, allow, getenv("LOGIN_GOV_CLAIM_REPORT_DIR"))
+	if err != nil {
+		return nil, err
+	}
 	var provider gateway.Client
 	if m.CSPID == "logingov" {
 		if m.Upstream == nil {
@@ -81,7 +85,7 @@ func Build(ctx context.Context, settings runtimeapp.Settings, getenv func(string
 		if err != nil {
 			return nil, errors.New("gateway runtime: Login.gov signing key unavailable")
 		}
-		adapter, err := logingov.New(ctx, logingov.Config{ClientCertificate: u.ClientCertificate, Mode: m.Mode, Issuer: u.Issuer, ClientID: u.ClientID, RedirectURI: u.RedirectURI, Scope: u.Scope, ACRValues: u.ACRValues, AllowFixture: allow == "true"}, key)
+		adapter, err := logingov.New(ctx, logingov.Config{ClientCertificate: u.ClientCertificate, Mode: m.Mode, Issuer: u.Issuer, ClientID: u.ClientID, RedirectURI: u.RedirectURI, Scope: u.Scope, ACRValues: u.ACRValues, AllowFixture: allow == "true", ObserveClaims: observeClaims}, key)
 		if err != nil {
 			return nil, errors.New("gateway runtime: Login.gov configuration or discovery unavailable")
 		}

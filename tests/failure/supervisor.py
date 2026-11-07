@@ -236,7 +236,7 @@ def service_env(values, name):
         suffix = name[-1].upper()
         common += ['CAX_AGENCY_' + suffix + '_DSN', 'CAX_OPERATOR_TOKEN_' + suffix, 'CAX_REVIEWER_WEB_DIR', 'CAX_LOCAL_PROJECT_FILE']
     elif name == 'gateway':
-        common += ['CAX_ALLOW_FIXTURE', 'IDME_CLIENT_ID', 'IDME_CLIENT_SECRET', 'IDME_SCOPE', 'LOGIN_GOV_PRIVATE_KEY_FILE']
+        common += ['CAX_ALLOW_FIXTURE', 'IDME_CLIENT_ID', 'IDME_CLIENT_SECRET', 'IDME_SCOPE', 'LOGIN_GOV_PRIVATE_KEY_FILE', 'LOGIN_GOV_CLAIM_REPORT_DIR']
     elif name == 'fixture-idp':
         common += ['CAX_ALLOW_FIXTURE', 'IDME_CLIENT_ID', 'IDME_CLIENT_SECRET', 'LOGIN_GOV_CLIENT_ID', 'FIXTURE_CLIENT_PUBLIC_KEY_FILE', 'FIXTURE_ISSUER', 'FIXTURE_REDIRECT_URI', 'CAX_FULLSTACK_URL']
     elif name == 'cax':

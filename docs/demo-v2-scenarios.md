@@ -83,6 +83,15 @@ python3 scripts/scenario-real.py --root /ABSOLUTE/EXISTING/PRIVATE/ROOT \
 
 The script requires the registered Login.gov sandbox private-key-JWT/certificate metadata. It starts the existing profile with private build outputs, displays the login URL and waits for human sign-in/MFA. Evidence begins **pending** and is never automatically marked passed. Only explicit agency decisions on already owned requests and event delivery faults are allowed. Fixture enrollment/identity, assurance/issuer selection, business-clock and partial-agency controls are rejected. Token/TLS/claim validation, provider account state and cryptographic time retain their normal rules.
 
+For E11.1.LG01, add `--claim-report` to the same command. After the first
+successfully verified callback, the gateway writes `logingov-claim-presence.json`
+in a fresh private directory inside the run root. The output contains only
+allowlisted claim names with JSON types (or `absent`) and two booleans for CAX's
+assurance and freshness mapping. It contains no claim values, identifiers, or
+tokens. The option is disabled by default and cannot run with staging, a
+fixture, or another provider. Record the registered profile and successful
+human return separately; no file means the observation has not been recorded.
+
 Record human login/MFA, explicit owned request/reviewer decision, actual control rejection, logout/relogin and an independently authorized second user's isolation in separate evidence. Only one actual account is currently available, so the second-account gate remains open. The implementation and synthetic runs do not satisfy these actual-provider gates. See [criterion evidence](evidence/enrichment/E13.2.md).
 
 After the browser returns from MFA, select **Retirement Services Demo** in

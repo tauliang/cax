@@ -23,6 +23,7 @@ def main():
     parser.add_argument('--project',required=True)
     parser.add_argument('--evidence',type=Path,required=True)
     parser.add_argument('--allow-local-agency-controls',action='store_true',required=True)
+    parser.add_argument('--claim-report',action='store_true',help='Record one sanitized claim type summary after successful token validation')
     args=parser.parse_args()
     cancellation=native.Cancellation()
     signal.signal(signal.SIGTERM,cancellation.signal);signal.signal(signal.SIGINT,cancellation.signal)
@@ -43,10 +44,13 @@ def main():
         if json.loads(result.stdout)['profile']!='logingov-real':raise ValueError('Registered Login.gov profile required; fixture profile rejected')
     evidence={'profile':'actual-logingov-sandbox','human_mfa':'pending','logout_relogin':'pending','second_authorized_account':'pending','account_creation':'never performed','fixture_identity_evidence_time_controls':'disabled','agency_controls':'explicit local owned-request decisions and delivery faults only'}
     with args.evidence.open('x') as output:json.dump(evidence,output,indent=2)
-    stack=native.NativeStack(root,args.base,args.pgport,'logingov','',cancellation,args.project,True)
+    report_dir=Path(tempfile.mkdtemp(prefix='claim-observation-',dir=root)) if args.claim_report else None
+    stack=native.NativeStack(root,args.base,args.pgport,'logingov','',cancellation,args.project,True,claim_report_dir=report_dir)
     try:
         cancellation.starting=False;cancellation.check()
         print(f'Open http://cax.localhost:{args.base} and complete Login.gov sign-in and MFA yourself.',flush=True)
+        if report_dir is not None:
+            print(f'After successful token validation, read the claim type summary at {report_dir / "logingov-claim-presence.json"}.',flush=True)
         print('Request access as the signed-in applicant, then make an explicit reviewer decision. No email-derived subject or fixture enrollment is available.',flush=True)
         print('Evidence remains pending until a human records observations. Ctrl-C stops only this launcher\'s acquired processes.',flush=True)
         import time

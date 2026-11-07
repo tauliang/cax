@@ -1815,5 +1815,16 @@
     "evidence": [
       "docs/evidence/enrichment/E13.3.md"
     ]
+  },
+  {
+    "result_id": "E11.1-nov7-real-claim-presence",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, registered sandbox and human-operated browser",
+    "provider": "Actual registered Login.gov sandbox; auth-only; four simulated agencies",
+    "source_revision": "Criterion commit containing this report, based on 3e31c5d",
+    "scope": "Verified ID token claim JSON types and unmapped agency assurance/freshness; one real participant completed MFA. No provider values retained.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1-logingov-claim-presence.md"
+    ]
   }
 ]

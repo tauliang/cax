@@ -12,6 +12,7 @@ const SandboxIssuer = "https://idp.int.identitysandbox.gov/"
 const AuthOnly = "urn:acr.login.gov:auth-only"
 
 type Config struct {
+	ObserveClaims                                         func(ClaimReport)
 	ClientCertificate                                     string
 	Mode, Issuer, ClientID, RedirectURI, Scope, ACRValues string
 	AllowFixture                                          bool

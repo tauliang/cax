@@ -1916,23 +1916,24 @@
   {
     "criterion_id": "E11.1.LG01",
     "implementation": [
-      "docs/stories/E11.1.md",
-      "docs/logingov-sandbox.md"
+      "internal/logingov/claim_report.go",
+      "cmd/gateway/claim_report.go",
+      "scripts/scenario-real.py"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.1.LG01**"
+      "internal/logingov/claim_report_test.go::TestClaimReportOnlyAfterValidatedLogin",
+      "cmd/gateway/claim_report_test.go::TestClaimReportRestrictedToPrivateLocalRealProfile"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.1.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Local Login.gov-profile and ID.me offline fixtures; separately test-only synthetic assurance",
-    "scope": "NOT RUN or PARTIAL: Approved actual profile and sanitized observed claim-presence record. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.1-logingov-claim-presence.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, registered sandbox and human-operated browser",
+    "provider": "Actual registered Login.gov sandbox; auth-only; four simulated agencies",
+    "scope": "Verified ID token claim JSON types and unmapped agency assurance/freshness; one real participant completed MFA. No provider values retained.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.1-local",
-      "not-run"
+      "E11.1-nov7-real-claim-presence"
     ]
   },
   {
