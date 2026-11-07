@@ -231,17 +231,19 @@
   {
     "gate_id": "#12.AC04",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "Verified in the repository: hosted CI passed all required checks on 9ca7145.",
     "implementation": [
       ".github/workflows/verify.yml",
       "Makefile"
     ],
     "test": [
       "docs/stories/E1.3.md::CI checks Go tests/race-sensitive packages, formatting/static checks, TypeScript types/tests/build, API/schema drift, dependency vulnerabilities, and leaked secrets.",
-      "docs/pr38-audit.md::E1.3"
+      "docs/pr38-audit.md::E1.3",
+      "docs/evidence/enrichment/E13.3.md::41563425648"
     ],
     "results": [
-      "gate:#12.AC04"
+      "gate:#12.AC04",
+      "E13.3-hosted-9ca7145"
     ]
   },
   {

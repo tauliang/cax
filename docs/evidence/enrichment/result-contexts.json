@@ -1715,5 +1715,72 @@
     "evidence": [
       "docs/evidence/enrichment/E13.2/pr60-real-prelogin.md"
     ]
+  },
+  {
+    "result_id": "E13.3-hosted-9ca7145",
+    "date": "2026-11-03",
+    "environment": "GitHub Actions hosted Ubuntu Linux x64; PR run 41563425648",
+    "provider": "Synthetic Login.gov-profile, ID.me-profile and agency fixtures; no actual provider",
+    "source_revision": "9ca7145f0370c0401b44e3a4144f235b267eddac",
+    "scope": "Successful full hosted PR verification, including full-source Go and both UI coverage floors, generated drift, contract/conformance, builds, security audits, and native/browser journeys. Supersedes the earlier reviewer timeout as a subsequent hosted result.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md::41563425648"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-standard-92e1d95",
+    "date": "2026-11-07",
+    "environment": "Clean macOS ARM64 checkout and isolated Docker Compose project",
+    "provider": "synthetic-validated-v1 and synthetic agencies; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a; 316-input aggregate 20b1a0cda2867212f884d89ebdac2f9ef57da6388a107c37ed9ed756aade9c62",
+    "scope": "Standard pinned multi-stage image build and full Compose scenario passed. Six readiness endpoints, packaged reviewer asset, seven scenario/reset checks and scoped cleanup passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-92e1d95-cookie-failure",
+    "date": "2026-11-07",
+    "environment": "GitHub Actions Ubuntu Linux x64 run 42403038852 and local macOS Chrome fixture rerun",
+    "provider": "Synthetic fixtures only; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a for hosted failure; subsequent test-only fixture correction",
+    "scope": "Go coverage 85.56%, frontend coverage, builds, contract drift, audits and regular browser tests passed. Three cookie-isolation cases failed because their HTTP fixture omitted the required session lifetime header; corrected local Chrome run passed all three. Hosted native and verification browser groups were not reached.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md::42403038852",
+      "web/e2e/reviewer-login-race.spec.ts"
+    ]
+  },
+  {
+    "result_id": "E9.1-pr60-reviewer-filter",
+    "date": "2026-11-07",
+    "environment": "Local macOS Vitest and production reviewer build",
+    "provider": "Synthetic reviewer responses",
+    "source_revision": "ae2b1dac0a7c5e45069f48e98800a1e988ade4f8",
+    "scope": "Four deferred-response regressions cover old rows/cursors, stale errors and 204/409 decisions after filter changes. All 50 reviewer tests, coverage and build passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1.md::Reviewer queue follow-up"
+    ]
+  },
+  {
+    "result_id": "E10.3-pr60-reviewer-expiry",
+    "date": "2026-11-07",
+    "environment": "Local macOS PostgreSQL/Go race suite, Vitest and Chrome",
+    "provider": "Synthetic native Login.gov profile and reviewer responses; no human screen-reader result",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "Server idle/absolute lifetime, browser local timer and focus recovery, replacement isolation and fail-closed missing header; 54 reviewer tests, four coverage floors, production reviewer build and five native reviewer/cross-tab tests passed.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md::PR #60 reviewer expiry follow-up"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-workload-92e1d95",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS ARM64 six-application-process fixture and PostgreSQL",
+    "provider": "Local synthetic Login.gov-profile provider; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "200 sessions, five bundles, four agencies, 16 governance operations; 601 seconds warm and 12020/12020 requests, p95 14.29ms; 60 seconds uncached and 1200/1200, p95 15.58ms. No failures, drops or unavailable responses. Maximum sampled app RSS 205552 KiB, initial citizen JS/CSS 79449 gzip bytes and reviewer assets 71948 gzip bytes. Strict checks and owned cleanup passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
+    ]
   }
 ]

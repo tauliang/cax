@@ -32,7 +32,7 @@ accepted on the user's behalf. Dependency/epic checkboxes are not in these total
 |---|---:|---|---|
 | [E1.1](stories/E1.1.md) | 6/11 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | Open criteria: 1, 2, 3, 4, 11 |
 | [E1.2](stories/E1.2.md) | 10/10 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |
-| [E1.3](stories/E1.3.md) | 8/9 | config, OpenAPI, deployment and command tests; Login.gov criteria link provider-specific evidence | Open criteria: 4 |
+| [E1.3](stories/E1.3.md) | 9/9 | config, OpenAPI, deployment and command tests; [hosted CI passed](https://github.com/tauliang/cax/actions/runs/41563425648) | All repo criteria verified |
 | [E2.1](stories/E2.1.md) | 8/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | Open criteria: 2, 4 |
 | [E2.2](stories/E2.2.md) | 9/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | Open criteria: 2 |
 | [E2.3](stories/E2.3.md) | 10/10 | logingov/idme/trust/gateway/portal/transient unit and API tests; Login.gov criteria link provider-specific evidence | None locally; inherited dependency/release gates still apply |

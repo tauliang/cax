@@ -116,7 +116,7 @@
     "issue": "#12",
     "story": "E1.3",
     "criterion": "CI checks Go tests/race-sensitive packages, formatting/static checks, TypeScript types/tests/build, API/schema drift, dependency vulnerabilities, and leaked secrets.",
-    "status": "open",
+    "status": "checked",
     "source": "docs/stories/E1.3.md"
   },
   {

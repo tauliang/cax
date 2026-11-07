@@ -189,7 +189,7 @@ Login.gov requirements were added; synthetic providers never satisfy live gates.
 - [ ] Human screen-reader walkthrough and deployed canary/ingress inspection.
 - [ ] Private staging deployment, key/certificate rollover/rollback, scheduled
   shutdown and independent human handoff.
-- [ ] Hosted GitHub Actions verification: [run 41418166787](https://github.com/tauliang/cax/actions/runs/41418166787) passed all steps on `956798e`; later [run 41427131920](https://github.com/tauliang/cax/actions/runs/41427131920) timed out in a reviewer multi-tab case on `58e3565` before the timed journey ran. The local proxy correction awaits a hosted rerun. [Evidence](docs/evidence/enrichment/E13.3.md) preserves the intervening timed failure, limits and unverified standard build. [Live branch checks](https://github.com/tauliang/cax/actions?query=branch%3Afeat%2Fenrichment) show subsequent results.
+- [ ] Complete hosted and standard Compose verification: [earlier hosted CI passed](https://github.com/tauliang/cax/actions/runs/41563425648), and the [standard Compose build and scenario](docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md) passed on `92e1d95`. A reviewer HTTP fixture failure on that candidate passed after a test correction; the full hosted rerun is pending in the [evidence ledger](docs/enrichment-acceptance.md#e133).
 
 All 28 story files and their GitHub issues now include Login.gov-specific
 acceptance criteria. The historical MVP ledger records **218/245 verified criteria**; open
@@ -240,7 +240,7 @@ All 15 stories have local implementation on `feat/enrichment`, one commit per st
 - [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. All automated criteria verified; [evidence](docs/evidence/enrichment/E9.1.md). Real Login.gov criteria remain open.
 - [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); actual Login.gov criteria remain open.
 - [x] **E9.3** — scheduled grants and access reviews. [Automated evidence](docs/evidence/enrichment/E9.3.md); actual Login.gov criteria remain open.
-- [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); actual Login.gov criteria remain open.
+- [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); real signed-out discovery and catalog privacy passed, and authenticated assurance checks remain open.
 - [x] **E10.2** — per-service consent, gateway retirement, response-loss-safe request retries and overlap-safe session bundle review. [Evidence and recovery runbook](docs/evidence/enrichment/E10.2.md); actual Login.gov criteria remain open.
 - [ ] **E10.3** — accessible expanded citizen/reviewer journeys; automated citizen and reviewer journey evidence is recorded in [accessibility notes](docs/demo-v2-accessibility.md); independent human and real-provider gates remain open.
 - [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); actual Login.gov observations remain open.

@@ -115,13 +115,14 @@
     "test": [
       "internal/agencyhttp/reviewer_test.go::TestReviewerSessionCSRFLogoutAndExpiry",
       "internal/agencyhttp/reviewer_test.go::TestReviewerLogout",
-      "internal/agencyhttp/reviewer_test.go::TestReviewerAbsoluteExpiryDespiteActivity"
+      "internal/agencyhttp/reviewer_test.go::TestReviewerAbsoluteExpiryDespiteActivity",
+      "docs/demo-v2-accessibility.md::PR #60 reviewer expiry follow-up"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E9.1.AC05**",
     "date": "2026-10-31",
     "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
     "provider": "Native synthetic profile and local Compose Login.gov-profile fixture",
-    "scope": "Scoped verified result: Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles. [source status: Verified automated; see docs/evidence/enrichment/E9.1.md]",
+    "scope": "Scoped verified result: Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles. [source status: Verified automated; see docs/evidence/enrichment/E9.1.md] The expiry follow-up verifies local clearing and server lifetime bounds.",
     "mvp_gates": [
       {
         "gate_id": "#33.AC04",
@@ -132,7 +133,8 @@
     "story_report": "docs/evidence/enrichment/E9.1.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E9.1-local"
+      "E9.1-local",
+      "E10.3-pr60-reviewer-expiry"
     ]
   },
   {
@@ -142,13 +144,14 @@
     ],
     "test": [
       "internal/agency/reviewers_test.go::TestReviewerSelfApprovalAndPagination",
-      "internal/reviewer/contracts_test.go::TestReviewDetailContractHasOnlyBoundedSyntheticValues"
+      "internal/reviewer/contracts_test.go::TestReviewDetailContractHasOnlyBoundedSyntheticValues",
+      "docs/evidence/enrichment/E9.1.md::Reviewer queue follow-up"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E9.1.AC06**",
     "date": "2026-10-31",
     "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
     "provider": "Native synthetic profile and local Compose Login.gov-profile fixture",
-    "scope": "Scoped verified result: Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles. [source status: Verified automated; see docs/evidence/enrichment/E9.1.md]",
+    "scope": "Scoped verified result: Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles. [source status: Verified automated; see docs/evidence/enrichment/E9.1.md] The follow-up verifies that delayed responses cannot change the current filter results.",
     "mvp_gates": [
       {
         "gate_id": "#33.AC03",
@@ -159,7 +162,8 @@
     "story_report": "docs/evidence/enrichment/E9.1.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E9.1-local"
+      "E9.1-local",
+      "E9.1-pr60-reviewer-filter"
     ]
   },
   {
@@ -1450,13 +1454,14 @@
     ],
     "test": [
       "web/e2e/fixture.spec.ts::HTTP fixture: keyboard journey, private state, confirmations, and accessible views",
-      "agency-web/src/App.test.tsx::sign-in error is associated with both credential fields"
+      "agency-web/src/App.test.tsx::sign-in error is associated with both credential fields",
+      "docs/demo-v2-accessibility.md::PR #60 reviewer expiry follow-up"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E10.3.AC04**",
     "date": "2026-10-31",
     "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
     "provider": "Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "Scoped verified result: Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision announcements; see [accessibility notes](demo-v2-accessibility.md). [source status: Verified synthetic implementation; see docs/demo-v2-accessibility.md]",
+    "scope": "Scoped verified result: Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision announcements; see [accessibility notes](demo-v2-accessibility.md). [source status: Verified synthetic implementation; see docs/demo-v2-accessibility.md] The browser announces idle expiry without polling.",
     "mvp_gates": [
       {
         "gate_id": "#31.AC01",
@@ -1477,7 +1482,8 @@
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E10.3-local"
+      "E10.3-local",
+      "E10.3-pr60-reviewer-expiry"
     ]
   },
   {
@@ -1523,13 +1529,14 @@
     ],
     "test": [
       "web/e2e/fullstack.spec.ts::withdrawal prevents an agency response from returning through browser history",
-      "web/e2e/fixture.spec.ts::HTTP fixture: session expiry clears consent and never silently resubmits"
+      "web/e2e/fixture.spec.ts::HTTP fixture: session expiry clears consent and never silently resubmits",
+      "docs/demo-v2-accessibility.md::PR #60 reviewer expiry follow-up"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E10.3.AC06**",
     "date": "2026-10-31",
     "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
     "provider": "Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "Scoped verified result: Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including stale grant 401 and session replacement; see [accessibility notes](demo-v2-accessibility.md). [source status: Verified synthetic implementation; see docs/demo-v2-accessibility.md]",
+    "scope": "Scoped verified result: Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including stale grant 401 and session replacement; see [accessibility notes](demo-v2-accessibility.md). [source status: Verified synthetic implementation; see docs/demo-v2-accessibility.md] Idle expiry and refocus clear data; stale responses cannot renew a replacement.",
     "mvp_gates": [
       {
         "gate_id": "#33.AC04",
@@ -1545,7 +1552,8 @@
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E10.3-local"
+      "E10.3-local",
+      "E10.3-pr60-reviewer-expiry"
     ]
   },
   {
@@ -4029,7 +4037,8 @@
     ],
     "test": [
       "scripts/check-coverage.py",
-      "docs/evidence/enrichment/E13.3/hosted-success/success-summary.txt"
+      "docs/evidence/enrichment/E13.3/hosted-success/success-summary.txt",
+      "docs/evidence/enrichment/E13.3.md::41563425648"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.AC03**",
     "date": "2026-11-02",
@@ -4046,7 +4055,9 @@
     "story_report": "docs/evidence/enrichment/E13.3.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E13.3-hosted-956798e"
+      "E13.3-hosted-956798e",
+      "E13.3-hosted-9ca7145",
+      "E13.3-hosted-92e1d95-cookie-failure"
     ]
   },
   {
@@ -4062,17 +4073,21 @@
       "docs/evidence/enrichment/E13.3/ci-timed-completion/hosted-run.json",
       "docs/evidence/enrichment/E13.3/ci-reviewer-proxy/hosted-run.json",
       "docs/evidence/enrichment/E13.3/current-compose/provenance.json",
-      "docs/evidence/enrichment/E13.3/standard-build/result.json"
+      "docs/evidence/enrichment/E13.3/standard-build/result.json",
+      "docs/evidence/enrichment/E13.3.md::41563425648",
+      "docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md",
+      "docs/evidence/enrichment/E13.3.md::42403038852",
+      "web/e2e/reviewer-login-race.spec.ts"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.AC04**",
-    "date": "2026-11-02",
-    "environment": "Hosted GitHub Actions Linux x64 plus isolated local macOS ARM64 fixture-artifacts Compose",
+    "date": "2026-11-07",
+    "environment": "GitHub Actions Linux x64 and isolated standard Compose on macOS ARM64",
     "provider": "Synthetic Login.gov-profile, ID.me-profile and local agency fixtures; no actual provider",
-    "scope": "PARTIAL: prior hosted run 41418166787 passed on 956798e; latest run 41427131920 on 58e3565 timed out in reviewer multi-tab before the timed journey. Local test-only proxy correction awaits hosted rerun; fixture-artifacts Compose passed on 8330da2 and standard registry-backed build remains unverified. Original baseline and external gates remain open.",
+    "scope": "PARTIAL: hosted CI passed on 9ca7145; standard Compose passed on 92e1d95. Hosted 92e1d95 passed coverage/build/security, then failed cookie isolation due to a missing lifetime header in the HTTP fixture. The correction passed locally; a complete hosted rerun is pending.",
     "mvp_gates": [
       {
         "gate_id": "#12.AC04",
-        "relation": "prior hosted and local fixture prerequisites passed; latest hosted reviewer timeout and original baseline gate remain open",
+        "relation": "The baseline CI gate is verified in the repository by the hosted run on 9ca7145; the later candidate is tracked separately.",
         "type": "prerequisite"
       }
     ],
@@ -4083,7 +4098,10 @@
       "E13.3-hosted-4e0-failed",
       "E13.3-hosted-58e-failed",
       "E13.3-compose-8330da2",
-      "E13.3-standard-build-pending"
+      "E13.3-standard-build-pending",
+      "E13.3-hosted-9ca7145",
+      "E13.3-pr60-standard-92e1d95",
+      "E13.3-hosted-92e1d95-cookie-failure"
     ]
   },
   {
@@ -4167,13 +4185,14 @@
       "scripts/validate-performance.py",
       "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/assessment.json",
       "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/governance.json",
-      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/cleanup.txt"
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/cleanup.txt",
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.AC07**",
     "date": "2026-11-02",
     "environment": "Local macOS ARM64; isolated native/Compose fixture and owned PostgreSQL",
     "provider": "Local Login.gov-profile fixture and synthetic agency profiles; no shared-provider load",
-    "scope": "Authority-final b6ec3d2c runtime: 200 synthetic sessions, five bundles and four agencies; warm 601.000396667s and 12020/12020 requests; 60.002148958s uncached and 1200/1200; 16 governance operations, zero dropped, failed, unavailable or session cleanup failures. Hosted 956798e application inputs are unchanged; no actual provider load.",
+    "scope": "Authority-final b6ec3d2c runtime: 200 synthetic sessions, five bundles and four agencies; warm 601.000396667s and 12020/12020 requests; 60.002148958s uncached and 1200/1200; 16 governance operations, zero dropped, failed, unavailable or session cleanup failures. Hosted 956798e application inputs are unchanged; no actual provider load. PR #60 rerun on 92e1d95 also passed; see scoped aggregate report.",
     "mvp_gates": [
       {
         "gate_id": "#36.AC01",
@@ -4214,7 +4233,8 @@
     "story_report": "docs/evidence/enrichment/E13.3.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E13.3-workload-authority-final"
+      "E13.3-workload-authority-final",
+      "E13.3-pr60-workload-92e1d95"
     ]
   },
   {
@@ -4227,13 +4247,15 @@
     "test": [
       "scripts/validate-performance.py",
       "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/resources.json",
-      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/additional-checks.json"
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/additional-checks.json",
+      "docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md",
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
     ],
     "evidence": "docs/enrichment-acceptance.md::**E13.3.AC08**",
     "date": "2026-11-02",
     "environment": "Local macOS ARM64; isolated native/Compose fixture and owned PostgreSQL",
     "provider": "Local Login.gov-profile fixture and synthetic agency profiles; no shared-provider load",
-    "scope": "Authority-final b6ec3d2c runtime: warm p95 13.542625ms, uncached p95 13.30775ms, maximum sampled six-app RSS 205216 KiB and initial citizen assets 79449 gzip bytes; reviewer assets separately reported. Five-second RSS point samples are not continuous peaks; provider, database and load tool are separate. No energy or actual-provider claim.",
+    "scope": "Authority-final b6ec3d2c runtime: warm p95 13.542625ms, uncached p95 13.30775ms, maximum sampled six-app RSS 205216 KiB and initial citizen assets 79449 gzip bytes; reviewer assets separately reported. Five-second RSS point samples are not continuous peaks; provider, database and load tool are separate. No energy or actual-provider claim. PR #60 rerun on 92e1d95 also passed; see scoped aggregate report.",
     "mvp_gates": [
       {
         "gate_id": "#36.AC02",
@@ -4259,7 +4281,9 @@
     "story_report": "docs/evidence/enrichment/E13.3.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "E13.3-workload-authority-final"
+      "E13.3-workload-authority-final",
+      "E13.3-pr60-standard-92e1d95",
+      "E13.3-pr60-workload-92e1d95"
     ]
   },
   {

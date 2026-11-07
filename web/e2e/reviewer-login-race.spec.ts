@@ -4,6 +4,11 @@ import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {AddressInfo} from 'node:net';
 
+function reviewerJSON(res: ServerResponse, data: unknown) {
+ res.writeHead(200, {'Content-Type': 'application/json', 'X-CAX-Reviewer-Session-TTL-Ms': '900000'});
+ res.end(JSON.stringify(data));
+}
+
 test('overlapping successful sign-ins cannot mismatch displayed reviewer and browser cookie', async ({page,context})=>{
  const assets=process.env.CAX_REVIEWER_TEST_ASSETS??'';if(!assets)throw new Error('private reviewer build required');
  const posts:string[]=[];let release!:()=>void,entered!:()=>void;
@@ -12,7 +17,7 @@ test('overlapping successful sign-ins cannot mismatch displayed reviewer and bro
   const path=new URL(req.url??'/', 'http://localhost').pathname;
   const cookie=(req.headers.cookie??'').match(/(?:^|;\s*)reviewer_session=(A|B)/)?.[1];
   const session=(id:string)=>({id,roles:['reviewer'],csrf:'csrf-'+id});
-  const json=(data:unknown,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
+  const json=(data:unknown)=>reviewerJSON(res,data);
   if(path==='/api/reviewer/session' && req.method==='GET') {if(cookie)json(session(cookie));else res.writeHead(401).end();return}
   if(path==='/api/reviewer/session' && req.method==='POST') {
    let raw='';for await(const chunk of req)raw+=chunk;const id=JSON.parse(raw).id as string;posts.push(id);
@@ -49,7 +54,7 @@ async function isolatedFixture(assets:string,mode:'history'|'retry') {
    const path=new URL(req.url??'/', 'http://localhost').pathname;
    const cookie=(req.headers.cookie??'').match(/(?:^|;\s*)reviewer_session=(A|B)/)?.[1];
    const session=(id:string)=>({id,roles:['reviewer'],csrf:'csrf-'+id});
-   const json=(data:unknown,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
+   const json=(data:unknown)=>reviewerJSON(res,data);
    if(path==='/api/reviewer/session' && req.method==='GET'){sessionReads++;if(cookie)json(session(cookie));else res.writeHead(401).end();return}
    if(path==='/api/reviewer/session' && req.method==='POST'){
     let raw='';for await(const chunk of req)raw+=chunk;const id=JSON.parse(raw).id as string;posts.push(id);

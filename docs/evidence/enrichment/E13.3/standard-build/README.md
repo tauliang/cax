@@ -1,5 +1,8 @@
 # Bounded standard image build attempt — November 2, 2026
 
+This is the historical attempt. The [November 7 standard Compose run](pr60-92e1d95.md)
+passed on a later candidate.
+
 One local standard `deploy/Dockerfile` build was attempted at commit `8330da22b170b8b2243a9b1cf93e3a7bd2226f47` (tree `4b63f3524502de3ee649be828c9fd72379fc77e5`), using `SERVICE=cax` and a unique project/run label and local-only image tag `cax-standard-current-48bf87727a9a:local`. A private 0700 context contained 116 tracked allowlisted production source and build-input files extracted from `git archive` of that commit; each was matched against the current checkout. It contained no private keys, environment files, `node_modules`, built assets or user/legacy state. The [context list](context-files.txt), [input record](inputs.json) and archive SHA-256 record the scope.
 
 ```sh

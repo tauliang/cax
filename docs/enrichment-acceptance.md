@@ -20,7 +20,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E12.3](stories/E12.3.md) | T12 | Local failure/recovery proof delivered | AC01–08 and documentary LG03 verified; actual LG01–02 open ([evidence](evidence/enrichment/E12.3.md)) |
 | [E13.1](stories/E13.1.md) | T13 | Verified: executable seven-profile wire matrix and reference; [evidence](evidence/enrichment/E13.1.md) | Documentary LG01 and offline LG02 verified; actual human LG03 open |
 | [E13.2](stories/E13.2.md) | T14 | AC01–08 verified locally; [evidence](evidence/enrichment/E13.2.md) | AC09 human conjunct and LG01–03 pending |
-| [E13.3](stories/E13.3.md) | T15 | Integration work and [scoped evidence](evidence/enrichment/E13.3.md); release gates remain open | Earlier hosted CI passed; latest reviewer multi-tab case timed out; human, standard image build and private-environment evidence pending |
+| [E13.3](stories/E13.3.md) | T15 | [Standard Compose passed](evidence/enrichment/E13.3.md); hosted reviewer fixture corrected and passed locally, full hosted rerun pending | Human and private-environment evidence pending |
 
 ## Criterion evidence
 
@@ -32,8 +32,8 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E9.1.AC02** — Viewer/reviewer/admin server role matrix and private seeded-credential staging rejection. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
 - [x] **E9.1.AC03** — Citizen cookie/header/role substitution mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
 - [x] **E9.1.AC04** — Cross-agency queue/record enumeration and mutation denial. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
-- [x] **E9.1.AC05** — Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
-- [x] **E9.1.AC06** — Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
+- [x] **E9.1.AC05** — Reviewer cookie/CSRF/idle/absolute/logout/no-store browser/API cases. Evidence: [E9.1](evidence/enrichment/E9.1.md) and [reviewer expiry follow-up](demo-v2-accessibility.md).
+- [x] **E9.1.AC06** — Paginated filtered minimal queue schema and privacy-canary tests. Evidence: [E9.1 and the current-filter regression tests](evidence/enrichment/E9.1.md).
 - [x] **E9.1.AC07** — Unknown-login audit plus privileged success/denial attribution tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
 - [x] **E9.1.AC08** — Fresh/populated native and Compose reviewer provisioning/environment tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
 - [ ] **E9.1.LG01** — Human real-citizen request visible only in owning reviewer queue. Evidence: pending.
@@ -102,9 +102,9 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.3.AC01** — Citizen/reviewer full state-to-copy interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
-- [x] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision announcements; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision and local expiry announcements; see [accessibility notes](demo-v2-accessibility.md).
 - [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: partial; see [accessibility notes](demo-v2-accessibility.md).
-- [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including stale grant 401 and session replacement; see [accessibility notes](demo-v2-accessibility.md).
+- [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including idle data clearing without a request, tab refocus and a late response after session replacement; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [ ] **E10.3.LG01** — Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending.
@@ -229,7 +229,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E13.3.AC01** — Single full-journey script case inventory and local native execution; Compose is separately scoped. Evidence: [E13.3](evidence/enrichment/E13.3.md).
 - [x] **E13.3.AC02** — 169-criterion and applicable baseline-gate evidence mapping. Evidence: [matrix and scoped review](evidence/enrichment/E13.3.md); original external gates remain open.
 - [x] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: [E13.3](evidence/enrichment/E13.3.md).
-- [ ] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Partial: [an earlier hosted CI run and fixture-artifacts Compose passed](evidence/enrichment/E13.3.md); the latest hosted reviewer multi-tab case timed out before the timed journey ran, a corrected rerun is pending, and the standard registry-backed multistage build remains unverified.
+- [ ] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Partial: [earlier hosted CI and current standard Compose passed](evidence/enrichment/E13.3.md); the latest hosted cookie fixture failure was fixed and passed locally, and the full hosted rerun is pending.
 - [ ] **E13.3.AC05** — Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending.
 - [x] **E13.3.AC06** — Local privacy and bounded-retention checks; actual ingress/telemetry remains an open private-environment gate. Evidence: [scoped local verification](evidence/enrichment/E13.3.md).
 - [x] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
