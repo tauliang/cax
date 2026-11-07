@@ -75,7 +75,7 @@ provider/deployment acceptance. The exact expanded criteria are in docs/stories 
 | E7.2 | Gateway-only key injection, minimized identity result and existing leak/retention tests | Deployed canary/telemetry inspection |
 | E7.3 | Native Login.gov mock and unchanged legacy provider acceptance journeys | Real Login.gov acceptance is not replaced by the mock |
 | E8.1 | Configurable native/Compose startup, sandbox-only validation, key separation and rollback runbook | Participant-limited private staging/rollback |
-| E8.2 | Existing performance harness; asset build; no added background polling | New provider-specific workload measurement and scheduled staging shutdown |
+| E8.2 | [Login.gov profile fixture workload](evidence/enrichment/E13.3/pr60-workload-92e1d95.json); asset build; no added background polling | Scheduled staging shutdown |
 | E8.3 | Fresh setup/configuration/rotation/rollback/verification runbook and this ledger | Independent human handoff and remaining external release gates |
 
 The ID.me hold is honored: no live ID.me work or attempt to satisfy its external

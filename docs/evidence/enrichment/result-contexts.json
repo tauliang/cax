@@ -1473,14 +1473,14 @@
   },
   {
     "result_id": "gate:#36.LG02",
-    "date": "NOT RUN",
-    "environment": "NOT RUN: original gate acceptance remains unresolved; local native synthetic fixture measurement recorded separately",
+    "date": "2026-11-07",
+    "environment": "Owned macOS ARM64 native local fixture; CAX, gateway, four synthetic agencies and separately reported dependencies",
     "provider": "local Login.gov-profile synthetic fixture; no actual provider interaction",
-    "source_revision": "not applicable",
-    "scope": "Original gate #36.LG02 remains open; gate acceptance has not been established. The separately linked E13.3 workload is supplementary local fixture measurement, not live provider interaction or gate closure.",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "200 active synthetic sessions at 20 requests per second for 601 warmed seconds. Sampled six-application RSS 205552 KiB covers the required two-agency boundary; warm p95 14.29ms, initial citizen JS/CSS 79449 gzip bytes. Idle, uncached, and non-application resource measurements are separate. No actual Login.gov interaction or deployed shutdown is claimed.",
     "evidence": [
-      "docs/enrichment-acceptance.md",
-      "docs/stories/E8.2.md::Measure the Login.gov-selected profile with the documented 10-minute/200-session/20rps synthetic workload and resource boundary, or obtain an explicitly accepted measured exception; live user interaction remains outside that workload."
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json",
+      "docs/footprint-baseline.md"
     ]
   },
   {

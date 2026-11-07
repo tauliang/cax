@@ -56,7 +56,7 @@ accepted on the user's behalf. Dependency/epic checkboxes are not in these total
 | [E7.2](stories/E7.2.md) | 7/8 | independent review and security/privacy verification; Login.gov criteria link provider-specific evidence | Open criteria: 2 |
 | [E7.3](stories/E7.3.md) | 7/10 | independent review and security/privacy verification; Login.gov criteria link provider-specific evidence | Open criteria: 2, 6, 10 |
 | [E8.1](stories/E8.1.md) | 5/9 | actual Docker build/Compose smoke/browser runs, workload reports and runbooks; Login.gov criteria link provider-specific evidence | Open criteria: 2, 6, 7, 9 |
-| [E8.2](stories/E8.2.md) | 8/10 | actual Docker build/Compose smoke/browser runs, workload reports and runbooks; Login.gov criteria link provider-specific evidence | Open criteria: 6, 10 |
+| [E8.2](stories/E8.2.md) | 9/10 | Docker build/Compose smoke/browser runs, runbooks and [Login.gov profile fixture workload](evidence/enrichment/E13.3/pr60-workload-92e1d95.json) | Open criterion: 6 (scheduled staging shutdown) |
 | [E8.3](stories/E8.3.md) | 5/9 | actual Docker build/Compose smoke/browser runs, workload reports and runbooks; Login.gov criteria link provider-specific evidence | Open criteria: 4, 5, 7, 9 |
 
 See [Login.gov acceptance/evidence](logingov-acceptance.md),
