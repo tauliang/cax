@@ -54,6 +54,14 @@ async function consent(page: Page, agencies: Array<keyof typeof services>) {
 test('citizen subscription and agency boundaries', async ({ page, request }) => {
   const expiry = process.env.CAX_LIVE_BOUNDARY_EXPIRY === '1';
   test.setTimeout(expiry ? 2_400_000 : 600_000);
+  const origin = new URL(portal);
+  if (origin.protocol !== 'http:' || origin.hostname !== 'cax.localhost' || !origin.port || origin.origin !== portal) {
+    throw new Error('Use an owned local CAX sandbox origin.');
+  }
+  if (mode === 'fixture') {
+    await page.context().route(url => url.hostname !== '127.0.0.1' && !url.hostname.endsWith('.localhost'),
+      route => route.abort());
+  }
   let idme = 0;
   page.context().on('request', r => {
     const host = new URL(r.url()).hostname;
@@ -259,11 +267,11 @@ async function runExpiry(page: Page) {
     throw new Error('The owned lease did not have the expected bounded lifetime.');
   }
   const context = page.context();
-  const idle = await context.newPage();
-  await idle.goto('about:blank');
-  await page.close();
+  await page.goto('about:blank');
+  await page.setContent('<main><h1>CAX idle expiry check is running</h1><p>You can leave this window open. The test will finish after the 15 minute idle period.</p></main>');
+  const idleDeadline = Math.max(expires + 5_000, Date.now() + 15 * 60_000 + 1_000);
   console.log('CAX_IDLE_WAIT');
-  await new Promise(resolve => setTimeout(resolve, expires - Date.now() + 5_000));
+  await new Promise(resolve => setTimeout(resolve, idleDeadline - Date.now()));
   expect((await context.request.get(portal + '/api/my-services')).status()).toBe(401);
   const retained = (await readSubscriptions('B')).find(row => row.handle === subscription.handle);
   expect(!retained || retained.expired || retained.retired).toBe(true);

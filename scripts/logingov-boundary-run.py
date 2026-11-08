@@ -38,7 +38,8 @@ def run_browser(stack, args):
                CAX_LIVE_BOUNDARY_MODE=args.mode, CAX_LIVE_BOUNDARY_EXPIRY='1' if args.expiry else '0')
     env.update({f'CAX_AGENCY_{agency}_DSN': stack.env[f'CAX_AGENCY_{agency}_DSN'] for agency in 'AB'})
     flags = [str(repo / 'web/node_modules/.bin/playwright'), 'test', '--config',
-             'web/playwright.logingov-sandbox.config.ts', '--grep', 'citizen subscription and agency boundaries']
+             'web/playwright.logingov-sandbox.config.ts', '--output', str(root / 'boundary-browser-results'),
+             '--grep', 'citizen subscription and agency boundaries']
     if args.mode == 'real':
         flags.append('--headed')
     child = subprocess.Popen(flags, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

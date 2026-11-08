@@ -2800,19 +2800,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.1.LG02**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.1.LG02**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Live withdrawal retired only the selected generation. Logout retired the remaining generation. Delivery handle failed as a credential. A second sign-in with the same account reached genuine wall-clock session and lease expiry.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.1-local",
-      "not-run"
+      "E12.1.LG02-nov7-live"
     ]
   },
   {

@@ -1979,5 +1979,16 @@
     "evidence": [
       "docs/evidence/enrichment/E10.3-logingov-recovery.md"
     ]
+  },
+  {
+    "result_id": "E12.1.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Live withdrawal retired only the selected generation. Logout retired the remaining generation. Delivery handle failed as a credential. A second sign-in with the same account reached genuine wall-clock session and lease expiry.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md"
+    ]
   }
 ]
