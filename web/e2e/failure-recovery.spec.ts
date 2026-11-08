@@ -99,9 +99,12 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
  await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov sandbox'}).click();
  await page.getByRole('button',{name:'Sign in as Person A'}).click();await expect(page).toHaveURL(portal+'/my-services');
  for(const name of ['Retirement Services Demo','Health Coverage Demo'])await page.getByRole('checkbox',{name:'Select '+name}).check();
- const consent=page.waitForResponse(r=>r.url().endsWith('/api/consents')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow selected status checks'}).click();expect((await consent).status()).toBe(200);
- await control('stop','agency-a');const result=await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}});const data=await result.json();expect(data.statuses.find((s:any)=>s.service_id==='retirement')).toMatchObject({state:'unavailable',effect:'indeterminate'});expect(data.statuses.find((s:any)=>s.service_id==='health').effect).not.toBe('indeterminate');await control('start','agency-a');
- const recovered=await(await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}})).json();expect(recovered.statuses.find((s:any)=>s.service_id==='retirement').effect).not.toBe('indeterminate');
+ const consent=page.waitForResponse(r=>r.url().endsWith('/api/consents')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow selected status checks'}).click();
+ const consentResponse = await consent;
+ expect(consentResponse.status()).toBe(200);
+ const consentBody = await consentResponse.text();
+ await control('stop','agency-a');const result=await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}});const outageBody=await result.text();const data=JSON.parse(outageBody);expect(data.statuses.find((s:any)=>s.service_id==='retirement')).toMatchObject({state:'unavailable',effect:'indeterminate'});expect(data.statuses.find((s:any)=>s.service_id==='health').effect).not.toBe('indeterminate');await control('start','agency-a');
+ const recoveredBody=await(await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}})).text();const recovered=JSON.parse(recoveredBody);expect(recovered.statuses.find((s:any)=>s.service_id==='retirement').effect).not.toBe('indeterminate');
 
  const markers = Object.fromEntries(['subject','token','profile','evidence','stable_join_key'].map(key => [key, `canary-${randomUUID()}`]));
  const session = await page.request.get(portal+'/api/session');
@@ -112,7 +115,7 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
   headers: { 'X-CSRF-Token': csrf_token }, data: { service_ids: ['retirement'], ...markers },
  });
  expect(rejected.status()).toBe(400);
- const surfaces = [sessionBody, await rejected.text(), JSON.stringify(data), JSON.stringify(recovered),
+ const surfaces = [consentBody, sessionBody, await rejected.text(), outageBody, recoveredBody,
   JSON.stringify(await context.storageState()), await page.evaluate(() => JSON.stringify(sessionStorage)),
   await page.locator('main').innerText(), JSON.stringify(await metrics())];
  const privateMarkers = await agencyPrivateMarkers();
@@ -123,6 +126,7 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
  await page.goto(portal+'/#explore');
  await page.goBack();
  await expect(page).toHaveURL(portal+'/my-services');
+ await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
  await expect(page.getByRole('button', { name: 'Disconnect Retirement Services Demo', exact: true })).toHaveCount(0);
  const anonymous = await page.request.get(portal+'/api/my-services');
  expect(anonymous.status()).toBe(401);
@@ -131,5 +135,5 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
   surfaces.push(await readFile(`${root}/${service}.log`, 'utf8'));
  }
  expect(findCanaryNames(surfaces, { ...markers, ...privateMarkers })).toEqual([]);
- await writeFile(root+'/fixture-smoke.json',JSON.stringify({provider:'Login.gov-profile local fixture',human_mfa:false,actual_provider_traffic:false,synthetic_agency_outage_and_recovery:true,actual_logingov_agency_smoke:'PENDING',actual_second_account_late_delivery:'PENDING',privacy:{surface_count:surfaces.length,marker_matches:0,scanner_positive_control:true,raw_artifacts:false},date:new Date().toISOString()},null,2)+'\n');
+ await writeFile(root+'/fixture-smoke.json',JSON.stringify({provider:'Login.gov-profile local fixture',human_mfa:false,actual_provider_traffic:false,synthetic_agency_outage_and_recovery:true,privacy:{surface_count:surfaces.length,api_responses:['browser consent','session','rejected consent','unavailable dashboard','recovered dashboard','signed-out dashboard'],marker_matches:0,scanner_positive_control:true,raw_artifacts:false},date:new Date().toISOString()},null,2)+'\n');
 });

@@ -2074,7 +2074,7 @@
     "environment": "Owned native local CAX, PostgreSQL, Chromium and Go HTTP fixture",
     "provider": "Login.gov-profile and synthetic loopback fixtures",
     "source_revision": "ccbca23 plus this branch local canary additions",
-    "scope": "Signed token normalization, 17 local scanned inputs and synthetic failure regression. Deployed telemetry, ingress, crash collection and heap inspection remain open.",
+    "scope": "Signed token normalization, 18 local scanned inputs including six named API bodies and synthetic failure regression. Deployed telemetry, ingress, crash collection and heap inspection remain open.",
     "evidence": [
       "docs/evidence/enrichment/E7.2-logingov-local-privacy.md"
     ]
@@ -2121,6 +2121,17 @@
     "scope": "Twelve citizen browser fixture checks plus native reviewer and agency response accessibility. Independent human assessment is open.",
     "evidence": [
       "docs/evidence/enrichment/E13.3-nov8-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "nov8-registered-history-and-delivery",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Existing registered Login.gov auth-only sandbox with one authorized account",
+    "source_revision": "ccbca23 runtime source with this branch acceptance harnesses",
+    "scope": "Live idle expiry, private API 401 and no old private state on Back or Forward observed. Repeat sign-in timed out. Registered replacement cancellation, callback failure, and late delivery still require a live run.",
+    "evidence": [
+      "docs/evidence/enrichment/nov8-logingov-acceptance.md"
     ]
   }
 ]

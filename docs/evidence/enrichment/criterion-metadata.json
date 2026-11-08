@@ -1334,17 +1334,18 @@
       "docs/enrichment-acceptance.md::**E10.2.LG02**",
       "web/e2e/logingov-live-boundaries.spec.ts::private dashboard history after"
     ],
-    "evidence": "docs/evidence/enrichment/E10.2-logingov-private-history.md",
+    "evidence": "docs/evidence/enrichment/nov8-logingov-acceptance.md",
     "date": "2026-11-08",
     "environment": "Owned native local stack and Chromium",
     "provider": "Login.gov-profile loopback fixture",
-    "scope": "Fixture browser began with visible private state. Cancellation, callback error and browser-clock expiry plus server logout cleared it. Back and Forward and same-person rediscovery passed.",
+    "scope": "Fixture browser began with visible private state. Cancellation, callback error and browser-clock expiry plus server logout cleared it. Back and Forward and same-person rediscovery passed. Live idle expiry, private API 401 and no old private state on Back or Forward were observed. Repeat sign-in remains open.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.2-local",
-      "E10.2.LG02-nov8-scoped"
+      "E10.2.LG02-nov8-scoped",
+      "nov8-registered-history-and-delivery"
     ]
   },
   {
@@ -1679,17 +1680,18 @@
       "docs/enrichment-acceptance.md::**E10.3.LG03**",
       "web/src/App.test.tsx::clears a populated Login.gov dashboard before a persisted history restore"
     ],
-    "evidence": "docs/evidence/enrichment/E10.3-logingov-history-restoration.md",
+    "evidence": "docs/evidence/enrichment/nov8-logingov-acceptance.md",
     "date": "2026-11-08",
     "environment": "Local citizen Vitest component suite",
     "provider": "Fixture Login.gov catalog and session responses",
-    "scope": "Deterministic persisted pagehide/pageshow regression masks previously visible private actions and announcements before a signed-out restore.",
+    "scope": "Deterministic persisted pagehide/pageshow regression masks previously visible private actions and announcements before a signed-out restore. Live idle expiry, private API 401 and no old private state on Back or Forward were observed. Repeat sign-in remains open.",
     "mvp_gates": [],
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.3-local",
-      "E10.3.LG03-nov8-scoped"
+      "E10.3.LG03-nov8-scoped",
+      "nov8-registered-history-and-delivery"
     ]
   },
   {

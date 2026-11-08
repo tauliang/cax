@@ -147,6 +147,20 @@ Use `--expiry` to sign in again with the same sandbox account and observe the
 state or process memory. The tool also supports an explicitly separate fixture
 profile for the unattended rehearsal.
 
+The runner also accepts `--case history-cancel`, `--case history-error`,
+`--case history-idle`, and `--case late-event`. Use a fresh owned root for each
+run. The history cases begin with a populated private dashboard, then check the
+signed-out UI and 401 after both Back and Forward. The live idle case waits
+15 minutes without renewing the session. Its faster fixture counterpart moves
+only the browser clock and explicitly retires the local server session.
+
+The late-event case holds agency delivery, captures one event in memory and
+checks that sign-out purges the queued row. After the same person reconnects,
+an isolated probe signs the retained payload with the owned agency key and
+sends it to the pinned local CAX event listener using mTLS. This models a
+delivery that had already left the queue. A current event uses the ordinary
+worker and must invalidate its status before the existing cache expires.
+
 ### Independent fixture handoff
 
 Start with a clean checkout of the candidate. Install the locked dependencies

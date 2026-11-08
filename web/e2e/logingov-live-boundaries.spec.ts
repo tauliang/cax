@@ -111,6 +111,13 @@ async function expectEmptyDashboard(page: Page) {
   await expect(page.getByRole('checkbox', { name: 'Select Retirement Services Demo', exact: true })).not.toBeChecked();
 }
 
+async function expectSignedOutHistory(page: Page) {
+  await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  await expectEmptyDashboard(page);
+  expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
+  return page.evaluate(() => document.documentElement.dataset.historyRestored === 'true');
+}
+
 async function failedReplacement(page: Page) {
   try {
     // Follow only the CAX and gateway hops here. The correlated provider error
@@ -171,18 +178,15 @@ for (const outcome of ['cancel', 'error', 'idle'] as const) {
       if (mode === 'fixture') expect((await page.request.post(portal + '/api/logout', { headers })).status()).toBe(204);
       await page.goto(portal + '/#explore');
     }
-    await expectEmptyDashboard(page);
-    expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
+    await expectSignedOutHistory(page);
     await page.goBack({ waitUntil: 'commit' });
     if (new URL(page.url()).origin !== portal) await page.goBack({ waitUntil: 'commit' });
     await expect(page).toHaveURL(portal + '/my-services');
-    await expectEmptyDashboard(page);
-    const restored = await page.evaluate(() => document.documentElement.dataset.historyRestored === 'true');
-    console.log(restored ? 'CAX_HISTORY_PERSISTED' : 'CAX_HISTORY_NAVIGATION');
+    const backRestored = await expectSignedOutHistory(page);
     await page.goForward({ waitUntil: 'commit' });
     if (new URL(page.url()).origin !== portal) await page.goForward({ waitUntil: 'commit' });
-    await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
-    await expectEmptyDashboard(page);
+    const forwardRestored = await expectSignedOutHistory(page);
+    console.log(backRestored || forwardRestored ? 'CAX_HISTORY_PERSISTED' : 'CAX_HISTORY_NAVIGATION');
     await signIn(page);
     await expectEmptyDashboard(page);
     await consent(page, ['A']);
@@ -260,10 +264,14 @@ test('old agency event leaves the new session intact', async ({ page, request, b
 
     const reviewerOrigin = `http://review-agency-a.localhost:${Number(new URL(portal).port) + 20}`;
     const reviewer = await reviewerControl(request, reviewerOrigin, join(root!, 'keys/agency-a/reviewer.json'), owned);
+    const positiveWarm = await status(true);
+    expect(positiveWarm.state).toBe('pending');
+    const beforeApproval = await decisions();
     expect(await reviewer.approve()).toBe(200);
     await expect.poll(acknowledgements).toBeGreaterThan(baseline);
     expect((await status()).state).toBe('active');
-    expect(await decisions()).toBeGreaterThan(countBefore);
+    expect(Date.now() < Date.parse(positiveWarm.valid_until)).toBe(true);
+    expect(await decisions()).toBeGreaterThan(beforeApproval);
     console.log('CAX_LATE_EVENT_VERIFIED');
   } finally {
     if (held) await agencyControl('A', 'restore');

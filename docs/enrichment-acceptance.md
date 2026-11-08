@@ -27,6 +27,8 @@ review gates are tracked below.
 | [E13.2](stories/E13.2.md) | T14 | AC01–08 verified locally; [evidence](evidence/enrichment/E13.2.md) | Registered Login.gov return during a delivery hold verified. Second-account isolation after scoped reset remains open. |
 | [E13.3](stories/E13.3.md) | T15 | [Hosted and standard Compose verification passed](evidence/enrichment/E13.3.md) on the corrected revision. | Human and private-environment evidence pending |
 
+The [November 8 sandbox and fixture record](evidence/enrichment/nov8-logingov-acceptance.md) links the current results and remaining dependencies.
+
 ## Criterion evidence
 
 The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retains exact criterion text and proposed verification. The entries below distinguish recorded results from pending acceptance.
@@ -98,7 +100,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.2.AC07** — Logout/expiry/restart/back-navigation private clearing and fresh reconnection. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
 - [x] **E10.2.AC08** — Overlapping bundle deduplication/ownership/consent duration tests. Evidence: [local API/race/React/native browser verification](evidence/enrichment/E10.2.md).
 - [x] **E10.2.LG01** — Real-user five-bundle edit/consent with sanitized service-call counters. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
-- [ ] **E10.2.LG02** — Populated-dashboard cancellation, correlated failure and idle history passed with the local fixture. Registered one-account and second-account history remain open. [Evidence](evidence/enrichment/E10.2-logingov-private-history.md).
+- [ ] **E10.2.LG02** — Live idle expiry, private API 401 and no old private state on Back or Forward were observed. Repeat sign-in remains open. Second-account verification remains open. [Evidence](evidence/enrichment/nov8-logingov-acceptance.md).
 - [ ] **E10.2.LG03** — Two authorized real accounts consent/status/request/grant isolation. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate.
 
 
@@ -114,7 +116,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [ ] **E10.3.LG01** — Registered recovery and return focus are recorded and the walkthrough has defined observations. Independent screen-reader execution remains open. [Evidence](demo-v2-accessibility.md).
 - [x] **E10.3.LG02** — Registered redirect, cancellation, and callback failure returned safe focus and recovery text. The authenticated return focused My Services. [Evidence](evidence/enrichment/E10.3-logingov-recovery.md).
-- [ ] **E10.3.LG03** — Populated dashboard clears before a simulated persisted restore. Actual browser and second-account accessibility history remain open. [Evidence](evidence/enrichment/E10.3-logingov-history-restoration.md).
+- [ ] **E10.3.LG03** — Live idle expiry, private API 401 and no old private state on Back or Forward were observed. Repeat sign-in remains open. Second-account verification remains open. [Evidence](evidence/enrichment/nov8-logingov-acceptance.md).
 
 ### E11.1
 
