@@ -43,7 +43,7 @@ same account. Second-account ownership remains a separate open gate.
 - [ ] Real-provider repeat-login continuity and second-account isolation. One-account continuity passed. Second-account isolation is deferred.
 - [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence. [Offline preparation](logingov-sandbox.md#rotation-failure-and-rollback) has a tested command to reissue the local manifest without changing the active profile.
 - [ ] Human screen-reader review, controlled private staging and independent human handoff. Deployment validation is deferred.
-- [ ] Hosted GitHub Actions execution if payment/spending eligibility remains blocked.
+- [x] Hosted GitHub Actions verification passed for the local provider profiles. See the [E1.3 record](stories/E1.3.md#implementation-evidence) and [PR #62 checks on `c38b04a`](https://github.com/tauliang/cax/pull/62/commits/c38b04a1788647e1b1e339435a1a92c8b38a51dd).
 
 ## Story requirements and provider evidence
 
@@ -54,7 +54,7 @@ provider/deployment acceptance. The exact expanded criteria are in docs/stories 
 |---|---|---|
 | E1.1 | `internal/logingov`, signed `upstream` configuration, sandbox runbook | Real basic login/configuration verified; repeat-login/second account remains open |
 | E1.2 | OpenAPI public provider field; generated Go/TypeScript; existing federation contracts | None local |
-| E1.3 | Provider-selecting commands/native/Compose launchers; hosted workflow exercises both profiles | Hosted CI billing eligibility |
+| E1.3 | Provider-selecting commands/native/Compose launchers; hosted workflow passed for both local provider profiles | None for this criterion |
 | E2.1 | Gateway callback/browser binding; JWT token exchange; local mock real HTTP flow | Basic real round trip/MFA verified; complete provider scenarios remain under E7.3 |
 | E2.2 | `internal/logingov/client_test.go`: signatures, claims, hashes, rollover, malformed/oversized responses | Confirm actual returned profile in live sandbox; stronger assurance out of scope |
 | E2.3 | Configured CSP in subject derivation and encrypted assertions; agency pins selected CSP | No implicit cross-provider grant migration |
