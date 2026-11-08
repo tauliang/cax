@@ -3360,19 +3360,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.3.LG02**"
+      "docs/enrichment-acceptance.md::**E12.3.LG02**",
+      "internal/portal/events_test.go::TestRetiredEventReplaysCannotSuppressReplacementEvent",
+      "web/e2e/logingov-live-boundaries.spec.ts::old agency event leaves the new session intact"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.3.LG02**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64, isolated native fixture, owned PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 and separate Login.gov-profile fixture",
-    "scope": "NOT RUN or PARTIAL: Real logout/late delivery/second-account isolation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md). [source status: Pending actual human-assisted Login.gov gate; synthetic prerequisites verified; docs/evidence/enrichment/E12.3.md]",
+    "evidence": "docs/evidence/enrichment/E12.3.md",
+    "date": "2026-11-08",
+    "environment": "Owned local native CAX and Go portal test with actual mutual TLS",
+    "provider": "Login.gov-profile loopback fixture and portal receiver test",
+    "scope": "Scoped local native and Go receiver tests. Repeated old signed events leave the replacement session intact. A current lower stream version invalidates only its own service.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.3.md::| LG02 |",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E12.3-local",
-      "not-run"
+      "E12.3.LG02-nov8-scoped"
     ]
   },
   {

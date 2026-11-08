@@ -286,6 +286,40 @@ func TestOldEventCannotAffectRetiredReconnectedOrRestartedSession(t *testing.T) 
 	}
 }
 
+func TestRetiredEventReplaysCannotSuppressReplacementEvent(t *testing.T) {
+	f, original, csrf, send, old := eventFixture(t)
+	status(t, f.call(t, "POST", "/api/logout", nil, original, csrf), 204)
+	replacement, csrf := f.loggedIn(t)
+	f.consent(t, replacement, csrf, "demo-a", "demo-b")
+	status(t, f.call(t, "GET", "/api/my-services", nil, replacement, ""), 200)
+	before, ok := f.s.sessions.Peek(replacement.Value)
+	if !ok || len(before.Cache) != 2 || before.Subscriptions["demo-a"].Handle == old.SubscriptionHandle {
+		t.Fatal("replacement session did not have its own warm subscriptions")
+	}
+	for range 2 {
+		if send(old) != http.StatusNoContent {
+			t.Fatal("retired delivery was not acknowledged")
+		}
+	}
+	after, ok := f.s.sessions.Peek(replacement.Value)
+	if !ok || !reflect.DeepEqual(before, after) {
+		t.Fatal("retired delivery modified the replacement session")
+	}
+	current := old
+	current.Id = strings.Repeat("n", 32)
+	current.AggregateVersion = 1
+	current.SubscriptionHandle = before.Subscriptions["demo-a"].Handle
+	current.ConsentGeneration = before.Subscriptions["demo-a"].Generation
+	if send(current) != http.StatusNoContent {
+		t.Fatal("current delivery was not acknowledged")
+	}
+	after, ok = f.s.sessions.Peek(replacement.Value)
+	if !ok || after.Revisions["demo-a"] != before.Revisions["demo-a"]+1 || len(after.Cache) != 1 ||
+		!reflect.DeepEqual(after.Cache["demo-b"], before.Cache["demo-b"]) {
+		t.Fatal("current event did not invalidate only its service")
+	}
+}
+
 func TestEventBeforeLostResponseKeepsCanonicalRetryAndOtherServiceOperation(t *testing.T) {
 	for _, service := range []string{"demo-a", "demo-b"} {
 		t.Run(service, func(t *testing.T) {
