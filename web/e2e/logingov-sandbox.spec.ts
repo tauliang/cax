@@ -144,6 +144,11 @@ test('human-assisted citizen sign-in grants no reviewer privileges', async ({ pa
   }
   console.log('CAX_REAL_SESSION: authenticated portal return observed');
   const requestID = process.env.CAX_LIVE_REVIEW_REQUEST_ID || await openRetirementRequest(page);
+  if (process.env.CAX_LIVE_LOGINGOV_AUTH_ONLY === '1') {
+    await connectRetirement(page);
+    await expectAuthOnlyRejectsUpgrade(page);
+    console.log('CAX_AUTH_ONLY: authenticated forged upgrade and fixture routes rejected');
+  }
   const control = await reviewerControl(request, reviewerOrigin, credential, requestID);
   const before = await control.snapshot();
   expect(before.state === 'pending', 'The reviewer test requires a pending synthetic request.').toBe(true);
@@ -177,4 +182,23 @@ async function openRetirementRequest(page: Page) {
     throw new Error('CAX did not return a pending synthetic request.');
   }
   return request.id as string;
+}
+
+async function expectAuthOnlyRejectsUpgrade(page: Page) {
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Retirement Services Demo', exact: true }) });
+  await card.getByText('Login.gov requirements by action').click();
+  await expect(card.getByText('Check status: Login.gov basic sign-in meets this requirement.')).toBeVisible();
+  const session = await (await page.request.get(portal + '/api/session')).json();
+  if (session.authenticated !== true || typeof session.csrf_token !== 'string' || !session.csrf_token) {
+    throw new Error('The forged upgrade probe requires a current citizen session.');
+  }
+  const attack = await page.request.post(portal + '/api/services/retirement/launch', {
+    headers: { Origin: portal, 'X-CSRF-Token': session.csrf_token },
+    data: { confirmed: true, purpose: 'launch', ial: 2, aal: 2, auth_time: new Date().toISOString() },
+  });
+  expect(attack.status()).toBe(400);
+  for (const path of ['/authorize', '/synthetic/authorize', '/synthetic/.well-known/openid-configuration']) {
+    expect((await page.request.get(new URL(path, callback).href, { maxRedirects: 0 })).status()).toBe(404);
+  }
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
 }

@@ -149,7 +149,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E11.3.AC06** — Every fixture toggle rejected in real-provider and staging config/API tests. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
 - [x] **E11.3.AC07** — Continuation browser/user/action/TTL/consume/consent abuse matrix. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
 - [x] **E11.3.AC08** — Reviewed side-by-side real-basic/fixture-strong/future-capability report. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
-- [ ] **E11.3.LG01** — Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
+- [x] **E11.3.LG01** — The live auth-only browser and real launcher rejected forged evidence and fixture access. [Evidence](evidence/enrichment/E11.3-logingov-forged-upgrade.md).
 - [ ] **E11.3.LG02** — Real basic action allowed only with grant; strong-only action remains blocked. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only.
 - [x] **E11.3.LG03** — Separate live/fixture reports and no live ID.me/CLEAR/linking traffic. Evidence: [local fixture report](evidence/enrichment/E11.3.md).
 
