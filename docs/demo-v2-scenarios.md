@@ -131,3 +131,5 @@ The unattended Login.gov-profile fixture runs the same complete route matrix.
 Only the headed run with a real participant can close E9.1.LG02.
 
 For the scheduled grant exercise, also set `CAX_LIVE_LOGINGOV_TIMED=1` and let the test create its own retirement request. The owning reviewer approves a short UTC schedule. The test checks access before, during and after the grant window.
+
+For the [live agency assurance exercise](evidence/enrichment/E11.1-logingov-policy-outcomes.md), use an isolated signed profile with a basic Retirement launch rule, a Health launch rule requiring recent authentication, and a FAFSA launch rule requiring stronger assurance. Set `CAX_LIVE_AUTH_ONLY_POLICY_KEYS` to that profile’s private keys directory so each simulated agency’s reviewer can approve its own test request. Keep the registered Login.gov auth-only profile and use the timed grant option to verify the basic access case in the same session.

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { components } from '../src/api/generated';
+import { expectRealAuthOnlyPolicy } from './logingov-live-policy';
 import { expectRealScheduledGrant } from './logingov-live-timed';
 import { expectEveryReviewerRouteDeniesCitizen, reviewerControl } from './reviewer-denials';
 
@@ -158,6 +159,11 @@ test('human-assisted citizen sign-in grants no reviewer privileges', async ({ pa
   if (process.env.CAX_LIVE_LOGINGOV_TIMED === '1') {
     await expectRealScheduledGrant(page, portal, control.approve);
     console.log('CAX_TIMED_GRANT: pre-start denial, active resource and expiry denial verified');
+  }
+  const policyKeys = process.env.CAX_LIVE_AUTH_ONLY_POLICY_KEYS;
+  if (policyKeys) {
+    await expectRealAuthOnlyPolicy(page, request, portal, policyKeys);
+    console.log('CAX_ASSURANCE_POLICY: active grants blocked for unknown freshness and stronger assurance');
   }
 });
 

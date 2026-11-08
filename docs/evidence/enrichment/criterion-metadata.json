@@ -1942,19 +1942,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-policy.ts::expectRealAuthOnlyPolicy"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Local Login.gov-profile and ID.me offline fixtures; separately test-only synthetic assurance",
-    "scope": "NOT RUN or PARTIAL: Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The actual auth-only account launched the basic service with a grant. Health freshness and FAFSA authentication assurance were both denied with the correct requirement and agency-support next step despite active grants.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.1-local",
-      "not-run"
+      "E11.1.LG02-nov7-live"
     ]
   },
   {
