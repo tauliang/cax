@@ -2012,5 +2012,16 @@
     "evidence": [
       "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
     ]
+  },
+  {
+    "result_id": "E10.2.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local stack and Chromium",
+    "provider": "Login.gov-profile loopback fixture",
+    "source_revision": "ccbca23 plus this branch history harness",
+    "scope": "Fixture browser began with visible private state. Cancellation, callback error and browser-clock expiry plus server logout cleared it. Back and Forward and same-person rediscovery passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.2-logingov-private-history.md"
+    ]
   }
 ]

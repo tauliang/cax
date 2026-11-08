@@ -1329,19 +1329,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.2.LG02**"
+      "docs/enrichment-acceptance.md::**E10.2.LG02**",
+      "web/e2e/logingov-live-boundaries.spec.ts::private dashboard history after"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.2.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated PostgreSQL, Go race tests and Chrome",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Real Login.gov cancel/callback-failure/expiry/account-switch private clearing. Evidence: open; actual Login.gov/human MFA and second authorized account required. Synthetic fixtures do not satisfy this gate. [source status: Open actual Login.gov/manual gate; synthetic fixtures are not acceptance evidence]",
+    "evidence": "docs/evidence/enrichment/E10.2-logingov-private-history.md",
+    "date": "2026-11-08",
+    "environment": "Owned native local stack and Chromium",
+    "provider": "Login.gov-profile loopback fixture",
+    "scope": "Fixture browser began with visible private state. Cancellation, callback error and browser-clock expiry plus server logout cleared it. Back and Forward and same-person rediscovery passed.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.2-local",
-      "not-run"
+      "E10.2.LG02-nov8-scoped"
     ]
   },
   {

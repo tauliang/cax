@@ -15,6 +15,10 @@ spec = importlib.util.spec_from_file_location('native_local', repo / 'scripts/na
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
 
+CASES = {'boundaries': 'citizen subscription and agency boundaries',
+         **{f'history-{outcome}': f'private dashboard history after {outcome}'
+            for outcome in ('cancel', 'error', 'idle')}}
+
 
 def relay(child, root):
     with (root / 'boundary-playwright.log').open('x') as log:
@@ -39,7 +43,7 @@ def run_browser(stack, args):
     env.update({f'CAX_AGENCY_{agency}_DSN': stack.env[f'CAX_AGENCY_{agency}_DSN'] for agency in 'AB'})
     flags = [str(repo / 'web/node_modules/.bin/playwright'), 'test', '--config',
              'web/playwright.logingov-sandbox.config.ts', '--output', str(root / 'boundary-browser-results'),
-             '--grep', 'citizen subscription and agency boundaries']
+             '--grep', CASES[args.case]]
     if args.mode == 'real':
         flags.append('--headed')
     child = subprocess.Popen(flags, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -82,8 +86,11 @@ def main():
     parser.add_argument('--base', type=int, required=True)
     parser.add_argument('--pgport', type=int, required=True)
     parser.add_argument('--mode', choices=('real', 'fixture'), required=True)
+    parser.add_argument('--case', choices=CASES, default='boundaries')
     parser.add_argument('--expiry', action='store_true', help='Use a second sign-in with the same account to observe wall-clock expiry.')
     args = parser.parse_args()
+    if args.expiry and args.case != 'boundaries':
+        parser.error('--expiry is only available for the boundaries case.')
     os.umask(0o077)
     root = Path(args.root)
     if (root / 'postgres').exists():
