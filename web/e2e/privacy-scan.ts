@@ -8,6 +8,11 @@ export async function collectResponseBody(read: () => Promise<string>, bodies: s
   }
 }
 
+/** Return marker names so a failed assertion never prints protected values. */
+export function findCanaryNames(surfaces: readonly string[], markers: Readonly<Record<string, string>>): string[] {
+  return Object.keys(markers).filter(name => markers[name] && surfaces.some(surface => surface.includes(markers[name])));
+}
+
 /** Classify only fixed route shapes, never retain path identifiers or queries. */
 export function privacyRoute(raw: string): 'launch' | 'consent' | 'logout' | 'session' | 'other' {
   const path = new URL(raw).pathname;

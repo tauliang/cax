@@ -961,17 +961,20 @@
   {
     "gate_id": "#33.AC02",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "PARTIAL local signed-token and browser canary sweep; NOT RUN for deployed ingress, telemetry and uninspected crash/heap surfaces; original checkbox remains open",
     "implementation": [
       "docs/security-and-privacy.md",
       "web/e2e/privacy-scan.ts"
     ],
     "test": [
       "docs/stories/E7.2.md::Inject synthetic canary subjects, attributes, tokens, and case fields and inspect every declared CAX/browser/telemetry surface for leakage.",
-      "docs/pr38-audit.md::E7.2"
+      "docs/pr38-audit.md::E7.2",
+      "internal/logingov/claim_report_test.go::TestClaimReportOnlyAfterValidatedLogin",
+      "web/e2e/failure-recovery.spec.ts::Login.gov-profile fixture is explicitly separate from actual human provider evidence"
     ],
     "results": [
-      "gate:#33.AC02"
+      "gate:#33.AC02",
+      "#33.AC02-nov8-local"
     ]
   },
   {

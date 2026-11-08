@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-import {collectResponseBody,privacyRoute,forwardLaunchResponse,summarizeBodyCoverage} from './privacy-scan';
+import {collectResponseBody,findCanaryNames,privacyRoute,forwardLaunchResponse,summarizeBodyCoverage} from './privacy-scan';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -88,13 +88,13 @@ test('lost event plus active cache denies every protected grant state; owned res
  const markers=Object.fromEntries(['subject','token','profile','evidence','stable_join_key'].map(k=>[k,'canary-'+randomUUID()]));
  const sess=await(await page.request.get(portal+'/api/session')).json();const rejected=await page.request.post(portal+'/api/consents',{headers:{'X-CSRF-Token':sess.csrf_token},data:{service_ids:['retirement'],...markers}});expect(rejected.status()).toBe(400);normalBodies.push(await rejected.text());
  const storage=await context.storageState();const sessionStorage=await page.evaluate(()=>JSON.stringify(window.sessionStorage));const logs=await Promise.all(['cax','gateway','agency-a','agency-b','agency-c','agency-d','fixture-idp'].map(n=>readFile(`${root}/${n}.log`,'utf8')));const bodyCoverage=summarizeBodyCoverage(await Promise.all(pendingBodies));expect(bodyCoverage.unreadable_by_type, 'Privacy scan could not read response bodies').toEqual({});expect(launchCapture.attempted).toBeGreaterThan(0);expect(launchCapture.completed).toBe(launchCapture.attempted);expect(launchCapture.failed).toBe(0);
- const actualPrivate=await agencyPrivateMarkers();const scanned=JSON.stringify({normalBodies,storage,sessionStorage,logs,observations});const hits=Object.entries({...markers,...actualPrivate}).filter(([,value])=>scanned.includes(value)).map(([key])=>key);expect(hits).toEqual([]);
+ const actualPrivate=await agencyPrivateMarkers();const scanned=JSON.stringify({normalBodies,storage,sessionStorage,logs,observations});const hits=findCanaryNames([scanned],{...markers,...actualPrivate});expect(hits).toEqual([]);
  observations.privacy={ingress:'synthetic subject/token/profile/evidence/stable-key fields sent to real CAX API; rejected400',scanned:['browser CAX API response bodies (launch bytes captured by one forward-only route fetch before navigation)','explicitly collected APIRequestContext bodies only','browser cookies/localStorage/sessionStorage','seven owned application logs','aggregate test report before serialization'],browser_response_coverage:bodyCoverage,forwarded_launch_responses:launchCapture,api_request_context_scope:'only bodies explicitly collected by this test; not all APIRequestContext traffic',injection_request_body_excluded:true,actual_fixture_subject_and_agency_aliases_scanned:Object.keys(actualPrivate).length,marker_matches:hits.length,actual_ingress_and_common_telemetry:'not deployed; PENDING',artifacts:'trace/screenshot/video off; only aggregate report retained'};
  observations.finished_at=new Date().toISOString();await writeFile(root+'/failure-observations.json',JSON.stringify(observations,null,2)+'\n');
 });
 
 
-test('Login.gov-profile fixture is explicitly separate from actual human provider evidence',async({page})=>{
+test('Login.gov-profile fixture is explicitly separate from actual human provider evidence',async({page,context})=>{
  test.skip(process.env.CAX_FAILURE_PROFILE!=='logingov-fixture','Only the owned Login.gov-profile fixture');
  await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov sandbox'}).click();
  await page.getByRole('button',{name:'Sign in as Person A'}).click();await expect(page).toHaveURL(portal+'/my-services');
@@ -102,5 +102,34 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
  const consent=page.waitForResponse(r=>r.url().endsWith('/api/consents')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow selected status checks'}).click();expect((await consent).status()).toBe(200);
  await control('stop','agency-a');const result=await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}});const data=await result.json();expect(data.statuses.find((s:any)=>s.service_id==='retirement')).toMatchObject({state:'unavailable',effect:'indeterminate'});expect(data.statuses.find((s:any)=>s.service_id==='health').effect).not.toBe('indeterminate');await control('start','agency-a');
  const recovered=await(await page.request.get(portal+'/api/my-services',{headers:{'Cache-Control':'no-cache'}})).json();expect(recovered.statuses.find((s:any)=>s.service_id==='retirement').effect).not.toBe('indeterminate');
- await writeFile(root+'/fixture-smoke.json',JSON.stringify({provider:'Login.gov-profile local fixture',human_mfa:false,actual_provider_traffic:false,synthetic_agency_outage_and_recovery:true,actual_logingov_agency_smoke:'PENDING',actual_second_account_late_delivery:'PENDING',date:new Date().toISOString()},null,2)+'\n');
+
+ const markers = Object.fromEntries(['subject','token','profile','evidence','stable_join_key'].map(key => [key, `canary-${randomUUID()}`]));
+ const session = await page.request.get(portal+'/api/session');
+ expect(session.status()).toBe(200);
+ const sessionBody = await session.text();
+ const { csrf_token } = JSON.parse(sessionBody);
+ const rejected = await page.request.post(portal+'/api/consents', {
+  headers: { 'X-CSRF-Token': csrf_token }, data: { service_ids: ['retirement'], ...markers },
+ });
+ expect(rejected.status()).toBe(400);
+ const surfaces = [sessionBody, await rejected.text(), JSON.stringify(data), JSON.stringify(recovered),
+  JSON.stringify(await context.storageState()), await page.evaluate(() => JSON.stringify(sessionStorage)),
+  await page.locator('main').innerText(), JSON.stringify(await metrics())];
+ const privateMarkers = await agencyPrivateMarkers();
+ expect(Object.keys(privateMarkers).some(key => key.startsWith('agency_A_subject_'))).toBe(true);
+ expect(findCanaryNames([markers.subject], markers)).toEqual(['subject']);
+ await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+ await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+ await page.goto(portal+'/#explore');
+ await page.goBack();
+ await expect(page).toHaveURL(portal+'/my-services');
+ await expect(page.getByRole('button', { name: 'Disconnect Retirement Services Demo', exact: true })).toHaveCount(0);
+ const anonymous = await page.request.get(portal+'/api/my-services');
+ expect(anonymous.status()).toBe(401);
+ surfaces.push(await anonymous.text(), await page.locator('main').innerText());
+ for (const service of ['cax','gateway','agency-a','agency-b','agency-c','agency-d','fixture-idp']) {
+  surfaces.push(await readFile(`${root}/${service}.log`, 'utf8'));
+ }
+ expect(findCanaryNames(surfaces, { ...markers, ...privateMarkers })).toEqual([]);
+ await writeFile(root+'/fixture-smoke.json',JSON.stringify({provider:'Login.gov-profile local fixture',human_mfa:false,actual_provider_traffic:false,synthetic_agency_outage_and_recovery:true,actual_logingov_agency_smoke:'PENDING',actual_second_account_late_delivery:'PENDING',privacy:{surface_count:surfaces.length,marker_matches:0,scanner_positive_control:true,raw_artifacts:false},date:new Date().toISOString()},null,2)+'\n');
 });

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { collectResponseBody } from '../e2e/privacy-scan';
+import { collectResponseBody, findCanaryNames } from '../e2e/privacy-scan';
 
 describe('privacy response scan', () => {
+  it('detects a planted canary and reports only its fixed name', () => {
+    expect(findCanaryNames(['clean surface', '{"unsafe":"fixture-canary-value"}'], {
+      provider_subject: 'fixture-canary-value', absent: 'not-present', empty: '',
+    })).toEqual(['provider_subject']);
+  });
   it('fails when a response body cannot be read', async () => {
     const bodies: string[] = [];
     expect(await collectResponseBody(() => Promise.reject(new Error('unreadable')), bodies)).toBe(false);

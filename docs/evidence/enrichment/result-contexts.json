@@ -2067,5 +2067,16 @@
     "evidence": [
       "docs/evidence/enrichment/E12.3.md"
     ]
+  },
+  {
+    "result_id": "#33.AC02-nov8-local",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX, PostgreSQL, Chromium and Go HTTP fixture",
+    "provider": "Login.gov-profile and synthetic loopback fixtures",
+    "source_revision": "ccbca23 plus this branch local canary additions",
+    "scope": "Signed token normalization, 17 local scanned inputs and synthetic failure regression. Deployed telemetry, ingress, crash collection and heap inspection remain open.",
+    "evidence": [
+      "docs/evidence/enrichment/E7.2-logingov-local-privacy.md"
+    ]
   }
 ]
