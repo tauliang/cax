@@ -2820,19 +2820,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.1.LG03**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.1.LG03**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E12.1-logingov-event-privacy.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Actual Login.gov journey created held outbox events in two agencies. Strict field inventory, per-agency handle scope, cross-agency marker scans and six application logs passed. No browser traffic went to ID.me.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.1-local",
-      "not-run"
+      "E12.1.LG03-nov7-live"
     ]
   },
   {
