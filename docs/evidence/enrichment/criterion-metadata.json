@@ -1643,19 +1643,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.3.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::registered application reaches Login.gov sign-in and cancellation returns safely to CAX",
+      "web/e2e/logingov-sandbox.spec.ts::registered callback failure focuses a sanitized recovery message",
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted Login.gov return focuses My Services",
+      "web/src/App.test.tsx"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Actual Login.gov redirect/return/cancel focus and safe recovery. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E10.3-logingov-recovery.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Hosted cancellation and synthetic correlated callback failure passed axe, safe copy, and focus checks. Actual sandbox MFA returned to a focused My Services heading.",
     "mvp_gates": [],
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E10.3-local",
-      "not-run"
+      "E10.3.LG02-nov7-live"
     ]
   },
   {

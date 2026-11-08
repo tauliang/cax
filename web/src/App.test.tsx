@@ -422,6 +422,34 @@ it('renews the local idle deadline only when the person makes another server ope
   expect(calls.filter(call => call.url === '/api/my-services')).toHaveLength(2);
 });
 
+it.each([
+  ['cancelled', 'Sign-in was cancelled. You can try again or keep exploring services.'],
+  ['provider-private-value', 'Sign-in could not be completed. Try again when you are ready.'],
+])('moves focus to safe Login.gov recovery for %s', async (value, message) => {
+  window.history.replaceState(null, '', '/?auth_error=' + value);
+  try {
+    await start({ authenticated: false, services: { ...catalog, authentication_provider: 'logingov' } });
+    const recovery = screen.getByRole('alert');
+    expect(recovery).toHaveTextContent(message);
+    expect(recovery).toHaveFocus();
+    expect(window.location.search).toBe('');
+    expect(screen.queryByText('provider-private-value')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});
+
+it('focuses My Services on an authenticated Login.gov return', async () => {
+  window.history.replaceState(null, '', '/my-services');
+  try {
+    await start({ services: { ...catalog, authentication_provider: 'logingov' } });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'My Services' })).toHaveFocus());
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});
+
 it('shows what Login.gov basic sign-in can satisfy for each advertised service action', async () => {
   const services: Schema['Catalog'] = {
     ...catalog, authentication_provider: 'logingov',

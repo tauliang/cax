@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import type { components } from '../src/api/generated';
 import { expectRealAuthOnlyPolicy } from './logingov-live-policy';
 import { expectRealScheduledGrant } from './logingov-live-timed';
@@ -104,6 +105,12 @@ test('forged and inactive-provider callbacks cannot create a session', async ({ 
   await expectAnonymous(page);
 });
 
+async function expectAccessibleRecovery(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const failures = violations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical');
+  expect(failures.map(violation => violation.id)).toEqual([]);
+}
+
 test('registered application reaches Login.gov sign-in and cancellation returns safely to CAX', async ({ page }) => {
   const request = await begin(page);
   const mismatch = page.getByText(/redirect_uri does not match registered redirect_uri/i);
@@ -115,13 +122,50 @@ test('registered application reaches Login.gov sign-in and cancellation returns 
   await expect(page.getByRole('link', { name: signInLabel })).toBeVisible();
   const returned = new URL(page.url());
   expect(returned.origin).toBe(new URL(portal).origin);
-  expect(returned.searchParams.get('auth_error')).toBe('cancelled');
+  const recovery = page.getByRole('alert').filter({ hasText: 'Sign-in was cancelled.' });
+  await expect(recovery).toBeFocused();
+  await expect(recovery).toHaveText('Sign-in was cancelled. You can try again or keep exploring services.');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Try Login.gov sign-in again' })).toBeFocused();
+  await expectAccessibleRecovery(page);
+  await expect.poll(() => new URL(page.url()).search).toBe('');
   expect(returned.searchParams.has('code')).toBe(false);
   await expectAnonymous(page);
   const replay = new URL(callback);
   replay.searchParams.set('state', request.searchParams.get('state')!);
   replay.searchParams.set('error', 'access_denied');
   expect((await page.request.get(replay.toString(), { maxRedirects: 0 })).status()).toBe(400);
+});
+
+test('registered callback failure focuses a sanitized recovery message', async ({ page }) => {
+  const request = await begin(page);
+  const failure = new URL(callback);
+  const marker = 'provider-error-details-must-stay-private';
+  failure.searchParams.set('state', request.searchParams.get('state')!);
+  failure.searchParams.set('error', 'server_error');
+  failure.searchParams.set('error_description', marker);
+  await page.goto(failure.toString());
+  const recovery = page.getByRole('alert').filter({ hasText: 'Sign-in could not be completed.' });
+  await expect(recovery).toBeFocused();
+  await expect(recovery).toHaveText('Sign-in could not be completed. Try again when you are ready.');
+  expect(await page.getByText(marker, { exact: false }).count()).toBe(0);
+  await expectAccessibleRecovery(page);
+  await expect.poll(() => new URL(page.url()).search).toBe('');
+  await expectAnonymous(page);
+});
+
+test('human-assisted Login.gov return focuses My Services', async ({ page }) => {
+  test.skip(process.env.CAX_LIVE_LOGINGOV_FOCUS !== '1', 'Requires a human sandbox sign-in.');
+  test.setTimeout(510_000);
+  await page.goto(portal + '/');
+  console.log('CAX_FOCUS_BROWSER_READY');
+  try {
+    await page.waitForURL(url => url.origin === new URL(portal).origin && url.pathname === '/my-services', { timeout: 480_000 });
+    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'My Services', exact: true })).toBeFocused();
+  } catch {
+    throw new Error('Authenticated dashboard focus was not observed.');
+  }
 });
 
 test('human-assisted citizen sign-in grants no reviewer privileges', async ({ page, request }) => {
