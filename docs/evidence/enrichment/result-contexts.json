@@ -1957,5 +1957,16 @@
     "evidence": [
       "docs/evidence/enrichment/E12.1-logingov-event-privacy.md"
     ]
+  },
+  {
+    "result_id": "E12.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Actual sandbox sign-in followed by owned agency process pause and resume. Health and the gateway remained available. A fresh retirement resource opened after recovery and was denied along with a new launch after revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.3-logingov-agency-outage.md"
+    ]
   }
 ]

@@ -191,7 +191,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E12.3.AC06** — Canary scan of application/browser/test/common logs and actual ingress if provided. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
 - [x] **E12.3.AC07** — Fixed fixture workload reports lag/recovery/CPU/RSS/depth/calls and boundaries. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
 - [x] **E12.3.AC08** — Local-only fault gating; provider crypto/TLS/policy remains intact. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
-- [ ] **E12.3.LG01** — Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
+- [x] **E12.3.LG01** — The live citizen observed an isolated retirement outage, recovered access and was denied after revocation. [Evidence](evidence/enrichment/E12.3-logingov-agency-outage.md).
 - [ ] **E12.3.LG02** — Real logout/late delivery/second-account isolation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md).
 - [x] **E12.3.LG03** — Real-versus-fixture report labeling and no shared-provider load/fault test. Evidence: [scoped native/race/measurement proof](evidence/enrichment/E12.3.md).
 
