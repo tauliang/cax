@@ -543,19 +543,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.2.LG03**"
+      "docs/enrichment-acceptance.md::**E9.2.LG03**",
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.2.LG03**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local Login.gov-profile OIDC; four simulated agencies",
-    "scope": "NOT RUN or PARTIAL: Two real-account request/key isolation and repeat-login continuity. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 stack, browser and read-only agency database check",
+    "provider": "Registered Login.gov sandbox with human MFA and a synthetic retirement agency",
+    "scope": "Repeat sign-in and fresh consent preserved the original agency request. The second-account request reference and idempotency key checks remain open.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E9.2-local",
-      "not-run"
+      "E13.2-pr60-same-account-repeat-login"
     ]
   },
   {

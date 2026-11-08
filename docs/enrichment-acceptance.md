@@ -59,7 +59,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E9.2.AC08** — Logout/reconnect rediscovery; withdrawal and stale-response race cases. Evidence: [E9.2](evidence/enrichment/E9.2.md).
 - [x] **E9.2.LG01** — Human real-user request/reviewer approval/current launch journey. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 - [x] **E9.2.LG02** — Human real-provider denial/information/cancel journey. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
-- [ ] **E9.2.LG03** — Two real-account request/key isolation and repeat-login continuity. Evidence: pending.
+- [ ] **E9.2.LG03** — A repeat sign-in preserved the original agency request after fresh consent. Request reference and idempotency key isolation across a second account remain open. [Evidence](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 
 ### E9.3
 
