@@ -843,14 +843,17 @@
   {
     "gate_id": "#32.AC04",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "Verified in owned local fixtures: provider JWKS rollover, gateway key pair replacement, internal CA rotation and migration of a populated agency subject alias. Live Login.gov client certificate rotation is separate.",
     "implementation": [
       "docs/deployment.md",
-      "docs/logingov-sandbox.md"
+      "internal/transport/pki.go",
+      "cmd/democtl/main.go"
     ],
     "test": [
-      "docs/stories/E7.1.md::Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
-      "docs/pr38-audit.md::E7.1"
+      "internal/logingov/client_test.go::TestPrivateKeyJWTLoginAndKeyRollover",
+      "cmd/gateway/rotation_test.go::TestGatewayKeyReplacementRequiresMatchingSignedMetadata",
+      "internal/transport/rotation_test.go::TestInternalCARotationRequiresMatchingRoleIdentities",
+      "cmd/democtl/inspect_integration_test.go::TestInspectCLIReadsActualAgencyPostgresThroughMutualTLS"
     ],
     "results": [
       "gate:#32.AC04"
@@ -1525,19 +1528,20 @@
   {
     "gate_id": "#36.LG02",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved gate acceptance; original checkbox remains open; local fixture workload is supplementary evidence",
+    "disposition": "Verified by the November 7 Login.gov profile fixture workload at 200 sessions and 20 requests/second for 601 warmed seconds. Actual Login.gov interaction is outside the measurement.",
     "implementation": [
       "docs/stories/E8.2.md",
-      "docs/logingov-sandbox.md"
+      "docs/footprint-baseline.md",
+      "tests/performance/main.go"
     ],
     "test": [
       "docs/stories/E8.2.md::Measure the Login.gov-selected profile with the documented 10-minute/200-session/20rps synthetic workload and resource boundary, or obtain an explicitly accepted measured exception; live user interaction remains outside that workload.",
       "docs/pr38-audit.md::E8.2",
-      "docs/evidence/enrichment/E13.3.md::Final expanded fixture workload"
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
     ],
     "results": [
       "gate:#36.LG02",
-      "E13.3-workload"
+      "E13.3-pr60-workload-92e1d95"
     ]
   },
   {

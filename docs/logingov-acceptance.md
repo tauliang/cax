@@ -5,9 +5,11 @@ increment, including the historical 218/245 baseline count. The current 15
 E9–E13 stories are tracked in the [enrichment acceptance ledger](enrichment-acceptance.md),
 [169-criterion matrix](evidence/enrichment/criterion-matrix.csv), and
 [integrated E13.3 evidence](evidence/enrichment/E13.3.md). Do not combine these
-unreconciled counts. Actual account continuity and certificate rotation,
-independent human review, hosted CI and private deployment remain open; ID.me
-live work remains on hold.
+unreconciled counts. The current ledger records repeat-login continuity for one
+account. Certificate rotation and independent human review remain open. The
+owner deferred second-account checks and deployment validation because a
+second authorized account and staging or production targets are unavailable.
+ID.me live work remains on hold.
 
 This increment adds configurable Login.gov sandbox basic sign-in to PR #38.
 All 28 versioned stories now include explicit Login.gov acceptance criteria,
@@ -20,8 +22,9 @@ Live pre-login update: four real-sandbox browser checks now pass, including the
 registered application page and provider cancellation. Certificate/key matching
 is verified locally, and a human-assisted real sandbox login/MFA returned to
 CAX successfully. Consent, both agency status checks, simulated request/cancel
-and logout passed. Repeat-login and second-account ownership checks remain
-separate pending evidence.
+and logout passed. The [later signed-in run](evidence/enrichment/E13.2/pr60-real-signed-in.md)
+verified repeat-login continuity and the protected-action journey with that
+same account. Second-account ownership remains a separate open gate.
 
 ## Login.gov increment checklist
 
@@ -37,9 +40,9 @@ separate pending evidence.
 - [x] Setup, parameter reference, real sandbox walkthrough and rotation/rollback runbook.
 - [x] Real Login.gov sandbox sign-in and token redemption with the registered application and human-operated MFA.
 - [x] Actual provider cancellation, consent, agency status, simulated request/cancel and local logout.
-- [ ] Real-provider repeat-login continuity and second-account isolation.
+- [ ] Real-provider repeat-login continuity and second-account isolation. One-account continuity passed. Second-account isolation is deferred.
 - [ ] Actual Partner Portal client-certificate overlap/retirement exercise and sanitized live evidence. [Offline preparation](logingov-sandbox.md#rotation-failure-and-rollback) has a tested command to reissue the local manifest without changing the active profile.
-- [ ] Human screen-reader review, controlled private staging and independent human handoff.
+- [ ] Human screen-reader review, controlled private staging and independent human handoff. Deployment validation is deferred.
 - [ ] Hosted GitHub Actions execution if payment/spending eligibility remains blocked.
 
 ## Story requirements and provider evidence
@@ -75,7 +78,7 @@ provider/deployment acceptance. The exact expanded criteria are in docs/stories 
 | E7.2 | Gateway-only key injection, minimized identity result and existing leak/retention tests | Deployed canary/telemetry inspection |
 | E7.3 | Native Login.gov mock and unchanged legacy provider acceptance journeys | Real Login.gov acceptance is not replaced by the mock |
 | E8.1 | Configurable native/Compose startup, sandbox-only validation, key separation and rollback runbook | Participant-limited private staging/rollback |
-| E8.2 | Existing performance harness; asset build; no added background polling | New provider-specific workload measurement and scheduled staging shutdown |
+| E8.2 | [Login.gov profile fixture workload](evidence/enrichment/E13.3/pr60-workload-92e1d95.json); asset build; no added background polling | Scheduled staging shutdown |
 | E8.3 | Fresh setup/configuration/rotation/rollback/verification runbook and this ledger | Independent human handoff and remaining external release gates |
 
 The ID.me hold is honored: no live ID.me work or attempt to satisfy its external

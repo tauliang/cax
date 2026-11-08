@@ -12,6 +12,40 @@ type OperationProtocol = {intent:'new'|'retry';generation:number};
 const groups: [Group, string][] = [['ready', 'Ready to use'], ['attention', 'Needs attention'], ['progress', 'In progress']];
 const toggle = (items: string[], id: string) => items.includes(id) ? items.filter(item => item !== id) : [...items, id];
 
+const actionLabels: Record<S['ActionRequirement']['action'], string> = {
+  view_status: 'Check status',
+  request_access: 'Request access',
+  cancel_request: 'Cancel a request',
+  launch: 'Open service',
+  information_handoff: 'Respond to an agency request',
+};
+
+const loginGovRequirement: Record<S['ActionRequirement']['assurance_hint'], string> = {
+  auth_only_sufficient: 'Login.gov basic sign-in meets this requirement.',
+  stronger_required: 'This action requires stronger verification.',
+  unknown: 'Login.gov compatibility is unknown.',
+};
+
+function LoginGovRequirements({ service }: { service: S['Service'] }) {
+  const requirements = service.action_requirements;
+  if (!requirements?.length) {
+    const hint = service.assurance_hint ?? 'unknown';
+    const copy = hint === 'stronger_required'
+      ? 'This service requires stronger verification.'
+      : loginGovRequirement[hint];
+    return <p className="quiet">{copy}</p>;
+  }
+  return <details>
+    <summary>Login.gov requirements by action</summary>
+    <ul>
+      {requirements.map(requirement => <li key={requirement.action}>
+        {actionLabels[requirement.action]}: {loginGovRequirement[requirement.assurance_hint]}
+      </li>)}
+    </ul>
+    <p>Each agency decides access based on its own rules.</p>
+  </details>;
+}
+
 export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [verification,setVerification]=useState<S['VerificationState']>({state:'none'});
   const [catalog, setCatalog] = useState<S['Catalog'] | null>(null);
@@ -19,6 +53,20 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const [catalogError, setCatalogError] = useState(false);
   const [session, setSession] = useState<S['Session'] | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [loginArrival] = useState(() => {
+    const url = new URL(window.location.href);
+    const error = url.searchParams.get('auth_error');
+    return {
+      dashboard: url.pathname === '/my-services' && !url.search && !url.hash,
+      recovery: error === null ? null : error === 'cancelled'
+        ? 'Sign-in was cancelled. You can try again or keep exploring services.'
+        : 'Sign-in could not be completed. Try again when you are ready.',
+    };
+  });
+  const loginArrivalHandled = useRef(false);
+  const loginRecovery = useRef<HTMLParagraphElement>(null);
+  const dashboardHeading = useRef<HTMLHeadingElement>(null);
+  const loginGov = catalog?.authentication_provider === 'logingov';
   const [selected, setSelected] = useState<string[]>([]);
   const [recommendations, setRecommendations] = useState<Record<string, string[]>>({});
   const [activeBundles, setActiveBundles] = useState<Record<string, string[]>>({});
@@ -90,6 +138,18 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     void api<S['Session']>(fetcher, '/api/session').then(async value => { if (live && captured===epoch.current) { if (value.authenticated) { bindSession(value); rememberServerActivity(); setSession(value); if(value.verification_pending){ const v=await api<S['VerificationState']>(fetcher,'/api/v2/verifications'); if(!live||captured!==epoch.current)return; setVerification(v);if((v.state==='recovery_required'||v.state==='expired'))return;} const choices=await api<S['SelectionState']>(fetcher,'/api/selections'); if (!live || captured!==epoch.current) return; installSelections(choices,true); if(choices.connected_service_ids.length) await refresh(captured); } else setSession(null); } }).catch(() => { if (live && captured===epoch.current) setError('Sign-in is temporarily unavailable. You can still explore the public catalog.'); }).finally(() => { if (live && captured===epoch.current) setCheckingSession(false); });
     return () => { live = false; epoch.current++; };
   }, [fetcher]);
+  useEffect(() => {
+    if (!loginGov || checkingSession || loginArrivalHandled.current) return;
+    loginArrivalHandled.current = true;
+    if (loginArrival.recovery) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('auth_error');
+      window.history.replaceState(window.history.state, '', url);
+    }
+    if (document.activeElement !== document.body) return;
+    if (loginArrival.recovery) loginRecovery.current?.focus();
+    else if (loginArrival.dashboard && session?.authenticated) dashboardHeading.current?.focus();
+  }, [checkingSession, loginArrival, loginGov, session?.authenticated]);
   useEffect(() => {
     if (!session) return;
     const deadline = Math.min(Date.parse(session.expires_at), idleDeadline.current);
@@ -409,12 +469,16 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
 
   return <>
     <a className="skip-link" href="#main">Skip to main content</a>
-    <header className="site-header"><a href="/" className="brand" aria-label="CAX home"><img className="brand-logo" src={caxLogo} alt="CAX" width="760" height="400" /><span className="brand-name">Citizen Access Exchange<small>Service Connections</small></span></a><nav aria-label="Main"><a href="#explore">Explore</a><a href="#my-services">My Services</a></nav>{checkingSession ? <p>Checking your session…</p> : logoutUnconfirmed ? <button type="button" onClick={() => void signOut()} disabled={busy.includes('logout')}>{busy.includes('logout') ? 'Signing out…' : 'Retry sign-out'}</button> : session ? <button type="button" onClick={() => void signOut()}>Sign out</button> : <a className="button" href="/auth/login">Sign in with {providerLabel}</a>}</header>
+    <header className="site-header"><a href="/" className="brand"><img className="brand-logo" src={caxLogo} alt="CAX" width="760" height="400" /><span className="brand-name">Citizen Access Exchange<small>Service Connections</small></span></a><nav aria-label="Main"><a href="#explore">Explore</a><a href="#my-services">My Services</a></nav>{checkingSession ? <p>Checking your session…</p> : logoutUnconfirmed ? <button type="button" onClick={() => void signOut()} disabled={busy.includes('logout')}>{busy.includes('logout') ? 'Signing out…' : 'Retry sign-out'}</button> : session ? <button type="button" onClick={() => void signOut()}>Sign out</button> : <a className="button" href="/auth/login">Sign in with {providerLabel}</a>}</header>
     <main id="main">
       <div className="intro"><p className="eyebrow">PRIVATE BY CHOICE · SANDBOX DEMONSTRATION</p><h1>Your services.<br />Your permission.</h1><p>Explore demo services for different stages of life, choose what to connect, and stay in control of every next step.</p><p className="simulation">All agencies and their services are simulated. {providerLabel} sign-in does not establish eligibility or grant access.</p></div>
+      {loginGov && loginArrival.recovery && <div className="announcements">
+        <p className="error" role="alert" tabIndex={-1} ref={loginRecovery}>{loginArrival.recovery}</p>
+        <a href="/auth/login">Try Login.gov sign-in again</a>
+      </div>}
       <div className="announcements"><p role="status" aria-live="polite" aria-atomic="true">{notice}</p>{error && <p className="error" role="alert">{error}</p>}</div>
       {session && <Verification value={verification} busy={busy.includes('verification')} onBegin={beginVerification} onRecover={recoverVerification} onCancel={cancelVerification} />}
-      <section id="my-services" aria-labelledby="my-heading"><div className="section-heading"><div><p className="eyebrow">YOUR SESSION</p><h2 id="my-heading">My Services</h2></div>{session && <div className="controls"><button type="button" onClick={() => setMasked(value => !value)}>{masked ? 'Show private details' : 'Hide private details'}</button><button type="button" onClick={() => setList(value => !value)}>{list ? 'Card view' : 'List view'}</button><button type="button" disabled={!connected.length || busy.includes('refresh')} onClick={() => void run('refresh', refresh)}>Refresh statuses</button></div>}</div>
+      <section id="my-services" aria-labelledby="my-heading"><div className="section-heading"><div><p className="eyebrow">YOUR SESSION</p><h2 id="my-heading" tabIndex={-1} ref={dashboardHeading}>My Services</h2></div>{session && <div className="controls"><button type="button" onClick={() => setMasked(value => !value)}>{masked ? 'Show private details' : 'Hide private details'}</button><button type="button" onClick={() => setList(value => !value)}>{list ? 'Card view' : 'List view'}</button><button type="button" disabled={!connected.length || busy.includes('refresh')} onClick={() => void run('refresh', refresh)}>Refresh statuses</button></div>}</div>
       {!session ? <p>Sign in, choose your services, and allow status checks to build your dashboard.</p> : <>
         <p>Session ends by {formatTime(session.expires_at)} and after 15 minutes without checking or updating a service. Service choices stay only in this session.</p>
         <p className="quiet">Disconnecting removes the portal connection and does not cancel an agency account, grant, or pending request.</p>
@@ -427,7 +491,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       <section id="explore" aria-labelledby="explore-heading"><div className="section-heading"><div><p className="eyebrow">PUBLIC CATALOG</p><h2 id="explore-heading">Explore services</h2></div><span className="quiet">{catalog?.services.length ?? 0} demo services. No automatic connections.</span></div>
         {catalogError ? <div role="alert"><p>The public catalog is temporarily unavailable.</p><button type="button" onClick={() => void loadCatalog()}>Try catalog again</button></div> : !catalog ? <p>Loading public services…</p> : <>
           {!catalog.services.length && <p>No demo services are available right now.</p>}
-          <div className="service-grid">{catalog.services.map(service => <article className="catalog-card" key={service.id}><p className="eyebrow">{service.agency} · Simulated service</p><h3>{service.name}</h3><p>{service.description}</p><p className="quiet">Service ID: {service.id} · Actions: {service.allowed_actions.join(', ')}</p><a href={service.support_url} rel="noreferrer">Support for {service.name}</a>{!masked && <label className="check"><input type="checkbox" checked={selected.includes(service.id) || connected.includes(service.id)} disabled={checkingSession || connected.includes(service.id) || withdrawals.includes(service.id) || busy.includes('consent') || busy.includes('selection')} onChange={() => selectManual(service.id)} aria-label={'Select ' + service.name} />{connected.includes(service.id) ? 'Connected for this session' : 'Select for review'}</label>}</article>)}</div>
+          <div className="service-grid">{catalog.services.map(service => <article className="catalog-card" key={service.id}><p className="eyebrow">{service.agency} · Simulated service</p><h3>{service.name}</h3><p>{service.description}</p><p className="quiet">Service ID: {service.id} · Actions: {service.allowed_actions.join(', ')}</p>{catalog.authentication_provider === 'logingov' && <LoginGovRequirements service={service} />}<a href={service.support_url} rel="noreferrer">Support for {service.name}</a>{!masked && <label className="check"><input type="checkbox" checked={selected.includes(service.id) || connected.includes(service.id)} disabled={checkingSession || connected.includes(service.id) || withdrawals.includes(service.id) || busy.includes('consent') || busy.includes('selection')} onChange={() => selectManual(service.id)} aria-label={'Select ' + service.name} />{connected.includes(service.id) ? 'Connected for this session' : 'Select for review'}</label>}</article>)}</div>
           {!masked && <><div className="withdrawal-recovery">{withdrawals.map(id => <p key={id}>Disconnect has not been confirmed. <button type="button" disabled={busy.includes('withdraw/' + id)} onClick={() => withdraw(id)}>Retry disconnect for {catalog.services.find(service => service.id === id)!.name}</button></p>)}</div><div className="consent"><h3>Review status permission</h3><p>For each selected service, CAX will ask the responsible agency for its current service status, available actions, decision reason, and check time, only for this signed-in session and until your session or consent expires. You can disconnect at any time. No identity profile is stored in this browser.</p><p>Selected: {selected.length ? selected.map(id => catalog.services.find(service => service.id === id)!.name).join(', ') : 'None'}</p><p>Selected count: {selected.length}</p>{selected.map(id => { const service = catalog.services.find(item => item.id === id)!; return <section key={id} aria-label={"Status permission for " + service.name}><h4>{service.name}</h4>{consentDetails(service)}</section>; })}<p>This permission does not create an agency account, grant access, or confirm a request or launch.</p>{session ? <button className="primary" type="button" disabled={!selected.length || busy.includes('consent') || busy.includes('selection')} onClick={grant}>{busy.includes('consent') ? 'Connecting…' : 'Allow selected status checks'}</button> : <p>Sign in with {providerLabel} to give permission. Your selections will not be saved across sign-in.</p>}</div></>}
           {catalog.bundles.map(bundle => <article key={bundle.id} className="bundle" aria-label={bundle.name}><p className="eyebrow">OPTIONAL PUBLIC RECOMMENDATION · VERSION {bundle.version}</p><h3>{bundle.name}</h3><p>{bundle.description}</p><details><summary>Why am I seeing this bundle?</summary><p>These are the same public recommendations for everyone. They are not based on your age, identity, browsing, or agency relationships. Choose a life-stage bundle to explore; no persona is inferred from your sign-in.</p></details>{!masked && <><fieldset disabled={busy.includes('consent') || busy.includes('selection')}><legend>Edit your recommendations</legend><p>Selected: {(recommendations[bundle.id] ?? []).length} of {bundle.service_ids.length}</p>{catalog.services.filter(service => bundle.service_ids.includes(service.id)).map(service => <div key={service.id}><label className="check"><input type="checkbox" checked={(recommendations[bundle.id] ?? []).includes(service.id)} onChange={() => setRecommendations(items => ({ ...items, [bundle.id]: toggle(items[bundle.id] ?? [], service.id) }))} aria-label={'Recommend ' + service.name} />{service.name} — {service.description}</label>{consentDetails(service)}</div>)}</fieldset>{!(recommendations[bundle.id] ?? []).length && <p>No recommendations selected. Choose at least one service to use this bundle.</p>}<div className="controls"><button type="button" disabled={!(recommendations[bundle.id] ?? []).length || busy.includes('consent') || busy.includes('selection')} onClick={() => applyBundle(bundle.id, recommendations[bundle.id] ?? [])}>Use selected recommendations</button>{activeBundles[bundle.id] !== undefined && <button type="button" disabled={busy.includes('consent') || busy.includes('selection')} onClick={() => applyBundle(bundle.id, [], true)}>Deactivate bundle</button>}</div></>}<p className="quiet">Bundle selection does not grant access or authorize a status check. Applying edits withdraws any bundle connections you removed; replacements need separate consent.</p></article>)}
         </>}

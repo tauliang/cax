@@ -83,6 +83,15 @@ python3 scripts/scenario-real.py --root /ABSOLUTE/EXISTING/PRIVATE/ROOT \
 
 The script requires the registered Login.gov sandbox private-key-JWT/certificate metadata. It starts the existing profile with private build outputs, displays the login URL and waits for human sign-in/MFA. Evidence begins **pending** and is never automatically marked passed. Only explicit agency decisions on already owned requests and event delivery faults are allowed. Fixture enrollment/identity, assurance/issuer selection, business-clock and partial-agency controls are rejected. Token/TLS/claim validation, provider account state and cryptographic time retain their normal rules.
 
+For E11.1.LG01, add `--claim-report` to the same command. After the first
+successfully verified callback, the gateway writes `logingov-claim-presence.json`
+in a fresh private directory inside the run root. The output contains only
+allowlisted claim names with JSON types (or `absent`) and two booleans for CAX's
+assurance and freshness mapping. It contains no claim values, identifiers, or
+tokens. The option is disabled by default and cannot run with staging, a
+fixture, or another provider. Record the registered profile and successful
+human return separately; no file means the observation has not been recorded.
+
 Record human login/MFA, explicit owned request/reviewer decision, actual control rejection, logout/relogin and an independently authorized second user's isolation in separate evidence. Only one actual account is currently available, so the second-account gate remains open. The implementation and synthetic runs do not satisfy these actual-provider gates. See [criterion evidence](evidence/enrichment/E13.2.md).
 
 After the browser returns from MFA, select **Retirement Services Demo** in
@@ -94,3 +103,46 @@ then refreshes status and confirms launch. Keep any private references in the
 owned test directory and publish only the sanitized outcomes. The
 [signed-out real sandbox record](evidence/enrichment/E13.2/pr60-real-prelogin.md)
 does not cover these signed-in steps.
+
+### Real citizen reviewer denial (E9.1.LG02)
+
+Run the headed test from the repository with the owning reviewer credential
+file in private local state. The browser creates a pending synthetic Retirement
+Services Demo request after sign-in. To reuse an owned pending request, set
+`CAX_LIVE_REVIEW_REQUEST_ID` privately before running the test. The
+reviewer control reads the request and grant state in its own HTTP context.
+The participant signs in to Login.gov and completes MFA in the test browser.
+The test then attempts every privileged reviewer operation from that citizen
+browser with copied CAX cookies, agency-local references and forged role and
+CSRF headers. It expects a minimal 401 response and checks the owning
+reviewer's request and grant state again. Traces, screenshots and video are
+disabled. Keep the test inputs and raw browser state out of evidence.
+
+```sh
+CAX_LIVE_LOGINGOV=1 CAX_LIVE_LOGINGOV_REVIEWER=1 \
+CAX_FULLSTACK_URL=http://cax.localhost:18080 \
+LOGIN_GOV_CLIENT_ID="$REGISTERED_CLIENT_ID" \
+CAX_LIVE_REVIEWER_CREDENTIAL_FILE="$OWNED_REVIEWER_CREDENTIAL_FILE" \
+web/node_modules/.bin/playwright test --config web/playwright.logingov-sandbox.config.ts \
+  --headed --grep 'human-assisted citizen'
+```
+
+The unattended Login.gov-profile fixture runs the same complete route matrix.
+Only the headed run with a real participant can close E9.1.LG02.
+
+For the scheduled grant exercise, also set `CAX_LIVE_LOGINGOV_TIMED=1` and let the test create its own retirement request. The owning reviewer approves a short UTC schedule. The test checks access before, during and after the grant window.
+
+For the [live agency assurance exercise](evidence/enrichment/E11.1-logingov-policy-outcomes.md), use an isolated signed profile with a basic Retirement launch rule, a Health launch rule requiring recent authentication, and a FAFSA launch rule requiring stronger assurance. Set `CAX_LIVE_AUTH_ONLY_POLICY_KEYS` to that profile’s private keys directory so each simulated agency’s reviewer can approve its own test request. Keep the registered Login.gov auth-only profile and use the timed grant option to verify the basic access case in the same session.
+
+### Subscription and agency boundary exercise
+
+Prepare a fresh, owned local signed Login.gov profile with lifecycle delivery
+enabled and no existing PostgreSQL state. Start it on the registered callback
+using `python3 scripts/logingov-boundary-run.py --mode real --root "$TEST_ROOT" --base 18080 --pgport "$TEST_PG_PORT"`.
+The participant signs in and completes MFA in the headed browser. The runner
+holds delivery briefly to inspect outbox shapes, and only pauses the retirement
+agency child that it started. It resumes that child on test failure or timeout.
+Use `--expiry` to sign in again with the same sandbox account and observe the
+15 minute idle boundary. Raw browser and database values stay in private test
+state or process memory. The tool also supports an explicitly separate fixture
+profile for the unattended rehearsal.

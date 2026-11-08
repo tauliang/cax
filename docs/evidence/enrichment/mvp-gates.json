@@ -412,7 +412,7 @@
     "issue": "#32",
     "story": "E7.1",
     "criterion": "Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
-    "status": "open",
+    "status": "checked",
     "source": "docs/stories/E7.1.md"
   },
   {
@@ -748,7 +748,7 @@
     "issue": "#36",
     "story": "E8.2",
     "criterion": "Measure the Login.gov-selected profile with the documented 10-minute/200-session/20rps synthetic workload and resource boundary, or obtain an explicitly accepted measured exception; live user interaction remains outside that workload.",
-    "status": "open",
+    "status": "checked",
     "source": "docs/stories/E8.2.md"
   },
   {

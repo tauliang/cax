@@ -6,6 +6,18 @@ and counter qualifications are recorded in [E13.3](evidence/enrichment/E13.3.md)
 This measures resource use, not carbon emissions. No energy/carbon factor, cloud
 hosting, external ID.me, or human-device energy measurement was available.
 
+The [November 7 Login.gov profile repeat](evidence/enrichment/E13.3/pr60-workload-92e1d95.json)
+meets E8.2.LG02. It sustained 20 status requests/second across 200 synthetic
+sessions for 601 warmed seconds (12,020 successful requests; 14.29 ms p95).
+The 205,552 KiB maximum sampled RSS includes CAX, gateway, and four agencies,
+so it covers the original two-agency application boundary plus two additional
+agencies within the same 1 GiB budget. Initial citizen JS/CSS was 79,449 gzip
+bytes. The report separates uncached requests, idle, database, fixture
+provider, and load tool overhead. The recorded revision is `92e1d95`; changes
+through the starting revision `6d0597e` affected rotation tooling, staging
+templates, and a browser test, leaving measured request handlers and assets
+unchanged. Live Login.gov and staged shutdown remain separate exercises.
+
 ## Environment and workload
 
 Observed host: Mac15,10, Darwin/arm64,14 logical CPUs,36GiB memory. Go1.26.10,

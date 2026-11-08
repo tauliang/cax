@@ -940,14 +940,13 @@
   },
   {
     "result_id": "gate:#32.AC04",
-    "date": "NOT RUN",
-    "environment": "NOT RUN: human-operated provider / external review as specified",
-    "provider": "not applicable / external gate specified in original checklist",
-    "source_revision": "not applicable",
-    "scope": "Original gate #32.AC04 remains open; no result is asserted. Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration.",
+    "date": "2026-11-07",
+    "environment": "Native local Go race tests, loopback OIDC and TLS, disposable PostgreSQL",
+    "provider": "Synthetic Login.gov protocol fixture; no actual provider contact",
+    "source_revision": "Criterion commit containing the E7.1 exercise on base 21025fd",
+    "scope": "JWKS signing-key rollover, replacement gateway keys with signed metadata, replacement internal mTLS trust and account/request/grant continuity after operator migration. No live client certificate rollover.",
     "evidence": [
-      "docs/enrichment-acceptance.md",
-      "docs/stories/E7.1.md::Exercise provider signing-key rollover, gateway signing/encryption key changes, internal certificate rotation, and agency subject-derivation migration."
+      "docs/evidence/enrichment/E7.1-internal-trust-rotation.md"
     ]
   },
   {
@@ -1473,14 +1472,14 @@
   },
   {
     "result_id": "gate:#36.LG02",
-    "date": "NOT RUN",
-    "environment": "NOT RUN: original gate acceptance remains unresolved; local native synthetic fixture measurement recorded separately",
+    "date": "2026-11-07",
+    "environment": "Owned macOS ARM64 native local fixture; CAX, gateway, four synthetic agencies and separately reported dependencies",
     "provider": "local Login.gov-profile synthetic fixture; no actual provider interaction",
-    "source_revision": "not applicable",
-    "scope": "Original gate #36.LG02 remains open; gate acceptance has not been established. The separately linked E13.3 workload is supplementary local fixture measurement, not live provider interaction or gate closure.",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "200 active synthetic sessions at 20 requests per second for 601 warmed seconds. Sampled six-application RSS 205552 KiB covers the required two-agency boundary; warm p95 14.29ms, initial citizen JS/CSS 79449 gzip bytes. Idle, uncached, and non-application resource measurements are separate. No actual Login.gov interaction or deployed shutdown is claimed.",
     "evidence": [
-      "docs/enrichment-acceptance.md",
-      "docs/stories/E8.2.md::Measure the Login.gov-selected profile with the documented 10-minute/200-session/20rps synthetic workload and resource boundary, or obtain an explicitly accepted measured exception; live user interaction remains outside that workload."
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json",
+      "docs/footprint-baseline.md"
     ]
   },
   {
@@ -1814,6 +1813,193 @@
     "scope": "Complete hosted pull-request and push workflows and all seven standard Compose scenario and cleanup checks passed on the same corrected revision.",
     "evidence": [
       "docs/evidence/enrichment/E13.3.md"
+    ]
+  },
+  {
+    "result_id": "E11.1-nov7-real-claim-presence",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, registered sandbox and human-operated browser",
+    "provider": "Actual registered Login.gov sandbox; auth-only; four simulated agencies",
+    "source_revision": "Criterion commit containing this report, based on 3e31c5d",
+    "scope": "Verified ID token claim JSON types and unmapped agency assurance/freshness; one real participant completed MFA. No provider values retained.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1-logingov-claim-presence.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-agency-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, Chrome and agency A event transport hold",
+    "provider": "Actual registered Login.gov sandbox; synthetic agency only",
+    "source_revision": "034ef5d gateway code on owned local registered profile",
+    "scope": "Partial: actual human MFA before agency fault, four signed-out browser checks during the hold, fixture control rejection and confirmed restoration. Successful human token redemption during the hold remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
+  },
+  {
+    "result_id": "E10.1-nov7-real-catalog",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Actual registered Login.gov sandbox catalog, auth-only",
+    "source_revision": "Catalog build in the criterion commit, base 4d1f47d",
+    "scope": "All four simulated services and 20 advertised actions matched the catalog in Chrome. UI tests covered stronger and unknown declarations and signed metadata rejects false auth-only compatibility.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.1-logingov-catalog.md"
+    ]
+  },
+  {
+    "result_id": "E9.1-nov7-real-reviewer-denial",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "All nine reviewer routes denied a real citizen with copied CAX cookies and forged headers. Owning reviewer request and grant state and versions matched before and after.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-auth-during-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "Fresh human Login.gov MFA and authenticated return succeeded while a simulated agency delivery hold was active. The hold was restored and the signed manifest, gateway and TLS state matched. Earlier actual-profile negative controls also passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
+  },
+  {
+    "result_id": "E9.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The owning reviewer scheduled a short grant. The launch action was unavailable and the resource denied before start. The active window allowed protected access. After expiry both the launch API and the open resource returned 403. Prior live evidence covers suspension, resumption and revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md"
+    ]
+  },
+  {
+    "result_id": "E11.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The authenticated browser displayed basic Login.gov policy semantics. The protected endpoint returned 400 for fabricated evidence and the actual gateway returned 404 for fixture routes. Earlier live profile verification rejected fixture toggles.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3-logingov-forged-upgrade.md"
+    ]
+  },
+  {
+    "result_id": "E11.1.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The actual auth-only account launched the basic service with a grant. Health freshness and FAFSA authentication assurance were both denied with the correct requirement and agency-support next step despite active grants.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md"
+    ]
+  },
+  {
+    "result_id": "E11.2.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "Continue verification returned 403 verification_unsupported with no URL, redirect, or attempted outbound Login.gov request. The browser displayed the blocked outcome.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
+    ]
+  },
+  {
+    "result_id": "E11.3.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The actual signed-in citizen accessed the separately approved basic retirement resource. A separately granted FAFSA operation remained blocked at its stronger assurance boundary.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3-logingov-basic-versus-strong.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "The live browser created no subscription before consent. Two consented agencies each received one distinct scoped subscription. Forged subject fields were rejected at both boundaries.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-subscription-scope.md"
+    ]
+  },
+  {
+    "result_id": "E9.1.LG03-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Two actual reviewer queues returned only the owning agency account reference. Scoped reviewer and CAX responses, CAX cookies and browser storage passed private field and value shape scans.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1-logingov-reviewer-privacy.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG03-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Actual Login.gov journey created held outbox events in two agencies. Strict field inventory, per-agency handle scope, cross-agency marker scans and six application logs passed. No browser traffic went to ID.me.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-event-privacy.md"
+    ]
+  },
+  {
+    "result_id": "E12.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Actual sandbox sign-in followed by owned agency process pause and resume. Health and the gateway remained available. A fresh retirement resource opened after recovery and was denied along with a new launch after revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.3-logingov-agency-outage.md"
+    ]
+  },
+  {
+    "result_id": "E10.3.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "d97098b plus citizen recovery changes in this branch",
+    "scope": "Hosted cancellation and synthetic correlated callback failure passed axe, safe copy, and focus checks. Actual sandbox MFA returned to a focused My Services heading.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.3-logingov-recovery.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Live withdrawal retired only the selected generation. Logout retired the remaining generation. Delivery handle failed as a credential. A second sign-in with the same account reached genuine wall-clock session and lease expiry.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md"
+    ]
+  },
+  {
+    "result_id": "E9.3.LG02-nov7-paired",
+    "date": "2026-11-07",
+    "environment": "Separate owned native local CAX sandbox and fixture profiles with isolated agency databases",
+    "provider": "Actual registered Login.gov sandbox (auth-only and human MFA) plus isolated Login.gov protocol fixture",
+    "source_revision": "1957390 runtime and acceptance harnesses in this branch",
+    "scope": "Registered profile refused a synthetic clock adjustment. An isolated fixture advanced business time by one hour while the live lease deadline stayed unchanged. Live wall-clock expiry and stale-evidence tests passed. Story owner confirmation remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
     ]
   }
 ]

@@ -57,7 +57,7 @@ def reject_running(root):
 
 
 class NativeStack(Stack):
-    def __init__(self,root,base,pgport,provider,synthetic,cancellation,project="",real_controls=False):
+    def __init__(self,root,base,pgport,provider,synthetic,cancellation,project="",real_controls=False,claim_report_dir=None):
         self.root=private_root(root)
         self.base=base
         self.cancellation=cancellation
@@ -116,6 +116,13 @@ class NativeStack(Stack):
                 raise RuntimeError('Environment is not bound to this local state')
             self.env.update(CAX_WEB_DIR=str(self.root/'assets/web'),CAX_REVIEWER_WEB_DIR=str(self.root/'assets/agency-web'))
             self.profile='fixture' if self.env.get('CAX_ALLOW_FIXTURE')=='true' else 'actual-provider'
+            # Accept only the directory created for this specific real-sandbox run,
+            # never an ambient or persisted local.env value.
+            self.env.pop('LOGIN_GOV_CLAIM_REPORT_DIR',None)
+            if claim_report_dir is not None:
+                if self.profile!='actual-provider' or claim_report_dir.parent!=self.root:
+                    raise RuntimeError('Claim report requires this owned real sandbox run')
+                self.env['LOGIN_GOV_CLAIM_REPORT_DIR']=str(private_root(claim_report_dir))
             if os.environ.get('CAX_PERFORMANCE_METRICS') == 'true':
                 if self.profile != 'fixture': raise RuntimeError('Performance metrics require a local fixture')
                 self.env['CAX_PERFORMANCE_METRICS'] = 'true'

@@ -243,19 +243,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/reviewer-denials.ts"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Native synthetic profile and local Compose Login.gov-profile fixture",
-    "scope": "NOT RUN or PARTIAL: Real citizen attempting every privileged route is denied. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "All nine reviewer routes denied a real citizen with copied CAX cookies and forged headers. Owning reviewer request and grant state and versions matched before and after.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.1-local",
-      "not-run"
+      "E9.1-nov7-real-reviewer-denial"
     ]
   },
   {
@@ -265,19 +265,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.1.LG03**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.1.LG03**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Native synthetic profile and local Compose Login.gov-profile fixture",
-    "scope": "NOT RUN or PARTIAL: Reviewer/CAX payload and key/subject/token canary inspection. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E9.1-logingov-reviewer-privacy.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Two actual reviewer queues returned only the owning agency account reference. Scoped reviewer and CAX responses, CAX cookies and browser storage passed private field and value shape scans.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.1-local",
-      "not-run"
+      "E9.1.LG03-nov7-live"
     ]
   },
   {
@@ -757,21 +756,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.3.LG01**",
-      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-timed.ts::expectRealScheduledGrant"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.3.LG01**",
+    "evidence": "docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md",
     "date": "2026-11-07",
-    "environment": "Owned native macOS v5 stack; browser, agency reviewer API and aggregate local database checks",
-    "provider": "Registered actual Login.gov sandbox with human sign-in and synthetic agencies",
-    "scope": "PARTIAL: Suspension, resumption and revocation exercised; scheduled activation and expiry remain open.",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The owning reviewer scheduled a short grant. The launch action was unavailable and the resource denied before start. The active window allowed protected access. After expiry both the launch API and the open resource returned 403. Prior live evidence covers suspension, resumption and revocation.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.3-local",
-      "not-run",
-      "E13.2-pr60-real-signed-in"
+      "E9.3.LG01-nov7-live"
     ]
   },
   {
@@ -781,19 +778,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.3.LG02**"
+      "internal/agencyhttp/scenario_test.go::TestScenarioProfileRejectsStagingAndRealClockEvidenceTrust",
+      "internal/agencyhttp/scenario_test.go::TestScenarioBusinessClockIsBoundedAndSecurityClockUnchanged",
+      "internal/agency/grants_test.go::TestReviewGrantDecisionsRestartAndSecurityIsolation",
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile OIDC; four simulated agencies",
-    "scope": "NOT RUN or PARTIAL: Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E9.3-logingov-clock-separation.md",
+    "date": "2026-11-07",
+    "environment": "Separate owned native local CAX sandbox and fixture profiles with isolated agency databases",
+    "provider": "Actual registered Login.gov sandbox (auth-only and human MFA) plus isolated Login.gov protocol fixture",
+    "scope": "Registered profile refused a synthetic clock adjustment. An isolated fixture advanced business time by one hour while the live lease deadline stayed unchanged. Live wall-clock expiry and stale-evidence tests passed. Story owner confirmation remains open.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.3-local",
-      "not-run"
+      "E9.3.LG02-nov7-paired"
     ]
   },
   {
@@ -1038,23 +1037,24 @@
   {
     "criterion_id": "E10.1.LG02",
     "implementation": [
-      "docs/stories/E10.1.md",
-      "docs/logingov-sandbox.md"
+      "web/src/App.tsx",
+      "internal/deployment/deployment.go"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::registered catalog shows Login.gov requirements",
+      "web/src/App.test.tsx::shows what Login.gov basic sign-in",
+      "internal/deployment/five_bundle_test.go::TestV4InvalidSignedConfigurationPublishesNothing"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic local provider profiles; no live provider or agency",
-    "scope": "NOT RUN or PARTIAL: Actual auth-only capability matrix versus each action requirement. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E10.1-logingov-catalog.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Actual registered Login.gov sandbox catalog, auth-only",
+    "scope": "All four simulated services and 20 advertised actions matched the catalog in Chrome. UI tests covered stronger and unknown declarations and signed metadata rejects false auth-only compatibility.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E10.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E10.1-local",
-      "not-run"
+      "E10.1-nov7-real-catalog"
     ]
   },
   {
@@ -1645,19 +1645,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.3.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::registered application reaches Login.gov sign-in and cancellation returns safely to CAX",
+      "web/e2e/logingov-sandbox.spec.ts::registered callback failure focuses a sanitized recovery message",
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted Login.gov return focuses My Services",
+      "web/src/App.test.tsx"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Actual Login.gov redirect/return/cancel focus and safe recovery. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E10.3-logingov-recovery.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Hosted cancellation and synthetic correlated callback failure passed axe, safe copy, and focus checks. Actual sandbox MFA returned to a focused My Services heading.",
     "mvp_gates": [],
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E10.3-local",
-      "not-run"
+      "E10.3.LG02-nov7-live"
     ]
   },
   {
@@ -1916,23 +1918,24 @@
   {
     "criterion_id": "E11.1.LG01",
     "implementation": [
-      "docs/stories/E11.1.md",
-      "docs/logingov-sandbox.md"
+      "internal/logingov/claim_report.go",
+      "cmd/gateway/claim_report.go",
+      "scripts/scenario-real.py"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.1.LG01**"
+      "internal/logingov/claim_report_test.go::TestClaimReportOnlyAfterValidatedLogin",
+      "cmd/gateway/claim_report_test.go::TestClaimReportRestrictedToPrivateLocalRealProfile"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.1.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Local Login.gov-profile and ID.me offline fixtures; separately test-only synthetic assurance",
-    "scope": "NOT RUN or PARTIAL: Approved actual profile and sanitized observed claim-presence record. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.1-logingov-claim-presence.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, registered sandbox and human-operated browser",
+    "provider": "Actual registered Login.gov sandbox; auth-only; four simulated agencies",
+    "scope": "Verified ID token claim JSON types and unmapped agency assurance/freshness; one real participant completed MFA. No provider values retained.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.1-local",
-      "not-run"
+      "E11.1-nov7-real-claim-presence"
     ]
   },
   {
@@ -1942,19 +1945,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.1.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-policy.ts::expectRealAuthOnlyPolicy"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.1.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Local Login.gov-profile and ID.me offline fixtures; separately test-only synthetic assurance",
-    "scope": "NOT RUN or PARTIAL: Actual auth-only basic/unknown/strong-required policy outcomes. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The actual auth-only account launched the basic service with a grant. Health freshness and FAFSA authentication assurance were both denied with the correct requirement and agency-support next step despite active grants.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.1-local",
-      "not-run"
+      "E11.1.LG02-nov7-live"
     ]
   },
   {
@@ -2245,19 +2248,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.2.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-policy.ts::expectUnsupportedContinuation"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.2.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Ordinary Login.gov-profile fixture and separate validated synthetic assurance mapping",
-    "scope": "NOT RUN or PARTIAL: Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Continue verification returned 403 verification_unsupported with no URL, redirect, or attempted outbound Login.gov request. The browser displayed the blocked outcome.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.2-local",
-      "not-run"
+      "E11.2.LG02-nov7-live"
     ]
   },
   {
@@ -2506,19 +2509,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.3.LG01**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-sandbox.spec.ts::expectAuthOnlyRejectsUpgrade"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.3.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS native stack, isolated PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 profile; actual Login.gov report separate",
-    "scope": "NOT RUN or PARTIAL: Real-profile fixture-toggle/forged-upgrade rejection and visible auth-only semantics. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only. [source status: Actual human Login.gov proof pending; automated prerequisites only; see docs/evidence/enrichment/E11.3-live-status.md]",
+    "evidence": "docs/evidence/enrichment/E11.3-logingov-forged-upgrade.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The authenticated browser displayed basic Login.gov policy semantics. The protected endpoint returned 400 for fabricated evidence and the actual gateway returned 404 for fixture routes. Earlier live profile verification rejected fixture toggles.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.3-local",
-      "not-run"
+      "E11.3.LG01-nov7-live"
     ]
   },
   {
@@ -2528,19 +2531,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.3.LG02**"
+      "web/e2e/logingov-live-timed.ts::expectRealScheduledGrant",
+      "web/e2e/logingov-live-policy.ts::expectRealAuthOnlyPolicy"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS native stack, isolated PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 profile; actual Login.gov report separate",
-    "scope": "NOT RUN or PARTIAL: Real basic action allowed only with grant; strong-only action remains blocked. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only. [source status: Actual human Login.gov proof pending; automated prerequisites only; see docs/evidence/enrichment/E11.3-live-status.md]",
+    "evidence": "docs/evidence/enrichment/E11.3-logingov-basic-versus-strong.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The actual signed-in citizen accessed the separately approved basic retirement resource. A separately granted FAFSA operation remained blocked at its stronger assurance boundary.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.3-local",
-      "not-run"
+      "E11.3.LG02-nov7-live"
     ]
   },
   {
@@ -2778,19 +2781,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.1.LG01**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.1.LG01**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E12.1-logingov-subscription-scope.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The live browser created no subscription before consent. Two consented agencies each received one distinct scoped subscription. Forged subject fields were rejected at both boundaries.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.1-local",
-      "not-run"
+      "E12.1.LG01-nov7-live"
     ]
   },
   {
@@ -2800,19 +2802,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.1.LG02**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.1.LG02**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Live withdrawal retired only the selected generation. Logout retired the remaining generation. Delivery handle failed as a credential. A second sign-in with the same account reached genuine wall-clock session and lease expiry.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.1-local",
-      "not-run"
+      "E12.1.LG02-nov7-live"
     ]
   },
   {
@@ -2822,19 +2823,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.1.LG03**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.1.LG03**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E12.1-logingov-event-privacy.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Actual Login.gov journey created held outbox events in two agencies. Strict field inventory, per-agency handle scope, cross-agency marker scans and six application logs passed. No browser traffic went to ID.me.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.1.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.1-local",
-      "not-run"
+      "E12.1.LG03-nov7-live"
     ]
   },
   {
@@ -3332,19 +3332,18 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.3.LG01**"
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.3.LG01**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64, isolated native fixture, owned PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 and separate Login.gov-profile fixture",
-    "scope": "NOT RUN or PARTIAL: Human real sign-in then permitted agency-only outage/recovery/revocation. Evidence: **pending actual human-assisted provider check**; fixture evidence is separately labeled in [E12.3](evidence/enrichment/E12.3.md). [source status: Pending actual human-assisted Login.gov gate; synthetic prerequisites verified; docs/evidence/enrichment/E12.3.md]",
+    "evidence": "docs/evidence/enrichment/E12.3-logingov-agency-outage.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Actual sandbox sign-in followed by owned agency process pause and resume. Health and the gateway remained available. A fresh retirement resource opened after recovery and was denied along with a new launch after revocation.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.3.md::| LG01 |",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E12.3-local",
-      "not-run"
+      "E12.3.LG01-nov7-live"
     ]
   },
   {
@@ -3910,19 +3909,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E13.2.LG01**"
+      "web/e2e/logingov-sandbox.spec.ts::CAX_REAL_SESSION",
+      "docs/demo-v2-scenarios.md::events@1"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E13.2.LG01**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64; isolated native and fixture-artifacts Compose",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 native and local fixture-artifacts Compose",
-    "scope": "NOT RUN or PARTIAL: Actual registered private-key-JWT profile and fixture control rejection. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Fresh human Login.gov MFA and authenticated return succeeded while a simulated agency delivery hold was active. The hold was restored and the signed manifest, gateway and TLS state matched. Earlier actual-profile negative controls also passed.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E13.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E13.2-local",
-      "not-run"
+      "E13.2-nov7-real-auth-during-delivery-hold"
     ]
   },
   {
