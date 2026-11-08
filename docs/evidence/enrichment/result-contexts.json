@@ -2111,5 +2111,16 @@
     "evidence": [
       "docs/demo-v2-scenarios.md"
     ]
+  },
+  {
+    "result_id": "E13.3.AC05-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local Chrome desktop/mobile and owned native fixture",
+    "provider": "CAX HTTP fixture and native Login.gov-profile fixture",
+    "source_revision": "8e516f3 automated test source",
+    "scope": "Twelve citizen browser fixture checks plus native reviewer and agency response accessibility. Independent human assessment is open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3-nov8-accessibility.md"
+    ]
   }
 ]

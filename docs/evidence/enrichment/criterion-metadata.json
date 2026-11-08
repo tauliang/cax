@@ -4138,13 +4138,15 @@
     ],
     "test": [
       "web/e2e/fixture.spec.ts::HTTP fixture: keyboard journey, private state, confirmations, and accessible views",
-      "docs/demo-v2-accessibility.md"
+      "docs/demo-v2-accessibility.md",
+      "web/e2e/fixture.spec.ts::HTTP fixture: Login.gov recovery and keyboard retry after",
+      "web/e2e/fullstack.spec.ts::synthetic lifecycle: information response, approval and rediscovery"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E13.3.AC05**",
-    "date": "2026-11-02",
-    "environment": "Local macOS ARM64; isolated native/Compose fixture and owned PostgreSQL",
-    "provider": "Local Login.gov-profile fixture and synthetic agency profiles; no shared-provider load",
-    "scope": "NOT RUN or PARTIAL: Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending. [source status: Open; independent human screen-reader walkthrough pending]",
+    "evidence": "docs/evidence/enrichment/E13.3-nov8-accessibility.md",
+    "date": "2026-11-08",
+    "environment": "Local Chrome desktop/mobile and owned native fixture",
+    "provider": "CAX HTTP fixture and native Login.gov-profile fixture",
+    "scope": "Twelve citizen browser fixture checks plus native reviewer and agency response accessibility. Independent human assessment is open.",
     "mvp_gates": [
       {
         "gate_id": "#31.AC03",
@@ -4161,7 +4163,7 @@
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
       "accessibility-20261031",
-      "not-run"
+      "E13.3.AC05-nov8-scoped"
     ]
   },
   {

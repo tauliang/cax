@@ -235,7 +235,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E13.3.AC02** — 169-criterion and applicable baseline-gate evidence mapping. Evidence: [matrix and scoped review](evidence/enrichment/E13.3.md); original external gates remain open.
 - [x] **E13.3.AC03** — Full-source Go coverage plus separate citizen/reviewer four-metric gates. Evidence: [E13.3](evidence/enrichment/E13.3.md).
 - [x] **E13.3.AC04** — Race/API/conformance/typecheck/build/drift/security/browser and actual hosted CI evidence. Both hosted workflows and the registry-backed standard Compose scenario passed on 879eb87. The subsequent evidence-only PR workflow passed and its separate push retry is tracked independently. [hosted and Compose results](evidence/enrichment/E13.3.md).
-- [ ] **E13.3.AC05** — Desktop/mobile/keyboard/axe plus independent human screen-reader record. Evidence: pending.
+- [ ] **E13.3.AC05** — Desktop/mobile keyboard and axe, native agency response and reviewer checks passed. Independent screen-reader execution remains open. [Evidence](evidence/enrichment/E13.3-nov8-accessibility.md).
 - [x] **E13.3.AC06** — Local privacy and bounded-retention checks; actual ingress/telemetry remains an open private-environment gate. Evidence: [scoped local verification](evidence/enrichment/E13.3.md).
 - [x] **E13.3.AC07** — 10-minute 20rps/200-session fixture report across expanded services and event activity. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
 - [x] **E13.3.AC08** — Sampled RSS, assets and warm-p95 budgets; reviewer assets reported separately. Evidence: [measured local fixture](evidence/enrichment/E13.3.md).
