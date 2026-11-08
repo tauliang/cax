@@ -2089,5 +2089,16 @@
     "evidence": [
       "docs/demo-v2-accessibility.md"
     ]
+  },
+  {
+    "result_id": "E10.3.LG01-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Prior registered Chrome sandbox run and local walkthrough preparation",
+    "provider": "Existing registered Login.gov auth-only profile",
+    "source_revision": "ccbca23 prior evidence and this branch runbook",
+    "scope": "Existing hosted cancellation and human MFA return focus plus a scripted human walkthrough record. No independent screen-reader result yet.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
   }
 ]

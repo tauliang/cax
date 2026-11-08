@@ -1628,19 +1628,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.3.LG01**"
+      "docs/enrichment-acceptance.md::**E10.3.LG01**",
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted Login.gov return focuses My Services",
+      "docs/demo-v2-accessibility.md::Registered Login.gov screen-reader record"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.3.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/demo-v2-accessibility.md",
+    "date": "2026-11-08",
+    "environment": "Prior registered Chrome sandbox run and local walkthrough preparation",
+    "provider": "Existing registered Login.gov auth-only profile",
+    "scope": "Existing hosted cancellation and human MFA return focus plus a scripted human walkthrough record. No independent screen-reader result yet.",
     "mvp_gates": [],
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.3-local",
-      "not-run"
+      "E10.3.LG01-nov8-scoped"
     ]
   },
   {

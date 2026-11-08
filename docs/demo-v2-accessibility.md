@@ -73,3 +73,24 @@ and multitab checks passed separately.
 
 The registered Login.gov sign-in page and the independent screen-reader
 assessment are separate from these automated observations.
+
+### Registered Login.gov screen-reader record
+
+Use the existing signed auth-only sandbox configuration and one authorized
+account. The account holder performs MFA. The independent reviewer records
+candidate SHA, browser and screen-reader versions, date, and each observed
+result below. The agency reviewer works in the separate simulated agency UI.
+
+| Surface and action | Record |
+| --- | --- |
+| CAX discovery and sign-in link | Link name, Tab order, activation, and destination. |
+| Hosted Login.gov sign-in, MFA and cancellation | Focus, instructions, errors and next action. Attribute hosted observations to Login.gov. |
+| CAX return and cancelled or failed callback | Focus on My Services or the recovery alert. Verify the next keyboard action is usable. |
+| CAX consent and request | Consent purpose and duration, focus in and after confirmation, and pending announcement. |
+| Agency reviewer decision and citizen launch | Keyboard access to the decision, decision announcement, and focus at the protected resource. |
+| Idle expiry, history, and local sign-out | Expiry announcement and recovery, absence of private tile announcements on Back and Forward, and sign-out confirmation. |
+
+For each row, record passed, failed, or unobserved and a short description of
+any issue. Retain outcomes and descriptions without account identifiers or
+authentication captures. The [prior live focus result](evidence/enrichment/E10.3-logingov-recovery.md)
+is the browser baseline. Independent human completion and sign-off are open.

@@ -112,7 +112,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including idle data clearing without a request, tab refocus and a late response after session replacement; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
-- [ ] **E10.3.LG01** — Human screen-reader/keyboard real Login.gov MFA through full journey. Evidence: pending.
+- [ ] **E10.3.LG01** — Registered recovery and return focus are recorded and the walkthrough has defined observations. Independent screen-reader execution remains open. [Evidence](demo-v2-accessibility.md).
 - [x] **E10.3.LG02** — Registered redirect, cancellation, and callback failure returned safe focus and recovery text. The authenticated return focused My Services. [Evidence](evidence/enrichment/E10.3-logingov-recovery.md).
 - [ ] **E10.3.LG03** — Populated dashboard clears before a simulated persisted restore. Actual browser and second-account accessibility history remain open. [Evidence](evidence/enrichment/E10.3-logingov-history-restoration.md).
 
