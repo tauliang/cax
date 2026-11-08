@@ -2528,19 +2528,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.3.LG02**"
+      "web/e2e/logingov-live-timed.ts::expectRealScheduledGrant",
+      "web/e2e/logingov-live-policy.ts::expectRealAuthOnlyPolicy"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS native stack, isolated PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 profile; actual Login.gov report separate",
-    "scope": "NOT RUN or PARTIAL: Real basic action allowed only with grant; strong-only action remains blocked. Evidence: [actual-provider gate remains pending](evidence/enrichment/E11.3-live-status.md); automated prerequisites only. [source status: Actual human Login.gov proof pending; automated prerequisites only; see docs/evidence/enrichment/E11.3-live-status.md]",
+    "evidence": "docs/evidence/enrichment/E11.3-logingov-basic-versus-strong.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The actual signed-in citizen accessed the separately approved basic retirement resource. A separately granted FAFSA operation remained blocked at its stronger assurance boundary.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.3-local",
-      "not-run"
+      "E11.3.LG02-nov7-live"
     ]
   },
   {

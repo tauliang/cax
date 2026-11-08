@@ -1913,5 +1913,16 @@
     "evidence": [
       "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
     ]
+  },
+  {
+    "result_id": "E11.3.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The actual signed-in citizen accessed the separately approved basic retirement resource. A separately granted FAFSA operation remained blocked at its stronger assurance boundary.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3-logingov-basic-versus-strong.md"
+    ]
   }
 ]
