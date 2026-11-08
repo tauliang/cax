@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Browser tests for the real SPA with controlled HTTP responses. This fixture is
 // not ID.me authentication or proof of the agency/gateway trust boundaries.
-async function fixture(page: Page, college = false) {
+async function fixture(page: Page, college = false, provider: 'idme' | 'logingov' = 'idme') {
   let authenticated = false;
   let active = false;
   let requestState = 'pending';
@@ -15,7 +15,7 @@ async function fixture(page: Page, college = false) {
   if (college) services.push(service('fafsa', 'FAFSA Application Demo'), service('irs-tax', 'IRS Tax Records Demo'));
   await page.route('**/auth/login', async route => {
     authenticated = true;
-    await route.fulfill({ status: 302, headers: { Location: '/' } });
+    await route.fulfill({ status: 302, headers: { Location: provider === 'logingov' ? '/my-services' : '/' } });
   });
   await page.route('http://127.0.0.1:4173/api/**', async route => {
     const req = route.request();
@@ -26,7 +26,7 @@ async function fixture(page: Page, college = false) {
     const json = async (value: unknown) => route.fulfill({ json: value, headers: { 'Cache-Control': 'no-store' } });
     const expiry = new Date(Date.now() + 3_600_000).toISOString();
     const access = () => ({ id: 'request-one', service_id: 'retirement', state: requestState, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
-    if (path === '/api/catalog') return json({ services, bundles: [{ id: 'planning', version: '1', name: 'Retirement Planning Demo', description: 'The same public suggestions for everyone.', service_ids: ['retirement', 'health'] }, ...(college ? [{ id: 'college-student-demo', version: '1', name: 'College Student Demo', description: 'Explore simulated student aid and tax records.', service_ids: ['fafsa', 'irs-tax'] }, { id: 'veteran-demo', version: '1', name: 'Veteran Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'parent-caregiver-demo', version: '1', name: 'Parent/Caregiver Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'job-transition-demo', version: '1', name: 'Job Transition Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax', 'retirement'] }] : [])] });
+    if (path === '/api/catalog') return json({ authentication_provider: provider, services, bundles: [{ id: 'planning', version: '1', name: 'Retirement Planning Demo', description: 'The same public suggestions for everyone.', service_ids: ['retirement', 'health'] }, ...(college ? [{ id: 'college-student-demo', version: '1', name: 'College Student Demo', description: 'Explore simulated student aid and tax records.', service_ids: ['fafsa', 'irs-tax'] }, { id: 'veteran-demo', version: '1', name: 'Veteran Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'parent-caregiver-demo', version: '1', name: 'Parent/Caregiver Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax'] }, { id: 'job-transition-demo', version: '1', name: 'Job Transition Demo', description: 'Synthetic recommendations.', service_ids: ['health', 'irs-tax', 'retirement'] }] : [])] });
     if (path === '/api/session') return json({ authenticated, csrf_token: authenticated ? 'fixture-csrf' : '', expires_at: expiry });
     if (!authenticated) return route.fulfill({ status: 401, json: { code: 'unauthenticated', message: 'Sign in' } });
     if(path==='/api/selections'){if(method==='PUT'){bundles=body.bundles;manual=body.manual_service_ids;revision++;const owners=new Set([...manual,...Object.values(bundles).flat()]);for(const id of selected)if(!owners.has(id))selected.delete(id);}return json({revision,bundles,manual_service_ids:manual,connected_service_ids:[...selected],pending_withdrawals:[],pending_activations:[],pending_request_services:[]});}
@@ -128,6 +128,26 @@ test('HTTP fixture: session expiry clears consent and never silently resubmits',
   expect(app.calls.filter(call => call.path.endsWith('/requests'))).toHaveLength(0);
   await axe(page);
 });
+
+for (const [outcome, message] of [
+  ['cancelled', 'Sign-in was cancelled.'],
+  ['authentication_failed', 'Sign-in could not be completed.'],
+]) {
+  test(`HTTP fixture: Login.gov recovery and keyboard retry after ${outcome}`, async ({ page }) => {
+    const app = await fixture(page, false, 'logingov');
+    await page.goto('/?auth_error=' + outcome);
+    const alert = page.getByRole('alert').filter({ hasText: message });
+    await expect(alert).toBeFocused();
+    await axe(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Try Login.gov sign-in again' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'My Services', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+    expect(app.calls.some(call => call.path === '/api/consents' || call.path === '/api/my-services')).toBe(false);
+    await axe(page);
+  });
+}
 
 
 test('HTTP fixture: independent college bundle at desktop and mobile widths', async ({ page }) => {

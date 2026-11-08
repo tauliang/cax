@@ -696,7 +696,7 @@
   {
     "gate_id": "#31.AC03",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "PARTIAL automated accessibility and a walkthrough worksheet; NOT RUN with an independent human screen reader; original checkbox remains open",
     "implementation": [
       "docs/demo-v2-accessibility.md"
     ],
@@ -705,7 +705,8 @@
       "docs/pr38-audit.md::E6.4"
     ],
     "results": [
-      "gate:#31.AC03"
+      "gate:#31.AC03",
+      "E10.3.LG01-nov8-scoped"
     ]
   },
   {
@@ -961,17 +962,20 @@
   {
     "gate_id": "#33.AC02",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "PARTIAL local signed-token and browser canary sweep; NOT RUN for deployed ingress, telemetry and uninspected crash/heap surfaces; original checkbox remains open",
     "implementation": [
       "docs/security-and-privacy.md",
       "web/e2e/privacy-scan.ts"
     ],
     "test": [
       "docs/stories/E7.2.md::Inject synthetic canary subjects, attributes, tokens, and case fields and inspect every declared CAX/browser/telemetry surface for leakage.",
-      "docs/pr38-audit.md::E7.2"
+      "docs/pr38-audit.md::E7.2",
+      "internal/logingov/claim_report_test.go::TestClaimReportOnlyAfterValidatedLogin",
+      "web/e2e/failure-recovery.spec.ts::Login.gov-profile fixture is explicitly separate from actual human provider evidence"
     ],
     "results": [
-      "gate:#33.AC02"
+      "gate:#33.AC02",
+      "#33.AC02-nov8-local"
     ]
   },
   {
@@ -1597,7 +1601,7 @@
   {
     "gate_id": "#37.AC04",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "PARTIAL implementer rehearsed clean fixture setup; NOT RUN by an independent engineer; original checkbox remains open",
     "implementation": [
       "docs/stories/E8.3.md",
       "README.md"
@@ -1607,13 +1611,14 @@
       "docs/pr38-audit.md::E8.3"
     ],
     "results": [
-      "gate:#37.AC04"
+      "gate:#37.AC04",
+      "E13.3.AC09-nov8-scoped"
     ]
   },
   {
     "gate_id": "#37.AC05",
     "applicability": "applicable",
-    "disposition": "NOT RUN / unresolved; original checkbox remains open",
+    "disposition": "PARTIAL current sandbox, fixture, privacy and automated accessibility evidence linked; NOT RUN for the independent and deferred environments; original checkbox remains open",
     "implementation": [
       "docs/acceptance.md"
     ],
@@ -1622,7 +1627,8 @@
       "docs/pr38-audit.md::E8.3"
     ],
     "results": [
-      "gate:#37.AC05"
+      "gate:#37.AC05",
+      "nov8-registered-history-and-delivery"
     ]
   },
   {

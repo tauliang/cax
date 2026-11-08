@@ -776,6 +776,31 @@ it('does not restore a late initial session after history suspension', async () 
  expect(screen.queryByRole('button',{name:'Sign out'})).toBeNull();
 });
 
+it('clears a populated Login.gov dashboard before a persisted history restore', async () => {
+  let authenticated = true;
+  const { user, calls } = await start({
+    services: { ...catalog, authentication_provider: 'logingov' },
+    handle: call => call.url === '/api/session'
+      ? response({ authenticated, csrf_token: authenticated ? 'csrf-fixture' : '', expires_at: expires() })
+      : undefined,
+  });
+  await connect(user);
+  await user.click(screen.getByRole('button', { name: 'Request access to Retirement Services Demo' }));
+  await user.click(screen.getByRole('button', { name: 'Confirm request access' }));
+  const cancel = { name: 'Cancel request for Retirement Services Demo' };
+  expect(await screen.findByRole('button', cancel)).toBeVisible();
+
+  fireEvent(window, new PageTransitionEvent('pagehide', { persisted: true }));
+  expect(screen.queryByRole('button', cancel)).not.toBeInTheDocument();
+  expect(screen.queryByText('Request pending')).not.toBeInTheDocument();
+  authenticated = false;
+  fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
+  expect(await screen.findByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  expect(screen.queryByRole('button', cancel)).not.toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).not.toBeChecked();
+  expect(calls.filter(call => call.method === 'POST' && call.url.endsWith('/requests'))).toHaveLength(1);
+});
+
 it('rebinds a restored page to the new session and its lower selection revision',async()=>{
  let sessionCount=0; const old:Schema['SelectionState']={revision:9,bundles:{},manual_service_ids:['retirement'],connected_service_ids:['retirement'],pending_withdrawals:[],pending_activations:[],pending_request_services:[]};
  const fresh:Schema['SelectionState']={...old,revision:2,manual_service_ids:['health'],connected_service_ids:['health']};

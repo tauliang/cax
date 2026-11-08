@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { liveSubscriptions, readAgency, readSubscriptions, type Subscription } from './logingov-boundary-data';
+import { deliveryAcknowledgements, liveSubscriptions, readAgency, readSubscriptions, replayRetiredEvent, type Subscription } from './logingov-boundary-data';
 
 import { reviewerControl } from './reviewer-denials';
 
@@ -13,6 +13,17 @@ const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:18080';
 const root = process.env.CAX_LIVE_BOUNDARY_ROOT;
 const mode = process.env.CAX_LIVE_BOUNDARY_MODE;
 test.skip(!root || (mode !== 'real' && mode !== 'fixture'), 'Requires an explicitly owned local acceptance stack.');
+
+test.beforeEach(async ({ page }) => {
+  const origin = new URL(portal);
+  if (origin.protocol !== 'http:' || origin.hostname !== 'cax.localhost' || !origin.port || origin.origin !== portal) {
+    throw new Error('Use an owned local CAX sandbox origin.');
+  }
+  if (mode === 'fixture') {
+    await page.context().route(url => url.hostname !== '127.0.0.1' && !url.hostname.endsWith('.localhost'),
+      route => route.abort());
+  }
+});
 
 const services = { A: ['retirement', 'Retirement Services Demo'], B: ['health', 'Health Coverage Demo'] } as const;
 
@@ -54,14 +65,6 @@ async function consent(page: Page, agencies: Array<keyof typeof services>) {
 test('citizen subscription and agency boundaries', async ({ page, request }) => {
   const expiry = process.env.CAX_LIVE_BOUNDARY_EXPIRY === '1';
   test.setTimeout(expiry ? 2_400_000 : 600_000);
-  const origin = new URL(portal);
-  if (origin.protocol !== 'http:' || origin.hostname !== 'cax.localhost' || !origin.port || origin.origin !== portal) {
-    throw new Error('Use an owned local CAX sandbox origin.');
-  }
-  if (mode === 'fixture') {
-    await page.context().route(url => url.hostname !== '127.0.0.1' && !url.hostname.endsWith('.localhost'),
-      route => route.abort());
-  }
   let idme = 0;
   page.context().on('request', r => {
     const host = new URL(r.url()).hostname;
@@ -97,6 +100,182 @@ test('citizen subscription and agency boundaries', async ({ page, request }) => 
   await runRetirement(page, headers, a.handle, b.handle);
   expect(idme).toBe(0);
   if (expiry) await runExpiry(page);
+});
+
+const retirementConnection = 'Disconnect Retirement Services Demo';
+const retirementRequest = 'Cancel request for Retirement Services Demo';
+
+async function expectEmptyDashboard(page: Page) {
+  await expect(page.getByRole('button', { name: retirementConnection, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: retirementRequest, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Select Retirement Services Demo', exact: true })).not.toBeChecked();
+}
+
+async function expectSignedOutHistory(page: Page) {
+  await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  await expectEmptyDashboard(page);
+  expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
+  return page.evaluate(() => document.documentElement.dataset.historyRestored === 'true');
+}
+
+async function failedReplacement(page: Page) {
+  try {
+    // Follow only the CAX and gateway hops here. The correlated provider error
+    // is synthetic and never sent to the real Login.gov issuer.
+    const start = await page.request.get(portal + '/auth/login', { maxRedirects: 0 });
+    const gateway = new URL(start.headers().location);
+    if (gateway.hostname !== 'gateway.localhost' || gateway.pathname !== '/auth/start') throw new Error();
+    const authorization = await page.request.get(gateway.toString(), { maxRedirects: 0 });
+    const request = new URL(authorization.headers().location);
+    const state = request.searchParams.get('state');
+    const callback = new URL(request.searchParams.get('redirect_uri') ?? '');
+    if (!state || callback.origin !== gateway.origin || callback.pathname !== '/auth/logingov/callback') throw new Error();
+    callback.searchParams.set('state', state);
+    callback.searchParams.set('error', 'server_error');
+    callback.searchParams.set('error_description', 'synthetic-private-provider-error');
+    await page.goto(callback.toString());
+  } catch {
+    throw new Error('The correlated callback-failure probe could not complete.');
+  }
+}
+
+for (const outcome of ['cancel', 'error', 'idle'] as const) {
+  test(`private dashboard history after ${outcome}`, async ({ page }) => {
+    test.setTimeout(outcome === 'idle' ? 2_400_000 : 1_100_000);
+    await page.addInitScript(() => {
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) document.documentElement.dataset.historyRestored = 'true';
+      });
+    });
+    if (outcome === 'idle' && mode === 'fixture') await page.clock.install();
+    await signIn(page);
+    const headers = await sessionHeaders(page);
+    await consent(page, ['A']);
+    const prior = await createRequest(page, 'A', []);
+    await expect(page.getByRole('button', { name: retirementRequest, exact: true })).toBeVisible();
+    let mutations = 0;
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (url.origin === portal && /\/api\/(?:v2\/)?services\/retirement\/requests(?:\/|$)/.test(url.pathname) && request.method() !== 'GET') mutations++;
+    });
+    if (outcome === 'cancel') {
+      await page.goto(portal + '/auth/login');
+      if (mode === 'real') await page.getByRole('link', { name: /Back to Citizen Access Exchange/ }).click();
+      else await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(page.getByRole('alert').filter({ hasText: 'Sign-in was cancelled.' })).toBeVisible();
+    } else if (outcome === 'error') {
+      await failedReplacement(page);
+      await expect(page.getByRole('alert').filter({ hasText: 'Sign-in could not be completed.' })).toBeVisible();
+      await expect(page.getByText('synthetic-private-provider-error')).toHaveCount(0);
+    } else {
+      console.log('CAX_HISTORY_IDLE_WAIT');
+      if (mode === 'fixture') await page.clock.fastForward(16 * 60_000);
+      else await new Promise(resolve => setTimeout(resolve, 15 * 60_000 + 2_000));
+      await expect(page.getByRole('alert').filter({ hasText: 'Your session ended.' })).toBeVisible();
+      await expectEmptyDashboard(page);
+      // The fixture clock advances only the browser. Retire its real server
+      // session before checking restored pages, without claiming wall-clock expiry.
+      if (mode === 'fixture') expect((await page.request.post(portal + '/api/logout', { headers })).status()).toBe(204);
+      await page.goto(portal + '/#explore');
+    }
+    await expectSignedOutHistory(page);
+    await page.goBack({ waitUntil: 'commit' });
+    if (new URL(page.url()).origin !== portal) await page.goBack({ waitUntil: 'commit' });
+    await expect(page).toHaveURL(portal + '/my-services');
+    const backRestored = await expectSignedOutHistory(page);
+    await page.goForward({ waitUntil: 'commit' });
+    if (new URL(page.url()).origin !== portal) await page.goForward({ waitUntil: 'commit' });
+    const forwardRestored = await expectSignedOutHistory(page);
+    console.log(backRestored || forwardRestored ? 'CAX_HISTORY_PERSISTED' : 'CAX_HISTORY_NAVIGATION');
+    await signIn(page);
+    await expectEmptyDashboard(page);
+    await consent(page, ['A']);
+    await expect(page.getByRole('button', { name: retirementRequest, exact: true })).toBeVisible();
+    const status = await (await page.request.get(portal + '/api/my-services')).json();
+    expect(status.statuses.some((row: { request_ref?: string }) => row.request_ref === prior)).toBe(true);
+    expect(mutations).toBe(0);
+    console.log('CAX_HISTORY_VERIFIED');
+  });
+}
+
+test('old agency event leaves the new session intact', async ({ page, request, browser }) => {
+  test.setTimeout(950_000);
+  const acknowledgements = () => deliveryAcknowledgements(root!, portal);
+  const decisions = () => readAgency<number>('A', 'SELECT count(*) FROM decisions');
+  const status = async (uncached = false) => {
+    const response = await page.request.get(portal + '/api/my-services', {
+      headers: uncached ? { 'Cache-Control': 'no-cache' } : undefined,
+    });
+    expect(response.status()).toBe(200);
+    const state = (await response.json()).statuses.find((row: { service_id: string }) => row.service_id === 'retirement');
+    if (!state) throw new Error('The connected retirement service was missing.');
+    return state as { state: string; valid_until: string; request_ref?: string; decision_ref: string };
+  };
+
+  await signIn(page);
+  await consent(page, ['A']);
+  const [old] = liveSubscriptions(await readSubscriptions('A'));
+  if (!old) throw new Error('The first agency subscription was missing.');
+  const baseline = await acknowledgements();
+  await agencyControl('A', 'hold');
+  let held = true;
+  try {
+    const owned = await createRequest(page, 'A', []);
+    const queued = await readEvents('A');
+    expect(queued.length).toBe(1);
+    const [event] = queued;
+    expect(event.subscription_handle === old.handle && event.consent_generation === old.generation).toBe(true);
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+    expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
+    expect((await readSubscriptions('A')).some(row => row.handle === old.handle && row.retired)).toBe(true);
+    expect((await readEvents('A')).length).toBe(0);
+
+    await signIn(page);
+    await expectEmptyDashboard(page);
+    await consent(page, ['A']);
+    const [current] = liveSubscriptions(await readSubscriptions('A'));
+    if (!current) throw new Error('The replacement agency subscription was missing.');
+    expect(current.account_id === old.account_id && current.handle !== old.handle && current.session_id !== old.session_id && current.consent_id !== old.consent_id).toBe(true);
+    const warm = await status(true);
+    expect(warm.state === 'pending' && warm.request_ref === owned).toBe(true);
+    const countBefore = await decisions();
+    expect(await acknowledgements()).toBe(baseline);
+    await agencyControl('A', 'restore');
+    held = false;
+    // Retirement purges unsent events. Replay the retained payload with the
+    // owning agency's keys to exercise a delivery that was already in flight.
+    await replayRetiredEvent(root!, event);
+    expect(Date.now() < Date.parse(String(event.expires_at)) && Date.now() < Date.parse(warm.valid_until)).toBe(true);
+    expect(await acknowledgements()).toBe(baseline);
+    const after = await status();
+    expect(after.state === warm.state && after.decision_ref === warm.decision_ref && after.request_ref === owned).toBe(true);
+    expect(await decisions()).toBe(countBefore);
+    await expect(page.getByRole('button', { name: retirementConnection, exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: retirementRequest, exact: true })).toBeVisible();
+
+    const isolated = await browser.newContext();
+    try {
+      await isolated.addCookies([{ name: 'cax_session', value: old.handle, url: portal, httpOnly: true }]);
+      expect((await isolated.request.get(portal + '/api/my-services')).status()).toBe(401);
+    } finally {
+      await isolated.close();
+    }
+
+    const reviewerOrigin = `http://review-agency-a.localhost:${Number(new URL(portal).port) + 20}`;
+    const reviewer = await reviewerControl(request, reviewerOrigin, join(root!, 'keys/agency-a/reviewer.json'), owned);
+    const positiveWarm = await status(true);
+    expect(positiveWarm.state).toBe('pending');
+    const beforeApproval = await decisions();
+    expect(await reviewer.approve()).toBe(200);
+    await expect.poll(acknowledgements).toBeGreaterThan(baseline);
+    expect((await status()).state).toBe('active');
+    expect(Date.now() < Date.parse(positiveWarm.valid_until)).toBe(true);
+    expect(await decisions()).toBeGreaterThan(beforeApproval);
+    console.log('CAX_LATE_EVENT_VERIFIED');
+  } finally {
+    if (held) await agencyControl('A', 'restore');
+  }
 });
 
 async function agencyControl(agency: 'A' | 'B', action: 'hold' | 'restore') {

@@ -74,3 +74,7 @@ the secret scanner excludes only ignored local/dependency/build state.
 These checks cover declared application surfaces. A partner-data heap/log/ingress
 canary inspection and a deployed telemetry review require the real private
 environment. Those remain unchecked in the acceptance ledger.
+
+The [November 8 local Login.gov privacy sweep](evidence/enrichment/E7.2-logingov-local-privacy.md)
+adds a signed-token regression and a fixture browser scan of CAX responses,
+storage, restored page content, logs and aggregate delivery metrics.

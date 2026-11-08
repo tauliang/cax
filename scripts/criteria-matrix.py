@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv'
+LEDGER = ROOT / 'docs/enrichment-acceptance.md'
 OUTPUT = ROOT / 'docs/evidence/enrichment/criterion-matrix.csv'
 METADATA = ROOT / 'docs/evidence/enrichment/criterion-metadata.json'
 MVP = ROOT / 'docs/evidence/enrichment/mvp-gates.json'
@@ -25,6 +26,17 @@ def check_ref(ref):
     target = ROOT / path
     if not path or target.is_absolute() and not target.is_relative_to(ROOT) or '..' in Path(path).parts or not target.exists() or (sep and (not target.is_file() or not symbol or symbol not in target.read_text())):
         raise ValueError('missing reference: ' + ref)
+
+
+def validate_enrichment_status(rows, ledger):
+    entries = re.findall(r'^- \[([ x])\] \*\*(E\d+\.\d+\.(?:AC|LG)\d+)\*\*', ledger, re.MULTILINE)
+    checked = {criterion: mark == 'x' for mark, criterion in entries}
+    if len(entries) != len(checked) or set(checked) != {row['criterion_id'] for row in rows}:
+        raise ValueError('enrichment ledger is missing criteria or contains duplicate or unknown criteria')
+    for row in rows:
+        status = re.match(r'^(Verified|Open|Partial)\b', row['status'])
+        if not status or checked[row['criterion_id']] != (status[1] == 'Verified'):
+            raise ValueError('enrichment ledger status differs from source: ' + row['criterion_id'])
 
 
 def validate_metadata(rows, metadata, known_gates, result_ids):
@@ -119,6 +131,7 @@ def render():
     with SOURCE.open(newline='') as f: rows = list(csv.DictReader(f))
     if len(rows) != 169 or set(r['story'] for r in rows) != set(COMMITS):
         raise ValueError('source criteria are incomplete')
+    validate_enrichment_status(rows, LEDGER.read_text())
     metadata = json.loads(METADATA.read_text())
     gates = json.loads(MVP.read_text())
     validate_gate_inventory(gates)

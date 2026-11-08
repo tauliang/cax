@@ -15,6 +15,8 @@ func TestClaimReportOnlyAfterValidatedLogin(t *testing.T) {
 		"auth_time":            1700000000,
 		"amr":                  []string{"private-factor-canary"},
 		"private-claim-canary": "private-value-canary",
+		"email":                "private-address-canary@example.test",
+		"name":                 "private-name-canary",
 	}
 	var observed []ClaimReport
 	cfg.ObserveClaims = func(report ClaimReport) { observed = append(observed, report) }
@@ -25,8 +27,16 @@ func TestClaimReportOnlyAfterValidatedLogin(t *testing.T) {
 	if _, err := client.Complete(context.Background(), "code", "wrong-nonce", ""); err == nil || len(observed) != 0 {
 		t.Fatal("rejected token emitted evidence")
 	}
-	if _, err := client.Complete(context.Background(), "code", "nonce", ""); err != nil {
+	identity, err := client.Complete(context.Background(), "code", "nonce", "")
+	if err != nil {
 		t.Fatal(err)
+	}
+	if identity.Subject != "private-subject-canary" || identity.Issuer == "" || identity.Assurance.AAL != 0 || identity.Assurance.IAL != 0 || identity.Assurance.FAL != 0 || identity.Assurance.AuthTime != nil || identity.Assurance.VerifiedAt != nil {
+		t.Fatal("gateway result did not preserve the auth-only identity boundary")
+	}
+	identityJSON, err := json.Marshal(identity)
+	if err != nil || strings.Count(string(identityJSON), "private-") != 1 {
+		t.Fatal("normalized identity contained an extra provider value")
 	}
 	if len(observed) != 1 {
 		t.Fatal("validated login did not emit one report")

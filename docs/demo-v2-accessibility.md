@@ -60,3 +60,37 @@ Have a separate engineer start from a clean checkout and use only the
 the readiness and walkthrough outcomes, and what was tested during recovery
 and rollback. Fix the instructions and repeat the affected step. Independent
 screen-reader and engineer acceptance remain open until those records exist.
+
+### November 8 automated accessibility results
+
+Twelve desktop and mobile fixture browser cases passed, including four new
+Login.gov cancellation and callback recovery cases. The alert received focus,
+Tab reached the retry link, and Enter continued to the My Services heading.
+The tests found zero serious or critical axe violations on the scanned CAX
+screens. The native Login.gov fixture also passed the keyboard and axe checks
+for the citizen information response and reviewer decision flow. Five reviewer
+and multitab checks passed separately.
+
+The registered Login.gov sign-in page and the independent screen-reader
+assessment are separate from these automated observations.
+
+### Registered Login.gov screen-reader record
+
+Use the existing signed auth-only sandbox configuration and one authorized
+account. The account holder performs MFA. The independent reviewer records
+candidate SHA, browser and screen-reader versions, date, and each observed
+result below. The agency reviewer works in the separate simulated agency UI.
+
+| Surface and action | Record |
+| --- | --- |
+| CAX discovery and sign-in link | Link name, Tab order, activation, and destination. |
+| Hosted Login.gov sign-in, MFA and cancellation | Focus, instructions, errors and next action. Attribute hosted observations to Login.gov. |
+| CAX return and cancelled or failed callback | Focus on My Services or the recovery alert. Verify the next keyboard action is usable. |
+| CAX consent and request | Consent purpose and duration, focus in and after confirmation, and pending announcement. |
+| Agency reviewer decision and citizen launch | Keyboard access to the decision, decision announcement, and focus at the protected resource. |
+| Idle expiry, history, and local sign-out | Expiry announcement and recovery, absence of private tile announcements on Back and Forward, and sign-out confirmation. |
+
+For each row, record passed, failed, or unobserved and a short description of
+any issue. Retain outcomes and descriptions without account identifiers or
+authentication captures. The [prior live focus result](evidence/enrichment/E10.3-logingov-recovery.md)
+is the browser baseline. Independent human completion and sign-off are open.

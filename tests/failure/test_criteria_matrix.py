@@ -9,6 +9,19 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 class CriterionMetadataValidation(unittest.TestCase):
+    def test_enrichment_status_rejects_ledger_source_drift(self):
+        rows = [
+            {'criterion_id': 'E9.3.LG02', 'status': 'Verified; paired evidence accepted'},
+            {'criterion_id': 'E10.2.LG02', 'status': 'Partial: fixture evidence'},
+        ]
+        verified = '- [x] **E9.3.LG02** — Recorded.'
+        partial = '- [ ] **E10.2.LG02** — One-account evidence.'
+        module.validate_enrichment_status(rows, '\n'.join((verified, partial)))
+        for lines in ((verified,), (verified, partial, partial), (verified, partial.replace('[ ]', '[x]')),
+                      (verified.replace('[x]', '[ ]'), partial), (verified, partial.replace('LG02', 'LG99'))):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                module.validate_enrichment_status(rows, '\n'.join(lines))
+
     def test_mvp_inventory_rejects_removed_duplicate_or_changed_gate(self):
         gates = json.loads(module.MVP.read_text())
         module.validate_gate_inventory(gates)
