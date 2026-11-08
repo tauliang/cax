@@ -13,7 +13,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Five-bundle real consent verified with agency counts; account-switch isolation remains open. |
 | [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
 | [E11.1](stories/E11.1.md) | T03 | Verified: private evidence, signed action policy, freshness, generated contracts and native stack; [evidence](evidence/enrichment/E11.1.md) | Registered claim observation and live agency policy outcomes verified. |
-| [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual Login.gov criteria pending |
+| [E11.2](stories/E11.2.md) | T08 | Verified locally: bound continuation, same-account replacement, recovery, fresh decision and explicit reconfirmation; [evidence](evidence/enrichment/E11.2.md) | Actual stronger continuation returns the expected blocked outcome. Positive continuation and account isolation remain open. |
 | [E11.3](stories/E11.3.md) | T09 | Verified locally: explicit synthetic mapping, rejection/authority matrices and nine native browser cases; [evidence](evidence/enrichment/E11.3.md) | Actual LG01/LG02 pending; LG03 report separation verified |
 | [E12.1](stories/E12.1.md) | T10 | Verified locally: private consent leases, subscription lifecycle, atomic bounded outbox and authenticated receiver boundary; [evidence](evidence/enrichment/E12.1.md) | Actual Login.gov LG01–LG03 remain open |
 | [E12.2](stories/E12.2.md) | T11 | Automated implementation and LG03 documentary scope verified | Real approval/revocation reflected on next CAX interaction; delayed delivery and second-account isolation remain open. |
@@ -136,7 +136,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
 - [x] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
 - [ ] **E11.2.LG01** — Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending.
-- [ ] **E11.2.LG02** — Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending.
+- [x] **E11.2.LG02** — The actual auth-only continuation returned an explicit blocked result without a protected launch or provider request. [Evidence](evidence/enrichment/E11.2-logingov-unsupported-continuation.md).
 - [ ] **E11.2.LG03** — Real repeat-login/different-account/replay continuation isolation and pairwise continuity. Evidence: pending.
 
 ### E11.3

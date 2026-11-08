@@ -2245,19 +2245,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.2.LG02**"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-policy.ts::expectUnsupportedContinuation"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.2.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Ordinary Login.gov-profile fixture and separate validated synthetic assurance mapping",
-    "scope": "NOT RUN or PARTIAL: Actual stronger-unsupported path has no launch or hidden ACR/scope escalation. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "Continue verification returned 403 verification_unsupported with no URL, redirect, or attempted outbound Login.gov request. The browser displayed the blocked outcome.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E11.2-local",
-      "not-run"
+      "E11.2.LG02-nov7-live"
     ]
   },
   {

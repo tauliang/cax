@@ -1902,5 +1902,16 @@
     "evidence": [
       "docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md"
     ]
+  },
+  {
+    "result_id": "E11.2.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "Continue verification returned 403 verification_unsupported with no URL, redirect, or attempted outbound Login.gov request. The browser displayed the blocked outcome.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
+    ]
   }
 ]

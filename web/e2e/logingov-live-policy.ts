@@ -52,5 +52,36 @@ export async function expectRealAuthOnlyPolicy(page: Page, reviewer: APIRequestC
     expect(offer.verification_requirements.map((r: { kind: string }) => r.kind)).toEqual([item.kind]);
     expect(offer.next_steps.some((step: { kind: string }) => step.kind === 'contact_agency')).toBe(true);
     expect('url' in offer).toBe(false);
+    if (item.id === 'fafsa') await expectUnsupportedContinuation(page, portal);
+  }
+}
+
+async function expectUnsupportedContinuation(page: Page, portal: string) {
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continue verification' })).toBeVisible();
+  let providerRequests = 0;
+  const pattern = 'https://idp.int.identitysandbox.gov/**';
+  const intercept = (route: import('@playwright/test').Route) => {
+    providerRequests++;
+    return route.abort();
+  };
+  await page.route(pattern, intercept);
+  try {
+    const reply = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.origin === portal && /^\/api\/v2\/verifications\/[^/]+\/begin$/.test(url.pathname);
+    });
+    await page.getByRole('button', { name: 'Continue verification' }).click();
+    const response = await reply;
+    expect(response.status()).toBe(403);
+    const result = await response.json();
+    expect(result.code).toBe('verification_unsupported');
+    expect('url' in result).toBe(false);
+    expect(await response.headerValue('location')).toBeNull();
+    await expect(page.getByText(/This provider profile cannot currently meet the agency requirement/)).toBeVisible();
+    expect(providerRequests).toBe(0);
+    expect(new URL(page.url()).origin).toBe(portal);
+  } finally {
+    await page.unroute(pattern, intercept);
   }
 }
