@@ -38,7 +38,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E9.1.AC08** — Fresh/populated native and Compose reviewer provisioning/environment tests. Evidence: [E9.1](evidence/enrichment/E9.1.md), native and Compose synthetic profiles.
 - [x] **E9.1.LG01** — Human real-citizen request visible only in owning reviewer queue. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 - [x] **E9.1.LG02** — A real Login.gov citizen received 401 at all nine protected reviewer routes. [Evidence](evidence/enrichment/E9.1-logingov-reviewer-denial.md).
-- [ ] **E9.1.LG03** — Reviewer/CAX payload and key/subject/token canary inspection. Evidence: pending.
+- [x] **E9.1.LG03** — The actual CAX and reviewer payload scans passed and reviewer references were agency-local. [Evidence](evidence/enrichment/E9.1-logingov-reviewer-privacy.md).
 
 ### E9.2
 
