@@ -44,10 +44,10 @@ certificate/key pair and uses human-operated MFA. Basic sign-in is `openid` /
 [Login.gov acceptance](docs/logingov-acceptance.md) maps all 28 existing stories
 to the explicit Login.gov criteria now included in every story and retains
 remaining live gates.
-Real sandbox login/MFA, cancellation and a consent/request/cancel/logout journey
-have passed. Repeat-login, second-account and certificate-rotation acceptance
-remain open; local mocks do not replace them. ID.me acceptance and its hold
-remain unchanged.
+Real sandbox sign-in with MFA, cancellation, repeat sign-in with one account,
+and the simulated approval, launch and revocation journey passed. Second-account
+isolation and private deployment are deferred. The [current acceptance ledger](docs/enrichment-acceptance.md)
+lists the remaining sandbox and independent review gates. ID.me live work remains on hold.
 
 ## Start the local demo
 
@@ -237,18 +237,18 @@ The API boundary is documented in `api/reviewer.yaml`. Request summaries contain
 
 All 15 stories have local implementation on `feat/enrichment`, one commit per story; external acceptance gates remain open. The [E9–E13 plan](docs/superpowers/plans/2026-10-31-demo-v2-e9-e13.md), [169-criterion source matrix](docs/superpowers/plans/2026-10-31-demo-v2-requirements.csv), and [acceptance/evidence ledger](docs/enrichment-acceptance.md) distinguish automated implementation from actual-provider/manual/private-release acceptance. A checked implementation item below does not close pending live criteria.
 
-- [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. [Automated evidence](docs/evidence/enrichment/E9.1.md) and the real owning-queue check passed; live negative-route and payload checks remain open.
+- [x] **E9.1** — isolated agency reviewer origin, credentials, viewer/reviewer/admin roles, scoped queues, current decisions, transactional audit, session/CSRF/logout and compatible native/Compose provisioning. [Live reviewer denials](docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md) and [scoped payload privacy](docs/evidence/enrichment/E9.1-logingov-reviewer-privacy.md) passed.
 - [x] **E9.2** — additional-information workflow and versioned concurrent decisions. [Evidence](docs/evidence/enrichment/E9.2.md); real sign-in, synthetic approval/launch, denial and information/cancellation passed. Second-account isolation remains open.
-- [x] **E9.3** — scheduled grants and access reviews. [Live scheduled grant and expiry](docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md). The separate clock criterion remains open.
+- [x] **E9.3** — scheduled grants and access reviews. [Live scheduled grant and expiry](docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md) passed. The [clock comparison](docs/evidence/enrichment/E9.3-logingov-clock-separation.md) awaits owner confirmation.
 - [x] **E10.1** — five signed life-event bundles with reviewed synthetic metadata, anonymous discovery and native/Compose legacy-state preservation. [Evidence](docs/evidence/enrichment/E10.1.md); real signed-out discovery and catalog privacy passed, and authenticated assurance checks remain open.
 - [x] **E10.2** — per-service consent, gateway retirement, response-loss-safe request retries and overlap-safe session bundle review. [Evidence and recovery runbook](docs/evidence/enrichment/E10.2.md); real consent for all five bundles passed with agency counts. Account-switch checks remain open.
-- [ ] **E10.3** — accessible expanded citizen/reviewer journeys; automated citizen and reviewer journey evidence is recorded in [accessibility notes](docs/demo-v2-accessibility.md); independent human and real-provider gates remain open.
+- [ ] **E10.3** — [registered Login.gov return and recovery focus](docs/evidence/enrichment/E10.3-logingov-recovery.md) passed. The independent screen-reader and second-account gates remain open.
 - [x] **E11.1** — versioned provider capabilities and action-specific assurance, private evidence, freshness-bounded decisions and generated contracts. [Evidence](docs/evidence/enrichment/E11.1.md); [registered Login.gov claim types observed](docs/evidence/enrichment/E11.1-logingov-claim-presence.md). The [live agency policy exercise](docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md) verified basic access and both assurance denials.
 - [x] **E11.2** — bounded, negotiated verification continuations with same-account gateway replacement, recoverable results, fresh agency decisions and separate reconfirmation. [Evidence](docs/evidence/enrichment/E11.2.md); actual Login.gov human/second-account gates remain open.
 - [x] **E11.3** — clearly synthetic stronger-assurance scenarios, explicit local profile, bound step-up and fresh agency decisions. [Evidence](docs/evidence/enrichment/E11.3.md) and [scenario instructions](docs/synthetic-assurance.md); the [live auth-only cases](docs/evidence/enrichment/E11.3-live-status.md) verified upgrade rejection and basic versus stronger access.
-- [x] **E12.1** — agency subscriptions and transactional outbox; [automated evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov gates remain open; E12.2 now connects delivery and cache processing.
+- [x] **E12.1** — agency subscriptions and transactional outbox. Live Login.gov verified [subscription scoping](docs/evidence/enrichment/E12.1-logingov-subscription-scope.md), [retirement](docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md) and [outbox privacy](docs/evidence/enrichment/E12.1-logingov-event-privacy.md).
 - [x] **E12.2** — bounded persistent event delivery and atomic consent-bound cache invalidation. [Evidence](docs/evidence/enrichment/E12.2.md) and [delivery runbook](docs/event-delivery.md); the real sandbox run verified approval and revocation on the next CAX interaction. Different-account and delayed-delivery isolation remain open.
-- [x] **E12.3** — [local loss/partition/recovery proof](docs/demo-v2-failure-recovery.md), measured 40-event drain and privacy scan; actual human Login.gov gates remain open.
+- [x] **E12.3** — local delivery recovery and [registered Login.gov agency outage, recovery and revocation](docs/evidence/enrichment/E12.3-logingov-agency-outage.md) passed. Second-account isolation after late delivery remains open.
 - [x] **E13.1** — executable adapter conformance kit, seven independently keyed profiles and separate reference executable. The human auth-only journey and repeat sign-in verified agency account continuity. [Adapter evidence](docs/evidence/enrichment/E13.1.md) · [Sandbox evidence](docs/evidence/enrichment/E13.2/pr60-real-signed-in.md)
 - [x] **E13.2** — six signed, authenticated local scenarios, private build assets and scoped reset. [Runbook](docs/demo-v2-scenarios.md), [evidence](docs/evidence/enrichment/E13.2.md); human Login.gov gates remain open.
 - [ ] **E13.3** — [integrated local verification and mapping](docs/evidence/enrichment/E13.3.md) delivered; independent handoff and other external gates remain open. Current final-review fix evidence and synthetic workload are recorded at the top of that report.
@@ -276,12 +276,11 @@ Existing deployment keys/configuration are never overwritten. The receiver
 verifies events and atomically invalidates only the affected active service cache;
 bounded delivery retries persist only in agency databases. See [the subscription contract](docs/contracts.md#custom-agency-lifecycle-invalidations-e121)
 and [scoped evidence](docs/evidence/enrichment/E12.1.md). Actual Login.gov retirement
-and continuity checks require a separate human-operated run.
+passed in the [human-operated withdrawal, logout and idle-expiry run](docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md).
 
 Integrated fixture and hosted verification, and the remaining human and private gates, are described
 in [verification](docs/verification.md) and the
 [enrichment acceptance map](docs/enrichment-acceptance.md). The native journey
 runner provisions separate private state for mutation-bearing cases; the
-performance runner targets only loopback synthetic services. ID.me live work,
-independent accessibility and handoff, private ingress, standard registry build and actual
-[Local trust rotation](docs/evidence/enrichment/E7.1-internal-trust-rotation.md) now covers the provider signing fixture, internal keys and agency account continuity. Live Login.gov account and client certificate checks retain their own evidence requirements.
+performance runner targets only loopback synthetic services.
+[Local trust rotation](docs/evidence/enrichment/E7.1-internal-trust-rotation.md) covers the provider signing fixture, internal keys and agency account continuity. Actual Login.gov client certificate rotation remains open.
