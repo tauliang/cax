@@ -140,7 +140,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E11.2.AC06** — Cross-browser/account/action/expiry/logout/withdrawal/restart/replay matrix. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
 - [x] **E11.2.AC07** — Cancel/provider-error/network-interruption recovery; preserve revocation retry handle. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
 - [x] **E11.2.AC08** — Provider auth/issuer/nonce/private-key-JWT/PKCE-profile regression cases. Evidence: [local E11.2 evidence](evidence/enrichment/E11.2.md).
-- [ ] **E11.2.LG01** — Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending.
+- [ ] **E11.2.LG01** — Registered auth-only redirect, cancellation, MFA return and unsupported continuation are recorded. Successful stronger continuation remains open. [Evidence](evidence/enrichment/E11.2-logingov-unsupported-continuation.md).
 - [x] **E11.2.LG02** — The actual auth-only continuation returned an explicit blocked result without a protected launch or provider request. [Evidence](evidence/enrichment/E11.2-logingov-unsupported-continuation.md).
 - [ ] **E11.2.LG03** — Real repeat-login/different-account/replay continuation isolation and pairwise continuity. Evidence: pending.
 

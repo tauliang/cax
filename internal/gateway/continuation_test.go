@@ -41,6 +41,35 @@ func TestVerificationRequiresNegotiatedCapabilityBeforeUpstream(t *testing.T) {
 	}
 }
 
+func TestAuthOnlyLoginGovDeniesContinuationWithoutStartingTransaction(t *testing.T) {
+	f := setup(t)
+	f.g.opts.CSPID = "logingov"
+	session := login(t, f)
+	f.g.opts.Client = new(logingov.Client)
+	f.g.opts.VerificationContinuation = true
+	agency := f.g.opts.Agencies["agency-a"]
+	agency.ActionRequirements = []federation.ActionRequirement{{Version: "2.0.0", Action: "launch", AcceptedCSPs: []string{"logingov"}, AAL: 2, VerificationCapability: "provider_continuation"}}
+	f.g.opts.Agencies["agency-a"] = agency
+	wantStatus(t, f.call(t, "cax", "POST", "/internal/v1/consents", updateConsent(t, f, session, "agency-a", 1, true)), 204)
+	input := federation.VerificationBinding{
+		ContextHandle: session.ContextHandle, AgencyID: "agency-a", ServiceID: "demo-a", Action: "launch",
+		ConsentID: "explicit-consent", Generation: 1, Intent: "operation", State: "state", Binding: "browser",
+		ExpiresAt: f.now.Add(time.Minute),
+	}
+	before := f.g.transactions.Len()
+	w := f.call(t, "cax", "POST", "/internal/v2/verifications", input)
+	wantStatus(t, w, 403)
+	var result map[string]any
+	decode(t, w, &result)
+	if result["code"] != "verification_unsupported" || result["url"] != nil || w.Header().Get("Location") != "" {
+		t.Fatal("unsupported Login.gov continuation offered a redirect")
+	}
+	context, ok := f.g.contexts.Peek(session.ContextHandle)
+	if !ok || context.Verification != "" || f.g.verifications.Len() != 0 || f.g.transactions.Len() != before {
+		t.Fatal("unsupported Login.gov continuation modified the session or started a transaction")
+	}
+}
+
 type verificationProvider struct{ *provider }
 
 func (p verificationProvider) SupportsVerification(r federation.ActionRequirement) bool {

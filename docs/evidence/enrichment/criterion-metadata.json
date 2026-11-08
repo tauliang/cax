@@ -2226,19 +2226,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E11.2.LG01**"
+      "docs/enrichment-acceptance.md::**E11.2.LG01**",
+      "internal/gateway/continuation_test.go::TestAuthOnlyLoginGovDeniesContinuationWithoutStartingTransaction",
+      "web/e2e/logingov-live-policy.ts::expectUnsupportedContinuation"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E11.2.LG01**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Ordinary Login.gov-profile fixture and separate validated synthetic assurance mapping",
-    "scope": "NOT RUN or PARTIAL: Actual registered auth-only redirect/cancel/return and conditional verified continuation. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md",
+    "date": "2026-11-08",
+    "environment": "Owned native local sandbox and local Go gateway test",
+    "provider": "Registered Login.gov auth-only with human MFA plus an offline gateway fixture",
+    "scope": "Scoped existing registered auth-only evidence plus gateway regression. A denied stronger action created no continuation or provider transaction.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E11.2.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E11.2-local",
-      "not-run"
+      "E11.2.LG01-nov8-scoped"
     ]
   },
   {
