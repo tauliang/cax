@@ -1672,19 +1672,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E10.3.LG03**"
+      "docs/enrichment-acceptance.md::**E10.3.LG03**",
+      "web/src/App.test.tsx::clears a populated Login.gov dashboard before a persisted history restore"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.3.LG03**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Real repeat-login/second-account accessibility/history privacy record. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E10.3-logingov-history-restoration.md",
+    "date": "2026-11-08",
+    "environment": "Local citizen Vitest component suite",
+    "provider": "Fixture Login.gov catalog and session responses",
+    "scope": "Deterministic persisted pagehide/pageshow regression masks previously visible private actions and announcements before a signed-out restore.",
     "mvp_gates": [],
     "story_report": "docs/demo-v2-accessibility.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E10.3-local",
-      "not-run"
+      "E10.3.LG03-nov8-scoped"
     ]
   },
   {

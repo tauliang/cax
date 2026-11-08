@@ -2034,5 +2034,16 @@
     "evidence": [
       "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
     ]
+  },
+  {
+    "result_id": "E10.3.LG03-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local citizen Vitest component suite",
+    "provider": "Fixture Login.gov catalog and session responses",
+    "source_revision": "ccbca23 plus this branch history restoration regression",
+    "scope": "Deterministic persisted pagehide/pageshow regression masks previously visible private actions and announcements before a signed-out restore.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.3-logingov-history-restoration.md"
+    ]
   }
 ]
