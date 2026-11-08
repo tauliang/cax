@@ -65,7 +65,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
 - [x] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: [E9.3](evidence/enrichment/E9.3.md).
 - [x] **E9.3.LG01** — Live scheduled activation, protected access, expiry, suspension, resumption and revocation verified. [Evidence](evidence/enrichment/E9.3-logingov-scheduled-grant.md).
-- [ ] **E9.3.LG02** — Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending.
+- [ ] **E9.3.LG02** — Paired clock checks and actual wall-clock expiry passed. Story owner confirmation remains open. [Evidence](evidence/enrichment/E9.3-logingov-clock-separation.md).
 - [x] **E9.3.LG03** — Real repeat-login continuity and no terminal revival without approval. Same-account sandbox sign-in preserved the original approved request and revoked grant. The citizen had no Launch action and the prior resource denied access. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 
 ### E10.1

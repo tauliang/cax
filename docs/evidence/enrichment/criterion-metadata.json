@@ -778,19 +778,21 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.3.LG02**"
+      "internal/agencyhttp/scenario_test.go::TestScenarioProfileRejectsStagingAndRealClockEvidenceTrust",
+      "internal/agencyhttp/scenario_test.go::TestScenarioBusinessClockIsBoundedAndSecurityClockUnchanged",
+      "internal/agency/grants_test.go::TestReviewGrantDecisionsRestartAndSecurityIsolation",
+      "web/e2e/logingov-live-boundaries.spec.ts::citizen subscription and agency boundaries"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.3.LG02**",
-    "date": "2026-10-31 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: Synthetic Login.gov-profile OIDC; four simulated agencies",
-    "scope": "NOT RUN or PARTIAL: Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending. [source status: Open; see docs/enrichment-acceptance.md]",
+    "evidence": "docs/evidence/enrichment/E9.3-logingov-clock-separation.md",
+    "date": "2026-11-07",
+    "environment": "Separate owned native local CAX sandbox and fixture profiles with isolated agency databases",
+    "provider": "Actual registered Login.gov sandbox (auth-only and human MFA) plus isolated Login.gov protocol fixture",
+    "scope": "Registered profile refused a synthetic clock adjustment. An isolated fixture advanced business time by one hour while the live lease deadline stayed unchanged. Live wall-clock expiry and stale-evidence tests passed. Story owner confirmation remains open.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.3-local",
-      "not-run"
+      "E9.3.LG02-nov7-paired"
     ]
   },
   {

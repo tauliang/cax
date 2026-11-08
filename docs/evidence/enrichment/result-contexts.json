@@ -1990,5 +1990,16 @@
     "evidence": [
       "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md"
     ]
+  },
+  {
+    "result_id": "E9.3.LG02-nov7-paired",
+    "date": "2026-11-07",
+    "environment": "Separate owned native local CAX sandbox and fixture profiles with isolated agency databases",
+    "provider": "Actual registered Login.gov sandbox (auth-only and human MFA) plus isolated Login.gov protocol fixture",
+    "source_revision": "1957390 runtime and acceptance harnesses in this branch",
+    "scope": "Registered profile refused a synthetic clock adjustment. An isolated fixture advanced business time by one hour while the live lease deadline stayed unchanged. Live wall-clock expiry and stale-evidence tests passed. Story owner confirmation remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
+    ]
   }
 ]
