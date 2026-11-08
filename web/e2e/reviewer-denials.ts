@@ -96,7 +96,23 @@ export async function reviewerControl(request: APIRequestContext, reviewer: stri
       });
       return response.status();
     };
-    return { accountID, snapshot, approve };
+    const revoke = async () => {
+      const current = await snapshot();
+      if (current.grant !== 'active' || !Number.isSafeInteger(current.grantVersion)) {
+        throw new Error('Revocation requires an active synthetic grant.');
+      }
+      const result = await request.post(reviewer + '/api/reviewer/v2/grants/' + encodeURIComponent(accountID) + '/decision', {
+        headers: { Origin: reviewer, 'X-CSRF-Token': csrf },
+        data: { decision: 'revoke', expected_version: current.grantVersion, idempotency_key: randomUUID() },
+      });
+      return result.status();
+    };
+    const payloads = async () => {
+      const responses = [queue, detail, await get('/api/reviewer/v2/grants')];
+      if (responses.some(response => !response.ok())) throw new Error('Reviewer privacy capture failed.');
+      return Promise.all(responses.map(response => response.text()));
+    };
+    return { accountID, snapshot, approve, revoke, payloads };
   } catch {
     throw new Error('Prepare a synthetic request visible to the separate owning reviewer before running the citizen matrix.');
   }

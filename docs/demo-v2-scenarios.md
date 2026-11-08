@@ -133,3 +133,16 @@ Only the headed run with a real participant can close E9.1.LG02.
 For the scheduled grant exercise, also set `CAX_LIVE_LOGINGOV_TIMED=1` and let the test create its own retirement request. The owning reviewer approves a short UTC schedule. The test checks access before, during and after the grant window.
 
 For the [live agency assurance exercise](evidence/enrichment/E11.1-logingov-policy-outcomes.md), use an isolated signed profile with a basic Retirement launch rule, a Health launch rule requiring recent authentication, and a FAFSA launch rule requiring stronger assurance. Set `CAX_LIVE_AUTH_ONLY_POLICY_KEYS` to that profile’s private keys directory so each simulated agency’s reviewer can approve its own test request. Keep the registered Login.gov auth-only profile and use the timed grant option to verify the basic access case in the same session.
+
+### Subscription and agency boundary exercise
+
+Prepare a fresh, owned local signed Login.gov profile with lifecycle delivery
+enabled and no existing PostgreSQL state. Start it on the registered callback
+using `python3 scripts/logingov-boundary-run.py --mode real --root "$TEST_ROOT" --base 18080 --pgport "$TEST_PG_PORT"`.
+The participant signs in and completes MFA in the headed browser. The runner
+holds delivery briefly to inspect outbox shapes, and only pauses the retirement
+agency child that it started. It resumes that child on test failure or timeout.
+Use `--expiry` to sign in again with the same sandbox account and observe the
+15 minute idle boundary. Raw browser and database values stay in private test
+state or process memory. The tool also supports an explicitly separate fixture
+profile for the unattended rehearsal.

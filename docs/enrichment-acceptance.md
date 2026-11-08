@@ -163,7 +163,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E12.1.AC06** — Concurrent 10000-record admission rollback and expiry/dead-letter bound tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
 - [x] **E12.1.AC07** — Agency-only persisted subscriptions/outbox and bounded transient CAX routing privacy scan. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
 - [x] **E12.1.AC08** — Subscribe/unsubscribe/ordering/idempotency/expiry contract tests. Evidence: [E12.1](evidence/enrichment/E12.1.md); local synthetic/API/PostgreSQL/mTLS proof. Subsequent delivery/cache processing is documented in [E12.2](evidence/enrichment/E12.2.md).
-- [ ] **E12.1.LG01** — Real citizen distinct scoped subscriptions with no submitted provider subject. Evidence: pending.
+- [x] **E12.1.LG01** — The live citizen created distinct subscriptions in two agencies after explicit consent. [Evidence](evidence/enrichment/E12.1-logingov-subscription-scope.md).
 - [ ] **E12.1.LG02** — Real logout/expiry/withdrawal subscription retirement and noncredential handle check. Evidence: pending.
 - [ ] **E12.1.LG03** — Real-mode event/outbox/report identity/token/key/join-key canary scan. Evidence: pending.
 
