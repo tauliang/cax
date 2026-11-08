@@ -8,7 +8,7 @@ Scope: E9–E13 / roadmap [#39](https://github.com/tauliang/cax/issues/39), 15 s
 | --- | --- | --- | --- |
 | [E9.1](stories/E9.1.md) | T01 | Verified: role/API/migration/UI/native/Compose; [evidence](evidence/enrichment/E9.1.md) | Owning reviewer queue verified with the signed-in sandbox account; other Login.gov criteria remain open. |
 | [E9.2](stories/E9.2.md) | T04 | Verified: versioned transactions, agency information flow and native synthetic journeys; [evidence](evidence/enrichment/E9.2.md) | Approval/launch, denial and information/cancellation verified with one real account; second-account isolation remains open. |
-| [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Real sandbox suspension, resumption, revocation and repeat-login continuity verified. Scheduled expiry remains open. |
+| [E9.3](stories/E9.3.md) | T06 | Verified: finite UTC grants, versioned access reviews, migration/races and native stale-access denial; [evidence](evidence/enrichment/E9.3.md) | Live activation, protected access, suspension, resumption, expiry, revocation and repeat-login continuity verified. The separate clock criterion remains open. |
 | [E10.1](stories/E10.1.md) | T02 | Verified: signed v4/five bundles, anonymous/native/legacy Compose preservation; [evidence](evidence/enrichment/E10.1.md) | Real signed-out discovery and public privacy verified; authenticated assurance pending |
 | [E10.2](stories/E10.2.md) | T05 | Automated criteria verified; [evidence](evidence/enrichment/E10.2.md) | Five-bundle real consent verified with agency counts; account-switch isolation remains open. |
 | [E10.3](stories/E10.3.md) | T07 | Automated scope verified | Independent human screen-reader and real-provider gates remain open |
@@ -64,7 +64,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E9.3.AC06** — Sanitized deadline schema; next-boundary cache-validity cases. Evidence: [E9.3](evidence/enrichment/E9.3.md).
 - [x] **E9.3.AC07** — Independent security/business-clock property tests. Evidence: [E9.3](evidence/enrichment/E9.3.md).
 - [x] **E9.3.AC08** — Populated database migration/restart and timer-independent due evaluation. Evidence: [E9.3](evidence/enrichment/E9.3.md).
-- [ ] **E9.3.LG01** — Human real-provider scheduled/active/suspend/resume/expiry/revoke demo. Evidence: Suspension, resumption and revocation exercised; scheduled activation and expiry remain open. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
+- [x] **E9.3.LG01** — Live scheduled activation, protected access, expiry, suspension, resumption and revocation verified. [Evidence](evidence/enrichment/E9.3-logingov-scheduled-grant.md).
 - [ ] **E9.3.LG02** — Real-profile wall-clock grant scenario and unchanged identity/session time. Evidence: pending.
 - [x] **E9.3.LG03** — Real repeat-login continuity and no terminal revival without approval. Same-account sandbox sign-in preserved the original approved request and revoked grant. The citizen had no Launch action and the prior resource denied access. [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
 

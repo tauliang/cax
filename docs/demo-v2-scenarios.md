@@ -129,3 +129,5 @@ web/node_modules/.bin/playwright test --config web/playwright.logingov-sandbox.c
 
 The unattended Login.gov-profile fixture runs the same complete route matrix.
 Only the headed run with a real participant can close E9.1.LG02.
+
+For the scheduled grant exercise, also set `CAX_LIVE_LOGINGOV_TIMED=1` and let the test create its own retirement request. The owning reviewer approves a short UTC schedule. The test checks access before, during and after the grant window.

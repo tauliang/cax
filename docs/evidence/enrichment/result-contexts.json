@@ -1869,5 +1869,16 @@
     "evidence": [
       "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
     ]
+  },
+  {
+    "result_id": "E9.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The owning reviewer scheduled a short grant. The launch action was unavailable and the resource denied before start. The active window allowed protected access. After expiry both the launch API and the open resource returned 403. Prior live evidence covers suspension, resumption and revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md"
+    ]
   }
 ]

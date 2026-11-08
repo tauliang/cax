@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 // These are the privileged reviewer operations. POST /session is credential
@@ -86,7 +87,16 @@ export async function reviewerControl(request: APIRequestContext, reviewer: stri
       const g = ((await grants.json()).items ?? []).find((grant: { account_id: string }) => grant.account_id === accountID);
       return { state: d.state, version: d.version, grant: g?.state ?? 'none', grantVersion: g?.version ?? null };
     };
-    return { accountID, snapshot };
+    const approve = async (schedule?: { starts_at: string; expires_at: string }) => {
+      const current = await snapshot();
+      if (current.state !== 'pending') throw new Error('The approval requires a pending synthetic request.');
+      const response = await request.post(reviewer + '/api/reviewer/v2/requests/' + encodeURIComponent(requestID) + '/decision', {
+        headers: { Origin: reviewer, 'X-CSRF-Token': csrf },
+        data: { decision: 'approve', expected_version: current.version, idempotency_key: randomUUID(), schedule },
+      });
+      return response.status();
+    };
+    return { accountID, snapshot, approve };
   } catch {
     throw new Error('Prepare a synthetic request visible to the separate owning reviewer before running the citizen matrix.');
   }

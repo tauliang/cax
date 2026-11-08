@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { components } from '../src/api/generated';
+import { expectRealScheduledGrant } from './logingov-live-timed';
 import { expectEveryReviewerRouteDeniesCitizen, reviewerControl } from './reviewer-denials';
 
 const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:18080';
@@ -149,11 +150,22 @@ test('human-assisted citizen sign-in grants no reviewer privileges', async ({ pa
   await expectEveryReviewerRouteDeniesCitizen(page, portal, reviewerOrigin, requestID, control.accountID);
   expect(await control.snapshot()).toEqual(before);
   console.log('CAX_REVIEWER_DENIAL: nine protected operations rejected');
+  if (process.env.CAX_LIVE_LOGINGOV_TIMED === '1') {
+    await expectRealScheduledGrant(page, portal, control.approve);
+    console.log('CAX_TIMED_GRANT: pre-start denial, active resource and expiry denial verified');
+  }
 });
 
-async function openRetirementRequest(page: Page) {
+async function connectRetirement(page: Page) {
+  const connected = page.getByRole('button', { name: 'Disconnect Retirement Services Demo', exact: true });
+  if (await connected.isVisible()) return;
   await page.getByRole('checkbox', { name: 'Select Retirement Services Demo', exact: true }).check();
   await page.getByRole('button', { name: 'Allow selected status checks' }).click();
+  await expect(connected).toBeVisible();
+}
+
+async function openRetirementRequest(page: Page) {
+  await connectRetirement(page);
   await page.getByRole('button', { name: 'Request access to Retirement Services Demo' }).click();
   const response = page.waitForResponse(result => {
     const url = new URL(result.url());

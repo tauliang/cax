@@ -757,21 +757,19 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E9.3.LG01**",
-      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+      "web/e2e/logingov-sandbox.spec.ts::human-assisted citizen sign-in grants no reviewer privileges",
+      "web/e2e/logingov-live-timed.ts::expectRealScheduledGrant"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E9.3.LG01**",
+    "evidence": "docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md",
     "date": "2026-11-07",
-    "environment": "Owned native macOS v5 stack; browser, agency reviewer API and aggregate local database checks",
-    "provider": "Registered actual Login.gov sandbox with human sign-in and synthetic agencies",
-    "scope": "PARTIAL: Suspension, resumption and revocation exercised; scheduled activation and expiry remain open.",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "scope": "The owning reviewer scheduled a short grant. The launch action was unavailable and the resource denied before start. The active window allowed protected access. After expiry both the launch API and the open resource returned 403. Prior live evidence covers suspension, resumption and revocation.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E9.3.md",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
-      "E9.3-local",
-      "not-run",
-      "E13.2-pr60-real-signed-in"
+      "E9.3.LG01-nov7-live"
     ]
   },
   {
