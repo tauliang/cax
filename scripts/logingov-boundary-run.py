@@ -16,6 +16,7 @@ native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
 
 CASES = {'boundaries': 'citizen subscription and agency boundaries',
+         'late-event': 'old agency event leaves the new session intact',
          **{f'history-{outcome}': f'private dashboard history after {outcome}'
             for outcome in ('cancel', 'error', 'idle')}}
 
@@ -38,6 +39,10 @@ def run_browser(stack, args):
     if controls.exists() or result.exists() or (root / 'boundary-playwright.log').exists():
         raise RuntimeError('Choose fresh owned test state.')
     env = {key: os.environ[key] for key in ('PATH', 'HOME', 'TMPDIR', 'PLAYWRIGHT_CHANNEL') if key in os.environ}
+    if args.case == 'late-event':
+        subprocess.run(['go', 'build', '-o', str(root / 'send-lifecycle-probe'),
+                        './tests/failure/testdata/send-lifecycle-probe.go'],
+                       env={**env, 'GOCACHE': '/tmp/cax-go-cache'}, check=True, timeout=120)
     env.update(CAX_FULLSTACK_URL=f'http://cax.localhost:{args.base}', CAX_LIVE_BOUNDARY_ROOT=str(root),
                CAX_LIVE_BOUNDARY_MODE=args.mode, CAX_LIVE_BOUNDARY_EXPIRY='1' if args.expiry else '0')
     env.update({f'CAX_AGENCY_{agency}_DSN': stack.env[f'CAX_AGENCY_{agency}_DSN'] for agency in 'AB'})

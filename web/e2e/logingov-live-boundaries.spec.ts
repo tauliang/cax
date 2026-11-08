@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { liveSubscriptions, readAgency, readSubscriptions, type Subscription } from './logingov-boundary-data';
+import { deliveryAcknowledgements, liveSubscriptions, readAgency, readSubscriptions, replayRetiredEvent, type Subscription } from './logingov-boundary-data';
 
 import { reviewerControl } from './reviewer-denials';
 
@@ -193,6 +193,82 @@ for (const outcome of ['cancel', 'error', 'idle'] as const) {
     console.log('CAX_HISTORY_VERIFIED');
   });
 }
+
+test('old agency event leaves the new session intact', async ({ page, request, browser }) => {
+  test.setTimeout(950_000);
+  const acknowledgements = () => deliveryAcknowledgements(root!, portal);
+  const decisions = () => readAgency<number>('A', 'SELECT count(*) FROM decisions');
+  const status = async (uncached = false) => {
+    const response = await page.request.get(portal + '/api/my-services', {
+      headers: uncached ? { 'Cache-Control': 'no-cache' } : undefined,
+    });
+    expect(response.status()).toBe(200);
+    const state = (await response.json()).statuses.find((row: { service_id: string }) => row.service_id === 'retirement');
+    if (!state) throw new Error('The connected retirement service was missing.');
+    return state as { state: string; valid_until: string; request_ref?: string; decision_ref: string };
+  };
+
+  await signIn(page);
+  await consent(page, ['A']);
+  const [old] = liveSubscriptions(await readSubscriptions('A'));
+  if (!old) throw new Error('The first agency subscription was missing.');
+  const baseline = await acknowledgements();
+  await agencyControl('A', 'hold');
+  let held = true;
+  try {
+    const owned = await createRequest(page, 'A', []);
+    const queued = await readEvents('A');
+    expect(queued.length).toBe(1);
+    const [event] = queued;
+    expect(event.subscription_handle === old.handle && event.consent_generation === old.generation).toBe(true);
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+    expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
+    expect((await readSubscriptions('A')).some(row => row.handle === old.handle && row.retired)).toBe(true);
+    expect((await readEvents('A')).length).toBe(0);
+
+    await signIn(page);
+    await expectEmptyDashboard(page);
+    await consent(page, ['A']);
+    const [current] = liveSubscriptions(await readSubscriptions('A'));
+    if (!current) throw new Error('The replacement agency subscription was missing.');
+    expect(current.account_id === old.account_id && current.handle !== old.handle && current.session_id !== old.session_id && current.consent_id !== old.consent_id).toBe(true);
+    const warm = await status(true);
+    expect(warm.state === 'pending' && warm.request_ref === owned).toBe(true);
+    const countBefore = await decisions();
+    expect(await acknowledgements()).toBe(baseline);
+    await agencyControl('A', 'restore');
+    held = false;
+    // Retirement purges unsent events. Replay the retained payload with the
+    // owning agency's keys to exercise a delivery that was already in flight.
+    await replayRetiredEvent(root!, event);
+    expect(Date.now() < Date.parse(String(event.expires_at)) && Date.now() < Date.parse(warm.valid_until)).toBe(true);
+    expect(await acknowledgements()).toBe(baseline);
+    const after = await status();
+    expect(after.state === warm.state && after.decision_ref === warm.decision_ref && after.request_ref === owned).toBe(true);
+    expect(await decisions()).toBe(countBefore);
+    await expect(page.getByRole('button', { name: retirementConnection, exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: retirementRequest, exact: true })).toBeVisible();
+
+    const isolated = await browser.newContext();
+    try {
+      await isolated.addCookies([{ name: 'cax_session', value: old.handle, url: portal, httpOnly: true }]);
+      expect((await isolated.request.get(portal + '/api/my-services')).status()).toBe(401);
+    } finally {
+      await isolated.close();
+    }
+
+    const reviewerOrigin = `http://review-agency-a.localhost:${Number(new URL(portal).port) + 20}`;
+    const reviewer = await reviewerControl(request, reviewerOrigin, join(root!, 'keys/agency-a/reviewer.json'), owned);
+    expect(await reviewer.approve()).toBe(200);
+    await expect.poll(acknowledgements).toBeGreaterThan(baseline);
+    expect((await status()).state).toBe('active');
+    expect(await decisions()).toBeGreaterThan(countBefore);
+    console.log('CAX_LATE_EVENT_VERIFIED');
+  } finally {
+    if (held) await agencyControl('A', 'restore');
+  }
+});
 
 async function agencyControl(agency: 'A' | 'B', action: 'hold' | 'restore') {
   try {

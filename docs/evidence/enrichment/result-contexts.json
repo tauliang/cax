@@ -2045,5 +2045,16 @@
     "evidence": [
       "docs/evidence/enrichment/E10.3-logingov-history-restoration.md"
     ]
+  },
+  {
+    "result_id": "E12.2.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX, Chromium, simulated agencies and their event transport",
+    "provider": "Login.gov-profile loopback fixture",
+    "source_revision": "ccbca23 plus this branch late delivery test harness",
+    "scope": "Fixture native browser verified queue retirement, signed mTLS late delivery returning 204 without invalidation, handle rejection, and a current delivery positive control.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.2-logingov-late-delivery.md"
+    ]
   }
 ]

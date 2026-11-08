@@ -183,7 +183,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E12.2.AC07** — Deadline/circuit-breaker/4-call/cache fallback regression cases. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
 - [x] **E12.2.AC08** — Metrics canaries, citizen idle-clock invariant and no polling call counts. Evidence: [E12.2](evidence/enrichment/E12.2.md); local synthetic/API/PostgreSQL/mTLS/race/browser scope, 2026-11-01.
 - [x] **E12.2.LG01** — Real reviewer approval/revocation then next-interaction current service status. Evidence: [signed-in sandbox run](evidence/enrichment/E13.2/pr60-real-signed-in.md).
-- [ ] **E12.2.LG02** — Real logout/different-account plus old queued-event isolation. Evidence: pending.
+- [ ] **E12.2.LG02** — Fixture logout purged the queue. Signed late delivery did not affect the new session. Registered and different-account checks remain open. [Evidence](evidence/enrichment/E12.2-logingov-late-delivery.md).
 - [x] **E12.2.LG03** — Document and demonstrate local revocation only, no upstream/global logout claim. Evidence: [local semantics and partition bounds](event-delivery.md); documentary-only criterion, no actual-provider claim.
 
 ### E12.3

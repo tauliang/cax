@@ -1,4 +1,5 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const execute = promisify(execFile);
@@ -38,4 +39,31 @@ export function readSubscriptions(agency: Agency) {
 
 export function liveSubscriptions(rows: Subscription[]) {
   return rows.filter(row => !row.retired && !row.expired);
+}
+
+export function replayRetiredEvent(root: string, event: Record<string, unknown>) {
+  return new Promise<void>((resolve, reject) => {
+    const fail = () => reject(new Error('The owned CAX listener did not acknowledge the retired event.'));
+    const child = spawn(join(root, 'send-lifecycle-probe'), [root], { stdio: ['pipe', 'ignore', 'ignore'], timeout: 5_000 });
+    child.on('error', fail);
+    child.stdin.on('error', fail);
+    child.on('close', code => { if (code === 0) resolve(); else fail(); });
+    child.stdin.end(JSON.stringify(event));
+  });
+}
+
+export async function deliveryAcknowledgements(root: string, portal: string) {
+  const host = 'agency-a.localhost';
+  const port = Number(new URL(portal).port) + 1362;
+  try {
+    const { stdout } = await execute('curl', ['--disable', '--silent', '--show-error', '--fail', '--noproxy', '*',
+      '--resolve', `${host}:${port}:127.0.0.1`, '--cacert', join(root, 'keys/public/ca.crt'),
+      '--cert', join(root, 'keys/cax/tls.crt'), '--key', join(root, 'keys/cax/tls.key'),
+      `https://${host}:${port}/internal/v1/delivery-metrics`], { env: { PATH: process.env.PATH }, timeout: 5_000 });
+    const count = JSON.parse(stdout).delivered;
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error();
+    return count as number;
+  } catch {
+    throw new Error('The owned agency acknowledgement counter could not be read.');
+  }
 }

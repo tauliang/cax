@@ -3088,19 +3088,20 @@
       "docs/logingov-sandbox.md"
     ],
     "test": [
-      "docs/enrichment-acceptance.md::**E12.2.LG02**"
+      "docs/enrichment-acceptance.md::**E12.2.LG02**",
+      "web/e2e/logingov-live-boundaries.spec.ts::old agency event leaves the new session intact"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E12.2.LG02**",
-    "date": "2026-11-01 (local prerequisite/review only; no actual execution date)",
-    "environment": "Local macOS ARM64, isolated native fixture, owned PostgreSQL and browser",
-    "provider": "Actual registered Login.gov sandbox: NOT RUN for this criterion; local prerequisite profile: synthetic-validated-v1 fixture",
-    "scope": "NOT RUN or PARTIAL: Real logout/different-account plus old queued-event isolation. Evidence: pending. [source status: Open actual Login.gov human MFA/different-account evidence; synthetic prerequisites verified]",
+    "evidence": "docs/evidence/enrichment/E12.2-logingov-late-delivery.md",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX, Chromium, simulated agencies and their event transport",
+    "provider": "Login.gov-profile loopback fixture",
+    "scope": "Fixture native browser verified queue retirement, signed mTLS late delivery returning 204 without invalidation, handle rejection, and a current delivery positive control.",
     "mvp_gates": [],
     "story_report": "docs/evidence/enrichment/E12.2.md::| LG02 |",
     "mvp_relation": "No direct applicable MVP gate mapped; new enrichment criterion only.",
     "result_refs": [
       "E12.2-local",
-      "not-run"
+      "E12.2.LG02-nov8-scoped"
     ]
   },
   {
