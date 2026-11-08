@@ -2100,5 +2100,16 @@
     "evidence": [
       "docs/demo-v2-accessibility.md"
     ]
+  },
+  {
+    "result_id": "E13.3.AC09-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Clean local Git clone with native CAX, Chromium and isolated PostgreSQL",
+    "provider": "Login.gov-profile and local synthetic fixtures",
+    "source_revision": "b4bc4fd",
+    "scope": "Implementer ran a clean clone with locked dependencies, a native full-stack fixture browser test and owned reset/recovery checks. Independent sign-off remains open.",
+    "evidence": [
+      "docs/demo-v2-scenarios.md"
+    ]
   }
 ]

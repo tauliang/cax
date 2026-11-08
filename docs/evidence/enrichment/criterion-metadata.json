@@ -4320,13 +4320,15 @@
     ],
     "test": [
       "docs/verification.md",
-      "docs/demo-v2-scenarios.md"
+      "docs/demo-v2-scenarios.md",
+      "web/e2e/fullstack.spec.ts::real local stack: isolated people, pending request rediscovery",
+      "docs/demo-v2-scenarios.md::Independent fixture handoff"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E13.3.AC09**",
-    "date": "2026-11-02",
-    "environment": "Local macOS ARM64; isolated native/Compose fixture and owned PostgreSQL",
-    "provider": "Local Login.gov-profile fixture and synthetic agency profiles; no shared-provider load",
-    "scope": "NOT RUN or PARTIAL: Fresh independent-engineer setup/full walkthrough and updated runbooks. Evidence: pending. [source status: Open; independent engineer fresh setup and walkthrough pending]",
+    "evidence": "docs/demo-v2-scenarios.md",
+    "date": "2026-11-08",
+    "environment": "Clean local Git clone with native CAX, Chromium and isolated PostgreSQL",
+    "provider": "Login.gov-profile and local synthetic fixtures",
+    "scope": "Implementer ran a clean clone with locked dependencies, a native full-stack fixture browser test and owned reset/recovery checks. Independent sign-off remains open.",
     "mvp_gates": [
       {
         "gate_id": "#37.AC04",
@@ -4342,7 +4344,7 @@
     "story_report": "docs/evidence/enrichment/E13.3.md",
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
-      "not-run"
+      "E13.3.AC09-nov8-scoped"
     ]
   },
   {
