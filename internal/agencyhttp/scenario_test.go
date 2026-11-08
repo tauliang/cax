@@ -87,6 +87,32 @@ func TestScenarioBusinessClockIsBoundedAndSecurityClockUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFixtureClockAdvanceAndResetDoNotChangeRegisteredProfileClock(t *testing.T) {
+	token := strings.Repeat("a", 32)
+	registered := deployment.Manifest{Mode: "local", CSPID: "logingov", Upstream: &deployment.Upstream{Issuer: logingov.SandboxIssuer}}
+	realClock, err := NewScenarioControl(registered, scenarioProject("logingov-real"), "agency-a", token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := deployment.Manifest{Mode: "local", CSPID: "synthetic", SyntheticProfile: "synthetic-validated-v1", SyntheticIssuer: "http://127.0.0.1:8089/synthetic"}
+	fixtureClock, err := NewScenarioControl(fixture, scenarioProject("fixture"), "agency-a", token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, seconds := range []int64{3600, 0} {
+		request := ScenarioInput{Version: "1.0.0", Name: "timed-grants@1", Action: "advance", Seconds: seconds}
+		if err := realClock.apply(nil, request); err == nil {
+			t.Fatal("registered profile accepted a synthetic clock change")
+		}
+		if err := fixtureClock.apply(nil, request); err != nil {
+			t.Fatal(err)
+		}
+		if fixtureClock.Snapshot()["business_offset_seconds"] != seconds || realClock.Snapshot()["business_offset_seconds"] != int64(0) {
+			t.Fatal("fixture clock adjustment changed the registered profile")
+		}
+	}
+}
 func TestScenarioHandlerRequiresOperatorMTLSAndTokenAndStrictBody(t *testing.T) {
 	m := deployment.Manifest{Mode: "local", CSPID: "synthetic", SyntheticProfile: "synthetic-validated-v1", SyntheticIssuer: "http://127.0.0.1:8089/synthetic"}
 	c, err := NewScenarioControl(m, scenarioProject("fixture"), "agency-a", strings.Repeat("a", 32))

@@ -2023,5 +2023,16 @@
     "evidence": [
       "docs/evidence/enrichment/E10.2-logingov-private-history.md"
     ]
+  },
+  {
+    "result_id": "E9.3.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local sandbox and Go scenario controller tests",
+    "provider": "Recorded registered sandbox with human MFA plus offline local fixture controls",
+    "source_revision": "ccbca23 and the clock regression in this branch",
+    "scope": "Story owner accepted the recorded live and fixture comparison. Local regression verified separate fixture advance/reset and rejected both mutations in the registered-profile controller.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
+    ]
   }
 ]
