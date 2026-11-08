@@ -60,3 +60,16 @@ Have a separate engineer start from a clean checkout and use only the
 the readiness and walkthrough outcomes, and what was tested during recovery
 and rollback. Fix the instructions and repeat the affected step. Independent
 screen-reader and engineer acceptance remain open until those records exist.
+
+### November 8 automated accessibility results
+
+Twelve desktop and mobile fixture browser cases passed, including four new
+Login.gov cancellation and callback recovery cases. The alert received focus,
+Tab reached the retry link, and Enter continued to the My Services heading.
+The tests found zero serious or critical axe violations on the scanned CAX
+screens. The native Login.gov fixture also passed the keyboard and axe checks
+for the citizen information response and reviewer decision flow. Five reviewer
+and multitab checks passed separately.
+
+The registered Login.gov sign-in page and the independent screen-reader
+assessment are separate from these automated observations.

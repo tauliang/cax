@@ -1505,13 +1505,15 @@
     "test": [
       "web/e2e/fixture.spec.ts::HTTP fixture: keyboard journey, private state, confirmations, and accessible views",
       "web/e2e/reviewer.spec.ts::citizen and reviewer have independent origins and sessions",
-      "docs/demo-v2-accessibility.md"
+      "docs/demo-v2-accessibility.md",
+      "web/e2e/fixture.spec.ts::HTTP fixture: Login.gov recovery and keyboard retry after",
+      "web/e2e/fullstack.spec.ts::synthetic lifecycle: information response, approval and rediscovery"
     ],
-    "evidence": "docs/enrichment-acceptance.md::**E10.3.AC05**",
-    "date": "2026-10-31",
-    "environment": "Local macOS, isolated fixtures, Go/API and browser as recorded in cited evidence",
-    "provider": "Synthetic Login.gov-profile fixture; no actual MFA",
-    "scope": "NOT RUN or PARTIAL: Axe serious-critical gate plus independent human screen-reader record. Evidence: partial; see [accessibility notes](demo-v2-accessibility.md). [source status: Partial automated evidence; complete criterion not reverified]",
+    "evidence": "docs/demo-v2-accessibility.md",
+    "date": "2026-11-08",
+    "environment": "Local desktop/mobile Chromium, native synthetic agencies and axe",
+    "provider": "HTTP and Login.gov-profile fixtures",
+    "scope": "Twelve browser fixture tests, including four Login.gov recovery and keyboard retry cases. Native reviewer and information response checks passed.",
     "mvp_gates": [
       {
         "gate_id": "#31.AC03",
@@ -1528,7 +1530,7 @@
     "mvp_relation": "See explicit relations; original gate status is unchanged.",
     "result_refs": [
       "E10.3-local",
-      "not-run"
+      "E10.3.AC05-nov8-scoped"
     ]
   },
   {

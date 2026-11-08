@@ -2078,5 +2078,16 @@
     "evidence": [
       "docs/evidence/enrichment/E7.2-logingov-local-privacy.md"
     ]
+  },
+  {
+    "result_id": "E10.3.AC05-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local desktop/mobile Chromium, native synthetic agencies and axe",
+    "provider": "HTTP and Login.gov-profile fixtures",
+    "source_revision": "ccbca23 plus this branch Login.gov recovery checks",
+    "scope": "Twelve browser fixture tests, including four Login.gov recovery and keyboard retry cases. Native reviewer and information response checks passed.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
   }
 ]

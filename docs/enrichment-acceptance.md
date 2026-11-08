@@ -108,7 +108,7 @@ The [source matrix](superpowers/plans/2026-10-31-demo-v2-requirements.csv) retai
 - [x] **E10.3.AC02** — Denial/assurance/unavailable source/freshness/next-action cases. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC03** — Mobile/list/card/zoom/text-resize primary-action and overflow checks. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC04** — Keyboard/focus/modal/error/async announcement/expiry tests. Evidence: verified for the synthetic scope, including successive decision and local expiry announcements; see [accessibility notes](demo-v2-accessibility.md).
-- [ ] **E10.3.AC05** — Axe serious-critical gate plus independent human screen-reader record. Evidence: partial; see [accessibility notes](demo-v2-accessibility.md).
+- [ ] **E10.3.AC05** — Desktop and mobile keyboard and axe passed, including Login.gov recovery. Independent screen-reader record remains open. [Evidence](demo-v2-accessibility.md).
 - [x] **E10.3.AC06** — Expiry/withdrawal/back-navigation/late-update privacy recovery tests. Evidence: verified for the synthetic scope, including idle data clearing without a request, tab refocus and a late response after session replacement; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC07** — Reviewer forms and agency response page accessibility interaction matrix. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
 - [x] **E10.3.AC08** — Plain-language simulation/eligibility content review across five bundles. Evidence: verified for the synthetic scope; see [accessibility notes](demo-v2-accessibility.md).
