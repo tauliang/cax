@@ -2008,7 +2008,7 @@
     "environment": "Owned native local sandbox and local Go gateway test",
     "provider": "Registered Login.gov auth-only with human MFA plus an offline gateway fixture",
     "source_revision": "ccbca23 and the scoped test in this branch",
-    "scope": "Scoped existing registered auth-only evidence plus gateway regression. A denied stronger action created no continuation or provider transaction.",
+    "scope": "Registered auth-only redirect, cancellation, human MFA return and a permitted basic launch were observed. The stronger action did not resume or launch. A gateway regression confirmed no continuation or provider transaction was created for the denied action.",
     "evidence": [
       "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
     ]
