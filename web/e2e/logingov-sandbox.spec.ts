@@ -9,7 +9,7 @@ const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:18080';
 const issuer = 'https://idp.int.identitysandbox.gov/';
 const callback = process.env.LOGIN_GOV_REDIRECT_URI ?? 'http://gateway.localhost:18081/auth/logingov/callback';
 const clientID = process.env.LOGIN_GOV_CLIENT_ID;
-const signInLabel = 'Sign in with Login.gov sandbox';
+const signInLabel = 'Sign in with Login.gov';
 
 test.skip(process.env.CAX_LIVE_LOGINGOV !== '1', 'Requires explicit opt-in and running real-sandbox CAX configuration.');
 test.beforeAll(() => {
@@ -180,7 +180,7 @@ test('human-assisted citizen sign-in grants no reviewer privileges', async ({ pa
     throw new Error('Use an owned local registered sandbox with an explicit CAX port.');
   const reviewerOrigin = reviewer.origin;
   await page.goto(portal + '/');
-  console.log('CAX_BROWSER_READY: Use Sign in with Login.gov sandbox and complete MFA in this Chrome window.');
+  console.log('CAX_BROWSER_READY: Use Sign in with Login.gov and complete MFA in this Chrome window.');
   try {
     await page.waitForURL(url => url.origin === new URL(portal).origin && url.pathname === '/my-services', { timeout: 480_000 });
     await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();

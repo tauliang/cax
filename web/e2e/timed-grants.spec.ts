@@ -55,7 +55,7 @@ test('wall-clock grants deny cached launches and already-open resources across s
   {...original,env:{...process.env,CAX_AGENCY_A_DSN:otherPort(dsn)}},{...original,env:{...process.env,CAX_CONFIG_SIGNER:join(dirname(keys),'other-signer')}},
   {...original,env:{...process.env,CAX_KEYS_DIR:keys+'/../keys'}},{...original,env:{...process.env,CAX_CONFIG_FILE:config+'.other'}}];
  for(const mismatch of mismatches)await expect(fixtureDeliveryObserver(mismatch)).rejects.toThrow();
- await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov sandbox'}).click();await page.getByRole('button',{name:'Sign in as Person A'}).click();await page.getByRole('checkbox',{name:'Select Retirement Services Demo'}).check();await page.getByRole('button',{name:'Allow selected status checks'}).click();
+ await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov'}).click();await page.getByRole('button',{name:'Sign in as Person A'}).click();await page.getByRole('checkbox',{name:'Select Retirement Services Demo'}).check();await page.getByRole('button',{name:'Allow selected status checks'}).click();
  async function request(p:Page){
   const retry=p.getByRole('button',{name:'Retry same request for Retirement Services Demo'});
   if(await retry.isVisible()){const recovered=p.waitForResponse(r=>r.url().endsWith('/api/services/retirement/requests')&&r.request().method()==='POST');await retry.click();expect((await(await recovered).json()).state).toBe('approved');}

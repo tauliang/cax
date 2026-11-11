@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto';
 import {test,expect} from '@playwright/test';
 import {expectEveryReviewerRouteDeniesCitizen, reviewerControl} from './reviewer-denials';
 const portal=process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:8080';
-const signInLabel=process.env.CAX_TEST_PROVIDER === 'logingov' ? 'Sign in with Login.gov sandbox' : 'Sign in with ID.me sandbox';
+const signInLabel=process.env.CAX_TEST_PROVIDER === 'logingov' ? 'Sign in with Login.gov' : 'Sign in with ID.me sandbox';
 const reviewer=process.env.CAX_REVIEWER_URL ?? 'http://review-agency-a.localhost:8100';
 test.use({trace:'off', screenshot:'off', video:'off'});
 test.skip(process.env.CAX_FULLSTACK !== '1','Requires isolated local stack');

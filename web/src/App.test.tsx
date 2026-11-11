@@ -205,7 +205,7 @@ describe('recovery and lifecycle boundaries', () => {
       if (c.url === '/api/session') return response({ code: 'down', message: 'Unavailable' }, 503);
       if (c.url === '/api/catalog') return ++catalogs === 1 ? response({ code: 'down', message: 'Unavailable' }, 503) : response({ services: [], bundles: [] });
     } });
-    expect(screen.getByRole('link', { name: 'Sign in with ID.me sandbox' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login');
     await user.click(screen.getByRole('button', { name: 'Try catalog again' }));
     expect(await screen.findByText('No demo services are available right now.')).toBeVisible();
   });
@@ -434,7 +434,7 @@ it.each([
     expect(recovery).toHaveFocus();
     expect(window.location.search).toBe('');
     expect(screen.queryByText('provider-private-value')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
   } finally {
     window.history.replaceState(null, '', '/');
   }
@@ -474,7 +474,7 @@ it('shows what Login.gov basic sign-in can satisfy for each advertised service a
 
 it('uses the configured Login.gov sign-in label and keeps identity out of browser requests', async () => {
   const { calls } = await start({ authenticated: false, services: { ...catalog, authentication_provider: 'logingov' } as Schema['Catalog'] });
-  expect(await screen.findByRole('link', { name: 'Sign in with Login.gov sandbox' })).toHaveAttribute('href', '/auth/login');
+  expect(await screen.findByRole('link', { name: 'Sign in with Login.gov' })).toHaveAttribute('href', '/auth/login');
   expect(screen.queryByRole('link', { name: 'Sign in with ID.me sandbox' })).not.toBeInTheDocument();
   expect(calls.map(call => call.url).sort()).toEqual(['/api/catalog', '/api/session']);
 });
@@ -759,7 +759,8 @@ it.each([
 ] as const)('renders %s / %s with source, freshness and agency support', async (state,effect,reason,label) => {
  const value={...status('retirement',state,effect,[]),reason_code:reason};
  const {user}=await start({statuses:[value]});await connect(user);
- const article=screen.getByRole('heading',{name:'Retirement Services Demo',level:4}).closest('article')!;
+ const dashboard = screen.getByRole('region', { name: 'My Services' });
+ const article = within(dashboard).getByRole('heading', { name: 'Retirement Services Demo', level: 4 }).closest('article')!;
  expect(within(article).getByText(label)).toBeVisible();
  expect(within(article).getByText('Retirement Agency Demo · Simulated service')).toBeVisible();
  expect(within(article).getByText(/Last checked:/)).toBeVisible();
@@ -795,7 +796,7 @@ it('clears a populated Login.gov dashboard before a persisted history restore', 
   expect(screen.queryByText('Request pending')).not.toBeInTheDocument();
   authenticated = false;
   fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
-  expect(await screen.findByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
   expect(screen.queryByRole('button', cancel)).not.toBeInTheDocument();
   expect(screen.getByRole('checkbox', { name: 'Select Retirement Services Demo' })).not.toBeChecked();
   expect(calls.filter(call => call.method === 'POST' && call.url.endsWith('/requests'))).toHaveLength(1);

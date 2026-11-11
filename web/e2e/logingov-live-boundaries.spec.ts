@@ -30,7 +30,7 @@ const services = { A: ['retirement', 'Retirement Services Demo'], B: ['health', 
 async function signIn(page: Page) {
   await page.goto(portal + '/');
   if (mode === 'fixture') {
-    await page.getByRole('link', { name: 'Sign in with Login.gov sandbox' }).click();
+    await page.getByRole('link', { name: 'Sign in with Login.gov' }).click();
     await page.getByRole('button', { name: 'Sign in as Person A' }).click();
   } else {
     console.log('CAX_BOUNDARY_BROWSER_READY');
@@ -112,7 +112,7 @@ async function expectEmptyDashboard(page: Page) {
 }
 
 async function expectSignedOutHistory(page: Page) {
-  await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
   await expectEmptyDashboard(page);
   expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
   return page.evaluate(() => document.documentElement.dataset.historyRestored === 'true');
@@ -226,7 +226,7 @@ test('old agency event leaves the new session intact', async ({ page, request, b
     const [event] = queued;
     expect(event.subscription_handle === old.handle && event.consent_generation === old.generation).toBe(true);
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
     expect((await page.request.get(portal + '/api/my-services')).status()).toBe(401);
     expect((await readSubscriptions('A')).some(row => row.handle === old.handle && row.retired)).toBe(true);
     expect((await readEvents('A')).length).toBe(0);

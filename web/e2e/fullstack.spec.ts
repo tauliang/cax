@@ -9,7 +9,7 @@ import type { components } from '../src/api/generated';
 
 type Schema = components['schemas'];
 const loginGov = process.env.CAX_TEST_PROVIDER === 'logingov';
-const signInLabel = loginGov ? 'Sign in with Login.gov sandbox' : 'Sign in with ID.me sandbox';
+const signInLabel = loginGov ? 'Sign in with Login.gov' : 'Sign in with ID.me sandbox';
 const fixtureHeading = loginGov ? 'Local Login.gov fixture — not real Login.gov' : 'Local OIDC fixture — not real ID.me';
 const portal = process.env.CAX_FULLSTACK_URL ?? 'http://cax.localhost:8080';
 const retirementAgency = process.env.CAX_AGENCY_A_PUBLIC_URL ?? 'http://agency-a.localhost:8082';

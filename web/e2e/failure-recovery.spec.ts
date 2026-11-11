@@ -96,7 +96,7 @@ test('lost event plus active cache denies every protected grant state; owned res
 
 test('Login.gov-profile fixture is explicitly separate from actual human provider evidence',async({page,context})=>{
  test.skip(process.env.CAX_FAILURE_PROFILE!=='logingov-fixture','Only the owned Login.gov-profile fixture');
- await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov sandbox'}).click();
+ await page.goto(portal);await page.getByRole('link',{name:'Sign in with Login.gov'}).click();
  await page.getByRole('button',{name:'Sign in as Person A'}).click();await expect(page).toHaveURL(portal+'/my-services');
  for(const name of ['Retirement Services Demo','Health Coverage Demo'])await page.getByRole('checkbox',{name:'Select '+name}).check();
  const consent=page.waitForResponse(r=>r.url().endsWith('/api/consents')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow selected status checks'}).click();
@@ -122,11 +122,11 @@ test('Login.gov-profile fixture is explicitly separate from actual human provide
  expect(Object.keys(privateMarkers).some(key => key.startsWith('agency_A_subject_'))).toBe(true);
  expect(findCanaryNames([markers.subject], markers)).toEqual(['subject']);
  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
- await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+ await expect(page.getByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
  await page.goto(portal+'/#explore');
  await page.goBack();
  await expect(page).toHaveURL(portal+'/my-services');
- await expect(page.getByRole('link', { name: 'Sign in with Login.gov sandbox' })).toBeVisible();
+ await expect(page.getByRole('link', { name: 'Sign in with Login.gov' })).toBeVisible();
  await expect(page.getByRole('button', { name: 'Disconnect Retirement Services Demo', exact: true })).toHaveCount(0);
  const anonymous = await page.request.get(portal+'/api/my-services');
  expect(anonymous.status()).toBe(401);

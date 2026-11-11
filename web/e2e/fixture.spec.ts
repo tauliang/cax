@@ -48,6 +48,24 @@ async function axe(page: Page) {
   expect(results.violations.filter(violation => violation.impact === 'critical' || violation.impact === 'serious')).toEqual([]);
 }
 
+test('discovery keeps Login.gov and demo bundles usable at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  const app = await fixture(page, true, 'logingov');
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'Sign in with Login.gov', exact: true })).toBeInViewport();
+  await expect(header.getByRole('link', { name: 'My Services' })).toBeInViewport();
+  await activate(header.getByRole('link', { name: 'Explore services' }));
+  const explore = page.getByRole('region', { name: 'Explore services', exact: true });
+  const student = explore.getByRole('article', { name: 'College Student Demo' });
+  const fafsa = explore.getByRole('article', { name: 'FAFSA Application Demo' });
+  await expect(student.getByRole('heading')).toBeVisible();
+  expect((await student.boundingBox())!.y).toBeLessThan((await fafsa.boundingBox())!.y);
+  await expect(fafsa.getByText('Service ID: fafsa', { exact: true })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect([...new Set(app.calls.map(call => call.path))].sort()).toEqual(['/api/catalog', '/api/session']);
+});
+
 test('HTTP fixture: keyboard journey, private state, confirmations, and accessible views', async ({ page }) => {
   const app = await fixture(page);
   await page.goto('/');

@@ -23,8 +23,8 @@ CAX_PG_PORT=55433 \
 bash scripts/dev.sh
 ```
 
-Open http://cax.localhost:18080. The sign-in button names Login.gov sandbox;
-the next page explicitly says **Local Login.gov fixture — not real Login.gov**.
+Open http://cax.localhost:18080 and select **Sign in with Login.gov**.
+The next page explicitly says **Local Login.gov fixture — not real Login.gov**.
 Choose Person A or Person B. No Login.gov or ID.me call occurs in this mode.
 
 The mock exposes real local HTTP discovery/JWKS/authorization/token endpoints.
