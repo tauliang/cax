@@ -11,7 +11,7 @@ independent keys and data, not independently implemented business engines. The e
 logical identities remain retirement/agency-a, health/agency-b, FAFSA/agency-c and
 IRS/agency-d; TLS roles, signed issuer/audience and database ownership match them.
 
-From a clean checkout with Go 1.26.10, Python 3.13 and PostgreSQL tools on PATH:
+From a clean checkout with Go 1.26.11 or newer, Python 3.13 and PostgreSQL tools on PATH:
 
 ```sh
 python3 scripts/conformance.py --report /tmp/cax-adapter-report.json

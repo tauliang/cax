@@ -51,7 +51,7 @@ lists the remaining sandbox and independent review gates. ID.me live work remain
 
 ## Start the local demo
 
-Install Go 1.26.10+, Node 24+, Python 3, curl, and Docker with Compose. From a fresh
+Install Go 1.26.11+, Node 24+, Python 3, curl, and Docker with Compose. From a fresh
 checkout:
 
 ```sh

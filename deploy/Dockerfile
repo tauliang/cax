@@ -13,7 +13,7 @@ COPY agency-web/ ./
 COPY web/src/foundation.css /build/web/src/foundation.css
 RUN npm run build
 
-FROM golang:1.26.10-bookworm@sha256:23ce71337b726608afb1bc00986e630a05034a87a87ea1fc2cd1ae5cf33387eb AS go
+FROM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS go
 WORKDIR /build
 COPY go.mod go.sum ./
 RUN go mod download
