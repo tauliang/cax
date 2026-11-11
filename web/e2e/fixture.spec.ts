@@ -66,6 +66,27 @@ test('discovery keeps Login.gov and demo bundles usable at 320px', async ({ page
   expect([...new Set(app.calls.map(call => call.path))].sort()).toEqual(['/api/catalog', '/api/session']);
 });
 
+test('selected bundle leads to permission review before any status check', async ({ page }) => {
+  const app = await fixture(page, true, 'logingov');
+  await page.goto('/');
+  await activate(page.getByRole('link', { name: 'Sign in with Login.gov' }));
+  const bundle = page.getByRole('article', { name: 'College Student Demo' });
+  await bundle.getByRole('checkbox', { name: 'Recommend FAFSA Application Demo' }).check();
+  await activate(bundle.getByRole('button', { name: 'Use selected recommendations' }));
+  await activate(bundle.getByRole('link', { name: 'Review status permission' }));
+  const review = page.getByRole('region', { name: 'Review status permission' });
+  await expect(review.getByRole('heading', { name: 'Review status permission' })).toBeFocused();
+  await expect(review.getByRole('heading', { name: 'FAFSA Application Demo' })).toBeVisible();
+  await expect(review.getByText('FAFSA Application Demo Agency', { exact: true })).toBeVisible();
+  await expect(review.getByText(/15 minutes without checking or updating a service/)).toBeVisible();
+  await expect(review.getByRole('heading', { name: 'IRS Tax Records Demo' })).toHaveCount(0);
+  expect(app.calls.filter(call => call.path === '/api/consents' || call.path === '/api/my-services')).toHaveLength(0);
+  await activate(review.getByRole('button', { name: 'Allow selected status checks' }));
+  await expect(page.getByRole('button', { name: 'Disconnect FAFSA Application Demo' })).toBeVisible();
+  expect(app.calls.filter(call => call.path === '/api/consents').map(call => call.body))
+    .toEqual([{ service_ids: ['fafsa'], purpose: 'status' }]);
+});
+
 test('HTTP fixture: keyboard journey, private state, confirmations, and accessible views', async ({ page }) => {
   const app = await fixture(page);
   await page.goto('/');

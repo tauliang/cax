@@ -418,9 +418,9 @@ test('all five bundle reviews edit before consent and isolate overlapping connec
   for(const id of bundle.service_ids)await review.getByRole('checkbox',{name:'Recommend '+names[id as Service]}).check();
   for(const id of bundle.service_ids.slice(1))await review.getByRole('checkbox',{name:'Recommend '+names[id as Service]}).uncheck();
   await expect(review.getByText('Selected: 1 of '+bundle.service_ids.length)).toBeVisible();
-  await expect(review.getByText(/Requested operation: status check/)).toHaveCount(bundle.service_ids.length);
-  await expect(review.getByText(/Duration: this session only/)).toHaveCount(bundle.service_ids.length);
-  await expect(review.getByText(/Data boundary: agency-owned/)).toHaveCount(bundle.service_ids.length);
+  await expect(review.getByText('What CAX receives')).toHaveCount(bundle.service_ids.length);
+  await expect(review.getByText(/This session only/)).toHaveCount(bundle.service_ids.length);
+  await expect(review.getByText(/Agency-owned accounts and decisions/)).toHaveCount(bundle.service_ids.length);
   const before=privateCalls; await activate(review.getByRole('button',{name:'Use selected recommendations'}));expect(privateCalls).toBe(before);
   const consent=page.waitForResponse(r=>matches(r,'/api/consents','POST'));const dashboard=page.waitForResponse(r=>matches(r,'/api/my-services'));
   await activate(page.getByRole('button',{name:'Allow selected status checks'}));

@@ -286,7 +286,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       await saveSelections(generation,next,[...manualSelections.current]);
       if(generation!==epoch.current)return;
       if(deactivate)setRecommendations(items=>({...items,[bundleID]:[]}));
-      setNotice(deactivate?'Bundle deactivated. Independent and shared connections remain usable. Agency records are not cancelled.':'Recommendations selected. Review the services and give explicit status consent below.');
+      setNotice(deactivate?'Bundle deactivated. Independent and shared connections remain usable. Agency records are not cancelled.':'Recommendations selected. Review status permission before connecting.');
     });
   }
   function withdraw(id: string) {
@@ -436,8 +436,15 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     });
   }
   function consentDetails(service: S['Service']) {
-    return <div className="consent-details"><p>Purpose: {service.purpose ?? service.description}</p><p>Requested operation: status check — current status, available actions, reason and check time.</p><p>Duration: this session only, until sign-out, 15 minutes idle or the session deadline{session ? ' (' + formatTime(session.expires_at) + ')' : ''}; disconnect at any time.</p><p>Data boundary: agency-owned accounts and decisions stay at {service.agency}. CAX keeps a temporary status summary. No identity attributes, evidence, request submission or protected launch are authorized by this permission.</p></div>;
+    return <dl className="consent-details">
+      <div><dt>Agency</dt><dd>{service.agency}</dd></div>
+      <div><dt>Purpose</dt><dd>{service.purpose ?? service.description}</dd></div>
+      <div><dt>What CAX receives</dt><dd>The current status, available actions, decision reason, and check time.</dd></div>
+      <div><dt>When it ends</dt><dd>This session only. Permission ends at sign-out, after 15 minutes without checking or updating a service, or by the session deadline{session ? ' (' + formatTime(session.expires_at) + ')' : ''}.</dd></div>
+      <div><dt>What stays with the agency</dt><dd>Agency-owned accounts and decisions. CAX keeps a temporary status summary.</dd></div>
+    </dl>;
   }
+
   function serviceCard(status: S['ServiceStatus']) {
     const service = catalog!.services.find(item => item.id === status.service_id);
     if (!service) return null;
@@ -542,19 +549,26 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
                               aria-label={'Recommend ' + service.name} />
                             {service.name} — {service.description}
                           </label>
-                          {consentDetails(service)}
+                          <details className="bundle-permission">
+                            <summary>Permission details for {service.name}</summary>
+                            {consentDetails(service)}
+                          </details>
                         </div>
                       ))}
                     </fieldset>
                     {!(recommendations[bundle.id] ?? []).length && <p>No recommendations selected. Choose at least one service to use this bundle.</p>}
                     <div className="controls">
-                      <button type="button" disabled={!(recommendations[bundle.id] ?? []).length || busy.includes('consent') || busy.includes('selection')}
+                      <button type="button" disabled={!session || !(recommendations[bundle.id] ?? []).length || busy.includes('consent') || busy.includes('selection')}
                         onClick={() => applyBundle(bundle.id, recommendations[bundle.id] ?? [])}>Use selected recommendations</button>
                       {activeBundles[bundle.id] !== undefined && (
                         <button type="button" disabled={busy.includes('consent') || busy.includes('selection')}
                           onClick={() => applyBundle(bundle.id, [], true)}>Deactivate bundle</button>
                       )}
+                      {activeBundles[bundle.id]?.some(id => selected.includes(id)) && (
+                        <a href="#permission-review">Review status permission</a>
+                      )}
                     </div>
+                    {!session && <p className="quiet">Sign in to use this bundle.</p>}
                   </>}
                   <p className="quiet">Bundle selection does not grant access or authorize a status check. Applying edits withdraws any bundle connections you removed; replacements need separate consent.</p>
                 </article>
@@ -580,13 +594,49 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
                     <input type="checkbox" checked={selected.includes(service.id) || connected.includes(service.id)}
                       disabled={checkingSession || connected.includes(service.id) || withdrawals.includes(service.id) || busy.includes('consent') || busy.includes('selection')}
                       onChange={() => selectManual(service.id)} aria-label={'Select ' + service.name} />
-                    {connected.includes(service.id) ? 'Connected for this session' : 'Select for review'}
+                    {connected.includes(service.id) ? 'Connected for this session' : selected.includes(service.id) ? 'Selected for review' : 'Select for review'}
                   </label>}
+                  {!masked && selected.includes(service.id) && <a href="#permission-review">Review status permission</a>}
                 </article>
               ))}
             </div>
           </section>}
-          {!masked && <><div className="withdrawal-recovery">{withdrawals.map(id => <p key={id}>Disconnect has not been confirmed. <button type="button" disabled={busy.includes('withdraw/' + id)} onClick={() => withdraw(id)}>Retry disconnect for {catalog.services.find(service => service.id === id)!.name}</button></p>)}</div><div className="consent"><h3>Review status permission</h3><p>For each selected service, CAX will ask the responsible agency for its current service status, available actions, decision reason, and check time, only for this signed-in session and until your session or consent expires. You can disconnect at any time. No identity profile is stored in this browser.</p><p>Selected: {selected.length ? selected.map(id => catalog.services.find(service => service.id === id)!.name).join(', ') : 'None'}</p><p>Selected count: {selected.length}</p>{selected.map(id => { const service = catalog.services.find(item => item.id === id)!; return <section key={id} aria-label={"Status permission for " + service.name}><h4>{service.name}</h4>{consentDetails(service)}</section>; })}<p>This permission does not create an agency account, grant access, or confirm a request or launch.</p>{session ? <button className="primary" type="button" disabled={!selected.length || busy.includes('consent') || busy.includes('selection')} onClick={grant}>{busy.includes('consent') ? 'Connecting…' : 'Allow selected status checks'}</button> : <p>Sign in with {providerLabel} to give permission. Your selections will not be saved across sign-in.</p>}</div></>}
+          {!masked && <>
+            {withdrawals.map(id => (
+              <p className="withdrawal-recovery" key={id}>
+                Disconnect has not been confirmed.{' '}
+                <button type="button" disabled={busy.includes('withdraw/' + id)} onClick={() => withdraw(id)}>
+                  Retry disconnect for {catalog.services.find(service => service.id === id)!.name}
+                </button>
+              </p>
+            ))}
+            <section className="consent" aria-labelledby="permission-review">
+              <div className="section-heading">
+                <h3 id="permission-review" tabIndex={-1}>Review status permission</h3>
+                <p className="quiet">Selected count: {selected.length}</p>
+              </div>
+              {selected.length > 0 ? <>
+                <p>You’re allowing CAX to check the status of the services below only for this signed-in session. To end a permission early, disconnect the service in My Services.</p>
+                <div className="permission-items">
+                  {catalog.services.filter(service => selected.includes(service.id)).map(service => (
+                    <section key={service.id} aria-label={'Status permission for ' + service.name}>
+                      <h4>{service.name}</h4>
+                      {consentDetails(service)}
+                    </section>
+                  ))}
+                </div>
+                <p>Requesting access and opening a service each require a separate confirmation.</p>
+              </> : <p>Choose an individual service or use a bundle to review its permission here.</p>}
+              {session ? (
+                <button className="primary" type="button" disabled={!selected.length || busy.includes('consent') || busy.includes('selection')} onClick={grant}>
+                  {busy.includes('consent') ? 'Connecting…' : 'Allow selected status checks'}
+                </button>
+              ) : selected.length > 0 && <>
+                <p>Sign in to give permission. Choose your services again after sign-in.</p>
+                {!checkingSession && !logoutUnconfirmed && <a className="button primary" href="/auth/login">Sign in to review permission</a>}
+              </>}
+            </section>
+          </>}
         </>}
       </section>
       {!session && dashboard}

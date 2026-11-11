@@ -558,10 +558,11 @@ it('reviews each bundle with selected count and service-specific consent boundar
   const bundle=within(screen.getByRole('article',{name:'Retirement Planning Demo'}));
   await user.click(bundle.getByRole('checkbox',{name:'Recommend Retirement Services Demo'}));
   expect(bundle.getByText('Selected: 1 of 2')).toBeVisible();
-  expect(bundle.getByText('Purpose: Purpose for retirement')).toBeVisible();
-  expect(bundle.getAllByText(/Requested operation: status check/)).toHaveLength(2);
-  expect(bundle.getAllByText(/Duration: this session only/)).toHaveLength(2);
-  expect(bundle.getAllByText(/Data boundary: agency-owned/)).toHaveLength(2);
+  await user.click(bundle.getByText('Permission details for Retirement Services Demo'));
+  expect(bundle.getByText('Purpose for retirement')).toBeVisible();
+  expect(bundle.getAllByText('What CAX receives')).toHaveLength(2);
+  expect(bundle.getAllByText(/This session only/)).toHaveLength(2);
+  expect(bundle.getAllByText(/Agency-owned accounts and decisions/)).toHaveLength(2);
   expect(calls.filter(c=>c.method!=='GET')).toHaveLength(0);
 });
 

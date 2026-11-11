@@ -96,3 +96,18 @@ dialog .controls { justify-content: flex-end; margin-top: 24px; }
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
   dialog::backdrop { backdrop-filter: none; }
 }
+
+#permission-review { scroll-margin-block-start: 1rem; }
+.consent .section-heading { margin-bottom: .75rem; align-items: baseline; }
+.consent .section-heading > * { margin: 0; }
+.permission-items { display: grid; gap: .75rem; margin: 1rem 0; }
+.permission-items > section { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.permission-items h4 { margin-top: 0; }
+.consent-details { display: grid; gap: .65rem; margin: 0; font-size: .9375rem; overflow-wrap: anywhere; }
+.consent-details dt { font-weight: 650; }
+.consent-details dd { margin: 0; }
+.bundle-permission { margin: 0 0 .75rem 2rem; }
+.bundle-permission .consent-details { padding: .5rem 0; }
+@media (min-width: 45rem) {
+  .permission-items .consent-details { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+}
