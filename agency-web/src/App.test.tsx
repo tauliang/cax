@@ -36,7 +36,7 @@ test('restores a session, filters, pages and decides', async () => {
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('cursor=req-2'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
  fireEvent.change(screen.getByLabelText('Status'),{target:{value:'pending'}});
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('status=pending'),expect.objectContaining({headers:{'X-CSRF-Token':'token'}})));
- fireEvent.click(screen.getByRole('button',{name:'approve'}));
+ fireEvent.click(screen.getByRole('button',{name:'Approve'}));
  await waitFor(()=>expect(fetcher).toHaveBeenCalledWith('/api/reviewer/v2/requests/req-2/decision',expect.objectContaining({method:'POST'})));
 });
 
@@ -237,7 +237,7 @@ test.each([204, 409])('a decision returning %i refreshes the filter selected whi
  render(<App />);
  const filter = await screen.findByLabelText('Status');
  fireEvent.change(filter, {target: {value: 'pending'}});
- fireEvent.click(await screen.findByRole('button', {name: 'approve'}));
+ fireEvent.click(await screen.findByRole('button', {name: 'Approve'}));
  fireEvent.change(filter, {target: {value: 'denied'}});
  expect(await screen.findByText('denied-request')).toBeVisible();
 
@@ -266,7 +266,7 @@ test('reports a failed queue and a failed decision', async () => {
  })); render(<App />);
  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load requests.');
  fireEvent.change(screen.getByLabelText('Status'),{target:{value:'pending'}});
- fireEvent.click(await screen.findByRole('button',{name:'deny'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Deny'}));
  await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Decision failed.'));
 });
 
@@ -290,7 +290,7 @@ test('failed logout hides private data, blocks actions, ignores late results and
  expect(screen.queryByRole('heading',{name:'Requests'})).toBeNull();
  finishQueue(Response.json({items:[{id:'late-secret',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]}));
  await waitFor(()=>expect(screen.queryByText('late-secret')).toBeNull());
- expect(screen.queryByRole('button',{name:'approve'})).toBeNull();
+ expect(screen.queryByRole('button',{name:'Approve'})).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:'Retry sign out'}));
  expect(await screen.findByRole('button',{name:'Sign in'})).toBeTruthy();
  expect(fetcher.mock.calls.filter(([,init])=>init?.method==='DELETE')).toHaveLength(2);
@@ -315,7 +315,7 @@ test('a decision response arriving after logout cannot reload private data', asy
   if(init?.method==='DELETE')return new Response(null,{status:204});
   if(init?.method==='POST')return pending;
   queues++;return Response.json({items:[{id:'req-late',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
- }));render(<App />);fireEvent.click(await screen.findByRole('button',{name:'approve'}));fireEvent.click(screen.getByRole('button',{name:'Sign out'}));
+ }));render(<App />);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));fireEvent.click(screen.getByRole('button',{name:'Sign out'}));
  expect(await screen.findByRole('button',{name:'Sign in'})).toBeTruthy();finish(new Response(null,{status:204}));
  await waitFor(()=>expect(screen.queryByText('req-late')).toBeNull());expect(queues).toBe(1);
 });
@@ -474,7 +474,7 @@ test('each successive decision changes the live announcement',async()=>{
   if(init?.method==='POST')return new Response(null,{status:204});
   return Response.json({items:[{id:'request',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['request_information','approve']}]});
  }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Request information'}));const status=screen.getAllByRole('status')[0];await waitFor(()=>expect(status).toHaveTextContent('Decision recorded'));
- const changes:string[]=[];const observer=new MutationObserver(()=>changes.push(status.textContent||''));observer.observe(status,{childList:true,subtree:true,characterData:true});fireEvent.click(screen.getByRole('button',{name:'approve'}));await waitFor(()=>expect(changes).toContain('Decision recorded. The request queue has been refreshed.'));expect(changes).toContain('');observer.disconnect();
+ const changes:string[]=[];const observer=new MutationObserver(()=>changes.push(status.textContent||''));observer.observe(status,{childList:true,subtree:true,characterData:true});fireEvent.click(screen.getByRole('button',{name:'Approve'}));await waitFor(()=>expect(changes).toContain('Decision recorded. The request queue has been refreshed.'));expect(changes).toContain('');observer.disconnect();
 });
 
 test('an old grant 401 cannot expire a restored reviewer session',async()=>{
@@ -510,8 +510,11 @@ test('lost decision response requires explicit retry with identical payload', as
  stubReviewerFetch(vi.fn(async (url:RequestInfo|URL,init?:RequestInit)=>{
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1){committed++;throw new Error('response lost')}return Response.json({id:'req',state:'approved',version:2})}
+  if (String(url) === '/api/reviewer/v2/requests/req') return Response.json({id:'req',version:1,prompt_version:1,prompt:'confirm_synthetic_eligibility',response:'yes'});
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve','deny']}]});
- }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');expect(bodies).toHaveLength(1);expect(screen.getByRole('button',{name:'deny'})).toBeDisabled();
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');expect(bodies).toHaveLength(1);expect(screen.getByRole('button',{name:'Deny'})).toBeDisabled();
+ fireEvent.click(screen.getByRole('button',{name:'View information for req'}));
+ expect(await screen.findByText('Answer: Yes')).toBeVisible();
  fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);expect(committed).toBe(1);expect(await screen.findByText(/Decision recorded/)).toBeVisible();
 });
 
@@ -543,7 +546,7 @@ test('malformed decision response is unknown and retries the same operation', as
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('invalid',{status:200}):Response.json({id:'req',state:'approved',version:2})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
- }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
 });
 
 test('unreadable login response clears credentials and permits a new attempt', async () => {
@@ -564,7 +567,7 @@ test('server error during decision retains the same retry payload', async () => 
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){bodies.push(String(init.body));return bodies.length===1?new Response('',{status:503}):Response.json({id:'req',state:'approved',version:2})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
- }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));expect(await screen.findByRole('alert')).toHaveTextContent('outcome is unknown');fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));await waitFor(()=>expect(bodies).toHaveLength(2));expect(bodies[1]).toBe(bodies[0]);
 });
 
 test('unknown decision is cleared on session expiry and never replayed after a new login', async () => {
@@ -573,7 +576,7 @@ test('unknown decision is cleared on session expiry and never replayed after a n
   if(String(url)==='/api/reviewer/session')return ++sessions===1?Response.json({id:'first',roles:['reviewer'],csrf:'one'}):Response.json({id:'second',roles:['reviewer'],csrf:'two'});
   if(init?.method==='POST'){bodies.push(String(init.body));if(bodies.length===1)throw new Error('response lost');return new Response('',{status:401})}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
- }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeVisible();
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Retry decision'}));expect(await screen.findByRole('button',{name:'Sign in'})).toBeVisible();
  fireEvent.change(screen.getByLabelText('Reviewer ID'),{target:{value:'second'}});fireEvent.change(screen.getByLabelText('Password'),{target:{value:'secret'}});fireEvent.click(screen.getByRole('button',{name:'Sign in'}));expect(await screen.findByText('Signed in as second')).toBeVisible();expect(screen.queryByRole('button',{name:'Retry decision'})).toBeNull();expect(bodies).toHaveLength(2);
 });
 
@@ -583,7 +586,7 @@ test('signing out while a decision is unknown clears the retry without resubmitt
   if(String(url)==='/api/reviewer/session')return Response.json({id:'reviewer',roles:['reviewer'],csrf:'token'});
   if(init?.method==='POST'){decisions++;throw new Error('response lost')}
   return Response.json({items:[{id:'req',account_id:'acct',status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:['approve']}]});
- }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Sign out'}));await screen.findByRole('button',{name:'Sign in'});expect(screen.queryByRole('button',{name:'Retry decision'})).toBeNull();expect(screen.queryByText('req')).toBeNull();expect(decisions).toBe(1);
+ }));render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));expect(await screen.findByRole('button',{name:'Retry decision'})).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Sign out'}));await screen.findByRole('button',{name:'Sign in'});expect(screen.queryByRole('button',{name:'Retry decision'})).toBeNull();expect(screen.queryByText('req')).toBeNull();expect(decisions).toBe(1);
 });
 
 test('sign-in remains serialized until its response body has been parsed', async () => {

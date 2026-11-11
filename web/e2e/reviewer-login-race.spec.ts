@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import {createServer,IncomingMessage,ServerResponse} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
@@ -47,7 +48,7 @@ test('overlapping successful sign-ins cannot mismatch displayed reviewer and bro
  } finally {release();await new Promise<void>((r,reject)=>server.close(e=>e?reject(e):r()))}
 });
 
-async function isolatedFixture(assets:string,mode:'history'|'retry') {
+async function isolatedFixture(assets:string,mode:'history'|'retry', actions: string[] = []) {
  let release!:()=>void,arrived!:()=>void;const gate=new Promise<void>(r=>{release=r}), entered=new Promise<void>(r=>{arrived=r});const posts:string[]=[];let sessionReads=0;
  const server=createServer(async(req,res)=>{
   try {
@@ -61,7 +62,7 @@ async function isolatedFixture(assets:string,mode:'history'|'retry') {
     if(posts.length===1){arrived();await gate;if(mode==='retry'){res.writeHead(401).end();return}}
     res.setHeader('Set-Cookie',`reviewer_session=${id}; Path=/; HttpOnly; SameSite=Strict`);json(session(id));return;
    }
-   if(path==='/api/reviewer/requests'){if(!cookie){res.writeHead(401).end();return}json({items:[{id:'request-'+cookie,account_id:'account-'+cookie,status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions:[]}]});return}
+   if(path==='/api/reviewer/requests'){if(!cookie){res.writeHead(401).end();return}json({items:[{id:'request-'+cookie,account_id:'account-'+cookie,status:'pending',version:1,created_at:'2026-10-31T00:00:00Z',age_seconds:1,actions}]});return}
    const full=resolve(assets,path==='/'?'index.html':path.slice(1));if(!full.startsWith(resolve(assets)+'/')){res.writeHead(404).end();return}
    const data=await readFile(full);const ext=extname(full);res.writeHead(200,{'Content-Type':ext==='.js'?'text/javascript':ext==='.css'?'text/css':'text/html'});res.end(data);
   } catch {if(!res.headersSent)res.writeHead(500);res.end()}
@@ -94,4 +95,31 @@ test('a failed real HTTP sign-in releases the guard for deliberate retry',async(
   await page.getByLabel('Password').fill('secret');await page.getByRole('button',{name:'Sign in'}).click();await expect(page.getByText('Signed in as A')).toBeVisible();await expect(page.getByText('request-A')).toBeVisible();
   expect((await context.cookies(f.base)).find(c=>c.name==='reviewer_session')?.value).toBe('A');expect(f.posts).toEqual(['A','A']);
  }finally{f.release();await f.close()}
+});
+
+
+test('reviewer requests and permitted decisions reflow and work by keyboard', async ({ page, context }) => {
+  const assets = process.env.CAX_REVIEWER_TEST_ASSETS;
+  if (!assets) throw new Error('private reviewer build required');
+  const fixture = await isolatedFixture(assets, 'history', ['approve']);
+  try {
+    await page.setViewportSize({ width: 320, height: 780 });
+    await context.addCookies([{ name: 'reviewer_session', value: 'A', url: fixture.base, httpOnly: true }]);
+    await page.goto(fixture.base);
+    const queue = page.getByRole('region', { name: 'Requests', exact: true });
+    const card = queue.getByRole('article', { name: 'Request request-A' });
+    await expect(card.getByRole('heading', { name: 'request-A' })).toBeVisible();
+    await expect(card.getByText('Pending', { exact: true })).toBeVisible();
+    await card.getByRole('button', { name: 'View information for request-A' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(card.getByRole('button', { name: 'Approve', exact: true })).toBeFocused();
+    await expect(card.getByRole('button', { name: 'Deny', exact: true })).toHaveCount(0);
+    const grants = page.getByRole('region', { name: 'Grants and access reviews' });
+    expect((await queue.boundingBox())!.y).toBeLessThan((await grants.boundingBox())!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations.filter(violation => violation.impact === 'critical' || violation.impact === 'serious')).toEqual([]);
+  } finally {
+    await fixture.close();
+  }
 });

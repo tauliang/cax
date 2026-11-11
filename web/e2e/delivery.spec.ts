@@ -31,7 +31,7 @@ test('warm cache, reviewer approval and revocation, event delivery, normal inter
  const credentials=JSON.parse(await readFile(`${process.env.CAX_KEYS_DIR}/agency-a/reviewer.json`,'utf8'));
  try{await review.getByLabel('Reviewer ID').fill(credentials.id);await review.getByLabel('Password').fill(credentials.password)}catch{throw new Error('Private reviewer sign-in failed')};await review.getByRole('button',{name:'Sign in',exact:true}).click();await expect(review.getByRole('heading',{name:'Requests',exact:true})).toBeVisible();
  await expect(review.getByText(request.id,{exact:true})).toBeVisible();
- await review.getByRole('button',{name:'approve',exact:true}).click();
+ await review.getByRole('button',{name:'Approve',exact:true}).click();
  await expect(review.getByText('Decision recorded. The request queue has been refreshed.')).toBeVisible();
  await expect.poll(()=>count('SELECT count(*) FROM event_outbox')).toBe(0);
  // No cache-control or forceRefresh flag: this is the cacheable normal API path.

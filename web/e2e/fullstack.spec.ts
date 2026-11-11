@@ -374,9 +374,9 @@ test('synthetic lifecycle: information response, approval and rediscovery', asyn
   await expect(citizen.getByRole('heading',{name:'Response received'})).toBeVisible(); await axe(citizen);
   await citizen.goBack(); await expect(citizen.getByLabel('Yes')).toHaveCount(0);
   await reviewer.goto(retirementAgency+'/healthz'); await reviewer.goBack(); await expect(reviewer.getByRole('heading',{name:'Requests'})).toBeVisible();
-  await reviewer.reload(); const refreshed=reviewer.locator('li').filter({hasText:request.id}); await expect(refreshed).toContainText('pending');
+  await reviewer.reload(); const refreshed=reviewer.locator('li').filter({hasText:request.id}); await expect(refreshed.getByText('Pending', {exact:true})).toBeVisible();
   await activate(refreshed.getByRole('button',{name:'View information for '+request.id})); await expect(refreshed.getByText('Answer: Yes')).toBeVisible(); await expect(refreshed.getByText('Prompt version: 1')).toBeVisible(); await expect(refreshed.getByText('Request version: 3')).toBeVisible();
-  await tabActivate(reviewer,refreshed.getByRole('button',{name:'approve'})); await expect(refreshed).toContainText('approved'); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded');
+  await tabActivate(reviewer,refreshed.getByRole('button',{name:'approve'})); await expect(refreshed.getByText('Approved', {exact:true})).toBeVisible(); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded');
   await activate(reviewer.getByRole('button',{name:'Load grants and reviews'})); await axe(reviewer);
   await reviewer.setViewportSize({width:390,height:844}); await axe(reviewer);
   await reviewer.evaluate(()=>{document.body.style.zoom='2'});
@@ -394,7 +394,7 @@ test('synthetic lifecycle: denial and information cancellation block late respon
  try {
   await signin(citizen,'A'); await connect(citizen,['fafsa','irs-tax']);
   const denied=await submit(citizen,'fafsa'); await reviewerPage(reviewer,'agency-c');
-  const denialRow=reviewer.locator('li').filter({hasText:denied.id}); await tabActivate(reviewer,denialRow.getByRole('button',{name:'deny'})); await expect(denialRow).toContainText('denied'); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded'); await axe(reviewer);
+  const denialRow=reviewer.locator('li').filter({hasText:denied.id}); await tabActivate(reviewer,denialRow.getByRole('button',{name:'deny'})); await expect(denialRow.getByText('Denied', {exact:true})).toBeVisible(); await expect(reviewer.locator('main > [role=status]')).toContainText('Decision recorded'); await axe(reviewer);
   await activate(citizen.getByRole('button',{name:'Check request for FAFSA Application Demo'})); await expect(citizen.getByText('Request denied',{exact:true})).toBeVisible();
   await reviewer.getByRole('button',{name:'Sign out'}).click(); await reviewerPage(reviewer,'agency-d');
   const request=await submit(citizen,'irs-tax'); await reviewer.reload(); const infoRow=reviewer.locator('li').filter({hasText:request.id}); await activate(infoRow.getByRole('button',{name:'Request information'})); await expect(infoRow).toContainText('Information required');

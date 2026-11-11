@@ -10,6 +10,7 @@ WORKDIR /build/agency-web
 COPY agency-web/package.json agency-web/package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY agency-web/ ./
+COPY web/src/foundation.css /build/web/src/foundation.css
 RUN npm run build
 
 FROM golang:1.26.10-bookworm@sha256:23ce71337b726608afb1bc00986e630a05034a87a87ea1fc2cd1ae5cf33387eb AS go

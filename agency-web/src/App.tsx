@@ -13,12 +13,26 @@ const queueLoadError = 'Unable to load requests. Retry loading requests.';
 const expiredNotice = 'Your reviewer session expired. Sign in again.';
 const ttlHeader = 'X-CAX-Reviewer-Session-TTL-Ms';
 const maxSessionTTL = 15 * 60 * 1000;
+const requestStatuses = [
+ {value:'pending', label:'Pending'},
+ {value:'information_required', label:'Information required'},
+ {value:'approved', label:'Approved'},
+ {value:'denied', label:'Denied'},
+ {value:'cancelled', label:'Cancelled'},
+];
+
+function actionLabel(action: string) {
+ const words = action.replaceAll('_', ' ');
+ return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 function pendingLogout(): {csrf:string}|null {
  try {const csrf=sessionStorage.getItem(pendingKey);return csrf ? {csrf} : null} catch {return null}
 }
 export default function App() {
  const [session,setSession]=useState<Session|null>(null), [id,setID]=useState(''), [password,setPassword]=useState('');
  const [page,setPage]=useState<Page>({items:[]}), [status,setStatus]=useState(''), [error,setError]=useState('');
+ const [queueLoading, setQueueLoading] = useState(false);
  const [detail,setDetail]=useState<Detail|null>(null), [notice,setNotice]=useState('');
  const [revoking,setRevoking]=useState<{csrf:string}|null>(pendingLogout), [busy,setBusy]=useState(false);
  const epoch=useRef(0), blocked=useRef(revoking!==null), revokingBusy=useRef(false);
@@ -37,7 +51,7 @@ export default function App() {
  }
  function clearSession(message:string) {
   clearDeadline();
-  epoch.current++; detailSerial.current++; hasSession.current=false; activeSession.current=null; pending.current=null; decisionBusy.current=false; setUnknownDecision(false); setQueueRetry(null); setSession(null); setDetail(null); setPage({items:[]}); setID(''); setPassword(''); setError(''); setNotice(message);
+  epoch.current++; detailSerial.current++; hasSession.current=false; activeSession.current=null; pending.current=null; decisionBusy.current=false; setUnknownDecision(false); setQueueRetry(null); setQueueLoading(false); setSession(null); setDetail(null); setPage({items:[]}); setID(''); setPassword(''); setError(''); setNotice(message);
  }
  function remaining(deadline: SessionDeadline) {
   return Math.min(deadline.wall - Date.now(), deadline.monotonic - performance.now());
@@ -94,6 +108,7 @@ export default function App() {
   detailSerial.current++;
   setDetail(null);
   setQueueRetry(null);
+  setQueueLoading(true);
   setError(message => message === queueLoadError ? '' : message);
   try {
    const query = new URLSearchParams({status: filter, cursor});
@@ -111,6 +126,8 @@ export default function App() {
     setError(queueLoadError);
     setQueueRetry({filter, cursor});
    }
+  } finally {
+   if (isCurrent()) setQueueLoading(false);
   }
  }
  useEffect(()=>{if(blocked.current)return;const generation=epoch.current;reviewerRequest(generation,'/api/reviewer/session').then(r=>r.ok?r.json():null).then(s=>{if(s && !blocked.current && generation===epoch.current && !expireIfDue()){hasSession.current=true;activeSession.current=s;setSession(s);void queue('')}}).catch(()=>{if(!blocked.current && generation===epoch.current){clearDeadline();setError('Unable to connect.')}})},[]);
@@ -185,5 +202,100 @@ export default function App() {
   pending.current=request;await sendDecision(request);
  }
  const renderedGeneration = epoch.current;
- return <main><h1>Agency reviewer</h1><p>Agency-owned synthetic demo requests</p><p role="status" aria-live="polite">{notice}</p>{error && <p id="reviewer-error" role="alert">{error}</p>}{queueRetry && session && <button onClick={()=>void queue(queueRetry.filter,queueRetry.cursor)}>Retry loading requests</button>}{unknownDecision && session && <button onClick={()=>{if(pending.current)void sendDecision(pending.current)}}>Retry decision</button>}{revoking ? <button disabled={busy} onClick={()=>void revoke(revoking)}>Retry sign out</button> : !session ? <form onSubmit={login}><label>Reviewer ID<input aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={id} onChange={e=>setID(e.target.value)} autoComplete="username" required /></label><label>Password<input type="password" aria-invalid={error.startsWith('Sign in failed.') || undefined} aria-describedby={error.startsWith('Sign in failed.') ? 'reviewer-error' : undefined} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label><button disabled={signingIn}>Sign in</button></form> : <><p>Signed in as {session.id}</p><button onClick={logout}>Sign out</button><Grants csrf={session.csrf} request={(path, init) => reviewerRequest(renderedGeneration, path, init)} onExpired={() => { if (!blocked.current && renderedGeneration === epoch.current) clearSession(expiredNotice); }}/><h2>Requests</h2><label>Status<select value={status} onChange={e=>void queue(e.target.value)}><option value="">All</option><option value="pending">Pending</option><option value="information_required">Information required</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="cancelled">Cancelled</option></select></label><ul>{page.items.map(item=><li key={item.id}><strong>{item.id}</strong> — {item.status === 'information_required' ? 'Information required' : item.status} — account {item.account_id} — age {Math.floor(item.age_seconds / 86400)} days (received {new Date(item.created_at).toLocaleDateString()}){session.roles.some(role=>role==='reviewer'||role==='agency-admin') && <button aria-label={'View information for '+item.id} onClick={()=>void showDetail(item)}>View information</button>}{detail?.id===item.id && <div><p>Request version: {detail.version}</p><p>Prompt version: {detail.prompt_version}</p><p>Prompt: {detail.prompt ? 'Confirm synthetic eligibility' : 'None'}</p><p>Answer: {detail.response === 'yes' ? 'Yes' : detail.response === 'no' ? 'No' : 'Not yet provided'}</p></div>}{item.actions.map(action=><button key={action} disabled={unknownDecision} onClick={()=>void decide(item,action)}>{action === 'request_information' ? 'Request information' : action}</button>)}</li>)}</ul>{page.next_cursor && <button onClick={()=>void queue(status,page.next_cursor)}>Next page</button>}</>}</main>
+ const signInError = error.startsWith('Sign in failed.');
+ const canViewInformation = session?.roles.some(role => role === 'reviewer' || role === 'agency-admin');
+
+ return <>
+  <a className="skip-link" href="#reviewer-main">Skip to main content</a>
+  <header className="reviewer-header">
+   <div className="reviewer-header-inner">
+    <div>
+     <p className="reviewer-context">CAX sandbox demo</p>
+     <h1>Agency reviewer</h1>
+    </div>
+    {session && <div className="reviewer-session">
+     <p>Signed in as {session.id}</p>
+     <button type="button" onClick={logout}>Sign out</button>
+    </div>}
+   </div>
+  </header>
+  <main id="reviewer-main">
+   <p className="reviewer-notice" role="status" aria-live="polite">{notice}</p>
+   {(error || (session && (queueRetry || unknownDecision))) && <div className="reviewer-error">
+    {error && <p id="reviewer-error" role="alert">{error}</p>}
+    {queueRetry && session && <button type="button" onClick={() => void queue(queueRetry.filter, queueRetry.cursor)}>Retry loading requests</button>}
+    {unknownDecision && session && <button type="button" onClick={() => { if (pending.current) void sendDecision(pending.current); }}>Retry decision</button>}
+   </div>}
+   {revoking ? <button type="button" disabled={busy} onClick={() => void revoke(revoking)}>Retry sign out</button> : !session ? (
+    <section className="reviewer-login" aria-labelledby="reviewer-login">
+     <h2 id="reviewer-login">Sign in</h2>
+     <p>Use your reviewer account for this simulated agency.</p>
+     <form onSubmit={login}>
+      <label>
+       Reviewer ID
+       <input aria-invalid={signInError || undefined} aria-describedby={signInError ? 'reviewer-error' : undefined}
+        value={id} onChange={event => setID(event.target.value)} autoComplete="username" required />
+      </label>
+      <label>
+       Password
+       <input type="password" aria-invalid={signInError || undefined} aria-describedby={signInError ? 'reviewer-error' : undefined}
+        value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" required />
+      </label>
+      <button className="primary" disabled={signingIn}>Sign in</button>
+     </form>
+    </section>
+   ) : <>
+    <section className="reviewer-section" aria-labelledby="request-queue-heading" aria-busy={queueLoading}>
+     <div className="queue-heading">
+      <h2 id="request-queue-heading">Requests</h2>
+      <label className="queue-filter">Status
+       <select value={status} onChange={event => void queue(event.target.value)}>
+        <option value="">All</option>
+        {requestStatuses.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+       </select>
+      </label>
+     </div>
+     {queueLoading && <p className="queue-empty">Loading requests…</p>}
+     {!queueLoading && !queueRetry && page.items.length === 0 && <p className="queue-empty">No requests match this filter.</p>}
+     {page.items.length > 0 && <ul className="queue-list" role="list">
+      {page.items.map(item => (
+       <li key={item.id}>
+        <article className="queue-card" aria-label={'Request ' + item.id}>
+         <div className="queue-card-heading">
+          <h3>{item.id}</h3>
+          <span className={'badge ' + (item.status === 'approved' ? 'ready' : item.status === 'pending' || item.status === 'cancelled' ? 'progress' : 'attention')}>
+           {requestStatuses.find(status => status.value === item.status)?.label ?? actionLabel(item.status)}
+          </span>
+         </div>
+         <dl className="request-summary">
+          <div><dt>Agency account</dt><dd>{item.account_id}</dd></div>
+          <div><dt>Received</dt><dd>{new Date(item.created_at).toLocaleDateString()}</dd></div>
+          <div><dt>Days since received</dt><dd>{Math.floor(item.age_seconds / 86400)}</dd></div>
+         </dl>
+         {(canViewInformation || item.actions.length > 0) && (
+          <div className="request-actions" role="group" aria-label={'Actions for ' + item.id}>
+           {canViewInformation && <button type="button" aria-label={'View information for ' + item.id} onClick={() => void showDetail(item)}>View information</button>}
+           {item.actions.map(action => (
+            <button type="button" key={action} className={action === 'approve' ? 'primary' : undefined}
+             disabled={unknownDecision} onClick={() => void decide(item, action)}>{actionLabel(action)}</button>
+           ))}
+          </div>
+         )}
+         {detail?.id === item.id && <div className="request-details">
+          <p>Request version: {detail.version}</p>
+          <p>Prompt version: {detail.prompt_version}</p>
+          <p>Prompt: {detail.prompt ? 'Confirm synthetic eligibility' : 'None'}</p>
+          <p>Answer: {detail.response === 'yes' ? 'Yes' : detail.response === 'no' ? 'No' : 'Not yet provided'}</p>
+         </div>}
+        </article>
+       </li>
+      ))}
+     </ul>}
+     {page.next_cursor && <button type="button" onClick={() => void queue(status, page.next_cursor)}>Next page</button>}
+    </section>
+    <Grants csrf={session.csrf} request={(path, init) => reviewerRequest(renderedGeneration, path, init)}
+     onExpired={() => { if (!blocked.current && renderedGeneration === epoch.current) clearSession(expiredNotice); }} />
+   </>}
+  </main>
+ </>;
 }
