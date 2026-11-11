@@ -683,7 +683,13 @@ func TestDashboardRechecksEarlierStatusAfterSiblingRetry(t *testing.T) {
 			t.Fatal("initial agency call did not reach barrier")
 		}
 	}
-	f.s.sessions.Update(cookie.Value, func(current session) session { current = clone(current); current.Revisions["demo-b"]++; return current })
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		current.Revisions["demo-b"]++
+		// The first call can already have cached its result. Invalidation removes it.
+		delete(current.Cache, "demo-b")
+		return current
+	})
 	close(releaseA)
 	select {
 	case <-bSecondEntered:
@@ -749,7 +755,12 @@ func TestDashboardRefetchesEarlierStatusExpiredDuringSiblingRetry(t *testing.T) 
 			t.Fatal("initial agency call did not reach barrier")
 		}
 	}
-	f.s.sessions.Update(cookie.Value, func(current session) session { current = clone(current); current.Revisions["demo-b"]++; return current })
+	f.s.sessions.Update(cookie.Value, func(current session) session {
+		current = clone(current)
+		current.Revisions["demo-b"]++
+		delete(current.Cache, "demo-b")
+		return current
+	})
 	close(releaseA)
 	select {
 	case <-bSecondEntered:

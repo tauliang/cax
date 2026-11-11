@@ -198,7 +198,7 @@ test('real local stack: public catalog and cancelled OIDC sign-in remain private
   page.on('request', request => { if (new URL(request.url()).pathname === '/api/my-services') privateQueries.push(request.method()); });
   const loaded = await page.goto(portal + '/');
   expect(loaded?.headers()['cache-control']).toContain('no-store');
-  await expect(page.getByRole('heading', { name: 'Explore services' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore services', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: signInLabel })).toBeVisible();
   const response = await page.request.get(portal + '/api/catalog');
   expect(response.status()).toBe(200);
