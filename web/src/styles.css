@@ -45,7 +45,6 @@ main > section:not(.intro) { margin-top: 2rem; padding-top: 1.5rem; border-top: 
 .catalog-card, .service-card { min-width: 0; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .catalog-card h4 { margin: 0 0 14px; font-family: var(--serif); font-size: 1.7rem; font-weight: 400; line-height: 1.2; letter-spacing: -.035em; }
 .catalog-card a, .service-card a { display: block; margin: 14px 0; font-size: .88rem; overflow-wrap: anywhere; }
-.service-card > button { margin: 6px 8px 6px 0; }
 .service-card > p { font-size: .88rem; }
 .service-list { display: grid; gap: 16px; }
 .service-list .service-card { border-left: 4px solid #7d9fbd; }
@@ -68,7 +67,6 @@ select { max-width: 100%; min-height: 46px; padding: 10px 16px; border: 1px soli
 .announcements { max-width: 100%; }
 .announcements > p:empty { margin: 0; }
 .announcements > p:not(:empty) { padding: 15px 20px; border: 1px solid #c1d3c8; border-radius: 16px; background: #eaf3ed; color: #254c36; font-size: .94rem; }
-.announcements > .error { border-color: #e1b9ae !important; background: #fbede8 !important; color: #7a321f; }
 .withdrawal-recovery { color: #7a321f; }
 footer { padding: 28px 32px; border-top: 1px solid #19375d; background: var(--navy); color: #e2eaf2; text-align: center; font-size: .79rem; }
 dialog { width: calc(100% - 40px); max-width: 580px; padding: 34px; border: 1px solid #c6d5e1; border-radius: 28px; background: #fff; color: #14263b; box-shadow: 0 24px 100px #051b3c40; }
@@ -111,3 +109,25 @@ dialog .controls { justify-content: flex-end; margin-top: 24px; }
 @media (min-width: 45rem) {
   .permission-items .consent-details { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
 }
+
+main > .dashboard.dashboard-signed-in { border: 0; margin-top: 1.75rem; padding-top: 0; }
+.dashboard-heading { margin: .5rem 0 1rem; }
+.dashboard-heading h1, .dashboard-heading h2 { margin: 0; }
+.session-details { color: var(--muted); }
+.session-details p { max-width: 72ch; }
+.dashboard-group + .dashboard-group { margin-top: 1.75rem; }
+.dashboard-empty { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.dashboard-empty p { margin-top: 0; }
+.dashboard-group h2 { font: 650 1.25rem/1.35 var(--sans); letter-spacing: normal; margin: 1.25rem 0 .75rem; }
+.service-card h3 { margin: .25rem 0 .5rem; }
+.service-card { overflow-wrap: anywhere; }
+.service-card .badge { margin: .25rem 0 .75rem; }
+.service-actions, .service-management { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.service-actions { margin: .75rem 0; }
+.service-card .service-actions a { display: inline-flex; margin: 0; }
+.service-management { padding-top: .75rem; margin-top: .5rem; border-top: 1px solid var(--line); }
+.service-management .subtle { padding-inline: .25rem; }
+.recovery-panel { padding: 1rem; margin: 1rem 0; border: 1px solid #e2bcad; border-inline-start: 4px solid var(--danger); border-radius: 8px; background: var(--danger-bg); color: var(--danger); }
+.recovery-panel p { margin: 0; font-weight: 650; }
+.recovery-panel .controls, .recovery-panel .button, .recovery-panel > button { margin-top: .75rem; }
+.recovery-panel .controls .button { margin-top: 0; }

@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { components } from './api/generated';
 import { api, APIError, type Fetcher } from './api/client';
-import { approvedInformationURL, approvedLaunchURL, describeStatus, formatTime, type Group } from './display';
+import { approvedInformationURL, approvedLaunchURL, describeStatus, explainStatus, formatTime, type Group } from './display';
 import Confirmation from './Confirmation';
 import Verification from './Verification';
 import caxLogo from './assets/cax-logo.svg';
 
 type S = components['schemas'];
 type OperationProtocol = {intent:'new'|'retry';generation:number};
-const groups: [Group, string][] = [['ready', 'Ready to use'], ['attention', 'Needs attention'], ['progress', 'In progress']];
+const groups: [Group, string][] = [['attention', 'Needs attention'], ['progress', 'In progress'], ['ready', 'Ready to use']];
+const sessionEnded = 'Your session ended. Sign in again and choose your services.';
+const refreshFailed = 'Could not refresh service statuses. Try again to get the latest information.';
 const toggle = (items: string[], id: string) => items.includes(id) ? items.filter(item => item !== id) : [...items, id];
 
 const actionLabels: Record<S['ActionRequirement']['action'], string> = {
@@ -66,6 +68,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
   const loginArrivalHandled = useRef(false);
   const loginRecovery = useRef<HTMLParagraphElement>(null);
   const dashboardHeading = useRef<HTMLHeadingElement>(null);
+  const expiredSessionAlert = useRef<HTMLParagraphElement>(null);
   const loginGov = catalog?.authentication_provider === 'logingov';
   const [selected, setSelected] = useState<string[]>([]);
   const [recommendations, setRecommendations] = useState<Record<string, string[]>>({});
@@ -151,9 +154,14 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     else if (loginArrival.dashboard && session?.authenticated) dashboardHeading.current?.focus();
   }, [checkingSession, loginArrival, loginGov, session?.authenticated]);
   useEffect(() => {
+    if (error === sessionEnded && document.activeElement === document.body) {
+      expiredSessionAlert.current?.focus();
+    }
+  }, [error]);
+  useEffect(() => {
     if (!session) return;
     const deadline = Math.min(Date.parse(session.expires_at), idleDeadline.current);
-    const timer = window.setTimeout(() => clearPrivate('Your session ended. Sign in again and choose your services.'), Math.max(0, deadline - Date.now()));
+    const timer = window.setTimeout(() => clearPrivate(sessionEnded), Math.max(0, deadline - Date.now()));
     return () => window.clearTimeout(timer);
   }, [session, activityVersion]);
   useEffect(() => {
@@ -178,7 +186,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       setCheckingSession(true); setSession(null); setConnected([]); setStatuses([]); setRequests({}); setVersionedRequests({}); setNotice('');
       void api<S['Session']>(fetcher, '/api/session').then(async value => {
         if (generation!==epoch.current) return;
-        if (!value.authenticated) { clearPrivate('Your session ended. Sign in again and choose your services.'); setCheckingSession(false); return; }
+        if (!value.authenticated) { clearPrivate(sessionEnded); setCheckingSession(false); return; }
         bindSession(value);
         if(value.verification_pending){const v=await api<S['VerificationState']>(fetcher,'/api/v2/verifications');if(generation!==epoch.current)return;setVerification(v);if((v.state==='recovery_required'||v.state==='expired')){setSession(value);return;}}
         const choices=await api<S['SelectionState']>(fetcher,'/api/selections');
@@ -193,7 +201,7 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
 
   async function run(key: string, action: (generation: number) => Promise<void>) {
     if (running.current.has(key)) return;
-    if (!session || !(Math.min(Date.parse(session.expires_at), idleDeadline.current) > Date.now())) { clearPrivate('Your session ended. Sign in again and choose your services.'); return; }
+    if (!session || !(Math.min(Date.parse(session.expires_at), idleDeadline.current) > Date.now())) { clearPrivate(sessionEnded); return; }
     rememberServerActivity();
     running.current.add(key); setBusy([...running.current]); setError('');
     const generation = epoch.current, scope = sessionScope.current;
@@ -201,8 +209,9 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     catch (cause) {
       if (generation !== epoch.current) return;
       if(cause instanceof APIError && cause.verificationHandle){setVerification({state:'offered',handle:cause.verificationHandle});setError('');}
-      else if (cause instanceof APIError && cause.status === 401) clearPrivate('Your session ended. Sign in again and choose your services.');
-      else setError('This operation could not be completed. Try again manually or contact the agency support route.');
+      else if (cause instanceof APIError && cause.status === 401) clearPrivate(sessionEnded);
+      else if (key === 'refresh') setError(refreshFailed);
+      else setError('This operation could not be completed. Try again or contact the agency.');
     } finally { if (scope===sessionScope.current) { running.current.delete(key); setBusy([...running.current]); } }
   }
   async function signOut() {
@@ -445,6 +454,13 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     </dl>;
   }
 
+  function serviceGroup(status: S['ServiceStatus']): Group {
+    if (versionedRequests[status.service_id]?.state === 'information_required' || unknownRequests.includes(status.service_id)) {
+      return 'attention';
+    }
+    return describeStatus(status).group;
+  }
+
   function serviceCard(status: S['ServiceStatus']) {
     const service = catalog!.services.find(item => item.id === status.service_id);
     if (!service) return null;
@@ -454,37 +470,134 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
     const requestID = versioned?.id ?? request?.id ?? status.request_ref;
     const transactionBusy = busy.includes('request/' + service.id) || busy.includes('launch/' + service.id);
     const fresh = Date.parse(status.valid_until) > Date.now();
-    return <article className="service-card" key={service.id}>
-      <p className="eyebrow">{service.agency} · Simulated service</p><h4>{service.name}</h4>
-      <p className={'badge ' + summary.group}>{summary.label}</p>
-      <p>Last checked: {formatTime(status.checked_at)}</p>{status.grant_deadline && <p>Agency access deadline: {formatTime(status.grant_deadline)}</p>}{status.grant_next_action && <p>{status.grant_next_action === "wait_for_activation" ? "Wait for activation." : status.grant_next_action === "request_access" ? "A new approved request is required." : "Contact the agency about access changes."}</p>}
-      <details><summary>Why am I seeing this status?</summary><p>You allowed a status check with {service.agency}. Agency reason: {status.reason_code}. This is a simulated agency decision, not proof of eligibility.</p></details>
-      <a href={service.support_url} rel="noreferrer">Agency support for {service.name}</a>
-      {session?.verification_available && status.effect==='assurance_required' && <button type="button" disabled={transactionBusy} onClick={()=>void run('request/'+service.id,async generation=>{await api(fetcher,'/api/v2/services/'+encodeURIComponent(service.id)+'/verification',{method:'POST',csrf:session!.csrf_token});if(generation===epoch.current)await refresh(generation);})}>Review verification options for {service.name}</button>}
-      {summary.group === 'ready' && status.allowed_actions.includes('launch') && <button type="button" className="primary" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'launch' })}>Open {service.name}</button>}
-      {fresh && status.allowed_actions.includes('request_access') && (versioned ? !['pending','information_required'].includes(versioned.state) : !request || request.state !== 'pending') && !unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => setConfirmation({ service, action: 'request_access' })}>Request access to {service.name}</button>}
-      {unknownRequests.includes(service.id) && <button type="button" disabled={transactionBusy} onClick={() => submitRequest(service)}>Retry same request for {service.name}</button>}
+    const needsRefresh = !fresh || status.state === 'unavailable' || status.effect === 'indeterminate';
+    const canVerify = session?.verification_available && status.effect === 'assurance_required';
+    const canLaunch = summary.group === 'ready' && status.allowed_actions.includes('launch');
+    const pending = versioned ? ['pending', 'information_required'].includes(versioned.state) : request?.state === 'pending';
+    const canRequest = fresh && status.allowed_actions.includes('request_access') && !pending && !unknownRequests.includes(service.id);
+    const canCancel = pending || (!versioned && !request && status.state === 'pending' && requestID);
+    const actions: { label: string; perform: () => void; disabled?: boolean }[] = [];
+    if (versioned?.state === 'information_required') actions.push({
+      label: 'Respond at ' + service.name,
+      perform: () => respondInformation(service, versioned),
+    });
+    if (unknownRequests.includes(service.id)) actions.push({
+      label: 'Retry same request for ' + service.name,
+      perform: () => submitRequest(service),
+    });
+    if (needsRefresh) actions.push({
+      label: 'Refresh all connected statuses',
+      perform: () => {
+        dashboardHeading.current?.focus();
+        void run('refresh', refresh);
+      },
+      disabled: busy.includes('refresh'),
+    });
+    if (canVerify) actions.push({
+      label: 'Review verification options for ' + service.name,
+      perform: () => void run('request/' + service.id, async generation => {
+        await api(fetcher, '/api/v2/services/' + encodeURIComponent(service.id) + '/verification', { method: 'POST', csrf: session!.csrf_token });
+        if (generation === epoch.current) await refresh(generation);
+      }),
+    });
+    if (canLaunch) actions.push({
+      label: 'Open ' + service.name,
+      perform: () => setConfirmation({ service, action: 'launch' }),
+    });
+    if (canRequest) actions.push({
+      label: 'Request access to ' + service.name,
+      perform: () => setConfirmation({ service, action: 'request_access' }),
+    });
+    if (requestID) actions.push({
+      label: 'Check request for ' + service.name,
+      perform: () => checkRequest(service, requestID),
+    });
+
+    return <article className="service-card" key={service.id} aria-label={service.name}>
+      <p className="eyebrow">{service.agency} · Simulated service</p>
+      <h3>{service.name}</h3>
+      <p className={'badge ' + serviceGroup(status)}>{summary.label}</p>
       {request && !versioned && <p className="request-state">Request {request.state}</p>}
-      {versioned && <p className="request-state">Request {versioned.state.replace('_',' ')}</p>}
-      {versioned?.state === 'information_required' && <button type="button" disabled={transactionBusy} onClick={() => respondInformation(service,versioned)}>Respond at {service.name}</button>}
-      {request && <p>Agency updated: {formatTime(request.updated_at)}</p>}
-      {requestID && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID)}>Check request for {service.name}</button>}
-      {(versioned ? versioned.state === 'pending' || versioned.state === 'information_required' : request?.state === 'pending' || (!request && status.state === 'pending' && requestID)) && <button type="button" disabled={transactionBusy} onClick={() => checkRequest(service, requestID!, true)}>{cancellationKeys.current.get(service.id+'/'+requestID)?.rejected ? 'Confirm cancellation of updated request' : 'Cancel request'} for {service.name}</button>}
-      <button type="button" className="subtle" disabled={busy.includes('withdraw/' + service.id) || busy.includes('selection') || busy.includes('consent')} onClick={() => withdraw(service.id)}>Disconnect {service.name}</button>
+      {versioned && <p className="request-state">Request {versioned.state.replace('_', ' ')}</p>}
+      {status.grant_deadline && <p>Agency access deadline: {formatTime(status.grant_deadline)}</p>}
+      {status.grant_next_action && <p>{status.grant_next_action === 'wait_for_activation'
+        ? 'Wait for activation.' : status.grant_next_action === 'request_access'
+          ? 'A new approved request is required.' : 'Contact the agency about access changes.'}</p>}
+      <div className="service-actions">
+        {actions.map((action, index) => (
+          <button key={action.label} type="button" className={index === 0 ? 'primary' : undefined}
+            disabled={transactionBusy || action.disabled} onClick={action.perform}>{action.label}</button>
+        ))}
+        <a className={actions.length ? undefined : 'button primary'} href={service.support_url} rel="noreferrer">Agency support for {service.name}</a>
+      </div>
+      <p className="quiet">Last checked: {formatTime(status.checked_at)}</p>
+      {request && <p className="quiet">Agency updated: {formatTime(request.updated_at)}</p>}
+      <details>
+        <summary>Why am I seeing this status?</summary>
+        <p>You allowed a status check with {service.agency}. {explainStatus(status)}</p>
+      </details>
+      <div className="service-management">
+        {canCancel && requestID && <button type="button" className="subtle" disabled={transactionBusy}
+          onClick={() => checkRequest(service, requestID, true)}>
+          {cancellationKeys.current.get(service.id + '/' + requestID)?.rejected
+            ? 'Confirm cancellation of updated request' : 'Cancel request'} for {service.name}
+        </button>}
+        <button type="button" className="subtle" disabled={busy.includes('withdraw/' + service.id) || busy.includes('selection') || busy.includes('consent')}
+          onClick={() => withdraw(service.id)}>Disconnect {service.name}</button>
+      </div>
     </article>;
   }
 
+  const visibleGroups = groups
+    .filter(([group]) => filter === 'all' || filter === group)
+    .map(([group, title]) => ({ group, title, services: statuses.filter(status => serviceGroup(status) === group) }))
+    .filter(({ services }) => services.length > 0);
+  const DashboardHeading = session ? 'h1' : 'h2';
   const dashboard = (
-    <section id="my-services" aria-labelledby="my-heading"><div className="section-heading"><div><p className="eyebrow">YOUR SESSION</p><h2 id="my-heading" tabIndex={-1} ref={dashboardHeading}>My Services</h2></div>{session && <div className="controls"><button type="button" onClick={() => setMasked(value => !value)}>{masked ? 'Show private details' : 'Hide private details'}</button><button type="button" onClick={() => setList(value => !value)}>{list ? 'Card view' : 'List view'}</button><button type="button" disabled={!connected.length || busy.includes('refresh')} onClick={() => void run('refresh', refresh)}>Refresh statuses</button></div>}</div>
+    <section id="my-services" className={session ? 'dashboard dashboard-signed-in' : 'dashboard'} aria-labelledby="my-heading">
+      {session && <p className="demo-label">Sandbox demo</p>}
+      <div className="section-heading dashboard-heading">
+        <DashboardHeading id="my-heading" tabIndex={-1} ref={dashboardHeading}>My Services</DashboardHeading>
+        {session && <div className="controls">
+          <button type="button" onClick={() => setMasked(value => !value)}>{masked ? 'Show private details' : 'Hide private details'}</button>
+          <button type="button" onClick={() => setList(value => !value)}>{list ? 'Card view' : 'List view'}</button>
+          <button type="button" disabled={!connected.length || busy.includes('refresh')} onClick={() => void run('refresh', refresh)}>Refresh statuses</button>
+        </div>}
+      </div>
       {!session ? <p>Sign in, choose your services, and allow status checks to build your dashboard.</p> : <>
-        <p>Session ends by {formatTime(session.expires_at)} and after 15 minutes without checking or updating a service. Service choices stay only in this session.</p>
-        <p className="quiet">Disconnecting removes the portal connection and does not cancel an agency account, grant, or pending request.</p>
-        {(verification.state==='recovery_required'||verification.state==='expired') ? <p>Private details are paused until verification recovery.</p> : !connected.length ? <p>No services connected. Explore below and choose what to check.</p> : masked ? <p>Private service details hidden. Show details when you are ready.</p> : <>
-          <label className="filter">Filter services <select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All connected services</option><option value="ready">Ready to use</option><option value="attention">Needs attention</option><option value="progress">In progress</option></select></label>
-          {groups.filter(([id]) => filter === 'all' || filter === id).map(([id, title]) => <section key={id} aria-label={title}><h3>{title}</h3><div className={list ? 'service-list' : 'service-grid'}>{statuses.filter(status => describeStatus(status).group === id).map(serviceCard)}</div>{!statuses.some(status => describeStatus(status).group === id) && <p className="empty">No services in this section.</p>}</section>)}
-        </>}
+        <details className="session-details">
+          <summary>Session and privacy details</summary>
+          <p>Session ends by {formatTime(session.expires_at)} and after 15 minutes without checking or updating a service. Service choices stay only in this session.</p>
+          <p>Disconnecting removes your CAX connection. Your agency account, grants, and requests stay with the agency.</p>
+        </details>
+        {error === refreshFailed && <div className="recovery-panel">
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => {
+            dashboardHeading.current?.focus();
+            void run('refresh', refresh);
+          }}>Retry status refresh</button>
+        </div>}
+        {(verification.state === 'recovery_required' || verification.state === 'expired')
+          ? <p>Private details are paused until verification recovery.</p>
+          : !connected.length ? <div className="dashboard-empty">
+            <p>No services connected. Explore below and choose what to check.</p>
+            <a href="#explore">Explore demo services</a>
+          </div> : masked ? <p>Private service details hidden. Show details when you are ready.</p> : <>
+            <label className="filter">Filter services
+              <select value={filter} onChange={event => setFilter(event.target.value)}>
+                <option value="all">All connected services</option>
+                {groups.map(([group, title]) => <option value={group} key={group}>{title}</option>)}
+              </select>
+            </label>
+            {visibleGroups.length ? visibleGroups.map(({ group, title, services }) => (
+              <section className="dashboard-group" key={group} aria-label={title}>
+                <h2>{title}</h2>
+                <div className={list ? 'service-list' : 'service-grid'}>{services.map(serviceCard)}</div>
+              </section>
+            )) : <p className="empty">{filter === 'all' ? 'Status is unavailable. Refresh statuses to try again.' : 'No services match this filter.'}</p>}
+          </>}
       </>}
-      </section>
+    </section>
   );
 
   return <>
@@ -508,18 +621,25 @@ export default function App({ fetcher = fetch }: { fetcher?: Fetcher }) {
       </div>
     </header>
     <main id="main">
-      <section className="intro" aria-labelledby="intro-title">
+      {!session && <section className="intro" aria-labelledby="intro-title">
         <p className="demo-label">Sandbox demo</p>
         <h1 id="intro-title">Explore services for your next step</h1>
         <p className="intro-lead">Find a demo service or start with a bundle. Sign in when you’re ready to check a service’s status.</p>
         <a className="button primary" href="#explore">Browse demo services</a>
         <p className="simulation" id="sandbox-disclosure">All agencies and their services are simulated. Sign-in does not establish eligibility or grant access.</p>
-      </section>
-      {loginGov && loginArrival.recovery && <div className="announcements">
-        <p className="error" role="alert" tabIndex={-1} ref={loginRecovery}>{loginArrival.recovery}</p>
-        <a href="/auth/login">Try Login.gov sign-in again</a>
+      </section>}
+      {loginGov && loginArrival.recovery && <div className="recovery-panel">
+        <p role="alert" tabIndex={-1} ref={loginRecovery}>{loginArrival.recovery}</p>
+        <div className="controls">
+          <a className="button primary" href="/auth/login">Try Login.gov sign-in again</a>
+          <a href="https://www.login.gov/help/">Login.gov help</a>
+        </div>
       </div>}
-      <div className="announcements"><p role="status" aria-live="polite" aria-atomic="true">{notice}</p>{error && <p className="error" role="alert">{error}</p>}</div>
+      <div className="announcements"><p role="status" aria-live="polite" aria-atomic="true">{notice}</p></div>
+      {error === sessionEnded ? <div className="recovery-panel">
+        <p role="alert" tabIndex={-1} ref={expiredSessionAlert}>{error}</p>
+        <a className="button primary" href="/auth/login">Sign in again</a>
+      </div> : error && error !== refreshFailed && <div className="recovery-panel"><p role="alert">{error}</p></div>}
       {session && <Verification value={verification} busy={busy.includes('verification')} onBegin={beginVerification} onRecover={recoverVerification} onCancel={cancelVerification} />}
       {session && dashboard}
       <section id="explore" aria-labelledby="explore-heading"><div className="section-heading"><div><p className="eyebrow">PUBLIC CATALOG</p><h2 id="explore-heading">Explore services</h2></div><span className="quiet">{catalog?.services.length ?? 0} demo services. No automatic connections.</span></div>

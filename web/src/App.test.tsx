@@ -129,6 +129,27 @@ describe('CAX dashboard and transaction safety', () => {
     await screen.findByText('Request cancelled');
     expect(calls.find(c => c.method === 'DELETE' && c.url.includes('/requests/'))?.headers.get('X-CSRF-Token')).toBe('csrf-private');
   });
+  it('leads with attention items and offers an inline retry when status refresh fails', async () => {
+    let failRefresh = false;
+    const { user, calls } = await start({
+      statuses: [status('retirement', 'active', 'allow', ['launch']), status('health', 'unavailable', 'indeterminate', [])],
+      handle: call => call.url === '/api/my-services' && failRefresh ? response({}, 503) : undefined,
+    });
+    await connect(user, ['Retirement Services Demo', 'Health Coverage Demo']);
+    const dashboard = within(screen.getByRole('region', { name: 'My Services' }));
+    expect(dashboard.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent))
+      .toEqual(['Needs attention', 'Ready to use']);
+    const health = within(dashboard.getByRole('article', { name: 'Health Coverage Demo' }));
+    failRefresh = true;
+    await user.click(health.getByRole('button', { name: 'Refresh all connected statuses' }));
+    expect(await dashboard.findByRole('alert')).toHaveTextContent('Could not refresh service statuses');
+    failRefresh = false;
+    await user.click(dashboard.getByRole('button', { name: 'Retry status refresh' }));
+    await waitFor(() => expect(dashboard.queryByRole('alert')).not.toBeInTheDocument());
+    expect(calls.filter(call => call.url === '/api/my-services')).toHaveLength(3);
+    expect(calls.filter(call => call.method === 'POST' && call.url.endsWith('/launch'))).toHaveLength(0);
+  });
+
   it('masks private tiles, filters services, switches list view, and refreshes manually', async () => {
     const { user, calls } = await start({ statuses: [status('retirement', 'active', 'allow', ['launch']), status('health', 'unavailable', 'indeterminate', [])] });
     await connect(user, ['Retirement Services Demo', 'Health Coverage Demo']);
@@ -160,7 +181,8 @@ describe('CAX dashboard and transaction safety', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh statuses' })).toBeEnabled());
     expect(screen.queryByRole('button', { name: 'Open Retirement Services Demo' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open Health Coverage Demo' })).toBeVisible();
-    expect(screen.getByText(/does not cancel an agency account/)).toBeVisible();
+    await user.click(screen.getByText('Session and privacy details'));
+    expect(screen.getByText(/Your agency account, grants, and requests stay with the agency/)).toBeVisible();
   });
   it('clears private state after unauthorized refresh while the catalog remains available', async () => {
     let reads = 0;
@@ -217,7 +239,7 @@ describe('recovery and lifecycle boundaries', () => {
     await user.click(screen.getByRole('button', { name: 'Check request for Retirement Services Demo' }));
     await screen.findByText('Request pending');
     await user.click(screen.getByText('Why am I seeing this status?'));
-    expect(screen.getByText(/Agency reason: no_grant/)).toBeVisible();
+    expect(screen.getByText(/The agency has not granted access/)).toBeVisible();
   });
   it('clears state on session deadline without submitting another transaction', async () => {
     let expiry = '';
@@ -535,7 +557,8 @@ it('shows an agency information action from a versioned owned request', async ()
  const pending={...status('retirement','pending','action_required',['cancel_request']),request_ref:'request-one'};
  const {user,calls}=await start({services,statuses:[pending],handle:c=>c.url==='/api/v2/services/retirement/requests/request-one'?response({id:'request-one',state:'information_required',version:2,prompt_version:1}):undefined});
  await connect(user); await user.click(screen.getByRole('button',{name:'Check request for Retirement Services Demo'}));
- expect(await screen.findByRole('button',{name:'Respond at Retirement Services Demo'})).toBeVisible();
+ const attention = within(await screen.findByRole('region', { name: 'Needs attention' }));
+ expect(attention.getByRole('button', { name: 'Respond at Retirement Services Demo' })).toBeVisible();
  expect(calls.some(c=>c.url==='/api/v2/services/retirement/requests/request-one')).toBe(true);
 });
 
@@ -761,7 +784,7 @@ it.each([
  const value={...status('retirement',state,effect,[]),reason_code:reason};
  const {user}=await start({statuses:[value]});await connect(user);
  const dashboard = screen.getByRole('region', { name: 'My Services' });
- const article = within(dashboard).getByRole('heading', { name: 'Retirement Services Demo', level: 4 }).closest('article')!;
+ const article = within(dashboard).getByRole('heading', { name: 'Retirement Services Demo', level: 3 }).closest('article')!;
  expect(within(article).getByText(label)).toBeVisible();
  expect(within(article).getByText('Retirement Agency Demo · Simulated service')).toBeVisible();
  expect(within(article).getByText(/Last checked:/)).toBeVisible();

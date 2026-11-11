@@ -15,6 +15,24 @@ export function describeStatus(status: Status): { group: Group; label: string } 
   if (status.effect === 'deny') return attention('Access not allowed');
   return { group: 'ready', label: 'Ready to use' };
 }
+export function explainStatus(status: Status): string {
+  switch (status.reason_code) {
+    case 'no_grant':
+    case 'request_access':
+      return 'The agency has not granted access. You can request access when the agency offers that action.';
+    case 'request_denied':
+      return 'The agency declined your request. Contact the agency for more information.';
+    case 'agency_unavailable':
+      return 'The agency did not return a status. Try refreshing.';
+    case 'grant_active':
+      return 'At the last check, the agency reported that your access was active.';
+    case 'information_required':
+      return 'The agency needs more information before it can make a decision.';
+    default:
+      return 'Contact the agency if you need more information about this status.';
+  }
+}
+
 export function approvedLaunchURL(value: string, origin: string) {
   const url = new URL(value, origin);
   if (url.origin !== origin || !url.pathname.startsWith('/launch/') || url.username || url.password) throw new Error('Unapproved launch destination');
