@@ -60,7 +60,12 @@ jobs:
           CAX_REVIEWER_TEST_ASSETS: ${{ github.workspace }}/agency-web/dist
         run: web/node_modules/.bin/playwright test --config web/playwright.reviewer-login-race.config.ts
       - name: Isolated local full-stack journeys
-        run: python3 scripts/journeys.py
+        run: |
+          # Give native HTTP clients explicit loopback entries for the fixture origins.
+          hosts=(cax.localhost gateway.localhost agency-{a,b,c,d}.localhost review-agency-{a,b,c,d}.localhost)
+          printf '127.0.0.1 %s\n' "${hosts[@]}" | sudo tee -a /etc/hosts >/dev/null
+          getent hosts "${hosts[@]}"
+          python3 scripts/journeys.py
       - name: Verification fixture browser paths
         run: web/node_modules/.bin/playwright test --config web/playwright.verification.config.ts
       - uses: actions/upload-artifact@v4
