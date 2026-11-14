@@ -148,7 +148,14 @@ class NativeStack(Stack):
             names+=['gateway']+['agency-'+s.lower() for s in 'ABCD' if 'CAX_AGENCY_'+s+'_DSN' in self.env]+['cax']
             for name in names:self.start(name)
             (self.root/'ready.json').write_text(json.dumps({'root':str(self.root),'base':base,'provider':self.profile,'processes':self.group.snapshot(self.cancellation.check)}))
-        except BaseException:
+        except BaseException as error:
+            if isinstance(error, Exception) and not isinstance(error, StartupCancelled):
+                name = next(reversed(self.group.children), None)
+                if name is not None:
+                    child = self.group.children[name]
+                    code = child.returncode if name in self.group.groups else child.poll()
+                    status = 'running' if code is None else f'exit {code}'
+                    print(f'Last owned startup process: {name} ({status}, {type(error).__name__}).', file=sys.stderr)
             self.close()
             raise
 

@@ -2,6 +2,7 @@
 """Owned, local-synthetic-only fault supervisor. No discovered PID is signalled."""
 import argparse
 import datetime
+import http.client
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ import socket
 import socketserver
 import subprocess
 import time
-import urllib.request
+from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
 SETUP_TIMEOUT = 60
@@ -217,17 +218,26 @@ def load_env(root):
     return values
 
 def ready(url, check_cancel=lambda: None):
+    endpoint = urlsplit(url)
+    host = endpoint.hostname or ''
+    if endpoint.scheme != 'http' or not (host == '127.0.0.1' or host.endswith('.localhost')):
+        raise ValueError('Owned health check requires an HTTP loopback origin')
     for _ in range(100):
         check_cancel()
+        # Local services bind to IPv4. Preserve the origin's Host header without
+        # relying on wildcard localhost DNS, proxies, or redirect handling.
+        connection = http.client.HTTPConnection('127.0.0.1', endpoint.port, timeout=.3)
         try:
-            with urllib.request.urlopen(url, timeout=.3) as response:
+            connection.request('GET', endpoint.path, headers={'Host': endpoint.netloc})
+            with connection.getresponse() as response:
                 if response.status == 200:
                     check_cancel()
                     return
-        except Exception:
+        except (OSError, http.client.HTTPException):
             pass
+        finally:
+            connection.close()
         time.sleep(.1)
-        check_cancel()
     raise RuntimeError('Owned service failed readiness')
 
 def service_env(values, name):

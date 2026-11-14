@@ -49,7 +49,9 @@ def run_browser(command, env, root, expected):
 def run_group(root, base, pgport, provider, config, title=None):
     env = dict({k: os.environ[k] for k in ('PATH', 'HOME', 'TMPDIR', 'CI', 'PLAYWRIGHT_CHANNEL') if k in os.environ}, CAX_LOCAL_DIR=str(root), CAX_LOCAL_BASE_PORT=str(base), CAX_PG_PORT=str(pgport), CAX_PROVIDER=provider, CAX_SCENARIO_PROJECT='journey', CAX_SYNTHETIC_PROFILE='synthetic-validated-v1' if provider == 'synthetic' else '')
     with root.with_name(root.name + '.launcher.log').open('x') as log:
-        stack = subprocess.Popen(['bash', 'scripts/dev.sh'], cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
+        # The launcher reports sanitized startup stages on stderr. The fixture's
+        # credentials, child output, and browser report stay in the private root.
+        stack = subprocess.Popen(['bash', 'scripts/dev.sh'], cwd=REPO, env=env, stdout=log)
         try:
             deadline = time.monotonic() + 240
             while not (root / 'ready.json').is_file():

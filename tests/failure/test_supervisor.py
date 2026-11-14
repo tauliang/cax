@@ -11,6 +11,42 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 class OwnershipTests(unittest.TestCase):
+    def test_health_check_dials_ipv4_loopback_and_keeps_host(self):
+        import http.server
+        import socket
+        import threading
+        from unittest.mock import patch
+
+        requests = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                requests.append((self.path, self.headers['Host']))
+                self.send_response(200)
+                self.end_headers()
+
+            def log_message(self, *_):
+                pass
+
+        real_create_connection = socket.create_connection
+
+        def connect(address, *args, **kwargs):
+            if address[0] != '127.0.0.1':
+                raise OSError('this host only resolves IPv4 loopback')
+            return real_create_connection(address, *args, **kwargs)
+
+        with http.server.HTTPServer(('127.0.0.1', 0), Handler) as server:
+            origin = f'gateway.localhost:{server.server_port}'
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                with patch.object(socket, 'create_connection', side_effect=connect), patch.object(m.time, 'sleep'):
+                    m.ready(f'http://{origin}/healthz')
+                self.assertEqual(requests, [('/healthz', origin)])
+            finally:
+                server.shutdown()
+                worker.join()
+
     def test_targeted_restart_preserves_sibling_and_refuses_foreign_pid(self):
         with tempfile.TemporaryDirectory() as tmp:
             group = m.Children(Path(tmp))
