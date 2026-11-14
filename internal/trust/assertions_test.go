@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"encoding/base64"
 	"strings"
 	"testing"
 	"time"
@@ -71,7 +72,11 @@ func TestAssertionIsSignedEncryptedAndBoundToDestination(t *testing.T) {
 		t.Fatal("accepted wrong signing key")
 	}
 	parts := strings.Split(token, ".")
-	parts[3] = parts[3][:len(parts[3])-2] + "AA"
+	// Modify the decoded bytes so the change cannot collide with random ciphertext.
+	ciphertext, err := base64.RawURLEncoding.DecodeString(parts[3])
+	must(t, err)
+	ciphertext[0] ^= 1
+	parts[3] = base64.RawURLEncoding.EncodeToString(ciphertext)
 	if _, err := Open(strings.Join(parts, "."), agencyA.Encryption, &gateway.Signing.PublicKey, expected); err == nil {
 		t.Fatal("accepted tampered ciphertext")
 	}
