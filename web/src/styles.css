@@ -1,4 +1,4 @@
-body { margin: 0; background: var(--surface); }
+body { margin: 0; background: var(--surface); overflow-wrap: anywhere; }
 .site-header { background: var(--panel); border-bottom: 1px solid var(--line); }
 .header-inner {
   max-width: 76rem;
@@ -59,7 +59,7 @@ input[type=checkbox] { width: 20px; height: 20px; margin: 3px 0 0; flex-shrink: 
 .bundle h4 { margin-top: 0; font-family: var(--serif); font-size: 1.8rem; font-weight: 400; line-height: 1.25; letter-spacing: -.035em; }
 .bundle .controls { margin-top: 18px; }
 fieldset { margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
-legend { font-weight: 600; }
+legend { max-inline-size: 100%; font-weight: 600; }
 summary { padding: 9px 0; color: #173f65; cursor: pointer; font-size: .9rem; font-weight: 600; }
 details p { font-size: .88rem; }
 .filter { display: flex; align-items: center; gap: 14px; margin: 22px 0; font-size: .9rem; }

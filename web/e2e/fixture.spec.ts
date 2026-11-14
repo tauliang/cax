@@ -63,6 +63,15 @@ test('discovery keeps Login.gov and demo bundles usable at 320px', async ({ page
   expect((await student.boundingBox())!.y).toBeLessThan((await fafsa.boundingBox())!.y);
   await expect(fafsa.getByText('Service ID: fafsa', { exact: true })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.evaluate(() => { document.body.style.zoom = '2'; });
+  const recommendations = student.getByRole('group', { name: 'Edit your recommendations' });
+  await expect(recommendations).toBeVisible();
+  const legendFits = await recommendations.evaluate(group => {
+    const legend = group.querySelector('legend')!;
+    return legend.getBoundingClientRect().right <= group.getBoundingClientRect().right;
+  });
+  expect(legendFits).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect([...new Set(app.calls.map(call => call.path))].sort()).toEqual(['/api/catalog', '/api/session']);
 });
 
