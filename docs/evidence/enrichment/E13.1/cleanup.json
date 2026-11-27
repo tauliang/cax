@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-01",
+  "owned_harnesses": "Each successful and failing run stopped/reaped owned children and verified no postmaster.pid plus pg_ctl status 3 before root deletion",
+  "final_go_cleanup_confirmed": true,
+  "clean_matrix_cleanup_confirmed": true,
+  "external_cleanup_confirmed": true,
+  "remaining_task_harness_roots": [],
+  "pre_spawn_permission_failure_root": "/private/tmp/cax-conformance-dqacpofk: verified only empty setup-initdb.log, no child/database/key allocation; removed",
+  "snapshot_removed": true,
+  "actual_provider_state": "Not accessed or modified; old 18080 cause remains unknown"
+}

@@ -1,0 +1,2 @@
+PROXY_FAULT {"upstream_status":429,"held_settled":false,"wait_ms":400}
+  1 passed (739ms)

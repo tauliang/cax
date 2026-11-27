@@ -1,0 +1,13 @@
+# Explicit local-fixture fallback only. Context contains generated artifacts,
+# never source, private configuration, role credentials or provider keys.
+FROM scratch
+ARG SERVICE=cax
+ARG CAX_PROJECT
+ARG CAX_RUN_ID
+LABEL org.cax.local.project="${CAX_PROJECT}" org.cax.local.run="${CAX_RUN_ID}" org.cax.local.build="fixture-artifacts"
+WORKDIR /app
+COPY --chmod=0555 bin/${SERVICE} /app/service
+COPY assets/web /app/web/dist
+COPY assets/agency-web /app/agency-web/dist
+USER 65532:65532
+ENTRYPOINT ["/app/service"]

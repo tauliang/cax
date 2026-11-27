@@ -1,0 +1,37 @@
+logingov: timed
+
+Running 1 test using 1 worker
+
+[1/1] [timed-native] › web/e2e/timed-grants.spec.ts:39:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+  1) [timed-native] › web/e2e/timed-grants.spec.ts:39:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+
+    Error: Owned synthetic fixture verification failed
+
+      34 |   const settle=async(action:()=>Promise<number>)=>{await drain();const before=await delivered(),result=await action();if(result!==200)return result;await expect.poll(async()=>{const n=await delivered(),state=await pending();return n>before&&state.pending===0&&state.dead===0;},{timeout:5000,intervals:[25,50,100,200],message:'Committed synthetic event was not acknowledged and drained'}).toBe(true);return result;};
+      35 |   return {drain,settle};
+    > 36 |  }catch{throw new Error('Owned synthetic fixture verification failed');}
+         |               ^
+      37 | }
+      38 |
+      39 | test('wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation',async({page,context})=>{
+        at fixtureDeliveryObserver (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/timed-grants.spec.ts:36:15)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/timed-grants.spec.ts:62:17
+
+    Error Context: web/test-results/timed-grants-wall-clock-gr-a0fa6-nsion-expiry-and-revocation-timed-native/error-context.md
+
+
+  1 failed
+    [timed-native] › web/e2e/timed-grants.spec.ts:39:1 › wall-clock grants deny cached launches and already-open resources across suspension expiry and revocation
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m133[0m, in [35m<module>[0m
+    if __name__ == '__main__': [31mmain[0m[1;31m()[0m
+                               [31m~~~~[0m[1;31m^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m121[0m, in [35mmain[0m
+    [31mrun_group[0m[1;31m(root, args.base_port, args.pg_port, provider, config)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m65[0m, in [35mrun_group[0m
+    [31mrun_browser[0m[1;31m(command, env, root, counts[config])[0m
+    [31m~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m44[0m, in [35mrun_browser[0m
+    raise RuntimeError('browser group failed or did not produce its private report')
+[1;35mRuntimeError[0m: [35mbrowser group failed or did not produce its private report[0m

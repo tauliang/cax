@@ -1,0 +1,12 @@
+{
+  "base_commit": "661db610853a266e0b63fe58b2ccddeadd9ffbca",
+  "scope": "current code/build/test inventory plus four mapping JSON files; only reviewer multi-tab test differs from prior candidate",
+  "file_count": 326,
+  "aggregate_sha256": "c93d4e4eb37702d987d18f75305b067853b84258c34ff34bd7313a01814a1136",
+  "metadata_sha256": {
+    "docs/evidence/enrichment/criterion-metadata.json": "7b1d8a501e3e736a78d80ffd672d139d9f3cc033833965551b2faeaccf8f8de2",
+    "docs/evidence/enrichment/mvp-dispositions.json": "5b61380786752e74d7c2214c56a831a0e8cc81b17e133f5e6cd9243ac12a9c91",
+    "docs/evidence/enrichment/mvp-gates.json": "17ee8fcb9b9120f839609d54856e33a8617050d7e30728cf2aea210666aeb6ac",
+    "docs/evidence/enrichment/result-contexts.json": "c99c064709ff286daabb4412dcfd4ccec8d87d22274118f98b1b52cafcaf3ab2"
+  }
+}

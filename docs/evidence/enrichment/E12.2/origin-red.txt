@@ -1,0 +1,23 @@
+--- FAIL: TestDeliveryMTLSRetryPersistentAndSlowCallbackBusinessLiveness (3.18s)
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:231: delivery path changed by trailing origin slash
+    delivery_test.go:273: four workers not started
+FAIL
+FAIL	github.com/tauliang/cax/internal/agency	4.568s
+FAIL

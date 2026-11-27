@@ -1,0 +1,272 @@
+{
+  "candidate": "92e1d95d97459384988963302f3fc2acd4d2725a",
+  "environment": "Darwin arm64; Go 1.26.10; native local fixture",
+  "profile": "local synthetic Login.gov-profile provider and four agencies; no actual provider",
+  "sampling": "5-second ps point samples; summed RSS may double-count shared pages and is not a continuous peak; CPU uses cumulative process time between observed samples",
+  "resource_scope": "Six application processes: CAX, gateway, four agencies. PostgreSQL tree, fixture provider and load tool reported separately. Other host processes were excluded.",
+  "started_at": "2026-11-07T19:00:13.63403Z",
+  "completed_at": "2026-11-07T19:13:14.83083Z",
+  "idle": {
+    "duration_s": 10,
+    "aggregate_app_rss_kib": 158864,
+    "aggregate_app_cpu_percent": 0
+  },
+  "bundle_sessions": {
+    "college-student-demo": 40,
+    "job-transition-demo": 40,
+    "parent-caregiver-demo": 40,
+    "retirement-demo": 40,
+    "veteran-demo": 40
+  },
+  "setup": {
+    "requested": 200,
+    "authenticated": 200,
+    "failures": 0,
+    "failure_stages": {},
+    "login_seconds": 109.711681375,
+    "warmup_seconds": 0.385261,
+    "warmup_failures": 0,
+    "warmup_unavailable": 0
+  },
+  "requested_rps": 20,
+  "cleanup_failures": 0,
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "valid": true,
+      "scheduled": 12020,
+      "completed": 12020,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 601.000181666,
+      "p95_ms": 14.291334,
+      "decoded_response_body_bytes": 10324748
+    },
+    {
+      "name": "uncached",
+      "valid": true,
+      "scheduled": 1200,
+      "completed": 1200,
+      "dropped": 0,
+      "failures": 0,
+      "unavailable": 0,
+      "elapsed_seconds": 60.001044667,
+      "p95_ms": 15.582959,
+      "decoded_response_body_bytes": 1031162
+    }
+  ],
+  "counter_windows": [
+    {
+      "name": "warmed_cache",
+      "valid": true,
+      "deltas": {
+        "fafsa": {
+          "cache_hits": 1724,
+          "cache_misses": 683,
+          "fetch_executions": 683,
+          "agency_http_attempts": 683
+        },
+        "health": {
+          "cache_hits": 7044,
+          "cache_misses": 2803,
+          "fetch_executions": 2803,
+          "agency_http_attempts": 2803
+        },
+        "irs-tax": {
+          "cache_hits": 7064,
+          "cache_misses": 2795,
+          "fetch_executions": 2795,
+          "agency_http_attempts": 2795
+        },
+        "retirement": {
+          "cache_hits": 3452,
+          "cache_misses": 1372,
+          "fetch_executions": 1372,
+          "agency_http_attempts": 1372
+        }
+      }
+    },
+    {
+      "name": "uncached",
+      "valid": true,
+      "deltas": {
+        "fafsa": {
+          "cache_hits": 0,
+          "cache_misses": 240,
+          "fetch_executions": 240,
+          "agency_http_attempts": 240
+        },
+        "health": {
+          "cache_hits": 0,
+          "cache_misses": 960,
+          "fetch_executions": 960,
+          "agency_http_attempts": 960
+        },
+        "irs-tax": {
+          "cache_hits": 0,
+          "cache_misses": 960,
+          "fetch_executions": 960,
+          "agency_http_attempts": 960
+        },
+        "retirement": {
+          "cache_hits": 0,
+          "cache_misses": 480,
+          "fetch_executions": 480,
+          "agency_http_attempts": 480
+        }
+      }
+    }
+  ],
+  "assessment": {
+    "fixture_and_rate": true,
+    "sessions": true,
+    "five_bundles": true,
+    "phases_present": true,
+    "measured_counters": true,
+    "all_phases": true,
+    "ten_minute_warm": true,
+    "warm_p95_budget": true
+  },
+  "decisions": [
+    {
+      "name": "warmed_cache",
+      "agency_status_decisions": {
+        "agency-a": 1372,
+        "agency-b": 2803,
+        "agency-c": 683,
+        "agency-d": 2795
+      },
+      "total_persisted_status_decisions": 7653,
+      "persisted_decisions_per_second": {
+        "agency-a": 2.282861206791574,
+        "agency-b": 4.663892101047217,
+        "agency-c": 1.1364389243721902,
+        "agency-d": 4.650580956984292
+      }
+    },
+    {
+      "name": "uncached",
+      "agency_status_decisions": {
+        "agency-a": 480,
+        "agency-b": 960,
+        "agency-c": 240,
+        "agency-d": 960
+      },
+      "total_persisted_status_decisions": 2640,
+      "persisted_decisions_per_second": {
+        "agency-a": 7.9998607134918,
+        "agency-b": 15.9997214269836,
+        "agency-c": 3.9999303567459,
+        "agency-d": 15.9997214269836
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "warmed_cache",
+      "sample_count": 120,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-07T19:02:14+00:00",
+        "2026-11-07T19:12:14+00:00"
+      ],
+      "max_sampled_app_rss_kib": 205552,
+      "max_sampled_fixture_provider_rss_kib": 21408,
+      "observed_app_cpu_percent": 12.78,
+      "observed_fixture_provider_cpu_percent": 0.0016666666666666499,
+      "partial_overhead_samples": 120,
+      "max_sampled_postgres_tree_rss_kib": 401008,
+      "max_sampled_postgres_ps_cpu_percent_sum": 21.5,
+      "max_sampled_load_tool_ps_cpu_percent_sum": 3.0,
+      "max_sampled_load_tool_rss_kib": 33040
+    },
+    {
+      "name": "uncached",
+      "sample_count": 12,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-07T19:12:19+00:00",
+        "2026-11-07T19:13:14+00:00"
+      ],
+      "max_sampled_app_rss_kib": 190064,
+      "max_sampled_fixture_provider_rss_kib": 18544,
+      "observed_app_cpu_percent": 40.14545454545455,
+      "observed_fixture_provider_cpu_percent": 0.0,
+      "partial_overhead_samples": 12,
+      "max_sampled_postgres_tree_rss_kib": 358912,
+      "max_sampled_postgres_ps_cpu_percent_sum": 7.0,
+      "max_sampled_load_tool_ps_cpu_percent_sum": 1.4,
+      "max_sampled_load_tool_rss_kib": 34928
+    }
+  ],
+  "assets": {
+    "web": {
+      "files": [
+        {
+          "name": "index-CDnqq1FH.js",
+          "gzip_bytes": 76934
+        },
+        {
+          "name": "index-WVhbXSRq.css",
+          "gzip_bytes": 2515
+        }
+      ],
+      "total_gzip_bytes": 79449
+    },
+    "agency-web": {
+      "files": [
+        {
+          "name": "index-DOt6D2kK.js",
+          "gzip_bytes": 71583
+        },
+        {
+          "name": "index-5snlKmmg.css",
+          "gzip_bytes": 365
+        }
+      ],
+      "total_gzip_bytes": 71948
+    }
+  },
+  "governance": {
+    "completed": 16,
+    "failed": 0,
+    "by_agency": {
+      "a": 4,
+      "b": 4,
+      "c": 4,
+      "d": 4
+    },
+    "delivery_delta": {
+      "a": {
+        "attempts": 320,
+        "delivered": 320,
+        "failed": 0,
+        "latency_seconds_total": 0.16596001,
+        "oldest_pending_age_seconds": 0
+      },
+      "b": {
+        "attempts": 640,
+        "delivered": 640,
+        "failed": 0,
+        "latency_seconds_total": 0.324687956,
+        "oldest_pending_age_seconds": 0
+      },
+      "c": {
+        "attempts": 160,
+        "delivered": 160,
+        "failed": 0,
+        "latency_seconds_total": 0.10210349800000001,
+        "oldest_pending_age_seconds": 0
+      },
+      "d": {
+        "attempts": 640,
+        "delivered": 640,
+        "failed": 0,
+        "latency_seconds_total": 0.343204544,
+        "oldest_pending_age_seconds": 0
+      }
+    }
+  },
+  "owned_launcher_shutdown": "passed"
+}

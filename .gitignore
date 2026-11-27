@@ -1,0 +1,22 @@
+.superpowers/
+.env
+var/
+/var-*/
+coverage/
+web/node_modules/
+web/dist/
+web/coverage/
+web/test-results/
+web/playwright-report/
+bin/
+*.prof
+*.test
+.DS_Store
+agency-web/node_modules/
+agency-web/dist/
+agency-web/coverage/
+agency-web/test-results/
+agency-web/playwright-report/
+
+# Local Python tooling bytecode.
+__pycache__/

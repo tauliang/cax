@@ -1,0 +1,24 @@
+TIMED_DIAG {"elapsed_ms":370,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":735,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":3843,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-start","number":1,"elapsed_ms":3844}
+TIMED_DIAG {"elapsed_ms":3948,"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-api","number":1,"status":200,"elapsed_ms":3949}
+TIMED_DIAG {"elapsed_ms":3954,"role":"portal","path":"/launch/retirement","method":"GET","status":303,"code":""}
+TIMED_DIAG {"elapsed_ms":3955,"role":"agency","path":"/launch/start","method":"GET","status":302,"code":""}
+TIMED_DIAG {"elapsed_ms":3961,"role":"portal","path":"/launch/complete","method":"GET","status":303,"code":""}
+TIMED_DIAG {"elapsed_ms":3961,"role":"agency","path":"/launch/complete","method":"GET","status":302,"code":""}
+TIMED_DIAG {"elapsed_ms":3965,"role":"agency","path":"/resource","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4070,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4108,"role":"reviewer","path":"/api/reviewer/v2/grants/:id/decision","method":"POST","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4187,"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":403,"code":"forbidden"}
+TIMED_DIAG {"elapsed_ms":4197,"role":"agency","path":"/resource","method":"GET","status":403,"code":"forbidden"}
+TIMED_DIAG {"elapsed_ms":4688,"role":"reviewer","path":"/api/reviewer/v2/grants/:id/decision","method":"POST","status":200,"code":""}
+TIMED_DIAG {"elapsed_ms":4718,"role":"portal","path":"/api/my-services","method":"GET","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-start","number":2,"elapsed_ms":4720}
+TIMED_DIAG {"phase":"release-original-resume-event","before":0,"after":2,"elapsed_ms":4886}
+TIMED_DIAG {"elapsed_ms":4888,"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":200,"code":""}
+TIMED_DIAG {"phase":"launch-api","number":2,"status":200,"elapsed_ms":4888}
+TIMED_DIAG {"elapsed_ms":4904,"role":"portal","path":"/launch/retirement","method":"GET","status":400,"code":"invalid_request"}
+
+Controlled diagnostic: after the original resume decision, its queued event was released after the second authorized launch POST and before browser handoff. The event delivery aggregate rose from 0 to 2; the handoff returned 400 and the resource heading wait failed. This is a deliberately forced interleaving, not a claim that the hosted failure had the same cause. No query strings, credentials or opaque values are recorded.

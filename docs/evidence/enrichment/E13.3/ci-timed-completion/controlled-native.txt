@@ -1,0 +1,5 @@
+REVIEW_DIAG {"review_due_delta":1,"grant_version_delta":1,"delivered_delta":1,"review_status":200}
+TIMED_JOURNEY_HTTP [{"role":"portal","path":"/api/services/retirement/launch","method":"POST","status":200,"elapsed_ms":78},{"role":"portal","path":"/launch/retirement","method":"GET","status":303,"elapsed_ms":82},{"role":"agency","path":"/launch/start","method":"GET","status":302,"elapsed_ms":82},{"role":"portal","path":"/launch/complete","method":"GET","status":503,"elapsed_ms":3544,"code":"unavailable"}]
+  1 passed (10.5s)
+Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+COMPLETION_DIAG invoke_success=true event_revision_delta=1 current_data=false session_present=true intent_valid=true result_valid=true response_expiry_valid=true

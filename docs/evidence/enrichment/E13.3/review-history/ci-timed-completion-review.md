@@ -1,0 +1,9 @@
+# Timed completion schedule review
+
+Reviewed the requested test-only and provenance scope for `4e0f3a28b3f913732b2819ee9289d3cf037ed2b7` → `db6ea085d895c7320a6018c0d2c7295096333779`, including the changed timed journey, retained hosted metadata and diagnostic/native evidence. No suites or provider operations were rerun.
+
+**Finding: ADDRESSED** for the demonstrated test scheduling overlap. The positive activation and resumed handoffs must now complete before the same scheduled review boundary; the journey explicitly waits until that boundary and exercises keep, while the 15-second expiry, event delivery barriers, fixture-target checks, explicit launch confirmations and suspension/expiry/revocation denials remain. The changes affect only the timed browser test among code/build/test inputs. The two retained complete native runs pass the new sequence. A slow journey that reaches the boundary still fails rather than silently replaying a protected action.
+
+The later hosted run metadata records failure at `4e0f3a2`, and the retained log digest matches. The controlled Go and private native experiments establish a matching event/revision mechanism, not the unobserved internal cause of that hosted 503. The earlier full hosted success is retained for `956798e`; the changed test awaits a fresh hosted run. AC04 remains partial and the standard image build, actual-provider/human/private and held ID.me gates remain open. The 169 source rows retain their non-status fields and LF; only AC04 status text changes and it remains partial.
+
+**SPEC: APPROVED. QUALITY: APPROVED.** Direct new findings: 0 Critical, 0 Important. Approved for branch delivery within this review scope; not a release-acceptance or future hosted-pass verdict. No new Go, UI, workload or Compose result is asserted for the test-only change.

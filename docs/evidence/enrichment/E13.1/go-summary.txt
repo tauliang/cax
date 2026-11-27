@@ -1,0 +1,1 @@
+Go statement coverage: 85.30% (7089/8311), required >=85%

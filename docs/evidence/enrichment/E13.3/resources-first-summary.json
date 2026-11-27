@@ -1,0 +1,37 @@
+{
+  "method": "5-second ps point samples; summed RSS may double-count shared pages and is not a continuous peak; CPU uses cumulative process time between observed samples",
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "sample_count": 120,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-02T03:14:16+00:00",
+        "2026-11-02T03:24:15+00:00"
+      ],
+      "max_sampled_app_rss_kib": 192592,
+      "max_sampled_fixture_provider_rss_kib": 20096,
+      "observed_app_cpu_percent": 9.871452420701168,
+      "observed_fixture_provider_cpu_percent": 0.0016694490818030066,
+      "partial_overhead_samples": 60,
+      "max_sampled_postgres_tree_rss_kib": 342832,
+      "max_sampled_load_tool_rss_kib": 61648
+    },
+    {
+      "name": "uncached",
+      "sample_count": 12,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-02T03:24:20+00:00",
+        "2026-11-02T03:25:15+00:00"
+      ],
+      "max_sampled_app_rss_kib": 191888,
+      "max_sampled_fixture_provider_rss_kib": 19792,
+      "observed_app_cpu_percent": 33.236363636363635,
+      "observed_fixture_provider_cpu_percent": 0.0,
+      "partial_overhead_samples": 12,
+      "max_sampled_postgres_tree_rss_kib": 343008,
+      "max_sampled_load_tool_rss_kib": 62960
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:7:1 › overlapping successful sign-ins cannot mismatch displayed reviewer and browser cookie (888ms)
+  ✓  2 [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:67:1 › history restoration during login cannot install a conflicting cookie-bound identity (788ms)
+  ✓  3 [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:83:1 › a failed real HTTP sign-in releases the guard for deliberate retry (272ms)
+
+  3 passed (2.8s)

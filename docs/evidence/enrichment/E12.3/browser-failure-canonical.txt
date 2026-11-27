@@ -1,0 +1,29 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery (3.0m)
+
+
+  1) [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Request access to Retirement Services Demo' })
+
+
+      20 |  const observations:any={provider:'synthetic-validated-v1',actual_logingov:'PENDING human MFA and second authorized account',started_at:new Date().toISOString(),states:[],samples:[],dropped_events:0};
+      21 |  const normalBodies:string[]=[];const pendingBodies:Promise<void>[]=[];
+    > 22 |  context.on('response',r=>{if(r.url().startsWith(portal+'/api/'))pendingBodies.push(r.text().then(b=>{normalBodies.push(b)}).catch(()=>{}))});
+         |                                                                                                                                              ^
+      23 |  const signIn=async()=>{await page.goto(portal);await page.getByRole('link',{name:'Sign in with Local stronger assurance simulation'}).click();await page.getByLabel('Simulation scenario').selectOption('sufficient');await page.getByRole('button',{name:'Sign in as Person A'}).click();await expect(page).toHaveURL(portal+'/my-services');for(const name of ['Retirement Services Demo','Health Coverage Demo'])await page.getByRole('checkbox',{name:'Select '+name}).check();const done=page.waitForResponse(r=>r.url().endsWith('/api/consents')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow selected status checks'}).click();expect((await done).status()).toBe(200)};
+      24 |  await signIn();
+      25 |  const review=await context.newPage();
+        at approve (/Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/failure-recovery.spec.ts:22:142)
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/failure-recovery.spec.ts:31:31
+
+    Error Context: test-results/failure/failure-recovery-lost-even-d100a-start-and-measured-recovery-owned-synthetic-failure/error-context.md
+
+  1 failed
+    [owned-synthetic-failure] › e2e/failure-recovery.spec.ts:12:1 › lost event plus active cache denies every protected grant state; owned restart and measured recovery

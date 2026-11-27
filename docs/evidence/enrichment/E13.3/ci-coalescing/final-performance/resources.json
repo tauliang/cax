@@ -1,0 +1,41 @@
+{
+  "method": "5-second ps point samples; summed RSS may double-count shared pages and is not a continuous peak; CPU uses cumulative process time between observed samples",
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "sample_count": 119,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-02T07:40:38+00:00",
+        "2026-11-02T07:50:34+00:00"
+      ],
+      "max_sampled_app_rss_kib": 205824,
+      "max_sampled_fixture_provider_rss_kib": 21648,
+      "observed_app_cpu_percent": 13.765100671140939,
+      "observed_fixture_provider_cpu_percent": 0.00167785234899329,
+      "partial_overhead_samples": 119,
+      "max_sampled_postgres_tree_rss_kib": 406176,
+      "max_sampled_postgres_ps_cpu_percent_sum": 5.5,
+      "max_sampled_load_tool_ps_cpu_percent_sum": 2.1,
+      "max_sampled_load_tool_rss_kib": 34912
+    },
+    {
+      "name": "uncached",
+      "sample_count": 11,
+      "all_expected_pids_present": true,
+      "sampling_bounds": [
+        "2026-11-02T07:50:39+00:00",
+        "2026-11-02T07:51:30+00:00"
+      ],
+      "max_sampled_app_rss_kib": 206176,
+      "max_sampled_fixture_provider_rss_kib": 21648,
+      "observed_app_cpu_percent": 41.745098039215684,
+      "observed_fixture_provider_cpu_percent": 0.0,
+      "partial_overhead_samples": 11,
+      "max_sampled_postgres_tree_rss_kib": 414736,
+      "max_sampled_postgres_ps_cpu_percent_sum": 7.6000000000000005,
+      "max_sampled_load_tool_ps_cpu_percent_sum": 1.3,
+      "max_sampled_load_tool_rss_kib": 35328
+    }
+  ]
+}

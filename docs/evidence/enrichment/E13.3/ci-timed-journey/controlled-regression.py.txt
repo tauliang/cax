@@ -1,0 +1,35 @@
+from pathlib import Path
+import os,sys,subprocess,tempfile,time,json,shutil
+repo=Path.cwd(); sys.path.insert(0,str(repo/'tests/failure'));from supervisor import load_env
+out=repo/'docs/evidence/enrichment/E13.3/ci-timed-journey'; source=(repo/'web/e2e/timed-grants.spec.ts').read_text()
+for variant in ('held','stalled'):
+ root=Path(tempfile.mkdtemp(prefix='cax-timed-check-',dir='/private/tmp')).resolve(); fixture=root/'fixture';print('START',variant,flush=True)
+ text=source.replace(' test.setTimeout(90000);',' test.setTimeout(90000);\n let launchPosts=0;context.on(\'request\',r=>{if(new URL(r.url()).pathname===\'/api/services/retirement/launch\'&&r.method()===\'POST\')launchPosts++;});\n const control=async(action:string)=>JSON.parse((await execute(\'python3\',[process.env.CAX_CONTROL_SCRIPT!,\'--root\',process.env.CAX_FAILURE_ROOT!,\'--action\',action],{timeout:30000})).stdout);')
+ old=" expect(await delivery.settle(()=>decision('resume'))).toBe(200);await refresh(tile);await delivery.drain();await launch(tile);"
+ common=""" await delivery.drain();await control('hold-delivery');await review.goto(reviewer);await review.getByLabel('Reviewer ID').fill(credential.id);await review.getByLabel('Password').fill(credential.password);await review.getByRole('button',{name:'Sign in'}).click();await expect(review.getByRole('heading',{name:'Requests',exact:true})).toBeVisible();
+ let committed=false,settled=false;const resumed=delivery.settle(async()=>{const status=await decision('resume');committed=true;return status}).then(v=>{settled=true;return {ok:true,value:v}},()=>{settled=true;return {ok:false,value:0}});
+ await expect.poll(()=>committed,{timeout:5000}).toBe(true);await expect.poll(async()=>(await control('snapshot')).agencies.A.pending,{timeout:5000}).toBeGreaterThan(0);expect(settled).toBe(false);expect(launchPosts).toBe(2);console.log('TIMED_BARRIER '+JSON.stringify({stage:'pending-before-release',settled,launch_posts:launchPosts}));
+ """
+ if variant=='held':
+  more="""await control('release-delivery');const result=await resumed;expect(result).toEqual({ok:true,value:200});expect(settled).toBe(true);expect(launchPosts).toBe(2);console.log('TIMED_BARRIER '+JSON.stringify({stage:'acknowledged-before-confirmation',settled,launch_posts:launchPosts}));await refresh(tile);await delivery.drain();await launch(tile);expect(launchPosts).toBe(3);console.log('TIMED_BARRIER '+JSON.stringify({stage:'one-explicit-confirmation-succeeded',launch_posts:launchPosts}));"""
+ else:
+  more="""const result=await resumed;expect(result.ok).toBe(false);expect(launchPosts).toBe(2);console.log('TIMED_BARRIER '+JSON.stringify({stage:'bounded-failure-without-confirmation',settled,launch_posts:launchPosts}));await control('release-delivery');return;"""
+ assert text.count(old)==1;text=text.replace(old,common+more)
+ (root/'timed-diagnostic.spec.ts').write_text(text)
+ (root/'playwright.config.ts').write_text("import {defineConfig,devices} from '@playwright/test'; export default defineConfig({testDir:'.',testMatch:'**/timed-diagnostic.spec.ts',workers:1,retries:0,timeout:180000,reporter:[['list']],use:{channel:process.env.PLAYWRIGHT_CHANNEL,trace:'off',screenshot:'off',video:'off'},projects:[{name:'timed-diagnostic',use:{...devices['Desktop Chrome']}}]});\n")
+ env={k:os.environ[k] for k in ('PATH','HOME','TMPDIR','PLAYWRIGHT_CHANNEL') if k in os.environ};env.update(PLAYWRIGHT_CHANNEL='chrome',FORCE_COLOR='0',NODE_PATH=str(repo/'web/node_modules'),GOCACHE='/tmp/cax-go-cache')
+ with (root/'supervisor.log').open('w') as f:
+  stack=subprocess.Popen(['python3','tests/failure/supervisor.py','--root',str(fixture),'--base','53080','--pgport','59953','--profile','logingov-fixture'],cwd=repo,env=env,stdout=f,stderr=subprocess.STDOUT)
+  try:
+   deadline=time.monotonic()+240
+   while not (fixture/'control.sock').exists():
+    if stack.poll() is not None or time.monotonic()>deadline:raise RuntimeError('fixture readiness failed')
+    time.sleep(.2)
+   env.update(load_env(fixture));env.update(CAX_FAILURE_ROOT=str(fixture),CAX_CONTROL_SCRIPT=str(repo/'tests/failure/supervisor.py'),CAX_FULLSTACK_URL='http://cax.localhost:53080',CAX_REVIEWER_URL='http://review-agency-a.localhost:53100',CAX_AGENCY_A_PUBLIC_URL='http://agency-a.localhost:53082',CAX_TEST_PROVIDER='logingov',CAX_TIMED_GRANTS_E2E='1')
+   with (root/'browser.log').open('w') as b:r=subprocess.run([str(repo/'web/node_modules/.bin/playwright'),'test','--config',str(root/'playwright.config.ts')],cwd=repo,env=env,stdout=b,stderr=subprocess.STDOUT,timeout=180)
+  finally:
+   if stack.poll() is None:stack.terminate();stack.wait(timeout=60)
+ if r.returncode or stack.returncode:print('FAIL retained private',root,flush=True);raise SystemExit(1)
+ lines=[x for x in (root/'browser.log').read_text().splitlines() if x.startswith('TIMED_BARRIER') or '1 passed' in x];(out/f'barrier-final-{variant}.txt').write_text('\n'.join(lines)+'\n')
+ stopped=json.loads((fixture/'stopped.json').read_text());assert stopped['all_owned_children_reaped'] and stopped['postgres_stopped'] and stopped['cleanup_complete'] and not stopped['unresolved'];assert subprocess.run(['pg_ctl','-D',str(fixture/'postgres'),'status'],capture_output=True).returncode==3;assert root.stat().st_uid==os.getuid() and root.stat().st_mode&0o077==0;shutil.rmtree(root)
+ (out/f'barrier-final-{variant}-cleanup.txt').write_text('Owned supervisor: all children reaped; PostgreSQL stopped; cleanup complete; unresolved empty. Independent pg_ctl status 3. Private root removed.\n');print('PASS',variant,flush=True)

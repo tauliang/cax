@@ -1,0 +1,148 @@
+# Explicit local fixtures only. Use scripts/compose-local.sh to provision the
+# private env files and role-only key layouts before invoking this file.
+x-runtime: &runtime
+  labels: &owned-labels {org.cax.local.state: '${CAX_COMPOSE_DIR}', org.cax.local.run: '${CAX_COMPOSE_RUN_ID}'}
+  user: '${CAX_COMPOSE_UID}:${CAX_COMPOSE_GID}'
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: 'no'
+  tmpfs: ['/tmp:rw,noexec,nosuid,size=16m']
+  environment: &environment
+    CAX_MODE: local
+    CAX_LOCAL_CONTAINER: 'true'
+    CAX_KEYS_DIR: /run/cax
+    CAX_CONFIG_FILE: /run/config/config.jws
+    CAX_CONFIG_SIGNER: /run/cax/public/config-signing.jwk
+    CAX_REVIEWER_WEB_DIR: /app/agency-web/dist
+services:
+  cax:
+    <<: *runtime
+    image: '${CAX_COMPOSE_PROJECT}-cax:local'
+    build: {context: '.', dockerfile: deploy/Dockerfile, args: {SERVICE: cax, CAX_PROJECT: '${CAX_COMPOSE_PROJECT}', CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'}}
+    ports:
+      - '127.0.0.1:${CAX_PORTAL_PORT}:${CAX_PORTAL_PORT}'
+      - '127.0.0.1:${CAX_GATEWAY_PORT}:${CAX_GATEWAY_PORT}'
+      - '127.0.0.1:${CAX_AGENCY_A_PORT}:${CAX_AGENCY_A_PORT}'
+      - '127.0.0.1:${CAX_AGENCY_B_PORT}:${CAX_AGENCY_B_PORT}'
+      - '127.0.0.1:${CAX_FIXTURE_PORT}:${CAX_FIXTURE_PORT}'
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/cax:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    networks: [local]
+    mem_limit: 256m
+  postgres:
+    labels: *owned-labels
+    image: 'postgres:17@sha256:d74eeac9a635390a49bc21bd49fccd973de707e2a53a76ac49b552b8712ec46f'
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}}
+    restart: 'no'
+    environment:
+      POSTGRES_USER: cax_local_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/cax-secrets/admin-password
+      POSTGRES_INITDB_ARGS: '--auth-host=scram-sha-256 --auth-local=trust'
+    entrypoint:
+      - /bin/bash
+      - -ceu
+      - |
+        install -m 0600 -o postgres -g postgres /run/cax-secrets/init.sql /docker-entrypoint-initdb.d/010-cax.sql
+        exec /usr/local/bin/docker-entrypoint.sh "$$@"
+      - --
+    command: [postgres, '-c', 'listen_addresses=127.0.0.1', '-c', 'port=5432', '-c', 'log_statement=none', '-c', 'log_min_error_statement=panic']
+    volumes:
+      - 'postgres:/var/lib/postgresql/data'
+      - '${CAX_COMPOSE_DIR}/db-init:/run/cax-secrets:ro'
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U cax_local_admin -d postgres >/dev/null']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    mem_limit: 384m
+  fixture:
+    <<: *runtime
+    image: '${CAX_COMPOSE_PROJECT}-fixture:local'
+    build: {context: '.', dockerfile: deploy/Dockerfile, args: {SERVICE: fixture-idp, CAX_PROJECT: '${CAX_COMPOSE_PROJECT}', CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'}}
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}}
+    env_file: ['${CAX_COMPOSE_DIR}/env/fixture.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/keys/public:/run/fixture-public:ro'
+    mem_limit: 192m
+  gateway:
+    <<: *runtime
+    image: '${CAX_COMPOSE_PROJECT}-gateway:local'
+    build: {context: '.', dockerfile: deploy/Dockerfile, args: {SERVICE: gateway, CAX_PROJECT: '${CAX_COMPOSE_PROJECT}', CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'}}
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}, fixture: {condition: service_started}}
+    env_file: ['${CAX_COMPOSE_DIR}/env/gateway.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/gateway:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 256m
+  agency-a:
+    <<: *runtime
+    image: '${CAX_COMPOSE_PROJECT}-agency:local'
+    build: {context: '.', dockerfile: deploy/Dockerfile, args: {SERVICE: mock-agency, CAX_PROJECT: '${CAX_COMPOSE_PROJECT}', CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'}}
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}, postgres: {condition: service_healthy}}
+    environment: {<<: *environment, CAX_AGENCY_ID: agency-a, CAX_LOCAL_PROJECT_FILE: /run/config/local-project.jws}
+    env_file: ['${CAX_COMPOSE_DIR}/env/agency-a.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/agency-a:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 256m
+  agency-b:
+    <<: *runtime
+    image: '${CAX_COMPOSE_PROJECT}-agency:local'
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}, postgres: {condition: service_healthy}}
+    environment: {<<: *environment, CAX_AGENCY_ID: agency-b, CAX_LOCAL_PROJECT_FILE: /run/config/local-project.jws}
+    env_file: ['${CAX_COMPOSE_DIR}/env/agency-b.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/agency-b:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 256m
+  agency-c:
+    <<: *runtime
+    profiles: [college]
+    image: '${CAX_COMPOSE_PROJECT}-agency:local'
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}, postgres: {condition: service_healthy}}
+    environment: {<<: *environment, CAX_AGENCY_ID: agency-c, CAX_LOCAL_PROJECT_FILE: /run/config/local-project.jws}
+    env_file: ['${CAX_COMPOSE_DIR}/env/agency-c.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/agency-c:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 256m
+  agency-d:
+    <<: *runtime
+    profiles: [college]
+    image: '${CAX_COMPOSE_PROJECT}-agency:local'
+    network_mode: 'service:cax'
+    depends_on: {cax: {condition: service_started}, postgres: {condition: service_healthy}}
+    environment: {<<: *environment, CAX_AGENCY_ID: agency-d, CAX_LOCAL_PROJECT_FILE: /run/config/local-project.jws}
+    env_file: ['${CAX_COMPOSE_DIR}/env/agency-d.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/agency-d:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 256m
+  operator:
+    <<: *runtime
+    profiles: [tools]
+    image: '${CAX_COMPOSE_PROJECT}-operator:local'
+    build: {context: '.', dockerfile: deploy/Dockerfile, args: {SERVICE: democtl, CAX_PROJECT: '${CAX_COMPOSE_PROJECT}', CAX_RUN_ID: '${CAX_COMPOSE_RUN_ID}'}}
+    network_mode: 'service:cax'
+    environment: {<<: *environment, CAX_LOCAL_PROJECT_FILE: /run/config/local-project.jws}
+    env_file: ['${CAX_COMPOSE_DIR}/env/operator.env']
+    volumes:
+      - '${CAX_COMPOSE_DIR}/layouts/operator:/run/cax:ro'
+      - '${CAX_COMPOSE_DIR}/config:/run/config:ro'
+    mem_limit: 128m
+networks:
+  local:
+    driver: bridge
+    labels: *owned-labels
+volumes:
+  postgres:
+    labels: *owned-labels

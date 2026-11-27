@@ -1,0 +1,2 @@
+Incomplete warm run retained; stopped recorded fixture identities; PostgreSQL status 3.
+Removed only owned private fixture root after ownership check.

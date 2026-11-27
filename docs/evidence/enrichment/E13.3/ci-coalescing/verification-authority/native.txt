@@ -1,0 +1,16 @@
+synthetic: synthetic
+
+Running 9 tests using 1 worker
+
+[1/9] [synthetic-native] › web/e2e/synthetic.spec.ts:27:1 › native step-up obtains fresh agency decision and requires explicit reconfirmation
+[2/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native unknown blocks strong launch while basic service works
+[3/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native insufficient blocks strong launch while basic service works
+[4/9] [synthetic-native] › web/e2e/synthetic.spec.ts:36:58 › native stale blocks strong launch while basic service works
+[5/9] [synthetic-native] › web/e2e/synthetic.spec.ts:40:42 › native provider cancel never submits protected operation
+[6/9] [synthetic-native] › web/e2e/synthetic.spec.ts:40:42 › native provider error never submits protected operation
+[7/9] [synthetic-native] › web/e2e/synthetic.spec.ts:44:1 › native different synthetic person cannot replace continuation account
+[8/9] [synthetic-native] › web/e2e/synthetic.spec.ts:48:1 › native sufficient initial evidence supports strong launch
+[9/9] [synthetic-native] › web/e2e/synthetic.spec.ts:51:1 › native agency revocation during step-up remains denied after strong proof
+  9 passed (9.1s)
+Validated 9 passed, 0 skipped, 0 unexpected, 0 flaky.
+Fresh local fixture journeys completed; retained private state: /private/tmp/cax-verify-final-rZyVDdMd

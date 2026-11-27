@@ -1,0 +1,25 @@
+{
+  "method": "agency-local persisted status decision counts; cache hits inferred from two selected services per successful dashboard",
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "agency_status_decisions": {
+        "agency-a": 1400,
+        "agency-b": 1400
+      },
+      "total_agency_status_calls": 2800,
+      "cache_or_coalescing_hits_inferred": 9200,
+      "selected_service_opportunities": 12000
+    },
+    {
+      "name": "uncached",
+      "agency_status_decisions": {
+        "agency-a": 6000,
+        "agency-b": 6000
+      },
+      "total_agency_status_calls": 12000,
+      "cache_or_coalescing_hits_inferred": 0,
+      "selected_service_opportunities": 12000
+    }
+  ]
+}

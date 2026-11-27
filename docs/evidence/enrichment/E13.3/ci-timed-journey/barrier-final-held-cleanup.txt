@@ -1,0 +1,1 @@
+Owned supervisor: all children reaped; PostgreSQL stopped; cleanup complete; unresolved empty. Independent pg_ctl status 3. Private root removed.

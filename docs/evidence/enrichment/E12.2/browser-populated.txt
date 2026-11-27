@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:53187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [delivery-native] › web/e2e/delivery.spec.ts:12:1 › warm cache, reviewer approval and revocation, event delivery, normal interaction and manual refresh (1.1s)
+
+  1 passed (1.8s)

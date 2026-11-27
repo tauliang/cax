@@ -1,0 +1,3 @@
+PROXY_TIMEOUT {"rejected":true,"elapsed_ms":10005}
+REVIEWER_PROXY {"stage":"upstream-error","role":"held","elapsed_ms":10010}
+  1 passed (10.3s)

@@ -1,0 +1,14 @@
+--- FAIL: TestSignedMetadataRejectsAuthenticatedUnknownFields (0.58s)
+    strict_payload_test.go:173: correctly signed metadata with unknown field accepted
+--- FAIL: TestSignedResponseRejectsAuthenticatedPrivateFields (0.14s)
+    strict_payload_test.go:185: correctly signed reply with private unknown field accepted
+--- FAIL: TestPayloadNegativesDetectPermissiveAuthenticatedAdapter (0.49s)
+    strict_payload_test.go:197: kit falsely passed unknown-field against permissive authenticated adapter
+    strict_payload_test.go:203: unknown-field mutation did not reach authenticated success exactly once
+    strict_payload_test.go:197: kit falsely passed oversized-json against permissive authenticated adapter
+    strict_payload_test.go:203: oversized-json mutation did not reach authenticated success exactly once
+    strict_payload_test.go:197: kit falsely passed trailing-json against permissive authenticated adapter
+    strict_payload_test.go:203: trailing-json mutation did not reach authenticated success exactly once
+FAIL
+FAIL	github.com/tauliang/cax/tests/conformance	1.726s
+FAIL

@@ -1,0 +1,3 @@
+Initial complete uncompressed candidate scan: failed (4 redacted generic-api-key findings).
+All four findings were public Go module h1 checksums in current-go-build-info.txt and f2-go-build-info.txt, at lines 5 and 12 of each. Every dependency checksum in both logs was independently matched against go.sum. Display logs replace those verified public checksums with a label; byte-exact originals are retained in adjacent gzip files and their hashes recorded in raw-log-sha256.json. No scanner rules or source files were changed.
+Final pinned candidate scan after labeling verified public checksums: Candidate secret scan: pass.

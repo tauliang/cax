@@ -1,0 +1,28 @@
+{
+  "gateway": {
+    "allowed_sensitive_key_names": [
+      "IDME_CLIENT_ID",
+      "IDME_CLIENT_SECRET",
+      "IDME_SCOPE"
+    ],
+    "isolated": true
+  },
+  "cax": {
+    "allowed_sensitive_key_names": [],
+    "isolated": true
+  },
+  "agency-a": {
+    "allowed_sensitive_key_names": [
+      "CAX_AGENCY_A_DSN",
+      "CAX_OPERATOR_TOKEN_A"
+    ],
+    "isolated": true
+  },
+  "agency-b": {
+    "allowed_sensitive_key_names": [
+      "CAX_AGENCY_B_DSN",
+      "CAX_OPERATOR_TOKEN_B"
+    ],
+    "isolated": true
+  }
+}

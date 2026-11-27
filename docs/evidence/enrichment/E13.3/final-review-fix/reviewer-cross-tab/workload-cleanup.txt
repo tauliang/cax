@@ -1,0 +1,2 @@
+Owned workload fixture identity/mode verified; recorded processes stopped; PostgreSQL status 3.
+Owned synthetic workload root and keys removed.

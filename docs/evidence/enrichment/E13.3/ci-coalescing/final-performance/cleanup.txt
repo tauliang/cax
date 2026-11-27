@@ -1,0 +1,2 @@
+All recorded owned process identities stopped; PostgreSQL status 3; private root ownership and mode verified.
+Owned synthetic performance root removed.

@@ -1,0 +1,486 @@
+{
+  "version": "1.0.0",
+  "local_fixture_only": true,
+  "started_at": "2026-11-02T03:48:10.569366Z",
+  "completed_at": "2026-11-02T03:48:14.636427Z",
+  "base_origin": "http://cax.localhost:46080",
+  "requested_rps": 5,
+  "requested_seconds": 2,
+  "idle_seconds": 0,
+  "idle_process_baseline": [],
+  "setup": {
+    "requested": 5,
+    "authenticated": 5,
+    "failures": 0,
+    "failure_stages": {},
+    "login_seconds": 0.047069584,
+    "warmup_seconds": 0.011100333,
+    "warmup_failures": 0,
+    "warmup_unavailable": 0
+  },
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "started_at": "2026-11-02T03:48:10.628957Z",
+      "ended_at": "2026-11-02T03:48:12.631189Z",
+      "drained_at": "2026-11-02T03:48:12.631213Z",
+      "planned_seconds": 2,
+      "elapsed_seconds": 2.00220925,
+      "elapsed_clock": "monotonic",
+      "wall_elapsed_seconds": 2.002232,
+      "scheduled": 10,
+      "completed": 10,
+      "dropped": 0,
+      "successes": 10,
+      "failures": 0,
+      "unavailable_responses": 0,
+      "actual_rps": 4.994482969250092,
+      "p50_ms": 1.0445,
+      "p95_ms": 1.281791,
+      "p99_ms": 1.281791,
+      "samples": [
+        {
+          "response_body_bytes": 667,
+          "latency_ms": 0.153292,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 663,
+          "latency_ms": 1.210167,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 0.772458,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 0.349208,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 992,
+          "latency_ms": 1.281791,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 3
+          },
+          "effects": {
+            "action_required": 3
+          }
+        },
+        {
+          "response_body_bytes": 667,
+          "latency_ms": 1.054917,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 663,
+          "latency_ms": 0.931125,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 1.0445,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 1.049291,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 992,
+          "latency_ms": 1.098416,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 3
+          },
+          "effects": {
+            "action_required": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "uncached",
+      "started_at": "2026-11-02T03:48:12.633206Z",
+      "ended_at": "2026-11-02T03:48:14.635389Z",
+      "drained_at": "2026-11-02T03:48:14.635422Z",
+      "planned_seconds": 2,
+      "elapsed_seconds": 2.002160125,
+      "elapsed_clock": "monotonic",
+      "wall_elapsed_seconds": 2.002183,
+      "scheduled": 10,
+      "completed": 10,
+      "dropped": 0,
+      "successes": 10,
+      "failures": 0,
+      "unavailable_responses": 0,
+      "actual_rps": 4.994605513882163,
+      "p50_ms": 12.403666,
+      "p95_ms": 14.804667,
+      "p99_ms": 14.804667,
+      "samples": [
+        {
+          "response_body_bytes": 667,
+          "latency_ms": 14.5735,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 663,
+          "latency_ms": 14.039292,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 12.276667,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 14.804667,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 992,
+          "latency_ms": 6.460584,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 3
+          },
+          "effects": {
+            "action_required": 3
+          }
+        },
+        {
+          "response_body_bytes": 667,
+          "latency_ms": 12.403666,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 663,
+          "latency_ms": 13.375875,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 664,
+          "latency_ms": 10.506958,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 662,
+          "latency_ms": 11.207666,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 2
+          },
+          "effects": {
+            "action_required": 2
+          }
+        },
+        {
+          "response_body_bytes": 992,
+          "latency_ms": 13.921708,
+          "http_status": 200,
+          "success": true,
+          "unavailable": false,
+          "states": {
+            "unconnected": 3
+          },
+          "effects": {
+            "action_required": 3
+          }
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "label": "idle_start",
+      "at": "2026-11-02T03:48:10.569372Z",
+      "processes": []
+    },
+    {
+      "label": "idle_end",
+      "at": "2026-11-02T03:48:10.569375Z",
+      "processes": []
+    },
+    {
+      "label": "setup_end",
+      "at": "2026-11-02T03:48:10.627554Z",
+      "processes": []
+    },
+    {
+      "label": "warmed_cache_end",
+      "at": "2026-11-02T03:48:12.631222Z",
+      "processes": []
+    },
+    {
+      "label": "uncached_end",
+      "at": "2026-11-02T03:48:14.635435Z",
+      "processes": []
+    }
+  ],
+  "cleanup_failures": 0,
+  "bundle_sessions": {
+    "college-student-demo": 1,
+    "job-transition-demo": 1,
+    "parent-caregiver-demo": 1,
+    "retirement-demo": 1,
+    "veteran-demo": 1
+  },
+  "performance_metrics": [
+    {
+      "name": "warmed_cache",
+      "before": {
+        "at": "2026-11-02T03:48:10.628956Z",
+        "services": {
+          "fafsa": {
+            "cache_hits": 0,
+            "cache_misses": 1,
+            "fetch_executions": 1,
+            "agency_http_attempts": 1
+          },
+          "health": {
+            "cache_hits": 0,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "irs-tax": {
+            "cache_hits": 0,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "retirement": {
+            "cache_hits": 0,
+            "cache_misses": 2,
+            "fetch_executions": 2,
+            "agency_http_attempts": 2
+          }
+        }
+      },
+      "after": {
+        "at": "2026-11-02T03:48:12.632262Z",
+        "services": {
+          "fafsa": {
+            "cache_hits": 2,
+            "cache_misses": 1,
+            "fetch_executions": 1,
+            "agency_http_attempts": 1
+          },
+          "health": {
+            "cache_hits": 8,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "irs-tax": {
+            "cache_hits": 8,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "retirement": {
+            "cache_hits": 4,
+            "cache_misses": 2,
+            "fetch_executions": 2,
+            "agency_http_attempts": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "uncached",
+      "before": {
+        "at": "2026-11-02T03:48:12.633205Z",
+        "services": {
+          "fafsa": {
+            "cache_hits": 2,
+            "cache_misses": 1,
+            "fetch_executions": 1,
+            "agency_http_attempts": 1
+          },
+          "health": {
+            "cache_hits": 8,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "irs-tax": {
+            "cache_hits": 8,
+            "cache_misses": 4,
+            "fetch_executions": 4,
+            "agency_http_attempts": 4
+          },
+          "retirement": {
+            "cache_hits": 4,
+            "cache_misses": 2,
+            "fetch_executions": 2,
+            "agency_http_attempts": 2
+          }
+        }
+      },
+      "after": {
+        "at": "2026-11-02T03:48:14.636424Z",
+        "services": {
+          "fafsa": {
+            "cache_hits": 2,
+            "cache_misses": 3,
+            "fetch_executions": 3,
+            "agency_http_attempts": 3
+          },
+          "health": {
+            "cache_hits": 8,
+            "cache_misses": 12,
+            "fetch_executions": 12,
+            "agency_http_attempts": 12
+          },
+          "irs-tax": {
+            "cache_hits": 8,
+            "cache_misses": 12,
+            "fetch_executions": 12,
+            "agency_http_attempts": 12
+          },
+          "retirement": {
+            "cache_hits": 4,
+            "cache_misses": 6,
+            "fetch_executions": 6,
+            "agency_http_attempts": 6
+          }
+        }
+      }
+    }
+  ]
+}

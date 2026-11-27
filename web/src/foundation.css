@@ -1,0 +1,63 @@
+/* Shared visual styles for the citizen and reviewer applications. */
+:root {
+  --navy: #061f4b;
+  --ink: #14263b;
+  --muted: #4c5d6d;
+  --line: #d5e0e7;
+  --panel: #fff;
+  --surface: #f2f6fa;
+  --accent: #174e82;
+  --focus: #8b5400;
+  --danger: #8e321f;
+  --danger-bg: #fbede8;
+  --success: #23583b;
+  --success-bg: #e4efe9;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: Georgia, 'Times New Roman', serif;
+  --radius: 12px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-synthesis: none;
+  line-height: 1.55;
+}
+*, *::before, *::after { box-sizing: border-box; }
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { color: var(--navy); }
+button, input, select { font: inherit; }
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .6rem 1rem;
+  border: 1px solid #8fa5b8;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--navy);
+  cursor: pointer;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+button:hover, .button:hover { background: #e7eef5; border-color: #6c87a2; }
+.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.primary:hover { background: #123a6d; border-color: #123a6d; color: #fff; }
+button:disabled { cursor: default; color: var(--muted); background: #e4eaee; border-color: #bdcbd7; }
+button.subtle { background: transparent; border-color: transparent; text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.skip-link { position: absolute; z-index: 10; inset: .75rem auto auto .75rem; padding: .75rem 1rem; background: var(--panel); transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+.badge {
+  display: inline-block;
+  padding: .25rem .7rem;
+  border-radius: 1rem;
+  background: #f2ead8;
+  color: #654d18;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.badge.ready { background: var(--success-bg); color: var(--success); }
+.badge.progress { background: #e3edf7; color: #264e74; }

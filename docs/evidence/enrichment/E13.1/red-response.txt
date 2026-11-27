@@ -1,0 +1,41 @@
+=== RUN   TestExternalRequiredCapabilityAndControlDenials
+--- PASS: TestExternalRequiredCapabilityAndControlDenials (1.18s)
+=== RUN   TestLoopbackBoundaryRejectsExternalAndAmbiguousURLs
+--- PASS: TestLoopbackBoundaryRejectsExternalAndAmbiguousURLs (0.00s)
+=== RUN   TestConfigRejectsUnsafeOrAmbiguousInputs
+--- PASS: TestConfigRejectsUnsafeOrAmbiguousInputs (0.00s)
+=== RUN   TestRequiredCapabilityCannotProduceEmptyPass
+--- PASS: TestRequiredCapabilityCannotProduceEmptyPass (0.00s)
+=== RUN   TestConfigFileMustBePrivateRegularAndNotSymlink
+--- PASS: TestConfigFileMustBePrivateRegularAndNotSymlink (0.00s)
+=== RUN   TestUnknownAdvertisementIsExplicitlyUnsupported
+--- PASS: TestUnknownAdvertisementIsExplicitlyUnsupported (0.00s)
+=== RUN   TestExecutableMatrixIndependentProfiles
+--- PASS: TestExecutableMatrixIndependentProfiles (8.52s)
+=== RUN   TestConfigRoundTripAndRequiredFloor
+--- PASS: TestConfigRoundTripAndRequiredFloor (0.00s)
+=== RUN   TestHostCannotUseAdminOrUnguardedDatabase
+--- PASS: TestHostCannotUseAdminOrUnguardedDatabase (0.00s)
+=== RUN   TestReflectedIdentityInFailureCannotPass
+    responses_test.go:14: reflected private subject in denied response accepted
+--- FAIL: TestReflectedIdentityInFailureCannotPass (0.06s)
+=== RUN   TestLanguageNeutralHostContract
+--- PASS: TestLanguageNeutralHostContract (0.01s)
+FAIL
+coverage: 81.4% of statements
+FAIL	github.com/tauliang/cax/tests/conformance	10.246s
+=== RUN   TestCLIRejectsMissingAndUnknownConfig
+--- PASS: TestCLIRejectsMissingAndUnknownConfig (0.00s)
+=== RUN   TestCLIMatrixRunsOwnedProfilesAndReports
+--- PASS: TestCLIMatrixRunsOwnedProfilesAndReports (8.49s)
+PASS
+coverage: 71.4% of statements
+ok  	github.com/tauliang/cax/cmd/conformance	10.707s	coverage: 71.4% of statements
+=== RUN   TestExampleRequiresExplicitDisposableConfig
+--- PASS: TestExampleRequiresExplicitDisposableConfig (0.00s)
+=== RUN   TestExampleStartsAndCleansOwnedProfile
+--- PASS: TestExampleStartsAndCleansOwnedProfile (0.26s)
+PASS
+coverage: 68.8% of statements
+ok  	github.com/tauliang/cax/examples/agency-adapter	2.071s	coverage: 68.8% of statements
+FAIL

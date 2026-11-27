@@ -1,0 +1,2 @@
+Recorded fixture identities stopped; PostgreSQL status 3; owner and mode verified.
+Owned private fixture root removed.

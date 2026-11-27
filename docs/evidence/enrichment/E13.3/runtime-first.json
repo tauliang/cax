@@ -1,0 +1,42 @@
+{
+  "base_commit": "c49453165cde49d9959e587586725f83c02cca5e",
+  "note": "Runtime binaries and browser assets built from then-current working tree; source contains the T15 dashboard fix. This fingerprint does not imply later worktree files were measured.",
+  "sha256": {
+    "assets/agency-web/assets/index-5snlKmmg.css": "c78f36564fc4e125125055decba3d1ee4ee0955338b93731ca3bf36b6201ca56",
+    "assets/agency-web/assets/index-BKNxk1eX.js": "dd9875f8b8a5ed36a9add8e7b1f5c51ba3892e3901dbf34883db8557f72e36d7",
+    "assets/agency-web/index.html": "f6204646baf824e8b2376c36a51d819be0f4698c2d395a872e0c24ef1fc2f89b",
+    "assets/web/assets/cax-logo-C6i1A5LZ.svg": "017de2c7c3cdf5f77616712aeeb3b871734041aa8666107733e9522e8a1283e8",
+    "assets/web/assets/index-CDnqq1FH.js": "0abd3c4a8a2f4a9e17a0b34dfba24d189b733784e9af0c46c8bf2479ddedfdd9",
+    "assets/web/assets/index-CDnqq1FH.js.gz": "3696bfc87f1c24a8a4a6054106970237f352ef88bab2a6454640c38c269ecd07",
+    "assets/web/assets/index-WVhbXSRq.css": "fdeeba6b7b81a36fe46f25d17f036d130d59df1b2150c49096a1edcc864dd5ac",
+    "assets/web/assets/index-WVhbXSRq.css.gz": "161c6b5ec207a743dafc367f52fc24ae39d2ef16a04fb361f66938395c25d1ab",
+    "assets/web/index.html": "43ccecd3d2701c5ef9e5b30ec428ec6f1493efb9ead407e8221a94dc7f0cfe9d",
+    "bin/cax": "1f0cbd6797bb0a6ca3091792c2b2037e9468bbddf891f3317678a734fca496fd",
+    "bin/democtl": "593d161462bd80ded6ed7907aa90cc79ab8e8789455f09abd44329c1a8be1bf7",
+    "bin/devsetup": "e16657b3c3bf7f76aa0d086e6bb1e751822ba78eede65b6d5fafcb9f049297fd",
+    "bin/fixture-idp": "acad634fba9dba2a0e21c17983b0a2a4a1c41ba9d11e6ee346dc619d3f548b03",
+    "bin/gateway": "31e795137e45f08c88a3fbd243bceca2261345e6cf30e5c70dd2958b176c7df9",
+    "bin/mock-agency": "83ccfe8dc5da86dd12f6b64ccbef37448f226c60391b92b169bcf85a0f7d88a8"
+  },
+  "performance_tool_sha256": "0964c7da514488ecef9c8521be7c0b30a153518b8a50ad86952f258519775ec5",
+  "environment": {
+    "date_utc": "2026-11-02",
+    "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "go": "go version go1.26.10 darwin/arm64",
+    "node": "v25.6.1",
+    "provider": "local Login.gov-profile fixture, not actual Login.gov",
+    "app_processes": {
+      "gateway": 39339,
+      "agency-a": 39343,
+      "agency-b": 39350,
+      "agency-c": 39355,
+      "agency-d": 39361,
+      "cax": 39366
+    },
+    "excluded_processes": {
+      "postgres": 39312,
+      "fixture-idp": 39336
+    },
+    "background": "actual sandbox and an idle legacy project were also running; focused Go test overlapped warm phase briefly"
+  }
+}

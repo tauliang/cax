@@ -1,0 +1,1 @@
+Owned launcher: all children reaped; PostgreSQL stopped; cleanup complete; unresolved empty. Independent pg_ctl status 3; private root removed.

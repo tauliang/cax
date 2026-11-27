@@ -1,0 +1,93 @@
+{
+  "environment": {
+    "hardware": "Mac15,10",
+    "architecture": "darwin/arm64",
+    "logical_cpus": 14,
+    "memory_bytes": 38654705664,
+    "go": "1.26.10",
+    "node": "25.6.1",
+    "postgres_native": "14.23"
+  },
+  "build_boundary": "Both ten-minute measurements precede final retired-reset and hostname validation hardening; these changes affect initialization/configuration and do not alter the measured status routing. See final source test and browser evidence separately.",
+  "runs": [
+    {
+      "name": "benchmark-first",
+      "raw_sha256": "9ba390dac9455faf3aa6d2b01e8729814fa16a55fc14eb607fdcce940543d8c0",
+      "max_observed_app_rss_mib": 113.484375,
+      "cumulative_app_cpu_seconds": 90.61
+    },
+    {
+      "name": "benchmark-repeat",
+      "raw_sha256": "e33a929e54357f85e3ff3c5122b2fad7f50b6f5103fddb254ada645fab8d1616",
+      "max_observed_app_rss_mib": 113.75,
+      "cumulative_app_cpu_seconds": 108.48
+    }
+  ],
+  "coverage": {
+    "go_statement_percent": 88.46774193548387,
+    "go_covered_statements": 3291,
+    "go_total_statements": 3720,
+    "generated_and_commands_included": true,
+    "frontend": {
+      "lines": {
+        "total": 227,
+        "covered": 224,
+        "skipped": 0,
+        "pct": 98.67
+      },
+      "statements": {
+        "total": 375,
+        "covered": 350,
+        "skipped": 0,
+        "pct": 93.33
+      },
+      "functions": {
+        "total": 117,
+        "covered": 112,
+        "skipped": 0,
+        "pct": 95.72
+      },
+      "branches": {
+        "total": 254,
+        "covered": 229,
+        "skipped": 0,
+        "pct": 90.15
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "assets_gzip_bytes": {
+    "index-CVOortnx.js.gz": 73908,
+    "index-CuKi8bvn.css.gz": 2048
+  },
+  "hosted_ci": {
+    "url": "https://github.com/tauliang/cax/actions/runs/41219859362",
+    "job_steps_started": 0,
+    "blocker": "Account payments failed or spending limit must be increased. Billing settings unchanged."
+  },
+  "final_container_builds": [
+    {
+      "tag": "cax:mvp-final-cax",
+      "image_id": "sha256:fd535eaccc7c5710e16a96ed2feca13c88fb12fe7f9185b7aec4012dc68aaeda",
+      "size_bytes": 4476912,
+      "user": "65532:65532"
+    },
+    {
+      "tag": "cax:mvp-final-gateway",
+      "image_id": "sha256:954838ca0e7e759151545e89aeab63b1f798d19fa20b3b98b95d7ddbf4c784ee",
+      "size_bytes": 3837084,
+      "user": "65532:65532"
+    },
+    {
+      "tag": "cax:mvp-final-agency",
+      "image_id": "sha256:bc23f71a9797b015dd5d0e080830df8567b28bf0ad6dd5313de403f1f0481706",
+      "size_bytes": 8757529,
+      "user": "65532:65532"
+    }
+  ]
+}

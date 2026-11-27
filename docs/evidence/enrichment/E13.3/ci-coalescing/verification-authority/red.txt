@@ -1,0 +1,13 @@
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unknown-verification
+    verification_test.go:526: status=200 want=409 body={"statuses":[{"allowed_actions":["launch","request_access"],"checked_at":"2026-10-31T12:00:00Z","decision_ref":"decision","effect":"allow","policy_version":"v1","reason_code":"current_grant","service_id":"demo-a","state":"active","valid_until":"2026-10-31T12:02:00Z"},{"allowed_actions":[],"checked_at":"2026-10-31T12:00:00Z","decision_ref":"","effect":"indeterminate","policy_version":"unavailable","reason_code":"agency_unavailable","service_id":"demo-b","state":"unavailable","valid_until":"2026-10-31T12:00:01Z"}]}
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/not-ready
+    verification_test.go:537: status=200 want=503 body={"statuses":[{"allowed_actions":["launch","request_access"],"checked_at":"2026-10-31T12:00:00Z","decision_ref":"decision","effect":"allow","policy_version":"v1","reason_code":"current_grant","service_id":"demo-a","state":"active","valid_until":"2026-10-31T12:02:00Z"},{"allowed_actions":[],"checked_at":"2026-10-31T12:00:00Z","decision_ref":"","effect":"indeterminate","policy_version":"unavailable","reason_code":"agency_unavailable","service_id":"demo-b","state":"unavailable","valid_until":"2026-10-31T12:00:01Z"}]}
+=== RUN   TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unchanged
+--- FAIL: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss (0.58s)
+    --- FAIL: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unknown-verification (0.19s)
+    --- FAIL: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/not-ready (0.13s)
+    --- PASS: TestDashboardBlockedSiblingCannotDeliverCachedStatusAfterAuthorityLoss/unchanged (0.27s)
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.902s
+FAIL

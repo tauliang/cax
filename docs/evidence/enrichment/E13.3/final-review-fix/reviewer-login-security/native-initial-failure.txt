@@ -1,0 +1,19 @@
+logingov: reviewer
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m56[0m, in [35mrun_group[0m
+    if stack.poll() is not None: [1;31mraise RuntimeError('owned fixture exited before readiness')[0m
+                                 [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;35mRuntimeError[0m: [35mowned fixture exited before readiness[0m
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m133[0m, in [35m<module>[0m
+    if __name__ == '__main__': [31mmain[0m[1;31m()[0m
+                               [31m~~~~[0m[1;31m^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m121[0m, in [35mmain[0m
+    [31mrun_group[0m[1;31m(root, args.base_port, args.pg_port, provider, config)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/journeys.py"[0m, line [35m72[0m, in [35mrun_group[0m
+    raise RuntimeError('owned fixture shutdown or startup failed; state retained')
+[1;35mRuntimeError[0m: [35mowned fixture shutdown or startup failed; state retained[0m

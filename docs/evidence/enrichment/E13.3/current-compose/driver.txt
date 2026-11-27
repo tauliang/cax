@@ -1,0 +1,1 @@
+{"mode": "compose", "checks": {"running_reset_refused": true, "unknown_volume_refused": true, "named_scenarios_browser": true, "wrong_confirmation_refused": true, "explicit_stopped_reset": true, "shared_assets_bytes_and_mtimes_unchanged": true, "unrelated_process_and_volume_untouched": true}, "cleanup_complete": true}

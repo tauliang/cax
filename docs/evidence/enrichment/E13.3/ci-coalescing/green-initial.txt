@@ -1,0 +1,22 @@
+=== RUN   TestCacheCoalescingAndCircuitIsolation
+--- PASS: TestCacheCoalescingAndCircuitIsolation (0.67s)
+=== RUN   TestLateCapturedCacheMissReusesCompletedFlight
+--- PASS: TestLateCapturedCacheMissReusesCompletedFlight (0.36s)
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/revision
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/binding
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-withdrawn
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-expired
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/session-removed
+=== RUN   TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/service-not-ready
+--- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges (1.18s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/revision (0.16s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/binding (0.21s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-withdrawn (0.14s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/consent-expired (0.13s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/session-removed (0.28s)
+    --- PASS: TestLateCapturedMissCannotReuseCacheAfterAuthorityChanges/service-not-ready (0.25s)
+=== RUN   TestManualRefreshBypassesCachedAgencyDecision
+--- PASS: TestManualRefreshBypassesCachedAgencyDecision (0.24s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	3.753s

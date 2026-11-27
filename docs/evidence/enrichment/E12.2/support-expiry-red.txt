@@ -1,0 +1,6 @@
+--- FAIL: TestEventExpiresWhileWaitingForSessionMutation (0.73s)
+    --- FAIL: TestEventExpiresWhileWaitingForSessionMutation/dedup (0.11s)
+        events_test.go:384: wrong result at application boundary 503 204
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	1.014s
+FAIL

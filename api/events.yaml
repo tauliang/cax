@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: CAX agency lifecycle invalidations (custom, not CAEP)
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    LifecycleInvalidation:
+      type: object
+      additionalProperties: false
+      required: [id, version, issuer, audience, service_id, type, occurred_at, expires_at, aggregate_version, subscription_handle, consent_generation]
+      properties:
+        id: {type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$'}
+        version: {type: string, enum: ['1.0.0']}
+        issuer: {type: string, minLength: 1, maxLength: 64}
+        audience: {type: string, enum: [cax]}
+        service_id: {type: string, minLength: 1, maxLength: 64}
+        type: {type: string, enum: [request-changed, grant-changed]}
+        occurred_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        aggregate_version: {type: integer, format: int64, minimum: 1}
+        subscription_handle: {type: string, minLength: 32, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$'}
+        consent_generation: {type: integer, format: int64, minimum: 1}
+    Subscription:
+      type: object
+      additionalProperties: false
+      required: [handle, generation, expires_at]
+      properties:
+        handle: {type: string, minLength: 32, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$'}
+        generation: {type: integer, format: int64, minimum: 1}
+        expires_at: {type: string, format: date-time}

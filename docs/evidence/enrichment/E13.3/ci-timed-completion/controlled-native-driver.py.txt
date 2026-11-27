@@ -1,0 +1,35 @@
+from pathlib import Path
+import os,sys,subprocess,tempfile,tarfile,io,shutil,json
+repo=Path.cwd();root=Path(tempfile.mkdtemp(prefix='cax-completion-native-',dir='/private/tmp')).resolve();source=root/'source';source.mkdir();parent=root/'fixture-parent';parent.mkdir(mode=0o700);out=repo/'docs/evidence/enrichment/E13.3/ci-timed-completion';print('preparing isolated native diagnostic',flush=True)
+archive=subprocess.check_output(['git','archive','HEAD'],cwd=repo)
+with tarfile.open(fileobj=io.BytesIO(archive)) as tf:tf.extractall(source,filter='data')
+for ui in ('web','agency-web'):(source/ui/'node_modules').symlink_to(repo/ui/'node_modules',target_is_directory=True)
+ready=root/'ready';release=root/'release';p=source/'internal/portal/operations.go';s=p.read_text();s=s.replace('import (\n','import (\n "fmt"\n "os"\n "sync/atomic"\n',1);s=s.replace('func (s *Server) completeLaunch(w http.ResponseWriter, r *http.Request) {','var completionDiagnostic atomic.Int32\nfunc (s *Server) completeLaunch(w http.ResponseWriter, r *http.Request) {',1)
+pos=s.index('func (s *Server) completeLaunch(');head,tail=s[:pos],s[pos:];old='\tnow := s.opts.Now()\n\tif !opaque(result.Intent, 32, 128)';new='''\tif completionDiagnostic.Add(1) == 2 {
+  _ = os.WriteFile(%s, []byte("ready"), 0600)
+  deadline := time.Now().Add(9*time.Second)
+  for time.Now().Before(deadline) { if _, err := os.Stat(%s); err == nil { break }; time.Sleep(10*time.Millisecond) }
+  live, ok := s.sessions.Peek(id)
+  fmt.Printf("COMPLETION_DIAG invoke_success=true event_revision_delta=%%d current_data=%%v session_present=%%v intent_valid=%%v result_valid=%%v response_expiry_valid=%%v\\n", live.Revisions[service]-state.Revisions[service],s.currentData(id,state,service),ok,s.opts.Now().Before(intent.ExpiresAt),s.opts.Now().Before(result.ExpiresAt),!result.ExpiresAt.After(expires))
+ }
+\tnow := s.opts.Now()
+\tif !opaque(result.Intent, 32, 128)'''%(json.dumps(str(ready)),json.dumps(str(release)));assert tail.count(old)==1;p.write_text(head+tail.replace(old,new,1))
+p=source/'web/e2e/timed-grants.spec.ts';s=p.read_text().replace("import {readFile,realpath,lstat} from 'node:fs/promises';","import {readFile,writeFile,realpath,lstat} from 'node:fs/promises';").replace('return {drain,settle};','return {drain,settle,delivered};').replace('review_due_at:new Date(start+1000).toISOString()','review_due_at:new Date(start+4000).toISOString()')
+old=" expect(await delivery.settle(()=>decision('resume'))).toBe(200);await refresh(tile);await delivery.drain();await launch(tile);"
+new=''' expect(await delivery.settle(()=>decision('resume'))).toBe(200);await refresh(tile);await delivery.drain();
+ const launchOutcome=launch(tile).then(()=>true,()=>false);
+ await expect.poll(async()=>{try{await readFile(%s);return true}catch{return false}},{timeout:5000}).toBe(true);
+ const db=new URL(process.env.CAX_AGENCY_A_DSN!);const pgEnv={PATH:process.env.PATH??'',PGHOST:db.hostname,PGPORT:db.port,PGDATABASE:decodeURIComponent(db.pathname.slice(1)),PGUSER:decodeURIComponent(db.username),PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable'};
+ const aggregate=async()=>{const result=await execute('psql',['-X','-A','-t','-v','ON_ERROR_STOP=1','-c',"SELECT COALESCE((SELECT max(version) FROM grants),0), (SELECT count(*) FROM audit WHERE operation='review_due')"],{env:pgEnv,timeout:5000});const m=/^(\\d+)\\|(\\d+)$/.exec(result.stdout.trim());if(!m)throw new Error('bad synthetic aggregate');return {version:Number(m[1]),due:Number(m[2])};};
+ const before=await aggregate(),deliveredBefore=await delivery.delivered();expect(before.due).toBe(0);
+ await review.waitForTimeout(Math.max(0,start+4100-Date.now()));
+ const reviewStatus=await review.evaluate(async()=>{const session=await(await fetch('/api/reviewer/session')).json();return (await fetch('/api/reviewer/v2/grants',{headers:{'X-CSRF-Token':session.csrf}})).status});expect(reviewStatus).toBe(200);
+ const after=await aggregate();expect(after.due).toBe(1);expect(after.version).toBeGreaterThan(before.version);
+ await expect.poll(async()=>await delivery.delivered(),{timeout:5000}).toBeGreaterThan(deliveredBefore);await delivery.drain();
+ console.log('REVIEW_DIAG '+JSON.stringify({review_due_delta:after.due-before.due,grant_version_delta:after.version-before.version,delivered_delta:(await delivery.delivered())-deliveredBefore,review_status:reviewStatus}));
+ await writeFile(%s,'release');expect(await launchOutcome).toBe(false);return;'''%(json.dumps(str(ready)),json.dumps(str(release)));assert s.count(old)==1;p.write_text(s.replace(old,new))
+env=os.environ.copy();env.update(PLAYWRIGHT_CHANNEL='chrome',FORCE_COLOR='0',GOCACHE='/tmp/cax-go-cache');env.pop('NO_COLOR',None)
+with (root/'journey.log').open('w') as f:r=subprocess.run(['python3','scripts/journeys.py','--root',str(parent),'--base-port','53080','--pg-port','59953','--only','logingov:timed'],cwd=source,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=240)
+log=(root/'journey.log').read_text();launch=(parent/'logingov-timed/cax.log').read_text();safe=[x for x in log.splitlines() if 'REVIEW_DIAG ' in x or 'TIMED_JOURNEY_HTTP ' in x or ' passed (' in x or 'failed' in x.lower() or 'Validated ' in x];safe += [x for x in launch.splitlines() if 'COMPLETION_DIAG ' in x];(out/'controlled-native.txt').write_text('\n'.join(safe)+'\n');print('native diagnostic exit',r.returncode,flush=True)
+if r.returncode:print('FAILED retained private root',root,flush=True);raise SystemExit(r.returncode)
+stopped=json.loads((parent/'logingov-timed/stopped.json').read_text());assert stopped['all_owned_children_reaped'] and stopped['postgres_stopped'] and stopped['cleanup_complete'] and not stopped['unresolved'];assert subprocess.run(['pg_ctl','-D',str(parent/'logingov-timed/postgres'),'status'],capture_output=True).returncode==3;assert root.stat().st_uid==os.getuid() and not(root.stat().st_mode&0o077);shutil.rmtree(root);(out/'controlled-native-cleanup.txt').write_text('Owned launcher reports all children reaped, PostgreSQL stopped, cleanup complete and no unresolved processes; independent pg_ctl status 3; private diagnostic source and fixture root removed.\n');print('owned diagnostic cleanup complete',flush=True)

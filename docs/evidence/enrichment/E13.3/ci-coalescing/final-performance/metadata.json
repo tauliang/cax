@@ -1,0 +1,1 @@
+{"environment": {"app_processes": {"gateway": 26285, "agency-a": 26293, "agency-b": 26309, "agency-c": 26323, "agency-d": 26333, "cax": 26343}, "excluded_processes": {"postgres": 26239, "fixture-idp": 26270}}}

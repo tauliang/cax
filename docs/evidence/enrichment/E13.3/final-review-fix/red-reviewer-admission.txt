@@ -1,0 +1,5 @@
+--- FAIL: TestReviewerAdmissionReclaimsExpiredSessionsAndNeverEvictsLive (0.00s)
+    reviewer_test.go:670: full admission: status=200 sessions=10001
+FAIL
+FAIL	github.com/tauliang/cax/internal/agencyhttp	0.398s
+FAIL

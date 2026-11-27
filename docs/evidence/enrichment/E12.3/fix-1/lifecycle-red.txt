@@ -1,0 +1,39 @@
+test_failure_after_real_postgres_start_stops_owned_database (test_supervisor.StartupLifecycleTests.test_failure_after_real_postgres_start_stops_owned_database) ... FAIL
+test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries (test_supervisor.StartupLifecycleTests.test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries) ... FAIL
+test_sigterm_during_constructor_settles_helper_and_cleans_real_database (test_supervisor.StartupLifecycleTests.test_sigterm_during_constructor_settles_helper_and_cleans_real_database) ... FAIL
+
+======================================================================
+FAIL: test_failure_after_real_postgres_start_stops_owned_database (test_supervisor.StartupLifecycleTests.test_failure_after_real_postgres_start_stops_owned_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 140, in test_failure_after_real_postgres_start_stops_owned_database
+    self.assertEqual(self.pg_status(root), 3,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'failed provisioning left owned PostgreSQL alive')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 3 : failed provisioning left owned PostgreSQL alive
+
+======================================================================
+FAIL: test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries (test_supervisor.StartupLifecycleTests.test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 158, in test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries
+    self.assertIsNotNone(child.poll(), 'independent cleanup skipped '+name)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : independent cleanup skipped fixture-idp
+
+======================================================================
+FAIL: test_sigterm_during_constructor_settles_helper_and_cleans_real_database (test_supervisor.StartupLifecycleTests.test_sigterm_during_constructor_settles_helper_and_cleans_real_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/test_supervisor.py", line 212, in test_sigterm_during_constructor_settles_helper_and_cleans_real_database
+    self.assertEqual(self.pg_status(root), 3,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'SIGTERM during construction leaked owned PostgreSQL')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 3 : SIGTERM during construction leaked owned PostgreSQL
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.627s
+
+FAILED (failures=3)

@@ -1,0 +1,11 @@
+Owned synthetic processes stopped and verified; private keys/data removed.
+Traceback (most recent call last):
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/conformance.py"[0m, line [35m120[0m, in [35m<module>[0m
+    raise SystemExit([31mmain[0m[1;31m()[0m)
+                     [31m~~~~[0m[1;31m^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/scripts/conformance.py"[0m, line [35m56[0m, in [35mmain[0m
+    [31msetup.run_setup[0m[1;31m('initdb', ['initdb', '-D', str(root / 'postgres'), '--no-locale', '-E', 'UTF8', '--auth=trust'], env)[0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/Users/tau/Documents/ChatGPT/Enterprise/cax/tests/failure/supervisor.py"[0m, line [35m316[0m, in [35mrun_setup[0m
+    raise RuntimeError('Owned setup operation failed: '+name)
+[1;35mRuntimeError[0m: [35mOwned setup operation failed: setup-initdb[0m

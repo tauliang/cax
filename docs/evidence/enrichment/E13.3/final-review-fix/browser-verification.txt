@@ -1,0 +1,13 @@
+
+Running 8 tests using 7 workers
+
+  ✓  5 [mobile-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser unsupported requires explicit choices and never replays business work (1.1s)
+  ✓  3 [desktop-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser unsupported requires explicit choices and never replays business work (1.1s)
+  ✓  2 [mobile-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser reconfirm requires explicit choices and never replays business work (1.2s)
+  ✓  4 [desktop-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser cancelled requires explicit choices and never replays business work (1.3s)
+  ✓  1 [mobile-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser cancelled requires explicit choices and never replays business work (1.3s)
+  ✓  7 [desktop-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser reconfirm requires explicit choices and never replays business work (1.3s)
+  ✓  6 [desktop-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser unknown requires explicit choices and never replays business work (1.5s)
+  ✓  8 [mobile-chromium] › web/e2e/verification.spec.ts:32:2 › verification browser unknown requires explicit choices and never replays business work (758ms)
+
+  8 passed (3.4s)

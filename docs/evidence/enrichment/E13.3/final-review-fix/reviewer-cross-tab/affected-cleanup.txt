@@ -1,0 +1,2 @@
+Owned timed/fault fixture process identities stopped; PostgreSQL status 3 where present; no live process references their paths or the private UI build root.
+Owned timed, fault and private UI build roots removed.

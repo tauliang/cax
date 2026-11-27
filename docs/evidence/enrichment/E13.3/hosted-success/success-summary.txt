@@ -1,0 +1,40 @@
+verify	Owned database conformance and complete Go coverage	2026-11-02T09:15:48.0574779Z Go statement coverage: 85.52% (7778/9095), required >=85%
+verify	Run npm --prefix web run test:coverage	2026-11-02T09:16:07.1224175Z  Test Files  5 passed (5)
+verify	Run npm --prefix web run test:coverage	2026-11-02T09:16:07.1233509Z       Tests  103 passed (103)
+verify	Run npm --prefix web run test:coverage	2026-11-02T09:16:07.1254785Z All files          |   89.24 |    86.48 |   92.85 |   97.47 |
+verify	Run npm --prefix agency-web run test:coverage	2026-11-02T09:16:12.2433806Z  Test Files  2 passed (2)
+verify	Run npm --prefix agency-web run test:coverage	2026-11-02T09:16:12.2435071Z       Tests  46 passed (46)
+verify	Run npm --prefix agency-web run test:coverage	2026-11-02T09:16:12.2488339Z All files   |   91.95 |    85.65 |   97.87 |     100 |
+verify	Fixture and verification tooling regressions	2026-11-02T09:20:54.4348399Z Ran 46 tests in 174.468s
+verify	Browser tests	2026-11-02T09:21:34.9898664Z   8 passed (20.6s)
+verify	Reviewer sign-in cookie isolation	2026-11-02T09:21:38.7380035Z   3 passed (3.1s)
+verify	Isolated local full-stack journeys	2026-11-02T09:21:56.8112666Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:22:16.0923622Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:22:41.1055778Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:23:04.7698056Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:23:31.0823426Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:23:52.9469221Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:24:19.7145432Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:24:42.4016255Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:25:07.8669536Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:25:28.8277619Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:25:51.4363097Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:26:19.8792386Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:26:46.6667755Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:27:14.1425233Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:27:42.4811683Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:28:09.3193629Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:28:29.8082377Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:28:52.2516151Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:29:13.6813858Z Validated 2 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:29:36.3473405Z   3 passed (4.6s)
+verify	Isolated local full-stack journeys	2026-11-02T09:29:36.3740176Z Validated 3 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:30:16.8175526Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:30:49.1030758Z Validated 9 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:31:08.9388838Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:31:30.1325576Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:32:22.9824030Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:32:41.6608473Z Validated 1 passed, 0 skipped, 0 unexpected, 0 flaky.
+verify	Isolated local full-stack journeys	2026-11-02T09:32:42.0249932Z Fresh local fixture journeys completed; retained private state: /tmp/cax-journeys-zxrlij0r
+verify	Verification fixture browser paths	2026-11-02T09:32:53.0861569Z   8 passed (10.3s)
+verify	Complete job	2026-11-02T09:33:09.4455737Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-go@v5, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

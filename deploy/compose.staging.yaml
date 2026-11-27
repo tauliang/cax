@@ -1,0 +1,90 @@
+# Private staging TEMPLATE. Requires externally provisioned signed metadata,
+# role-specific TLS/application keys, secrets, databases, and private DNS/ingress.
+# No fixture provider, public database ports, or key-generation services.
+x-runtime: &runtime
+  read_only: true
+  user: '65532:65532'
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: 'no'
+  tmpfs: ['/tmp:rw,noexec,nosuid,size=16m']
+  environment: &environment
+    CAX_MODE: staging
+    CAX_KEYS_DIR: /run/cax
+    CAX_CONFIG_FILE: /run/config/config.jws
+    CAX_CONFIG_SIGNER: /run/config/config-signing.jwk
+  networks: [private]
+services:
+  cax:
+    <<: *runtime
+    image: ${CAX_IMAGE:?set an immutable CAX image digest}
+    volumes:
+      - ${CAX_SECRETS_DIR:?required}/cax:/run/cax/cax:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR:?required}:/run/config:ro
+    mem_limit: 256m
+  gateway:
+    <<: *runtime
+    image: ${GATEWAY_IMAGE:?required}
+    env_file: ['${CAX_SECRETS_DIR}/gateway.env']
+    volumes:
+      - ${CAX_SECRETS_DIR}/gateway:/run/cax/gateway:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR}:/run/config:ro
+    mem_limit: 256m
+  agency-a:
+    <<: *runtime
+    image: ${AGENCY_IMAGE:?required}
+    environment:
+      <<: *environment
+      CAX_AGENCY_ID: agency-a
+    env_file: ['${CAX_SECRETS_DIR}/agency-a.env']
+    volumes:
+      - ${CAX_SECRETS_DIR}/agency-a:/run/cax/agency-a:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR}:/run/config:ro
+    mem_limit: 256m
+  agency-b:
+    <<: *runtime
+    image: ${AGENCY_IMAGE:?required}
+    environment:
+      <<: *environment
+      CAX_AGENCY_ID: agency-b
+    env_file: ['${CAX_SECRETS_DIR}/agency-b.env']
+    volumes:
+      - ${CAX_SECRETS_DIR}/agency-b:/run/cax/agency-b:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR}:/run/config:ro
+    mem_limit: 256m
+  agency-c:
+    <<: *runtime
+    profiles: [college]
+    image: ${AGENCY_IMAGE:?required}
+    environment:
+      <<: *environment
+      CAX_AGENCY_ID: agency-c
+    env_file: ['${CAX_SECRETS_DIR}/agency-c.env']
+    volumes:
+      - ${CAX_SECRETS_DIR}/agency-c:/run/cax/agency-c:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR}:/run/config:ro
+    mem_limit: 256m
+  agency-d:
+    <<: *runtime
+    profiles: [college]
+    image: ${AGENCY_IMAGE:?required}
+    environment:
+      <<: *environment
+      CAX_AGENCY_ID: agency-d
+    env_file: ['${CAX_SECRETS_DIR}/agency-d.env']
+    volumes:
+      - ${CAX_SECRETS_DIR}/agency-d:/run/cax/agency-d:ro
+      - ${CAX_SECRETS_DIR}/public:/run/cax/public:ro
+      - ${CAX_CONFIG_DIR}:/run/config:ro
+    mem_limit: 256m
+networks:
+  private:
+    # Restrict ingress and egress with the deployment platform. Gateway must
+    # reach only its approved identity sandbox DNS/TLS endpoints; agencies
+    # may reach only their own database.
+    internal: true

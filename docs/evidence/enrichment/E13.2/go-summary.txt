@@ -1,0 +1,1 @@
+Frozen staged scenario snapshot: Go statement coverage 85.77% (7521/8769), required >=85%; all repository packages, command/generated source included.

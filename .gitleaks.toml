@@ -1,0 +1,3 @@
+title = "CAX candidate source secret scan"
+[extend]
+useDefault = true

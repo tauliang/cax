@@ -1,0 +1,55 @@
+{
+  "scope": "Go source unchanged vs f2; f2 rebuild reproduces measured bytes; raw current native binaries differ in VCS metadata. Both builds with -trimpath -buildvcs=false under same toolchain are byte-identical. Citizen private build assets match measured bytes.",
+  "services": {
+    "devsetup": {
+      "measured_f2_sha256": "4e0a6ce8dc3cac4d567c1e5241e51631133502e75a1c94bc467a33981c46f81c",
+      "reconstructed_f2_sha256": "4e0a6ce8dc3cac4d567c1e5241e51631133502e75a1c94bc467a33981c46f81c",
+      "current_native_sha256": "9f4e99aea18481a2e69493130b7da4701be65f6c715bbd9824f1f8f8f07167a3",
+      "normalized_f2_sha256": "4e711a259b738a8f5011f6f21eca58b1db634ea5f04feaca49cca7b6467bf4f7",
+      "normalized_current_sha256": "4e711a259b738a8f5011f6f21eca58b1db634ea5f04feaca49cca7b6467bf4f7"
+    },
+    "fixture-idp": {
+      "measured_f2_sha256": "3eda28655577e506c182106946eb17cce34007d90ebec95b58a414961cc6b45c",
+      "reconstructed_f2_sha256": "3eda28655577e506c182106946eb17cce34007d90ebec95b58a414961cc6b45c",
+      "current_native_sha256": "254f8e4fb48974cc4dde22ffdb5c451e3cfc253decb81cb1acebe418cbec1eb6",
+      "normalized_f2_sha256": "ab98fe30b258c66dd94c0bea7a3600806387282d3ad9b0eed3c8500f976c0949",
+      "normalized_current_sha256": "ab98fe30b258c66dd94c0bea7a3600806387282d3ad9b0eed3c8500f976c0949"
+    },
+    "gateway": {
+      "measured_f2_sha256": "434a2c488590c8a4007ac1e6c346a3dbfea83e72c71ce717d93fc73aadd05a05",
+      "reconstructed_f2_sha256": "434a2c488590c8a4007ac1e6c346a3dbfea83e72c71ce717d93fc73aadd05a05",
+      "current_native_sha256": "15f1e449ed0307255ca3b81d08aff28e522b7c41fec2b8e2f6f12ad9fda74a2b",
+      "normalized_f2_sha256": "42d4cf928c6ef298e931c62acc4817ac14818bfd2402847284c45f952b3be220",
+      "normalized_current_sha256": "42d4cf928c6ef298e931c62acc4817ac14818bfd2402847284c45f952b3be220"
+    },
+    "cax": {
+      "measured_f2_sha256": "b115098ffc77e5b8a990143555093847eb64fdd6b7d301dd20467b1f9bdcb873",
+      "reconstructed_f2_sha256": "b115098ffc77e5b8a990143555093847eb64fdd6b7d301dd20467b1f9bdcb873",
+      "current_native_sha256": "fcc84f636a6344fb7f7cc9da9675e75c3ff76f891353dee78bc3813508aee0a1",
+      "normalized_f2_sha256": "b28b072773ddb055a0aaa114fb17cd313b57d066563120d2da3edd6adc7a1fcf",
+      "normalized_current_sha256": "b28b072773ddb055a0aaa114fb17cd313b57d066563120d2da3edd6adc7a1fcf"
+    },
+    "mock-agency": {
+      "measured_f2_sha256": "98886de6f04ef1e41cfd0a9ee8c1b554dbee65196e39092816931a23d6e66449",
+      "reconstructed_f2_sha256": "98886de6f04ef1e41cfd0a9ee8c1b554dbee65196e39092816931a23d6e66449",
+      "current_native_sha256": "4a2fba34b417cc5b76d5de41912212caf6e4be49f36335aafceb33970614bedf",
+      "normalized_f2_sha256": "969e8df7046ee69e5a83c27138bce2dc5d778fbc4266ead02ab6c39e96f4e0d5",
+      "normalized_current_sha256": "969e8df7046ee69e5a83c27138bce2dc5d778fbc4266ead02ab6c39e96f4e0d5"
+    },
+    "democtl": {
+      "measured_f2_sha256": "8e589bfabaca2261c2ef170aefe47c079e90f1b1a197e0ea645e5395f1a498ec",
+      "reconstructed_f2_sha256": "8e589bfabaca2261c2ef170aefe47c079e90f1b1a197e0ea645e5395f1a498ec",
+      "current_native_sha256": "5f759ba30a513399e278e65fe2cafba4c22a8316332ae847477a784109b305cc",
+      "normalized_f2_sha256": "bebfc4108759a9ad9c3f6ccc1561756a48b365b7323aa4285e9f18e7fe43f305",
+      "normalized_current_sha256": "bebfc4108759a9ad9c3f6ccc1561756a48b365b7323aa4285e9f18e7fe43f305"
+    }
+  },
+  "citizen_assets_sha256": {
+    "assets/web/assets/cax-logo-C6i1A5LZ.svg": "017de2c7c3cdf5f77616712aeeb3b871734041aa8666107733e9522e8a1283e8",
+    "assets/web/assets/index-CDnqq1FH.js": "0abd3c4a8a2f4a9e17a0b34dfba24d189b733784e9af0c46c8bf2479ddedfdd9",
+    "assets/web/assets/index-CDnqq1FH.js.gz": "3696bfc87f1c24a8a4a6054106970237f352ef88bab2a6454640c38c269ecd07",
+    "assets/web/assets/index-WVhbXSRq.css": "fdeeba6b7b81a36fe46f25d17f036d130d59df1b2150c49096a1edcc864dd5ac",
+    "assets/web/assets/index-WVhbXSRq.css.gz": "161c6b5ec207a743dafc367f52fc24ae39d2ef16a04fb361f66938395c25d1ab",
+    "assets/web/index.html": "43ccecd3d2701c5ef9e5b30ec428ec6f1493efb9ead407e8221a94dc7f0cfe9d"
+  }
+}

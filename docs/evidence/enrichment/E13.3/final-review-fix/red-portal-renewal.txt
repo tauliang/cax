@@ -1,0 +1,5 @@
+--- FAIL: TestForegroundDashboardRetriesFailedSubscriptionAndRenewsActiveLease (0.09s)
+    subscriptions_test.go:382: foreground did not retry
+FAIL
+FAIL	github.com/tauliang/cax/internal/portal	0.336s
+FAIL

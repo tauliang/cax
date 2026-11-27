@@ -1,0 +1,20 @@
+test_bounded_cleanup_escalates_only_owned_child (test_supervisor.OwnershipTests.test_bounded_cleanup_escalates_only_owned_child) ... ok
+test_changed_identity_is_not_signalled (test_supervisor.OwnershipTests.test_changed_identity_is_not_signalled) ... ok
+test_existing_state_is_never_reused_or_overwritten (test_supervisor.OwnershipTests.test_existing_state_is_never_reused_or_overwritten) ... ok
+test_group_observation_rejects_unknown_state_and_inspection_error (test_supervisor.OwnershipTests.test_group_observation_rejects_unknown_state_and_inspection_error) ... ok
+test_role_environments_do_not_distribute_other_service_credentials (test_supervisor.OwnershipTests.test_role_environments_do_not_distribute_other_service_credentials) ... ok
+test_setup_accepts_only_local_fixture_profiles (test_supervisor.OwnershipTests.test_setup_accepts_only_local_fixture_profiles) ... ok
+test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling (test_supervisor.OwnershipTests.test_setup_group_signals_before_reaping_and_preserves_unrelated_sibling) ... ok
+test_targeted_restart_preserves_sibling_and_refuses_foreign_pid (test_supervisor.OwnershipTests.test_targeted_restart_preserves_sibling_and_refuses_foreign_pid) ... ok
+test_unsupported_waitid_rejects_before_allocating_helper (test_supervisor.OwnershipTests.test_unsupported_waitid_rejects_before_allocating_helper) ... ok
+test_database_identity_refusal_remains_unresolved_and_retryable (test_supervisor.StartupLifecycleTests.test_database_identity_refusal_remains_unresolved_and_retryable) ... ok
+test_failure_after_real_postgres_start_stops_owned_database (test_supervisor.StartupLifecycleTests.test_failure_after_real_postgres_start_stops_owned_database) ... ok
+test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries (test_supervisor.StartupLifecycleTests.test_one_child_cleanup_failure_still_stops_siblings_and_database_then_retries) ... ok
+test_setup_timeout_reaps_its_owned_process_group (test_supervisor.StartupLifecycleTests.test_setup_timeout_reaps_its_owned_process_group) ... ok
+test_sigint_during_constructor_settles_helper_and_cleans_real_database (test_supervisor.StartupLifecycleTests.test_sigint_during_constructor_settles_helper_and_cleans_real_database) ... ok
+test_sigterm_during_constructor_settles_helper_and_cleans_real_database (test_supervisor.StartupLifecycleTests.test_sigterm_during_constructor_settles_helper_and_cleans_real_database) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 40.081s
+
+OK

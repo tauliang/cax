@@ -1,0 +1,225 @@
+{
+  "version": "1.0.0",
+  "local_fixture_only": true,
+  "started_at": "2026-10-31T16:19:48.032207Z",
+  "completed_at": "2026-10-31T16:29:58.411362Z",
+  "base_origin": "http://cax.localhost:18080",
+  "requested_rps": 20,
+  "requested_seconds": 600,
+  "idle_seconds": 10,
+  "idle_process_baseline": [
+    {
+      "pid": 7783,
+      "average_cpu_percent": 0,
+      "rss_kib": 15104
+    },
+    {
+      "pid": 7784,
+      "average_cpu_percent": 0,
+      "rss_kib": 23296
+    },
+    {
+      "pid": 7785,
+      "average_cpu_percent": 0,
+      "rss_kib": 23328
+    },
+    {
+      "pid": 7786,
+      "average_cpu_percent": 0.09981345862717167,
+      "rss_kib": 22464
+    }
+  ],
+  "setup": {
+    "requested": 200,
+    "authenticated": 200,
+    "failures": 0,
+    "login_seconds": 0.0876035,
+    "warmup_seconds": 0.197752541,
+    "warmup_failures": 0
+  },
+  "phases": [
+    {
+      "name": "warmed_cache",
+      "planned_seconds": 300,
+      "elapsed_seconds": 300.001394416,
+      "scheduled": 6000,
+      "completed": 6000,
+      "dropped": 0,
+      "successes": 6000,
+      "failures": 0,
+      "unavailable_responses": 0,
+      "actual_rps": 19.99990703936542,
+      "p50_ms": 0.998542,
+      "p95_ms": 9.258875,
+      "p99_ms": 11.403084
+    },
+    {
+      "name": "uncached",
+      "planned_seconds": 300,
+      "elapsed_seconds": 300.006123458,
+      "scheduled": 6000,
+      "completed": 6000,
+      "dropped": 0,
+      "successes": 6000,
+      "failures": 0,
+      "unavailable_responses": 0,
+      "actual_rps": 19.999591777799104,
+      "p50_ms": 8.033416,
+      "p95_ms": 11.096375,
+      "p99_ms": 12.926042
+    }
+  ],
+  "resources": [
+    {
+      "label": "idle_start",
+      "at": "2026-10-31T16:19:48.03221Z",
+      "processes": [
+        {
+          "pid": 7783,
+          "ps_cpu_percent": 0,
+          "rss_kib": 15104,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7784,
+          "ps_cpu_percent": 0,
+          "rss_kib": 23296,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7785,
+          "ps_cpu_percent": 0,
+          "rss_kib": 23328,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7786,
+          "ps_cpu_percent": 0,
+          "rss_kib": 21824,
+          "cpu_seconds": 0.02
+        }
+      ]
+    },
+    {
+      "label": "idle_end",
+      "at": "2026-10-31T16:19:58.050899Z",
+      "processes": [
+        {
+          "pid": 7783,
+          "ps_cpu_percent": 0,
+          "rss_kib": 15104,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7784,
+          "ps_cpu_percent": 0,
+          "rss_kib": 23296,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7785,
+          "ps_cpu_percent": 0,
+          "rss_kib": 23328,
+          "cpu_seconds": 0.01
+        },
+        {
+          "pid": 7786,
+          "ps_cpu_percent": 0,
+          "rss_kib": 22464,
+          "cpu_seconds": 0.03
+        }
+      ]
+    },
+    {
+      "label": "setup_end",
+      "at": "2026-10-31T16:19:58.364808Z",
+      "processes": [
+        {
+          "pid": 7783,
+          "ps_cpu_percent": 58,
+          "rss_kib": 24080,
+          "cpu_seconds": 0.3
+        },
+        {
+          "pid": 7784,
+          "ps_cpu_percent": 67.7,
+          "rss_kib": 31424,
+          "cpu_seconds": 0.32
+        },
+        {
+          "pid": 7785,
+          "ps_cpu_percent": 70.4,
+          "rss_kib": 32448,
+          "cpu_seconds": 0.33
+        },
+        {
+          "pid": 7786,
+          "ps_cpu_percent": 80.6,
+          "rss_kib": 28528,
+          "cpu_seconds": 0.42
+        }
+      ]
+    },
+    {
+      "label": "warmed_cache_end",
+      "at": "2026-10-31T16:24:58.378727Z",
+      "processes": [
+        {
+          "pid": 7783,
+          "ps_cpu_percent": 0,
+          "rss_kib": 22352,
+          "cpu_seconds": 3.35
+        },
+        {
+          "pid": 7784,
+          "ps_cpu_percent": 0,
+          "rss_kib": 30192,
+          "cpu_seconds": 5.4
+        },
+        {
+          "pid": 7785,
+          "ps_cpu_percent": 0,
+          "rss_kib": 30672,
+          "cpu_seconds": 5.4
+        },
+        {
+          "pid": 7786,
+          "ps_cpu_percent": 0,
+          "rss_kib": 26160,
+          "cpu_seconds": 6.6
+        }
+      ]
+    },
+    {
+      "label": "uncached_end",
+      "at": "2026-10-31T16:29:58.391746Z",
+      "processes": [
+        {
+          "pid": 7783,
+          "ps_cpu_percent": 3,
+          "rss_kib": 22624,
+          "cpu_seconds": 19.64
+        },
+        {
+          "pid": 7784,
+          "ps_cpu_percent": 5.2,
+          "rss_kib": 31936,
+          "cpu_seconds": 31.77
+        },
+        {
+          "pid": 7785,
+          "ps_cpu_percent": 5.4,
+          "rss_kib": 31824,
+          "cpu_seconds": 31.7
+        },
+        {
+          "pid": 7786,
+          "ps_cpu_percent": 3.4,
+          "rss_kib": 27536,
+          "cpu_seconds": 25.42
+        }
+      ]
+    }
+  ],
+  "cleanup_failures": 0
+}

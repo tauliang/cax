@@ -1,0 +1,58 @@
+{
+  "all_sample_records": 155,
+  "all_sample_statuses_ok": true,
+  "all_measured_phase_overhead_complete": true,
+  "max_sampled_six_app_rss_kib": 206176,
+  "rss_budget_kib": 1048576,
+  "assets": {
+    "web": {
+      "files": [
+        {
+          "path": "/assets/index-CDnqq1FH.js",
+          "gzip_bytes": 76934
+        },
+        {
+          "path": "/assets/index-WVhbXSRq.css",
+          "gzip_bytes": 2515
+        }
+      ],
+      "initial_gzip_bytes": 79449
+    },
+    "agency-web": {
+      "files": [
+        {
+          "path": "/assets/index-BSpomxop.js",
+          "gzip_bytes": 71099
+        },
+        {
+          "path": "/assets/index-5snlKmmg.css",
+          "gzip_bytes": 365
+        }
+      ],
+      "initial_gzip_bytes": 71464
+    }
+  },
+  "citizen_budget_gzip_bytes": 204800,
+  "governance_completed": 16,
+  "governance_failed": 0,
+  "delivery_increment": 1760,
+  "delivery_failed_increment": 0,
+  "setup": {
+    "requested": 200,
+    "authenticated": 200,
+    "failures": 0,
+    "failure_stages": {},
+    "login_seconds": 109.871518792,
+    "warmup_seconds": 0.364422167,
+    "warmup_failures": 0,
+    "warmup_unavailable": 0
+  },
+  "bundle_sessions": {
+    "college-student-demo": 40,
+    "job-transition-demo": 40,
+    "parent-caregiver-demo": 40,
+    "retirement-demo": 40,
+    "veteran-demo": 40
+  },
+  "cleanup_failures": 0
+}

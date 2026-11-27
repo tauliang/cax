@@ -1,0 +1,2 @@
+All recorded owned fixture process identities stopped; PostgreSQL pg_ctl status returned 3; root ownership and mode verified.
+Owned performance root and private synthetic keys/data removed.

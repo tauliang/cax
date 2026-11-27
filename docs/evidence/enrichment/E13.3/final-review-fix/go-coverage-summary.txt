@@ -1,0 +1,2 @@
+total:									(statements)			85.4%
+Go statement coverage: 85.43% (7730/9048), required >=85%

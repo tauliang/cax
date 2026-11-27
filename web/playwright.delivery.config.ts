@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'./e2e',testMatch:'**/delivery.spec.ts',outputDir:'./test-results/delivery',fullyParallel:false,workers:1,retries:0,timeout:60000,expect:{timeout:10000},reporter:[['list']],use:{baseURL:process.env.CAX_FULLSTACK_URL,channel:process.env.PLAYWRIGHT_CHANNEL,trace:'off',screenshot:'off',video:'off'},projects:[{name:'delivery-native',use:{...devices['Desktop Chrome']}}]});

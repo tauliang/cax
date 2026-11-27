@@ -1,0 +1,2137 @@
+[
+  {
+    "result_id": "E9.1-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS native, isolated PostgreSQL and Chrome",
+    "provider": "Native synthetic profile",
+    "source_revision": "f70373c",
+    "scope": "Reviewer-role and isolation tests; no actual Login.gov MFA.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1.md"
+    ]
+  },
+  {
+    "result_id": "E9.2-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS native services, isolated PostgreSQL and Chrome",
+    "provider": "Synthetic Login.gov-profile OIDC; four simulated agencies",
+    "source_revision": "6988a9f",
+    "scope": "Review workflow, API/race and browser evidence; no actual provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.2.md"
+    ]
+  },
+  {
+    "result_id": "E9.3-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS native, isolated PostgreSQL and Chrome",
+    "provider": "Synthetic Login.gov-profile OIDC; four simulated agencies",
+    "source_revision": "e5349d6",
+    "scope": "Timed grant and migration tests; no actual provider; local-date Oct 31 extends into Nov 1 UTC.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3.md"
+    ]
+  },
+  {
+    "result_id": "E10.1-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS Go race, Chrome desktop/mobile and isolated PostgreSQL",
+    "provider": "Synthetic local profiles, including Login.gov-profile fixture",
+    "source_revision": "2224a38",
+    "scope": "Five-bundle and four simulated agency evidence; no real provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.1.md"
+    ]
+  },
+  {
+    "result_id": "E10.2-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS, isolated PostgreSQL, Go race and Chrome",
+    "provider": "Synthetic local Login.gov-profile fixture",
+    "source_revision": "0dda4e1",
+    "scope": "Consent and ownership tests; no actual MFA.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.2.md"
+    ]
+  },
+  {
+    "result_id": "E10.3-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS and installed Chrome desktop/mobile",
+    "provider": "Synthetic Login.gov-profile fixture",
+    "source_revision": "ba686ba",
+    "scope": "Accessibility automation and interaction evidence; independent human screen-reader remains open.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "E11.1-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS, isolated PostgreSQL and Chrome fixture browser",
+    "provider": "Login.gov-profile and ID.me offline fixtures; separate test-only synthetic assurance",
+    "source_revision": "097ed99",
+    "scope": "Capability and provenance tests; no new live claim-presence observation.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1.md"
+    ]
+  },
+  {
+    "result_id": "E11.2-local",
+    "date": "2026-10-31",
+    "environment": "Local macOS Go/API/OIDC/PostgreSQL and desktop/mobile HTTP browser tests",
+    "provider": "Ordinary Login.gov-profile fixture and separately validated synthetic assurance mapping",
+    "source_revision": "24a9346",
+    "scope": "Continuation and recovery evidence; no actual stronger provider proof.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.2.md"
+    ]
+  },
+  {
+    "result_id": "E11.3-local",
+    "date": "2026-10-31",
+    "environment": "Owned macOS native stack, isolated PostgreSQL and Chrome",
+    "provider": "synthetic-validated-v1 profile",
+    "source_revision": "aeb617e",
+    "scope": "Synthetic stronger-assurance scenarios; actual provider proof remains separate.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3.md"
+    ]
+  },
+  {
+    "result_id": "E12.1-local",
+    "date": "2026-11-01",
+    "environment": "Local owned synthetic stack and PostgreSQL, execution into Nov 1 UTC",
+    "provider": "synthetic-validated-v1",
+    "source_revision": "a922480",
+    "scope": "Lifecycle events and subscription tests; no actual provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1.md"
+    ]
+  },
+  {
+    "result_id": "E12.2-local",
+    "date": "2026-11-01",
+    "environment": "Local macOS ARM64 native Go, PostgreSQL and Chrome",
+    "provider": "synthetic-validated-v1",
+    "source_revision": "147ffd5",
+    "scope": "Bounded delivery and invalidation tests; no actual provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.2.md"
+    ]
+  },
+  {
+    "result_id": "E12.3-local",
+    "date": "2026-11-01",
+    "environment": "Local macOS native failure supervisor, PostgreSQL and Chrome",
+    "provider": "synthetic-validated-v1; separate Login.gov-profile fixture smoke",
+    "source_revision": "8e53860",
+    "scope": "Local fault, privacy and bounded workload evidence; actual ingress not supplied.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.3.md"
+    ]
+  },
+  {
+    "result_id": "E13.1-local",
+    "date": "2026-11-01",
+    "environment": "macOS ARM64, clean local clone, Go, PostgreSQL and mTLS",
+    "provider": "Offline Login.gov-profile and ID.me compatibility fixtures",
+    "source_revision": "07c073c",
+    "scope": "373 matrix and 52 reference cases in cited R1 record; no live provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.1.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-local",
+    "date": "2026-11-01",
+    "environment": "Local macOS ARM64 native and explicit fixture-artifacts Compose",
+    "provider": "synthetic-validated-v1",
+    "source_revision": "c494531",
+    "scope": "Scenario and ownership controls; human-assisted actual run remains pending.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-native",
+    "date": "2026-11-02",
+    "environment": "macOS ARM64, native local fixture, owned PostgreSQL",
+    "provider": "Local Login.gov-profile and ID.me-profile fixtures plus synthetic agency profiles; no actual provider",
+    "source_revision": "HISTORICAL: 322-input aggregate 32405b9023786a1f5c960e24f4e999ad82bab4ce88c43a2cd9f0ab3f443b161a for reviewer/timed/fault groups; earlier 34-test full native run has its own historical source",
+    "scope": "Historical two reviewer groups (5 tests) plus affected timed and failure-recovery tests (2); prior 25-group run is separately historical; no actual provider. Later hosted native results are recorded separately.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/native-green.txt",
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/native-timed.txt",
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/native-failure-recovery.txt",
+      "docs/evidence/enrichment/E13.3/final-review-fix/native-counts.json"
+    ]
+  },
+  {
+    "result_id": "E13.3-compose",
+    "date": "2026-11-02",
+    "environment": "local fixture-artifacts Compose",
+    "provider": "synthetic-validated-v1",
+    "source_revision": "HISTORICAL: e94fcab runtime; f2aa547 differs only by reviewer test cases",
+    "scope": "Historical e94 fixture-artifacts Compose browser scenario and ownership checks; does not cover later reviewer-binding backend; standard registry build remains open. Later 8330da2 fixture-artifacts Compose is recorded separately.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/final-review-fix/compose-provenance.json"
+    ]
+  },
+  {
+    "result_id": "E13.3-workload",
+    "date": "2026-11-02",
+    "environment": "macOS ARM64 native six-application-process fixture with owned PostgreSQL",
+    "provider": "local Login.gov-profile fixture; no actual provider load",
+    "source_revision": "HISTORICAL: 322-input aggregate 32405b9023786a1f5c960e24f4e999ad82bab4ce88c43a2cd9f0ab3f443b161a, before subsequent coalescing and verification-authority runtime corrections",
+    "scope": "Historical 200 synthetic sessions; 601-second warm and 60-second uncached; sampled RSS and separate provider/database/load tool. Later authority-final runtime measurement is recorded separately.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/workload.json",
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/resources.json",
+      "docs/evidence/enrichment/E13.3.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-coverage",
+    "date": "2026-11-02",
+    "environment": "macOS ARM64, local Go race and frontend tests",
+    "provider": "local fixtures and offline tests",
+    "source_revision": "HISTORICAL: 322-input aggregate 32405b9023786a1f5c960e24f4e999ad82bab4ce88c43a2cd9f0ab3f443b161a for owned Go/reviewer tests; citizen coverage from earlier unchanged citizen code",
+    "scope": "Historical owned PostgreSQL full Go race and reviewer coverage; earlier unchanged citizen coverage; no hosted CI in this result. Later hosted run is recorded separately.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/go-race-cleanup.txt",
+      "docs/evidence/enrichment/E13.3/final-review-fix/citizen-ui-coverage.txt",
+      "docs/evidence/enrichment/E13.3/final-review-fix/reviewer-cross-tab/ui-coverage.txt"
+    ]
+  },
+  {
+    "result_id": "accessibility-20261031",
+    "date": "2026-10-31",
+    "environment": "local macOS, installed Chrome desktop/mobile",
+    "provider": "synthetic Login.gov-profile fixture",
+    "source_revision": "E10.3 story ba686ba",
+    "scope": "automated keyboard/axe only; human screen-reader NOT RUN",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "baseline-record",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "historical local fixtures; exact provider per gate not independently reverified",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "original checked status retained; no new execution claimed",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md"
+    ]
+  },
+  {
+    "result_id": "baseline-real",
+    "date": "2026-10-31",
+    "environment": "local CAX and actual registered Login.gov sandbox; human-assisted",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "baseline 603b retains record; exact tested runtime revision not retained",
+    "scope": "MFA return, consent, status checks, request/cancel/logout only; no repeat, second account or rotation",
+    "evidence": [
+      "docs/evidence/2026-10-31/logingov-live-prelogin.json"
+    ]
+  },
+  {
+    "result_id": "baseline-footprint",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json"
+    ]
+  },
+  {
+    "result_id": "not-run",
+    "date": "NOT RUN",
+    "environment": "not executed; required human, hosted or private environment unavailable",
+    "provider": "actual provider or other external environment as specified by the criterion",
+    "source_revision": "not applicable",
+    "scope": "No execution, result date or passing status is asserted.",
+    "evidence": [
+      "docs/enrichment-acceptance.md"
+    ]
+  },
+  {
+    "result_id": "mapping-review",
+    "date": "2026-11-02",
+    "environment": "local source and metadata review",
+    "provider": "not applicable; no provider operation",
+    "source_revision": "Reviewed T15 mapping amendment acf797f; subsequent status reconciliation retains its reviewed scope",
+    "scope": "Independent scoped semantic review approved AC02 mapping completeness; original external gates remain open, and whole-branch review is pending.",
+    "evidence": [
+      "docs/evidence/enrichment/criterion-metadata.json",
+      "docs/evidence/enrichment/mvp-gates.json",
+      "docs/evidence/enrichment/E13.3/task-review.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-documentary",
+    "date": "2026-11-02",
+    "environment": "local source and release-scope documentation review",
+    "provider": "not applicable; no provider operation",
+    "source_revision": "Historical T15 documentary review based on c494531, before later hosted run 41418166787",
+    "scope": "Documentary and local candidate-scan scope only; actual-provider, accessibility and deployment gates remain open. Hosted status was pending at this historical review and the later successful run is recorded separately.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md",
+      "docs/roadmap.md",
+      "docs/evidence/enrichment/E13.3/final-review-fix/secret-scan.txt"
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC01",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #10.AC01 remains open; no result is asserted. For ID.me, register a sandbox application and approved callback URI; record client authentication, issuer, discovery, authorization, token, JWKS, and attributes endpoint configuration without exposing secrets.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.1.md::For ID.me, register a sandbox application and approved callback URI; record client authentication, issuer, discovery, authorization, token, JWKS, and attributes endpoint configuration without exposing secrets."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #10.AC02 remains open; no result is asserted. For ID.me, complete one real sandbox Authorization Code + PKCE S256 round trip using an authorized test account and retain sanitized evidence.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.1.md::For ID.me, complete one real sandbox Authorization Code + PKCE S256 round trip using an authorized test account and retain sanitized evidence."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC03",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #10.AC03 remains open; no result is asserted. For ID.me, record allowed scopes, stable subject behavior across repeat logins, returned claim names/types, token lifetimes, and any encrypted payload/certificate requirements.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.1.md::For ID.me, record allowed scopes, stable subject behavior across repeat logins, returned claim names/types, token lifetimes, and any encrypted payload/certificate requirements."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC04",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #10.AC04 remains open; no result is asserted. For ID.me, exercise and document state, nonce behavior, supported reauthentication/freshness controls, and cancel/error responses. Resolve any required validation mismatch explicitly before dependent acceptance.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.1.md::For ID.me, exercise and document state, nonce behavior, supported reauthentication/freshness controls, and cancel/error responses. Resolve any required validation mismatch explicitly before dependent acceptance."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #10.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.1.md::Identify the evidence that can support each assurance mapping. Missing IAL/AAL/FAL or freshness is unknown; community membership and successful login cannot imply stronger assurance."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #10.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.1.md::Document test-account availability and how two distinct people are represented for later ownership tests; local fixtures remain clearly synthetic."
+    ]
+  },
+  {
+    "result_id": "gate:#10.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #10.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.1.md::Document remaining partner approvals or unavailable capabilities with an accountable role and impact; do not publish account credentials or PII in the issue."
+    ]
+  },
+  {
+    "result_id": "gate:#10.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #10.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.1.md::Record the Login.gov sandbox registration profile: configured client ID, approved callback, exact discovery issuer `https://idp.int.identitysandbox.gov/`, authorization/token/JWKS endpoints and `private_key_jwt` authentication; retain no secret values in the story."
+    ]
+  },
+  {
+    "result_id": "gate:#10.LG02",
+    "date": "2026-10-31",
+    "environment": "local CAX and actual registered Login.gov sandbox; human-assisted",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "baseline 603b retains record; exact tested runtime revision not retained",
+    "scope": "MFA return, consent, status checks, request/cancel/logout only; no repeat, second account or rotation Gate #10.LG02: original status checked.",
+    "evidence": [
+      "docs/evidence/2026-10-31/logingov-live-prelogin.json",
+      "docs/stories/E1.1.md::Complete a real Login.gov basic-sign-in Authorization Code round trip with human-operated MFA, RS256 client authentication, validated ID token and sanitized evidence distinct from local fixtures."
+    ]
+  },
+  {
+    "result_id": "gate:#10.LG03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #10.LG03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.1.md::Configure Login.gov client ID, issuer, callback, scope, ACR values, private-key file and matching public certificate; validate the signed configuration and reject missing, unsafe, expired or mismatched key/certificate inputs."
+    ]
+  },
+  {
+    "result_id": "gate:#10.LG04",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "not applicable",
+    "scope": "Original gate #10.LG04 remains open; no result is asserted. Verify stable real Login.gov identity and agency-subject behavior across repeat sign-ins and a second authorized sandbox account; fixture identities do not satisfy this live check.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.1.md::Verify stable real Login.gov identity and agency-subject behavior across repeat sign-ins and a second authorized sandbox account; fixture identities do not satisfy this live check."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Create independent Go entry points for gateway, CAX, agency simulator, and demo operator CLI, with a React/TypeScript static frontend build."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::A documented Compose command starts gateway, CAX, two agency instances, test-only OIDC fixtures, and PostgreSQL with isolated agency databases/roles."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Provide sample configuration and generated local-development keys with no committed secrets, personal records, or reusable production credentials."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC04",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: hosted GitHub Actions",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #12.AC04 remains open; no result is asserted. CI checks Go tests/race-sensitive packages, formatting/static checks, TypeScript types/tests/build, API/schema drift, dependency vulnerabilities, and leaked secrets.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E1.3.md::CI checks Go tests/race-sensitive packages, formatting/static checks, TypeScript types/tests/build, API/schema drift, dependency vulnerabilities, and leaked secrets."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Pin toolchains and dependencies and keep generated artifacts reproducible; use one consistent package manager/lockfile for the frontend."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Staging mode rejects the fixture issuer, production ID.me/Login.gov endpoints, unsafe redirects, and missing required secret/key configuration."
+    ]
+  },
+  {
+    "result_id": "gate:#12.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Readiness/liveness endpoints and a startup smoke test distinguish an invalid configuration from an unavailable dependency without leaking secrets."
+    ]
+  },
+  {
+    "result_id": "gate:#12.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Provide configurable Login.gov real-sandbox setup and an explicitly synthetic private-key JWT mock, native/Compose launchers and an ignored editable settings template; regression-test the unchanged ID.me profile."
+    ]
+  },
+  {
+    "result_id": "gate:#12.LG02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #12.LG02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E1.3.md::Enforce at least 85% aggregate Go statement coverage including commands/generated source and at least 85% frontend statements, branches, functions and lines; configure hosted tests for both local provider profiles without real credentials."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::For ID.me, start full-page OIDC Authorization Code flow with PKCE S256, cryptographically random state, transaction binding, and the registered redirect URI."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #13.AC02 remains open; no result is asserted. For ID.me, keep the verifier and provider tokens in the gateway; redeem the provider authorization code on the server with the confirmed client authentication.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E2.1.md::For ID.me, keep the verifier and provider tokens in the gateway; redeem the provider authorization code on the server with the confirmed client authentication."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::Enforce a 5-minute login-transaction lifetime and the confirmed provider profile's nonce/binding requirements; do not disable validation to make fixtures pass."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC04",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #13.AC04 remains open; no result is asserted. Complete one real ID.me sandbox login and return only a single-use, browser-flow-bound completion code to CAX for authenticated server redemption.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E2.1.md::Complete one real ID.me sandbox login and return only a single-use, browser-flow-bound completion code to CAX for authenticated server redemption."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::Reject wrong/missing state, reused code, expired transaction, callback mix-up, unapproved return destination, and redemption by a different browser flow or CAX client."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::Cancellation, provider error, token-exchange failure, and timeout leave no authenticated session and offer a safe retry without displaying provider internals."
+    ]
+  },
+  {
+    "result_id": "gate:#13.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::Redact callback/completion codes and tokens in ingress/application logs and never expose credentials through frontend APIs, history, or localStorage."
+    ]
+  },
+  {
+    "result_id": "gate:#13.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::For Login.gov, start full-page Authorization Code sign-in with independent random state/nonce, registered callback, `prompt=select_account`, `openid` scope and `urn:acr.login.gov:auth-only`; use private-key JWT client authentication without inheriting ID.me shared-secret or PKCE assumptions."
+    ]
+  },
+  {
+    "result_id": "gate:#13.LG02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #13.LG02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.1.md::Create a fresh RS256 Login.gov client assertion per token exchange with `iss=sub=client_id`, the pinned token endpoint as audience, unpredictable unique JTI and 60-second expiry; keep the private key and provider tokens in the gateway."
+    ]
+  },
+  {
+    "result_id": "gate:#13.LG03",
+    "date": "2026-10-31",
+    "environment": "local CAX and actual registered Login.gov sandbox; human-assisted",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "baseline 603b retains record; exact tested runtime revision not retained",
+    "scope": "MFA return, consent, status checks, request/cancel/logout only; no repeat, second account or rotation Gate #13.LG03: original status checked.",
+    "evidence": [
+      "docs/evidence/2026-10-31/logingov-live-prelogin.json",
+      "docs/stories/E2.1.md::Complete real Login.gov login and cancellation, return only a single-use browser-bound completion reference to CAX, and reject forged state, replay and callbacks for the inactive provider."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Validate configured issuer, approved signature algorithms, signature/JWKS, audience and authorized party where applicable, expiration, time constraints, and confirmed nonce requirements before using claims."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #14.AC02 remains open; no result is asserted. For the unconfirmed ID.me profile, if UserInfo is required, verify subject consistency with the ID token and accept only explicitly allowed attributes and types.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E2.2.md::For the unconfirmed ID.me profile, if UserInfo is required, verify subject consistency with the ID token and accept only explicitly allowed attributes and types."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Handle provider signing-key rollover with a bounded JWKS cache, controlled unknown-key refresh, and safe failure on unverifiable tokens; never follow token-supplied key URLs."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC04",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC04 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Maintain a versioned mapping of verified assurance and authentication freshness with provenance; missing values remain unknown."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Reject or return assurance_required when a requested policy exceeds supported evidence; login success, demographic data, or requested scope alone cannot establish IAL2/AAL2."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Drop unnecessary profile claims and discard upstream tokens after necessary validation/retrieval; do not retain refresh tokens or request offline access."
+    ]
+  },
+  {
+    "result_id": "gate:#14.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Keep synthetic assurance fixtures segregated from real sandbox evidence and prevent test-only mappings from loading in staging."
+    ]
+  },
+  {
+    "result_id": "gate:#14.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::For Login.gov, strictly validate the exact discovery issuer including its trailing slash, RS256/JWKS, audience/authorized party, nonce, exp/iat/nbf and supplied at_hash/c_hash; reject malformed/trailing JSON, wrong keys/algorithms and responses over 64 KiB with bounded HTTP timeouts."
+    ]
+  },
+  {
+    "result_id": "gate:#14.LG02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.LG02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Pin the real Login.gov client public certificate in signed configuration, verify validity and private-key matching before discovery, and reject unsafe/special-file key paths without blocking startup."
+    ]
+  },
+  {
+    "result_id": "gate:#14.LG03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #14.LG03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E2.2.md::Keep Login.gov auth-only assurance and missing authentication freshness unknown; do not fetch UserInfo/profile attributes, retain refresh tokens or promote login/requested ACR into IAL2/AAL2/FAL evidence."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Target WCAG 2.2 AA for the implemented journey with semantic controls, labels, contrast, visible focus, sensible focus order, and accessible errors."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Complete the catalog/login-return/consent/bundle/dashboard/request/cancel/launch/logout journey using only the keyboard."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC03",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: independent human accessibility review",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #31.AC03 remains open; no result is asserted. Complete a documented screen-reader walkthrough; announce asynchronous status changes, errors, and session expiration without losing context.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E6.4.md::Complete a documented screen-reader walkthrough; announce asynchronous status changes, errors, and session expiration without losing context."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC04",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC04 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Automated axe checks report no serious/critical findings on implemented views at desktop and mobile widths; manual findings are resolved or explicitly recorded."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Sensitive HTML/API responses use Cache-Control no-store and appropriate security headers; private tiles do not return after logout/back navigation or a new user's login."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Do not put tokens, identity claims, selected-service inventory, or request records in localStorage, persistent frontend caches, analytics, or URLs."
+    ]
+  },
+  {
+    "result_id": "gate:#31.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Session-expiry/retry behavior remains understandable and does not silently resubmit a transaction."
+    ]
+  },
+  {
+    "result_id": "gate:#31.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #31.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E6.4.md::Run Login.gov provider-label, cancellation, callback safety and shared-device state checks without persisting live login/MFA screenshots, browser storage, traces or video; keep the human screen-reader acceptance gate open."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Maintain a threat model and test matrix covering wrong issuer/key/audience/action, replay, stale context, caller-certificate mismatch, login/launch CSRF, and cross-user references."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Cover routing/SSRF injection, token-supplied key URLs, oversized/malformed payloads, schema/signature/nonce mismatch, expired manifests, and unsafe redirects."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Each attack case fails without protected data or action and with redacted, useful diagnostics; the valid counterpart still succeeds."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC04",
+    "date": "2026-11-07",
+    "environment": "Native local Go race tests, loopback OIDC and TLS, disposable PostgreSQL",
+    "provider": "Synthetic Login.gov protocol fixture; no actual provider contact",
+    "source_revision": "Criterion commit containing the E7.1 exercise on base 21025fd",
+    "scope": "JWKS signing-key rollover, replacement gateway keys with signed metadata, replacement internal mTLS trust and account/request/grant continuity after operator migration. No live client certificate rollover.",
+    "evidence": [
+      "docs/evidence/enrichment/E7.1-internal-trust-rotation.md"
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Agency account continuity is preserved across approved rotation and no rotation creates an unintended account or grant."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Policy failure and agency unavailability produce the contracted unavailable/indeterminate behavior while protected operations remain blocked."
+    ]
+  },
+  {
+    "result_id": "gate:#32.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Attach test evidence and reviewer findings; unresolved high-impact trust/ownership defects prevent release acceptance."
+    ]
+  },
+  {
+    "result_id": "gate:#32.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #32.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.1.md::Cover Login.gov client assertion signing, issuer/nonce/audience/hash validation, provider-key rollover, inactive callbacks, CSP mismatch, unsafe certificate/key files and public discovery issuer drift with named regression evidence."
+    ]
+  },
+  {
+    "result_id": "gate:#32.LG02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "not applicable",
+    "scope": "Original gate #32.LG02 remains open; no result is asserted. Exercise actual Login.gov Partner Portal client-certificate overlap, replacement and retirement with sanitized evidence; local key rollover tests alone do not complete this live gate.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E7.1.md::Exercise actual Login.gov Partner Portal client-certificate overlap, replacement and retirement with sanitized evidence; local key rollover tests alone do not complete this live gate."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Create a data inventory covering gateway memory, CAX memory, agency stores, browser storage/history, ingress/application logs, traces, metrics, and crash settings."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: inspection of every declared surface, including private deployment telemetry",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #33.AC02 remains open; no result is asserted. Inject synthetic canary subjects, attributes, tokens, and case fields and inspect every declared CAX/browser/telemetry surface for leakage.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E7.2.md::Inject synthetic canary subjects, attributes, tokens, and case fields and inspect every declared CAX/browser/telemetry surface for leakage."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::CAX public APIs, persistent storage, traces, and logs contain no upstream subject/profile/token, agency subject, full case evidence, or durable entitlement graph."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC04",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC04 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Logout, idle/absolute expiry, withdrawal, and process restart remove affected transient state; a delayed response cannot recreate it."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Gateway and authorization telemetry use separate streams; routine analytics has no stable citizen join key or cross-agency profiling query."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Agency records retained for the demonstration remain synthetic and isolated; reset behavior and retention of agency audit are documented separately from CAX session deletion."
+    ]
+  },
+  {
+    "result_id": "gate:#33.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Attach the inventory, inspection method/results, and resolved findings without placing the canary token payloads or actual partner data into public logs/issues."
+    ]
+  },
+  {
+    "result_id": "gate:#33.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #33.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.2.md::Keep populated Login.gov settings, private keys and signed private local state ignored and gateway-scoped; retain only sanitized live pass/fail evidence with no credential values, subjects, raw authorization URLs or authentication artifacts."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #34.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.3.md::Automate catalog, login, explicit service connection/consent, mixed agency status, protected launch, access request, approval, cancellation, revocation, and logout against local test fixtures."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: controlled human-operated ID.me sandbox walkthrough (held)",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #34.AC02 remains open; no result is asserted. Perform a controlled real ID.me sandbox walkthrough using authorized accounts and approved configuration; do not automate restricted verification steps or make daily CI depend on external sandbox availability.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E7.3.md::Perform a controlled real ID.me sandbox walkthrough using authorized accounts and approved configuration; do not automate restricted verification steps or make daily CI depend on external sandbox availability."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #34.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.3.md::Demonstrate distinct subjects and independent behavior for both agencies, including one-agency outage and insufficient-assurance behavior."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC04",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #34.AC04 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.3.md::Demonstrate cached-active status followed by revocation and immediate protected-action rejection."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #34.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.3.md::Demonstrate new-login rediscovery of a pending agency request after explicit service selection, with no CAX workflow persistence."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC06",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "ID.me actual sandbox (held)",
+    "source_revision": "not applicable",
+    "scope": "Original gate #34.AC06 remains open; no result is asserted. Record the still-pending ID.me environment, build/version, scenario results and sanitized provider evidence separately from Login.gov and synthetic fixtures; never infer assurance values from a successful login.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E7.3.md::Record the still-pending ID.me environment, build/version, scenario results and sanitized provider evidence separately from Login.gov and synthetic fixtures; never infer assurance values from a successful login."
+    ]
+  },
+  {
+    "result_id": "gate:#34.AC07",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #34.AC07 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E7.3.md::The acceptance report links security/privacy/accessibility evidence and lists any remaining release-blocking finding; all roadmap exit criteria are accounted for."
+    ]
+  },
+  {
+    "result_id": "gate:#34.LG01",
+    "date": "2026-10-31",
+    "environment": "local CAX and actual registered Login.gov sandbox; human-assisted",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "baseline 603b retains record; exact tested runtime revision not retained",
+    "scope": "MFA return, consent, status checks, request/cancel/logout only; no repeat, second account or rotation Gate #34.LG01: original status checked.",
+    "evidence": [
+      "docs/evidence/2026-10-31/logingov-live-prelogin.json",
+      "docs/stories/E7.3.md::Run four opt-in automated real Login.gov sandbox checks for anonymous boundaries, exact authorization parameters, forged/inactive callbacks and the branded sign-in page/cancellation/replay; exclude them from ordinary CI unless explicitly enabled."
+    ]
+  },
+  {
+    "result_id": "gate:#34.LG02",
+    "date": "2026-10-31",
+    "environment": "local CAX and actual registered Login.gov sandbox; human-assisted",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "baseline 603b retains record; exact tested runtime revision not retained",
+    "scope": "MFA return, consent, status checks, request/cancel/logout only; no repeat, second account or rotation Gate #34.LG02: original status checked.",
+    "evidence": [
+      "docs/evidence/2026-10-31/logingov-live-prelogin.json",
+      "docs/stories/E7.3.md::Record the human-assisted real Login.gov login/MFA return, explicit consent, both simulated agency status checks, request/cancellation and logout separately from the synthetic full-stack suites."
+    ]
+  },
+  {
+    "result_id": "gate:#34.LG03",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: human-operated provider / external review as specified",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "not applicable",
+    "scope": "Original gate #34.LG03 remains open; no result is asserted. Complete real Login.gov repeat-login continuity, second-account ownership isolation, agency approval/protected launch and immediate revocation checks; do not substitute the mock or first-account walkthrough for these scenarios.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E7.3.md::Complete real Login.gov repeat-login continuity, second-account ownership isolation, agency approval/protected launch and immediate revocation checks; do not substitute the mock or first-account walkthrough for these scenarios."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #35.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.1.md::Build small reproducible Go images and static frontend assets with pinned dependencies and a documented private staging configuration."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: participant-limited private staging configuration",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #35.AC02 remains open; no result is asserted. Configure TLS, authenticated internal mTLS channels, separate runtime permissions, key/secret injection, health endpoints, and appropriately redacted ingress logs.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.1.md::Configure TLS, authenticated internal mTLS channels, separate runtime permissions, key/secret injection, health endpoints, and appropriately redacted ingress logs."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #35.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.1.md::Gateway derivation/signing keys and agency decryption/database credentials remain separated; none is included in source, images, issue bodies, or CI output."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC04",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #35.AC04 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.1.md::Staging rejects production ID.me/Login.gov endpoints, fixture issuers, expired/untrusted configuration, and unapproved callback/service destinations."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC05",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #35.AC05 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.1.md::Document single-instance bounded-memory session behavior and the expected fresh-login requirement after restart or rollback."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC06",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: participant-limited private staging",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #35.AC06 remains open; no result is asserted. Deploy from a fresh environment and roll back a failed release/configuration safely; migrations have a documented compatible rollback/recovery approach.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.1.md::Deploy from a fresh environment and roll back a failed release/configuration safely; migrations have a documented compatible rollback/recovery approach."
+    ]
+  },
+  {
+    "result_id": "gate:#35.AC07",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: participant-limited private staging",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #35.AC07 remains open; no result is asserted. Limit staging access to authorized demo participants and keep all agency records synthetic; the deployment does not imply production authorization.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.1.md::Limit staging access to authorized demo participants and keep all agency records synthetic; the deployment does not imply production authorization."
+    ]
+  },
+  {
+    "result_id": "gate:#35.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #35.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.1.md::Document and validate Login.gov sandbox-only signed configuration, registered callback, matching certificate/private-key injection and local-versus-real startup; production endpoints and staging fixture issuers remain forbidden."
+    ]
+  },
+  {
+    "result_id": "gate:#35.LG02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: participant-limited private staging",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "not applicable",
+    "scope": "Original gate #35.LG02 remains open; no result is asserted. Deploy the Login.gov-selected profile to participant-limited private HTTPS staging and exercise real registered configuration, ingress redaction, rollback and shutdown with deployment evidence.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.1.md::Deploy the Login.gov-selected profile to participant-limited private HTTPS staging and exercise real registered configuration, ingress redaction, rollback and shutdown with deployment evidence."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC01",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC01: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Publish a reproducible 10-minute workload at 20 status requests/second with 200 active synthetic sessions and a separately measured idle baseline."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC02",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC02: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Report combined resident memory for gateway/CAX/two agency processes with a proposed budget of at most 1 GiB; report PostgreSQL and test-tool overhead separately."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC03",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC03: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Measure warmed local status API p95 against a proposed 300 ms budget; report external ID.me/Login.gov user interaction and cold/uncached agency timing separately."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC04",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC04: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Measure compressed initial first-party JavaScript/CSS against a proposed 200 KiB budget and report representative network bytes for the complete journey."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC05",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC05: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Record CPU time, memory, throughput, errors, cache hits, and agency-call counts with hardware/environment/build details."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC06",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: participant-limited private staging",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #36.AC06 remains open; no result is asserted. Confirm absence of background status polling, bounded/coalesced calls, cached public reference metadata, and scheduled staging shutdown.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.2.md::Confirm absence of background status polling, bounded/coalesced calls, cached public reference metadata, and scheduled staging shutdown."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC07",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC07: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Meet budgets or attach measured exceptions with impact, accountable reviewer, and remediation; do not report unmeasured targets as achieved."
+    ]
+  },
+  {
+    "result_id": "gate:#36.AC08",
+    "date": "2026-10-31",
+    "environment": "historical macOS native, two agencies, 200 synthetic sessions",
+    "provider": "synthetic workload fixture",
+    "source_revision": "baseline 603b record; measurements precede later initialization/configuration fixes",
+    "scope": "two 10-minute runs split warm/uncached; agency calls inferred Gate #36.AC08: original status checked.",
+    "evidence": [
+      "docs/footprint-baseline.md",
+      "docs/evidence/2026-10-31/summary.json",
+      "docs/stories/E8.2.md::Describe resource use as a proxy. Any carbon estimate names its energy/carbon data, boundary, and treatment of hosting, database, frontend, and external ID.me/Login.gov activity."
+    ]
+  },
+  {
+    "result_id": "gate:#36.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #36.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.2.md::Clearly distinguish existing synthetic workload measurements from actual Login.gov login/MFA or provider network timing; do not present prior fixture benchmarks as new live-provider performance evidence."
+    ]
+  },
+  {
+    "result_id": "gate:#36.LG02",
+    "date": "2026-11-07",
+    "environment": "Owned macOS ARM64 native local fixture; CAX, gateway, four synthetic agencies and separately reported dependencies",
+    "provider": "local Login.gov-profile synthetic fixture; no actual provider interaction",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "200 active synthetic sessions at 20 requests per second for 601 warmed seconds. Sampled six-application RSS 205552 KiB covers the required two-agency boundary; warm p95 14.29ms, initial citizen JS/CSS 79449 gzip bytes. Idle, uncached, and non-application resource measurements are separate. No actual Login.gov interaction or deployed shutdown is claimed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json",
+      "docs/footprint-baseline.md"
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #37.AC01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.3.md::Document fresh checkout/build/start, local versus real sandbox modes, secret injection, fixture enrollment/reset, and approved provider configuration."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC02",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #37.AC02 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.3.md::Document the full demo script and operator approval/denial/suspension/revocation commands with agency and citizen responsibilities clearly identified."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC03",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #37.AC03 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.3.md::Document session/logout semantics, failure injection/recovery, key/certificate/subject migration, deployment, rollback, and benchmark reproduction."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC04",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: independent engineer and authorized account",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #37.AC04 remains open; no result is asserted. A different engineer completes setup and the full walkthrough without undocumented local files or the implementer's credentials.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.3.md::A different engineer completes setup and the full walkthrough without undocumented local files or the implementer's credentials."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC05",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: release checklist evidence review",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #37.AC05 remains open; no result is asserted. Link passing real-provider, contract, security, privacy, accessibility, and footprint evidence in the release checklist.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.3.md::Link passing real-provider, contract, security, privacy, accessibility, and footprint evidence in the release checklist."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC06",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #37.AC06 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.3.md::Record known limits: single-instance memory sessions, synthetic agencies/data/assurance fixtures, no live eligibility decision, absent shared signals/delegation/notifications, and remaining production work."
+    ]
+  },
+  {
+    "result_id": "gate:#37.AC07",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: release acceptance and exception review",
+    "provider": "not applicable / external gate specified in original checklist",
+    "source_revision": "not applicable",
+    "scope": "Original gate #37.AC07 remains open; no result is asserted. All child stories and epic acceptance criteria are complete or have a clearly documented, explicitly accepted exception; leave remaining work visible rather than declaring it complete.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.3.md::All child stories and epic acceptance criteria are complete or have a clearly documented, explicitly accepted exception; leave remaining work visible rather than declaring it complete."
+    ]
+  },
+  {
+    "result_id": "gate:#37.LG01",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #37.LG01 is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/pr38-audit.md",
+      "docs/acceptance.md",
+      "docs/stories/E8.3.md::Document configurable Login.gov setup, matching certificate/key paths, signed issuer pinning, real-versus-mock test commands, rotation/rollback and the remaining live acceptance gates in the README/runbook."
+    ]
+  },
+  {
+    "result_id": "gate:#37.LG02",
+    "date": "NOT RUN",
+    "environment": "NOT RUN: independent engineer and authorized account",
+    "provider": "actual Login.gov sandbox",
+    "source_revision": "not applicable",
+    "scope": "Original gate #37.LG02 remains open; no result is asserted. Have an independent engineer complete the Login.gov setup and full walkthrough with their own authorized sandbox account and no undocumented credentials/files; preserve unresolved ID.me and release gates.",
+    "evidence": [
+      "docs/enrichment-acceptance.md",
+      "docs/stories/E8.3.md::Have an independent engineer complete the Login.gov setup and full walkthrough with their own authorized sandbox account and no undocumented credentials/files; preserve unresolved ID.me and release gates."
+    ]
+  },
+  {
+    "result_id": "gate:#39.ROADMAP",
+    "date": "2026-10-31",
+    "environment": "historical local audit record; exact tested runtime revision not retained",
+    "provider": "Historical provider/profile for this criterion was not independently reverified; original checklist and audit are cited.",
+    "source_revision": "audit starting revision aff992a; record retained in baseline 603b",
+    "scope": "Original gate #39.ROADMAP is checked in its owner story; exact per-gate execution context and tested commit were not independently reverified in this mapping. No new run is claimed.",
+    "evidence": [
+      "docs/roadmap.md"
+    ]
+  },
+  {
+    "result_id": "E9.1-compose",
+    "date": "2026-10-31",
+    "environment": "Local Compose four-agency fixture",
+    "provider": "Login.gov-profile fixture",
+    "source_revision": "E9.1 story f70373c; tested runtime revision 67aa50e per report",
+    "scope": "Two reviewer browser cases and container isolation smoke; no actual provider.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1.md"
+    ]
+  },
+  {
+    "result_id": "E10.1-legacy-compose",
+    "date": "2026-10-31",
+    "environment": "Local stopped v3 synthetic Compose project with retained volume",
+    "provider": "Local synthetic fixture; no actual provider",
+    "source_revision": "E10.1 story 2224a38 contains report; exact tested runtime revision not separately retained",
+    "scope": "Historical populated local fixture preservation; later E13.3 legacy proof is separately scoped.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.1.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-956798e",
+    "date": "2026-11-02",
+    "environment": "GitHub Actions hosted Ubuntu Linux x64, run 41418166787",
+    "provider": "synthetic local Login.gov-profile, ID.me-profile and agency fixtures; no actual provider",
+    "source_revision": "956798e15a7caa2ca9e30e9682739652510be284; 322 code/build/test aggregate a2275bdc81397efc76290bfb9442508dbbf24764b6f7d1739bb366f3fc03b31b",
+    "scope": "HISTORICAL preceding complete hosted success: owned-PG Go race coverage 85.52%, both UI coverage/build/audit gates, generated drift, tooling, mocked browsers, reviewer cookie, 37 native tests in 26 groups and final verification UI. Later run 4e0f3a2 failed timed launch and later 58e3565 timed out in reviewer multi-tab before the timed journey. No subsequent hosted success, actual provider or standard registry-backed image build claim.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/hosted-success/run.json",
+      "docs/evidence/enrichment/E13.3/hosted-success/success-summary.txt"
+    ]
+  },
+  {
+    "result_id": "E13.3-compose-8330da2",
+    "date": "2026-11-02",
+    "environment": "local macOS ARM64 fixture-artifacts Compose with owned Docker project",
+    "provider": "synthetic-validated-v1; no actual provider",
+    "source_revision": "8330da22b170b8b2243a9b1cf93e3a7bd2226f47; production runtime/build inputs unchanged in 956798e; later timed browser-test inputs differ",
+    "scope": "Artifact-only synthetic browser scenario 1/1 and seven ownership, reset and shared-asset checks; owned project cleanup confirmed. This does not establish the standard registry-backed multistage build.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/current-compose/README.md",
+      "docs/evidence/enrichment/E13.3/current-compose/provenance.json",
+      "docs/evidence/enrichment/E13.3/current-compose/post-reset-check.json"
+    ]
+  },
+  {
+    "result_id": "E13.3-standard-build-pending",
+    "date": "2026-11-02",
+    "environment": "local private disposable multistage build context",
+    "provider": "no provider operation",
+    "source_revision": "8330da22b170b8b2243a9b1cf93e3a7bd2226f47",
+    "scope": "NOT RUN to completion: one standard registry-backed multistage build was canceled at 180 seconds while pinned Go and Node metadata remained pending; precise cause unknown and no image produced.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/standard-build/README.md",
+      "docs/evidence/enrichment/E13.3/standard-build/result.json"
+    ]
+  },
+  {
+    "result_id": "E13.3-workload-authority-final",
+    "date": "2026-11-02",
+    "environment": "macOS ARM64 native six-application-process fixture with owned PostgreSQL",
+    "provider": "local Login.gov-profile synthetic fixture; no actual provider load",
+    "source_revision": "322-input aggregate b6ec3d2c5772f550bc86ed225419e03b5729491f4c2e8a38a8dd2757f925975c; production application and build inputs unchanged in hosted 956798e, whose later timed browser test differs",
+    "scope": "200 synthetic sessions across five bundles and four agencies; warm 601.000396667s, 12020/12020, p95 13.542625ms; uncached 1200/1200, p95 13.30775ms; zero dropped, failed, unavailable or cleanup failures. Six-app sampled RSS maximum 205216 KiB; initial citizen assets 79449 gzip bytes; 155 successful sampler records, 16 governance operations. Five-second point samples are not continuous peaks; provider, PostgreSQL and load tool are separate; no energy or actual-provider claim.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/workload.json",
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/assessment.json",
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/resources.json",
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/additional-checks.json",
+      "docs/evidence/enrichment/E13.3/ci-coalescing/verification-authority/performance/cleanup.txt"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-4e0-failed",
+    "date": "2026-11-02",
+    "environment": "GitHub Actions hosted Ubuntu Linux x64, run 41423203851",
+    "provider": "synthetic local provider and agency fixtures; no actual provider",
+    "source_revision": "4e0f3a28b3f913732b2819ee9289d3cf037ed2b7; 322 code/build/test aggregate a2275bdc81397efc76290bfb9442508dbbf24764b6f7d1739bb366f3fc03b31b",
+    "scope": "HISTORICAL FAILED: preceding Go, UI, builds, audits, tooling, browser checks and 23 native tests in 20 groups passed; second post-resume timed launch returned portal completion 503 unavailable and later groups/final verification UI did not run. Exact internal cause unproved; a later run timed out earlier in reviewer multi-tab.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/ci-timed-completion/hosted-run.json",
+      "docs/evidence/enrichment/E13.3/ci-timed-completion/hosted-failure.txt"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-58e-failed",
+    "date": "2026-11-02",
+    "environment": "GitHub Actions hosted Ubuntu Linux x64, run 41427131920",
+    "provider": "synthetic local provider and agency fixtures; no actual provider",
+    "source_revision": "58e3565021d97b7618233e36f716bb419a9518a9; 322 code/build/test aggregate 2b532cfdcdb73c65303f5bdafc8dd7491e88e061dc1c6d6d8807e097e6a14327",
+    "scope": "FAILED: Go, UI, builds, audits, matrix, tooling, browser checks, 18 base native cases and two reviewer cases passed; two multi-tab cases passed, third timed out. The timed, synthetic, events, delivery and final verification UI stages did not run; exact timeout stage/cause unproved.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/ci-reviewer-proxy/hosted-run.json",
+      "docs/evidence/enrichment/E13.3/ci-reviewer-proxy/hosted-failure.txt"
+    ]
+  },
+  {
+    "result_id": "E13.2-pr60-real-prelogin",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS application stack and Chrome",
+    "provider": "Registered actual Login.gov sandbox, signed v5 local auth-only profile; synthetic agencies",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "Signed-out only: four opt-in browser cases, signed provider inspection, five public bundles with non-CAX browser requests blocked, public metadata privacy scan and fixture operator plan refusal. No human MFA, returned claims, authenticated transaction or second-account evidence.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-prelogin.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-9ca7145",
+    "date": "2026-11-03",
+    "environment": "GitHub Actions hosted Ubuntu Linux x64; PR run 41563425648",
+    "provider": "Synthetic Login.gov-profile, ID.me-profile and agency fixtures; no actual provider",
+    "source_revision": "9ca7145f0370c0401b44e3a4144f235b267eddac",
+    "scope": "Successful full hosted PR verification, including full-source Go and both UI coverage floors, generated drift, contract/conformance, builds, security audits, and native/browser journeys. Supersedes the earlier reviewer timeout as a subsequent hosted result.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md::41563425648"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-standard-92e1d95",
+    "date": "2026-11-07",
+    "environment": "Clean macOS ARM64 checkout and isolated Docker Compose project",
+    "provider": "synthetic-validated-v1 and synthetic agencies; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a; 316-input aggregate 20b1a0cda2867212f884d89ebdac2f9ef57da6388a107c37ed9ed756aade9c62",
+    "scope": "Standard pinned multi-stage image build and full Compose scenario passed. Six readiness endpoints, packaged reviewer asset, seven scenario/reset checks and scoped cleanup passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/standard-build/pr60-92e1d95.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-hosted-92e1d95-cookie-failure",
+    "date": "2026-11-07",
+    "environment": "GitHub Actions Ubuntu Linux x64 run 42403038852 and local macOS Chrome fixture rerun",
+    "provider": "Synthetic fixtures only; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a for hosted failure; subsequent test-only fixture correction",
+    "scope": "Go coverage 85.56%, frontend coverage, builds, contract drift, audits and regular browser tests passed. Three cookie-isolation cases failed because their HTTP fixture omitted the required session lifetime header; corrected local Chrome run passed all three. Hosted native and verification browser groups were not reached.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md::42403038852",
+      "web/e2e/reviewer-login-race.spec.ts"
+    ]
+  },
+  {
+    "result_id": "E9.1-pr60-reviewer-filter",
+    "date": "2026-11-07",
+    "environment": "Local macOS Vitest and production reviewer build",
+    "provider": "Synthetic reviewer responses",
+    "source_revision": "ae2b1dac0a7c5e45069f48e98800a1e988ade4f8",
+    "scope": "Four deferred-response regressions cover old rows/cursors, stale errors and 204/409 decisions after filter changes. All 50 reviewer tests, coverage and build passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1.md::Reviewer queue follow-up"
+    ]
+  },
+  {
+    "result_id": "E10.3-pr60-reviewer-expiry",
+    "date": "2026-11-07",
+    "environment": "Local macOS PostgreSQL/Go race suite, Vitest and Chrome",
+    "provider": "Synthetic native Login.gov profile and reviewer responses; no human screen-reader result",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "Server idle/absolute lifetime, browser local timer and focus recovery, replacement isolation and fail-closed missing header; 54 reviewer tests, four coverage floors, production reviewer build and five native reviewer/cross-tab tests passed.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md::PR #60 reviewer expiry follow-up"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-workload-92e1d95",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS ARM64 six-application-process fixture and PostgreSQL",
+    "provider": "Local synthetic Login.gov-profile provider; no actual provider",
+    "source_revision": "92e1d95d97459384988963302f3fc2acd4d2725a",
+    "scope": "200 sessions, five bundles, four agencies, 16 governance operations; 601 seconds warm and 12020/12020 requests, p95 14.29ms; 60 seconds uncached and 1200/1200, p95 15.58ms. No failures, drops or unavailable responses. Maximum sampled app RSS 205552 KiB, initial citizen JS/CSS 79449 gzip bytes and reviewer assets 71948 gzip bytes. Strict checks and owned cleanup passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3/pr60-workload-92e1d95.json"
+    ]
+  },
+  {
+    "result_id": "E13.2-pr60-real-signed-in",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 application stack, in-app Chromium, and four local agency databases",
+    "provider": "Registered actual Login.gov sandbox with human sign-in; agency requests and decisions are synthetic",
+    "source_revision": "CAX binary reports 92e1d95d97459384988963302f3fc2acd4d2725a with local modified-tree flag; no exact clean final-PR-head claim",
+    "scope": "Human sign-in, isolated reviewer queue, approval/launch, suspension/resumption/revocation, separate denial and information/cancellation, five counted consent bundles, and local logout. Repeat login, second-account isolation and fault cases remain open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-pr60-same-account-repeat-login",
+    "date": "2026-11-07",
+    "environment": "Owned native macOS v5 stack, browser and read-only agency database check",
+    "provider": "Registered actual Login.gov sandbox and synthetic retirement agency",
+    "source_revision": "CAX binary reports 92e1d95d97459384988963302f3fc2acd4d2725a with local modified-tree flag",
+    "scope": "Fresh same-account sign-in, no automatic connections, fresh status consent, earlier approved request and revoked grant preserved, prior resource denied. The agency check reported counts and booleans.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/pr60-real-signed-in.md"
+    ]
+  },
+  {
+    "result_id": "E13.3-pr60-corrected-hosted-compose",
+    "date": "2026-11-07",
+    "environment": "GitHub Actions Ubuntu and local registry-backed Compose",
+    "provider": "Synthetic fixtures",
+    "source_revision": "879eb8735d05b250510018cad7ffcea1e2f51fa9, Compose input aggregate e4f8a7b6958f9a63990c9707ca9dc375bc569f1056a414c0a0b99f18eefc228a",
+    "scope": "Complete hosted pull-request and push workflows and all seven standard Compose scenario and cleanup checks passed on the same corrected revision.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3.md"
+    ]
+  },
+  {
+    "result_id": "E11.1-nov7-real-claim-presence",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, registered sandbox and human-operated browser",
+    "provider": "Actual registered Login.gov sandbox; auth-only; four simulated agencies",
+    "source_revision": "Criterion commit containing this report, based on 3e31c5d",
+    "scope": "Verified ID token claim JSON types and unmapped agency assurance/freshness; one real participant completed MFA. No provider values retained.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1-logingov-claim-presence.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-agency-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, Chrome and agency A event transport hold",
+    "provider": "Actual registered Login.gov sandbox; synthetic agency only",
+    "source_revision": "034ef5d gateway code on owned local registered profile",
+    "scope": "Partial: actual human MFA before agency fault, four signed-out browser checks during the hold, fixture control rejection and confirmed restoration. Successful human token redemption during the hold remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
+  },
+  {
+    "result_id": "E10.1-nov7-real-catalog",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Actual registered Login.gov sandbox catalog, auth-only",
+    "source_revision": "Catalog build in the criterion commit, base 4d1f47d",
+    "scope": "All four simulated services and 20 advertised actions matched the catalog in Chrome. UI tests covered stronger and unknown declarations and signed metadata rejects false auth-only compatibility.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.1-logingov-catalog.md"
+    ]
+  },
+  {
+    "result_id": "E9.1-nov7-real-reviewer-denial",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "All nine reviewer routes denied a real citizen with copied CAX cookies and forged headers. Owning reviewer request and grant state and versions matched before and after.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1-logingov-reviewer-denial.md"
+    ]
+  },
+  {
+    "result_id": "E13.2-nov7-real-auth-during-delivery-hold",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Gateway 034ef5d and citizen frontend fd03a3d on the owned real sandbox",
+    "scope": "Fresh human Login.gov MFA and authenticated return succeeded while a simulated agency delivery hold was active. The hold was restored and the signed manifest, gateway and TLS state matched. Earlier actual-profile negative controls also passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.2/nov7-agency-delivery-hold.md"
+    ]
+  },
+  {
+    "result_id": "E9.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The owning reviewer scheduled a short grant. The launch action was unavailable and the resource denied before start. The active window allowed protected access. After expiry both the launch API and the open resource returned 403. Prior live evidence covers suspension, resumption and revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-scheduled-grant.md"
+    ]
+  },
+  {
+    "result_id": "E11.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The authenticated browser displayed basic Login.gov policy semantics. The protected endpoint returned 400 for fabricated evidence and the actual gateway returned 404 for fixture routes. Earlier live profile verification rejected fixture toggles.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3-logingov-forged-upgrade.md"
+    ]
+  },
+  {
+    "result_id": "E11.1.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The actual auth-only account launched the basic service with a grant. Health freshness and FAFSA authentication assurance were both denied with the correct requirement and agency-support next step despite active grants.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.1-logingov-policy-outcomes.md"
+    ]
+  },
+  {
+    "result_id": "E11.2.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "Continue verification returned 403 verification_unsupported with no URL, redirect, or attempted outbound Login.gov request. The browser displayed the blocked outcome.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
+    ]
+  },
+  {
+    "result_id": "E11.3.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "Local registered Login.gov profile using application revision 3b5dcc2 and the browser scenarios in the criterion commits",
+    "scope": "The actual signed-in citizen accessed the separately approved basic retirement resource. A separately granted FAFSA operation remained blocked at its stronger assurance boundary.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.3-logingov-basic-versus-strong.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "The live browser created no subscription before consent. Two consented agencies each received one distinct scoped subscription. Forged subject fields were rejected at both boundaries.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-subscription-scope.md"
+    ]
+  },
+  {
+    "result_id": "E9.1.LG03-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Two actual reviewer queues returned only the owning agency account reference. Scoped reviewer and CAX responses, CAX cookies and browser storage passed private field and value shape scans.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.1-logingov-reviewer-privacy.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG03-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Actual Login.gov journey created held outbox events in two agencies. Strict field inventory, per-agency handle scope, cross-agency marker scans and six application logs passed. No browser traffic went to ID.me.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-event-privacy.md"
+    ]
+  },
+  {
+    "result_id": "E12.3.LG01-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Actual sandbox sign-in followed by owned agency process pause and resume. Health and the gateway remained available. A fresh retirement resource opened after recovery and was denied along with a new launch after revocation.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.3-logingov-agency-outage.md"
+    ]
+  },
+  {
+    "result_id": "E10.3.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "d97098b plus citizen recovery changes in this branch",
+    "scope": "Hosted cancellation and synthetic correlated callback failure passed axe, safe copy, and focus checks. Actual sandbox MFA returned to a focused My Services heading.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.3-logingov-recovery.md"
+    ]
+  },
+  {
+    "result_id": "E12.1.LG02-nov7-live",
+    "date": "2026-11-07",
+    "environment": "Owned native local CAX, isolated Chrome and simulated agency databases",
+    "provider": "Actual registered Login.gov sandbox, auth-only, human MFA",
+    "source_revision": "1957390 runtime source and the boundary browser suite in this branch",
+    "scope": "Live withdrawal retired only the selected generation. Logout retired the remaining generation. Delivery handle failed as a credential. A second sign-in with the same account reached genuine wall-clock session and lease expiry.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.1-logingov-subscription-retirement.md"
+    ]
+  },
+  {
+    "result_id": "E9.3.LG02-nov7-paired",
+    "date": "2026-11-07",
+    "environment": "Separate owned native local CAX sandbox and fixture profiles with isolated agency databases",
+    "provider": "Actual registered Login.gov sandbox (auth-only and human MFA) plus isolated Login.gov protocol fixture",
+    "source_revision": "1957390 runtime and acceptance harnesses in this branch",
+    "scope": "Registered profile refused a synthetic clock adjustment. An isolated fixture advanced business time by one hour while the live lease deadline stayed unchanged. Live wall-clock expiry and stale-evidence tests passed. Story owner confirmation remains open.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
+    ]
+  },
+  {
+    "result_id": "E11.2.LG01-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local sandbox and local Go gateway test",
+    "provider": "Registered Login.gov auth-only with human MFA plus an offline gateway fixture",
+    "source_revision": "ccbca23 and the scoped test in this branch",
+    "scope": "Registered auth-only redirect, cancellation, human MFA return and a permitted basic launch were observed. The stronger action did not resume or launch. A gateway regression confirmed no continuation or provider transaction was created for the denied action.",
+    "evidence": [
+      "docs/evidence/enrichment/E11.2-logingov-unsupported-continuation.md"
+    ]
+  },
+  {
+    "result_id": "E10.2.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local stack and Chromium",
+    "provider": "Login.gov-profile loopback fixture",
+    "source_revision": "ccbca23 plus this branch history harness",
+    "scope": "Fixture browser began with visible private state. Cancellation, callback error and browser-clock expiry plus server logout cleared it. Back and Forward and same-person rediscovery passed.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.2-logingov-private-history.md"
+    ]
+  },
+  {
+    "result_id": "E9.3.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local sandbox and Go scenario controller tests",
+    "provider": "Recorded registered sandbox with human MFA plus offline local fixture controls",
+    "source_revision": "ccbca23 and the clock regression in this branch",
+    "scope": "Story owner accepted the recorded live and fixture comparison. Local regression verified separate fixture advance/reset and rejected both mutations in the registered-profile controller.",
+    "evidence": [
+      "docs/evidence/enrichment/E9.3-logingov-clock-separation.md"
+    ]
+  },
+  {
+    "result_id": "E10.3.LG03-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local citizen Vitest component suite",
+    "provider": "Fixture Login.gov catalog and session responses",
+    "source_revision": "ccbca23 plus this branch history restoration regression",
+    "scope": "Deterministic persisted pagehide/pageshow regression masks previously visible private actions and announcements before a signed-out restore.",
+    "evidence": [
+      "docs/evidence/enrichment/E10.3-logingov-history-restoration.md"
+    ]
+  },
+  {
+    "result_id": "E12.2.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX, Chromium, simulated agencies and their event transport",
+    "provider": "Login.gov-profile loopback fixture",
+    "source_revision": "ccbca23 plus this branch late delivery test harness",
+    "scope": "Fixture native browser verified queue retirement, signed mTLS late delivery returning 204 without invalidation, handle rejection, and a current delivery positive control.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.2-logingov-late-delivery.md"
+    ]
+  },
+  {
+    "result_id": "E12.3.LG02-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Owned local native CAX and Go portal test with actual mutual TLS",
+    "provider": "Login.gov-profile loopback fixture and portal receiver test",
+    "source_revision": "ccbca23 plus this branch retired replay regression",
+    "scope": "Scoped local native and Go receiver tests. Repeated old signed events leave the replacement session intact. A current lower stream version invalidates only its own service.",
+    "evidence": [
+      "docs/evidence/enrichment/E12.3.md"
+    ]
+  },
+  {
+    "result_id": "#33.AC02-nov8-local",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX, PostgreSQL, Chromium and Go HTTP fixture",
+    "provider": "Login.gov-profile and synthetic loopback fixtures",
+    "source_revision": "ccbca23 plus this branch local canary additions",
+    "scope": "Signed token normalization, 18 local scanned inputs including six named API bodies and synthetic failure regression. Deployed telemetry, ingress, crash collection and heap inspection remain open.",
+    "evidence": [
+      "docs/evidence/enrichment/E7.2-logingov-local-privacy.md"
+    ]
+  },
+  {
+    "result_id": "E10.3.AC05-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local desktop/mobile Chromium, native synthetic agencies and axe",
+    "provider": "HTTP and Login.gov-profile fixtures",
+    "source_revision": "ccbca23 plus this branch Login.gov recovery checks",
+    "scope": "Twelve browser fixture tests, including four Login.gov recovery and keyboard retry cases. Native reviewer and information response checks passed.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "E10.3.LG01-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Prior registered Chrome sandbox run and local walkthrough preparation",
+    "provider": "Existing registered Login.gov auth-only profile",
+    "source_revision": "ccbca23 prior evidence and this branch runbook",
+    "scope": "Existing hosted cancellation and human MFA return focus plus a scripted human walkthrough record. No independent screen-reader result yet.",
+    "evidence": [
+      "docs/demo-v2-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "E13.3.AC09-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Clean local Git clone with native CAX, Chromium and isolated PostgreSQL",
+    "provider": "Login.gov-profile and local synthetic fixtures",
+    "source_revision": "b4bc4fd",
+    "scope": "Implementer ran a clean clone with locked dependencies, a native full-stack fixture browser test and owned reset/recovery checks. Independent sign-off remains open.",
+    "evidence": [
+      "docs/demo-v2-scenarios.md"
+    ]
+  },
+  {
+    "result_id": "E13.3.AC05-nov8-scoped",
+    "date": "2026-11-08",
+    "environment": "Local Chrome desktop/mobile and owned native fixture",
+    "provider": "CAX HTTP fixture and native Login.gov-profile fixture",
+    "source_revision": "8e516f3 automated test source",
+    "scope": "Twelve citizen browser fixture checks plus native reviewer and agency response accessibility. Independent human assessment is open.",
+    "evidence": [
+      "docs/evidence/enrichment/E13.3-nov8-accessibility.md"
+    ]
+  },
+  {
+    "result_id": "nov8-registered-history-and-delivery",
+    "date": "2026-11-08",
+    "environment": "Owned native local CAX and Chrome",
+    "provider": "Existing registered Login.gov auth-only sandbox with one authorized account",
+    "source_revision": "ccbca23 runtime source with this branch acceptance harnesses",
+    "scope": "Live idle expiry, private API 401 and no old private state on Back or Forward observed. Repeat sign-in timed out. Registered replacement cancellation, callback failure, and late delivery still require a live run.",
+    "evidence": [
+      "docs/evidence/enrichment/nov8-logingov-acceptance.md"
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:67:1 › history restoration during login cannot install a conflicting cookie-bound identity (5.3s)
+
+
+  1) [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:67:1 › history restoration during login cannot install a conflicting cookie-bound identity
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText(/Signed in as/)
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText(/Signed in as/) with timeout 5000ms
+      - waiting for getByText(/Signed in as/)
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      75 |   if(f.reads()>1)await expect(page.getByText('Signed in as A')).toBeVisible();
+      76 |   f.release();await expect.poll(async()=>((await context.cookies(f.base)).find(c=>c.name==='reviewer_session')?.value)).toBe('B');
+    > 77 |   await expect(page.getByText(/Signed in as/)).toHaveCount(0);expect(f.reads()).toBe(1);await expect(page.getByRole('button',{name:'Sign in'})).toBeEnabled();
+         |                                                ^
+      78 |   await page.getByLabel('Reviewer ID').fill('B');await page.getByLabel('Password').fill('secret');await page.getByRole('button',{name:'Sign in'}).click();
+      79 |   await expect(page.getByText('Signed in as B')).toBeVisible();await expect(page.getByText('request-B')).toBeVisible();expect(f.posts).toEqual(['B','B']);
+      80 |  }finally{f.release();await f.close()}
+        at /Users/tau/Documents/ChatGPT/Enterprise/cax/web/e2e/reviewer-login-race.spec.ts:77:48
+
+    Error Context: web/test-results/reviewer-login-race-histor-2d3d7-cting-cookie-bound-identity-reviewer-cookie-http/error-context.md
+
+  1 failed
+    [reviewer-cookie-http] › web/e2e/reviewer-login-race.spec.ts:67:1 › history restoration during login cannot install a conflicting cookie-bound identity

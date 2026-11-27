@@ -1,0 +1,5 @@
+2026-11-01 local synthetic verification
+Go statement coverage:85.95% (6149/7154), all repository command/generated source included; go test -race ./... passed.
+All command build and go vet ./... passed.
+make generate: all seven generated artifacts byte-identical to baseline HEAD.
+Global requirements CSV:169 rows; only E12.2 status cells changed; original wording and LF preserved.

@@ -1,0 +1,4 @@
+=== RUN   TestLateCacheRecheckDoesNotExtendSessionIdle
+--- PASS: TestLateCacheRecheckDoesNotExtendSessionIdle (0.22s)
+PASS
+ok  	github.com/tauliang/cax/internal/portal	1.488s

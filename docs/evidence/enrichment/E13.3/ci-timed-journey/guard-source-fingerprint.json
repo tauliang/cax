@@ -1,0 +1,6 @@
+{
+  "base_commit": "8669eda20ab63655969e4658801118f4828ffcf2",
+  "scope": "current code/build/test inputs; sole source delta from 8330da2 is timed-grants browser test",
+  "file_count": 322,
+  "aggregate_sha256": "a2275bdc81397efc76290bfb9442508dbbf24764b6f7d1739bb366f3fc03b31b"
+}

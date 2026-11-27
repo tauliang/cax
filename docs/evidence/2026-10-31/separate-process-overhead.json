@@ -1,0 +1,80 @@
+[
+  {
+    "pid": 7769,
+    "role": "postgres",
+    "rss_kib": 18800,
+    "cpu_time": "0:00.06"
+  },
+  {
+    "pid": 7771,
+    "role": "postgres",
+    "rss_kib": 11792,
+    "cpu_time": "0:00.15"
+  },
+  {
+    "pid": 7772,
+    "role": "postgres",
+    "rss_kib": 4240,
+    "cpu_time": "0:00.07"
+  },
+  {
+    "pid": 7773,
+    "role": "postgres",
+    "rss_kib": 6176,
+    "cpu_time": "0:00.05"
+  },
+  {
+    "pid": 7774,
+    "role": "postgres",
+    "rss_kib": 3728,
+    "cpu_time": "0:00.03"
+  },
+  {
+    "pid": 7775,
+    "role": "postgres",
+    "rss_kib": 2128,
+    "cpu_time": "0:00.23"
+  },
+  {
+    "pid": 7776,
+    "role": "postgres",
+    "rss_kib": 3200,
+    "cpu_time": "0:00.00"
+  },
+  {
+    "pid": 7777,
+    "role": "synthetic-oidc-fixture",
+    "rss_kib": 18736,
+    "cpu_time": "0:00.33"
+  },
+  {
+    "pid": 7790,
+    "role": "postgres",
+    "rss_kib": 19408,
+    "cpu_time": "0:01.34"
+  },
+  {
+    "pid": 7791,
+    "role": "postgres",
+    "rss_kib": 20384,
+    "cpu_time": "0:01.80"
+  },
+  {
+    "pid": 8657,
+    "role": "postgres",
+    "rss_kib": 10128,
+    "cpu_time": "0:00.01"
+  },
+  {
+    "pid": 8658,
+    "role": "postgres",
+    "rss_kib": 18784,
+    "cpu_time": "0:01.32"
+  },
+  {
+    "pid": 8659,
+    "role": "postgres",
+    "rss_kib": 19520,
+    "cpu_time": "0:01.80"
+  }
+]

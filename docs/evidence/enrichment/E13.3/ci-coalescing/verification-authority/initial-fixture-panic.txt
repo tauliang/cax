@@ -1,0 +1,3 @@
+Reconstructed excerpt from tool output; the original raw log was overwritten by the subsequent retry using the same tee path.
+panic: close of closed channel
+The B-service test transport closed its one-shot signal again during a post-recovery request. An atomic one-shot gate fixed the test fixture; the final green log is retained separately.
